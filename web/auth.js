@@ -14,9 +14,9 @@ export class AuthSession {
       body: JSON.stringify(body),
     });
     const data = await response.json();
+    if (generation !== this.generation) throw new Error("AUTH_SESSION_CHANGED");
     if (!response.ok)
       throw new Error(data.detail || "Supabase authentication unavailable");
-    if (generation !== this.generation) throw new Error("AUTH_SESSION_CHANGED");
     this.session = { ...data, expiresAt: Date.now() + data.expires_in * 1000 };
     this.onChange(this.session);
     return data.access_token;

@@ -14,6 +14,7 @@ def test_auth_and_evidence_flow(client,cloud,monkeypatch):
     result=client.post('/api/frame',content=jpg,headers=HEADERS)
     assert result.status_code==200 and result.json()['saved']==1
     rows=client.get('/api/observations',headers=HEADERS).json();key=rows[0]['id']
+    assert client.get('/api/observations?q=',headers=HEADERS).status_code==200
     assert client.get('/api/observations',headers={'Authorization':'Bearer user-b'}).json()==[]
     assert client.get('/api/observations/'+key+'/image').status_code==401
     assert client.get('/api/observations/'+key+'/image',headers=HEADERS).status_code==200

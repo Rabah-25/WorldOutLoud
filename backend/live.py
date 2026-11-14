@@ -98,8 +98,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                             responses.append({'id': call['id'], 'name': call['name'], 'response': {'observations': rows}})
                         await provider.send(json.dumps({'toolResponse': {'functionResponses': responses}}))
                     content = event.get('serverContent', {})
-                    transcript['question'] += content.get('inputTranscription',{}).get('text','')
-                    transcript['answer'] += content.get('outputTranscription',{}).get('text','')
+                    transcript['question'] = (transcript['question']+content.get('inputTranscription',{}).get('text',''))[:500]
+                    transcript['answer'] = (transcript['answer']+content.get('outputTranscription',{}).get('text',''))[:4000]
                     if content.get('turnComplete') and transcript['question'] and transcript['answer']:
                         await repo.question(transcript['question'][:500],transcript['answer'][:4000],
                                             first['language'],transcript['evidence'],'gemini-live')

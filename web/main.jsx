@@ -147,6 +147,7 @@ function App() {
     speechSynthesis.cancel();
   }
   async function start(role) {
+    await auth.current.accessToken();
     if (!consent)
       throw new Error(
         lang === "en" ? "Confirm consent first." : "Confirmez le consentement.",
@@ -287,10 +288,12 @@ function App() {
           aria-label={lang === "en" ? "Live camera" : "Caméra en direct"}
         />
         <div className="actions">
-          <button onClick={() => run(() => start("publish"))}>
+          <button disabled={!token} onClick={() => run(() => start("publish"))}>
             {t.camera}
           </button>
-          <button onClick={() => run(() => start("view"))}>{t.view}</button>
+          <button disabled={!token} onClick={() => run(() => start("view"))}>
+            {t.view}
+          </button>
           <button onClick={stop}>{t.stop}</button>
           <button onClick={() => run(refresh)}>
             {lang === "en" ? "Refresh status" : "Actualiser"}
@@ -315,8 +318,10 @@ function App() {
           </select>
         </label>
         <div className="actions">
-          <button onClick={() => run(listen)}>{t.listen}</button>
-          <button disabled={!query.trim()} onClick={() => run(ask)}>
+          <button disabled={!token} onClick={() => run(listen)}>
+            {t.listen}
+          </button>
+          <button disabled={!token || !query.trim()} onClick={() => run(ask)}>
             {t.ask}
           </button>
         </div>
@@ -349,8 +354,12 @@ function App() {
                     "/observations?" +
                       new URLSearchParams({
                         q: query,
-                        since: since ? new Date(since).toISOString() : "",
-                        until: until ? new Date(until).toISOString() : "",
+                        ...(since
+                          ? { since: new Date(since).toISOString() }
+                          : {}),
+                        ...(until
+                          ? { until: new Date(until).toISOString() }
+                          : {}),
                       }),
                   ),
                 ),
