@@ -1,7 +1,6 @@
 """Authenticated bounded Gemini Live proxy. Provider key never reaches Quest."""
 import asyncio
 import base64
-import hmac
 import json
 import os
 import time
@@ -10,12 +9,13 @@ from urllib.parse import quote
 
 import websockets
 from fastapi import WebSocket, WebSocketDisconnect
+from .supabase_repository import CloudError
 
 TOOLS = [{'functionDeclarations': [{'name': 'search_memory',
     'description': 'Find visual evidence previously observed, not navigation advice.',
     'parameters': {'type': 'OBJECT', 'properties': {'query': {'type': 'STRING'}}, 'required': ['query']}}]}]
 resumptions = {}
-active = False
+active = set()
 
 
 def setup(model, language, handle=None):
@@ -39,16 +39,15 @@ def audio_input(message):
     return {'realtimeInput': {'audio': {'data': audio, 'mimeType': 'audio/pcm;rate=16000'}}}
 
 
-async def serve(socket: WebSocket, store, native, retrieve):
-    global active
+async def serve(socket: WebSocket, get_auth, get_repository, get_state):
     await socket.accept()
     owns_slot = False
+    user = None
     try:
         first = await asyncio.wait_for(socket.receive_json(), 5)
-        secret = os.getenv('APP_TOKEN', '')
-        if len(secret) < 24 or not hmac.compare_digest(str(first.get('token', '')), secret):
-            await socket.close(code=4401)
-            return
+        user = await get_auth().verify(str(first.get('token', '')))
+        repo = get_repository(user)
+        native = get_state(user).native
         if first.get('language') not in ('en', 'fr'):
             await socket.close(code=4400)
             return
@@ -58,18 +57,20 @@ async def serve(socket: WebSocket, store, native, retrieve):
             await socket.send_json({'error': 'LIVE_DISABLED', 'fallback': 'POST /api/speech'})
             await socket.close(code=4403)
             return
-        if active:
+        if user.user_id in active or len(active)>=16:
             await socket.close(code=4429)
             return
-        active = owns_slot = True
+        active.add(user.user_id)
+        owns_slot = True
         now = time.monotonic()
         for key, value in list(resumptions.items()):
             if now - value[1] > 300:
                 del resumptions[key]
         session_id = first.get('resume_id')
-        if session_id not in resumptions:
+        if (user.user_id,session_id) not in resumptions:
             session_id = str(uuid4())
-        previous = resumptions.get(session_id)
+        previous = resumptions.get((user.user_id,session_id))
+        transcript = {'question':'','answer':'','evidence':[]}
         url = ('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.'
                'v1beta.GenerativeService.BidiGenerateContent?key=' + quote(os.environ['GEMINI_API_KEY'], safe=''))
         # Never log this URL or provider exceptions (they may contain credentials).
@@ -83,7 +84,7 @@ async def serve(socket: WebSocket, store, native, retrieve):
                     if 'sessionResumptionUpdate' in event:
                         handle = event['sessionResumptionUpdate'].get('newHandle')
                         if handle:
-                            resumptions[session_id] = (handle, time.monotonic())
+                            resumptions[(user.user_id,session_id)] = (handle, time.monotonic())
                     if 'setupComplete' in event:
                         ready.set()
                         await socket.send_json({'ready': True, 'resume_id': session_id})
@@ -92,10 +93,17 @@ async def serve(socket: WebSocket, store, native, retrieve):
                         responses = []
                         for call in calls[:4]:
                             query = str(call.get('args', {}).get('query', ''))[:500]
-                            rows = retrieve(query) if call.get('name') == 'search_memory' else []
+                            rows = await repo.search(query,limit=3) if call.get('name') == 'search_memory' else []
+                            transcript['evidence'] = [row['id'] for row in rows]
                             responses.append({'id': call['id'], 'name': call['name'], 'response': {'observations': rows}})
                         await provider.send(json.dumps({'toolResponse': {'functionResponses': responses}}))
                     content = event.get('serverContent', {})
+                    transcript['question'] += content.get('inputTranscription',{}).get('text','')
+                    transcript['answer'] += content.get('outputTranscription',{}).get('text','')
+                    if content.get('turnComplete') and transcript['question'] and transcript['answer']:
+                        await repo.question(transcript['question'][:500],transcript['answer'][:4000],
+                                            first['language'],transcript['evidence'],'gemini-live')
+                        transcript.update(question='',answer='',evidence=[])
                     # Only sanitized protocol payloads, never provider session handles or URLs.
                     if content:
                         await socket.send_json({'serverContent': content})
@@ -123,16 +131,16 @@ async def serve(socket: WebSocket, store, native, retrieve):
                     if current:
                         await provider.send(json.dumps({'realtimeInput': {'text': 'Current timestamped object estimates (not a safety assessment): ' + json.dumps(current)}}))
                     if first.get('allow_images') is True and os.getenv('ALLOW_CLOUD_IMAGES') == 'true':
-                        rows = store.search(limit=1)
+                        rows = await repo.search(limit=1)
                         if rows and rows[0]['id'] != last_id:
                             row = rows[0]
                             from datetime import datetime, timezone
-                            if (datetime.now(timezone.utc)-datetime.fromisoformat(row['timestamp'])).total_seconds() < 10:
-                                path = store.root / (row['id'] + '.jpg')
-                                if path.exists():
-                                    await provider.send(json.dumps({'realtimeInput': {'video': {
-                                        'mimeType': 'image/jpeg', 'data': base64.b64encode(path.read_bytes()).decode()}}}))
-                                    last_id = row['id']
+                            if (datetime.now(timezone.utc)-datetime.fromisoformat(row['timestamp'].replace('Z','+00:00'))).total_seconds() < 10:
+                                image = await repo.image(row['id'])
+                                await provider.send(json.dumps({'realtimeInput': {'video': {
+                                    'mimeType': 'image/jpeg', 'data': base64.b64encode(image).decode()}}}))
+                                transcript['evidence'] = [row['id']]
+                                last_id = row['id']
                     await asyncio.sleep(1)
 
             jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, evidence)]
@@ -149,6 +157,11 @@ async def serve(socket: WebSocket, store, native, retrieve):
                 await asyncio.gather(*jobs, return_exceptions=True)
     except (WebSocketDisconnect, asyncio.TimeoutError):
         pass
+    except CloudError as error:
+        try:
+            await socket.send_json({'error':error.code,'history_saved':False})
+        except Exception:
+            pass
     except Exception:
         try:
             await socket.send_json({'error': 'LIVE_UNAVAILABLE', 'fallback': 'POST /api/speech'})
@@ -156,7 +169,7 @@ async def serve(socket: WebSocket, store, native, retrieve):
             pass
     finally:
         if owns_slot:
-            active = False
+            active.discard(user.user_id)
         try:
             await socket.close()
         except Exception:

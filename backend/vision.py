@@ -2,21 +2,20 @@
 import os
 import shutil
 import subprocess
-import tempfile
 import time
 import cv2
 import numpy as np
 
 
 class Vision:
-    def __init__(self):
+    def __init__(self, model=None, load_model=True):
         self.previous = None
         self.last_saved = 0
-        self.model = None
-        model = os.getenv('YOLO_MODEL')
-        if model:
+        self.model = model
+        weights = os.getenv('YOLO_MODEL') if load_model else None
+        if weights:
             from ultralytics import YOLO
-            self.model = YOLO(model)  # Explicit local weights; no automatic model download.
+            self.model = YOLO(weights)  # Explicit local weights; no automatic model download.
 
     def process(self, image):
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -32,14 +31,13 @@ class Vision:
             enhanced = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
         text = ''
         if shutil.which('tesseract'):
-            with tempfile.TemporaryDirectory() as folder:
-                path = os.path.join(folder, 'frame.png')
-                cv2.imwrite(path, enhanced)
-                result = subprocess.run(['tesseract', path, 'stdout', '-l', 'eng+fra'],
-                                        capture_output=True, timeout=15)
-                if result.returncode:
-                    raise RuntimeError('OCR failed; install Tesseract eng and fra language data')
-                text = result.stdout.decode('utf-8').strip()
+            ok, png = cv2.imencode('.png', enhanced)
+            if not ok: raise ValueError('OCR input encoding failed')
+            result = subprocess.run(['tesseract', 'stdin', 'stdout', '-l', 'eng+fra'],
+                                    input=png.tobytes(), capture_output=True, timeout=15)
+            if result.returncode:
+                raise RuntimeError('OCR failed; install Tesseract eng and fra language data')
+            text = result.stdout.decode('utf-8').strip()
         objects = []
         if self.model is not None:
             result = self.model.predict(enhanced, verbose=False, conf=0.45)[0]
@@ -47,8 +45,13 @@ class Vision:
                 objects.append({'label': result.names[int(box.cls.item())],
                                 'confidence': float(box.conf.item()),
                                 'box': box.xyxy[0].tolist(), 'distance_m': None})
-        ok, jpg = cv2.imencode('.jpg', enhanced, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        for quality in (70,50,35):
+            ok, jpg = cv2.imencode('.jpg', enhanced, [cv2.IMWRITE_JPEG_QUALITY, quality])
+            if ok and len(jpg)<=150000:
+                break
         if not ok:
             raise ValueError('Image encoding failed')
+        if len(jpg)>150000:
+            raise ValueError('Selected image exceeds private bucket limit')
         self.previous, self.last_saved = thumb, time.monotonic()
         return jpg.tobytes(), text, objects, sharpness

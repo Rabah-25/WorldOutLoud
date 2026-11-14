@@ -1,0 +1,121 @@
+"""In-memory provider CONTRACT MOCK. Does not execute Supabase/PostgreSQL or prove RLS."""
+import json
+from datetime import datetime, timezone
+from uuid import uuid4
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+import backend.app as application
+
+USER_A='11111111-1111-4111-8111-111111111111'
+USER_B='22222222-2222-4222-8222-222222222222'
+HEADERS={'Authorization':'Bearer user-a'}
+
+
+class CloudMock:
+    def __init__(self):
+        self.rows={}; self.images={}; self.sessions={}; self.questions=[]; self.jobs={}
+        self.requests=[]; self.failures={}
+
+    def fail(self,operation,status=503,count=1):self.failures[operation]=[status,count]
+
+    def handle(self,request):
+        path=request.url.path
+        self.requests.append((request.method,path,dict(request.headers)))
+        operation=path.rsplit('/',1)[-1]
+        if '/storage/v1/' in path:operation='storage-'+request.method
+        if operation in self.failures and self.failures[operation][1]>0:
+            self.failures[operation][1]-=1
+            return httpx.Response(self.failures[operation][0],json={'message':'provider failure'})
+        token=request.headers.get('Authorization','').removeprefix('Bearer ')
+        owner={'user-a':USER_A,'user-b':USER_B}.get(token)
+        if path=='/auth/v1/token':
+            body=json.loads(request.content)
+            valid=body.get('password')=='valid-password' or body.get('refresh_token')=='refresh-a'
+            return httpx.Response(200 if valid else 400,json={'access_token':'user-a','refresh_token':'refresh-a','expires_in':3600,'token_type':'bearer'} if valid else {})
+        if path=='/auth/v1/user':
+            return httpx.Response(200 if owner else 401,json={'id':owner,'role':'authenticated'} if owner else {})
+        if path=='/auth/v1/logout':return httpx.Response(204)
+        if not owner and token!='service-test-key':return httpx.Response(401,json={})
+        body=json.loads(request.content) if request.headers.get('content-type','').startswith('application/json') and request.content else {}
+        if operation=='start_camera_session':
+            key=str(uuid4());self.sessions[key]=owner;return httpx.Response(200,json=key)
+        if operation=='reserve_observation':
+            if self.sessions.get(body['p_session'])!=owner:return httpx.Response(403,json={})
+            for row in self.rows.values():
+                if row['user_id']==owner and row['content_hash']==body['p_hash']:
+                    return httpx.Response(200,json={'id':row['id'],'status':row['status'],'created':False})
+            key=body['p_id']
+            row={'id':key,'user_id':owner,'status':'pending','content_hash':body['p_hash'],
+                 'image_path':owner+'/'+key+'.jpg','timestamp':body['p_timestamp'],'sharpness':body['p_sharpness']}
+            self.rows[key]=row
+            return httpx.Response(200,json={**row,'created':True})
+        if operation=='finalize_observation':
+            row=self.rows.get(body['p_id'])
+            if not row or row['user_id']!=owner or row['image_path'] not in self.images:return httpx.Response(403,json={})
+            row.update(status='ready',text=body['p_text'],info=body['p_info'],processing=body['p_processing'],objects=body['p_objects'])
+            return httpx.Response(204)
+        if operation=='search_observations':
+            rows=[row for row in self.rows.values() if row['user_id']==owner and row['status']=='ready']
+            query=body['p_query'].lower()
+            rows=[r for r in rows if not query or query in (r['text']+r['info']+str(r['objects'])).lower()]
+            if body['p_since']:rows=[r for r in rows if r['timestamp']>=body['p_since']]
+            if body['p_until']:rows=[r for r in rows if r['timestamp']<=body['p_until']]
+            if body['p_label']:rows=[r for r in rows if any(o['label']==body['p_label'] for o in r['objects'])]
+            return httpx.Response(200,json=rows[:body['p_limit']])
+        if operation=='record_question':
+            if any(self.rows.get(i,{}).get('user_id')!=owner for i in body['p_evidence']):return httpx.Response(403,json={})
+            key=str(uuid4());self.questions.append({'id':key,'user_id':owner,'timestamp':datetime.now(timezone.utc).isoformat(),
+                'question':body['p_question'],'answer':body['p_answer'],'language':body['p_language'],'evidence':body['p_evidence']})
+            return httpx.Response(200,json=key)
+        if path=='/rest/v1/questions':return httpx.Response(200,json=[q for q in self.questions if q['user_id']==owner])
+        if operation=='queue_observation_delete':
+            row=self.rows.get(body['p_id'])
+            if not row or row['user_id']!=owner:return httpx.Response(404,json={})
+            row['status']='deleting';self.enqueue(row);return httpx.Response(204)
+        if operation=='cleanup_claim':
+            for row in self.rows.values():
+                if row['status']=='deleting' or row.get('expired') or row.get('stale_pending'):
+                    row['status']='deleting';self.enqueue(row)
+            for path in self.images:
+                if not any(row['image_path']==path for row in self.rows.values()) and not any(j['image_path']==path for j in self.jobs.values()):
+                    key=str(uuid4());self.jobs[key]={'id':key,'observation_id':None,'image_path':path,'lease_token':str(uuid4())}
+            return httpx.Response(200,json=list(self.jobs.values()))
+        if operation=='cleanup_complete':
+            job=self.jobs.pop(body['p_job'],None);key=job['observation_id'] if job else None;self.rows.pop(key,None)
+            for question in self.questions:question['evidence']=[i for i in question['evidence'] if i!=key]
+            return httpx.Response(204)
+        if operation=='cleanup_retry':return httpx.Response(204)
+        if path=='/storage/v1/object/observations' and request.method=='DELETE':
+            if token!='service-test-key':return httpx.Response(403,json={})
+            for prefix in body['prefixes']:self.images.pop(prefix,None)
+            return httpx.Response(200,json=[])
+        if '/storage/v1/object/' in path:
+            image_path=path.split('/observations/',1)[1]
+            row=next((r for r in self.rows.values() if r['image_path']==image_path and r['user_id']==owner),None)
+            if not row:return httpx.Response(404,json={})
+            if request.method=='POST' and row['status']=='pending':
+                self.images[image_path]=request.content;return httpx.Response(200,json={})
+            if request.method=='GET' and row['status']=='ready' and image_path in self.images:
+                return httpx.Response(200,content=self.images[image_path],headers={'Content-Type':'image/jpeg'})
+            return httpx.Response(404,json={})
+        return httpx.Response(404,json={})
+
+    def enqueue(self,row):
+        self.jobs.setdefault(row['id'],{'id':row['id'],'observation_id':row['id'],'image_path':row['image_path'],
+                                       'lease_token':str(uuid4()),'user_id':row['user_id']})
+
+
+@pytest.fixture
+def cloud(monkeypatch):
+    result=CloudMock()
+    monkeypatch.setenv('SUPABASE_URL','https://mock.supabase.co')
+    monkeypatch.setenv('SUPABASE_PUBLISHABLE_KEY','public-test-key')
+    monkeypatch.delenv('SUPABASE_SERVICE_ROLE_KEY',raising=False)
+    monkeypatch.setattr(application,'cloud_http_client',lambda:httpx.AsyncClient(transport=httpx.MockTransport(result.handle)))
+    return result
+
+
+@pytest.fixture
+def client(cloud):
+    with TestClient(application.app) as result:yield result

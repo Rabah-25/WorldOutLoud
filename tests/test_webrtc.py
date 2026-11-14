@@ -1,16 +1,12 @@
 """Real encoded loopback RTP; synthetic pixels, not a physical camera trial."""
 import asyncio
-import os
-import tempfile
-
-os.environ.setdefault('APP_TOKEN', 'test-secret-with-at-least-24-characters')
-os.environ.setdefault('DATA_DIR', tempfile.mkdtemp())
-
 import httpx
 import numpy as np
 from av import VideoFrame
 from aiortc import RTCPeerConnection, RTCConfiguration, RTCSessionDescription, VideoStreamTrack
-from backend.app import app, metrics
+from backend.app import app, state_for
+from backend.supabase_repository import Principal
+from conftest import HEADERS,USER_A
 
 
 class SyntheticPattern(VideoStreamTrack):
@@ -22,12 +18,13 @@ class SyntheticPattern(VideoStreamTrack):
         return frame
 
 
-def test_encoded_video_reaches_server_and_viewer(monkeypatch):
+def test_encoded_video_reaches_server_and_viewer(monkeypatch,cloud):
     monkeypatch.setattr('backend.vision.shutil.which', lambda _: None)
     async def scenario():
         async with app.router.lifespan_context(app):
+            metrics=state_for(Principal(USER_A,'user-a')).metrics
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url='http://test',
-                                         headers={'Authorization':'Bearer '+os.environ['APP_TOKEN']}) as client:
+                                         headers=HEADERS) as client:
                 producer = RTCPeerConnection(RTCConfiguration(iceServers=[]))
                 viewer = RTCPeerConnection(RTCConfiguration(iceServers=[]))
                 got_frame = asyncio.Future()
@@ -46,6 +43,9 @@ def test_encoded_video_reaches_server_and_viewer(monkeypatch):
                 try:
                     producer.addTrack(SyntheticPattern())
                     await negotiate(producer, 'publish')
+                    isolated=await client.post('/api/rtc',headers={'Authorization':'Bearer user-b'},
+                        json={'sdp':'not-used','type':'offer','role':'view'})
+                    assert isolated.status_code==409  # Another user's live video is not discoverable.
                     for _ in range(100):
                         if metrics['received']:
                             break

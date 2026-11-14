@@ -1,35 +1,57 @@
-import asyncio
-import os
-import tempfile
-
-os.environ['APP_TOKEN'] = 'test-secret-with-at-least-24-characters'
-os.environ['DATA_DIR'] = tempfile.mkdtemp()
-
 import cv2
 import numpy as np
-from fastapi.testclient import TestClient
-from backend.app import app
-
-HEADERS = {'Authorization': 'Bearer ' + os.environ['APP_TOKEN']}
+from conftest import HEADERS
 
 
-def test_auth_and_evidence_flow(monkeypatch):
-    monkeypatch.setattr('backend.vision.shutil.which', lambda _: None)
-    with TestClient(app) as client:
-        assert client.get('/api/status').status_code == 401
-        assert client.get('/api/status', headers=HEADERS).status_code == 200
-        assert client.post('/api/frame', content=b'invalid', headers=HEADERS).status_code == 422
-        picture = np.random.default_rng(20).integers(0, 255, (128, 128, 3), np.uint8)
-        jpg = cv2.imencode('.jpg', picture)[1].tobytes()
-        assert client.post('/api/frame', content=jpg, headers=HEADERS).status_code == 200
-        rows = client.get('/api/observations', headers=HEADERS).json()
-        assert rows
-        key = rows[0]['id']
-        assert client.get('/api/observations/'+key+'/image').status_code == 401
-        assert client.get('/api/observations/'+key+'/image', headers=HEADERS).status_code == 200
-        assert client.post('/api/ask', headers=HEADERS, json={'question':'hello','language':'ar'}).status_code == 422
-        result = client.post('/api/ask', headers=HEADERS, json={'question':'What is here?','language':'fr'}).json()
-        assert 'pas assez' in result['answer']
-        assert result['evidence'] == [key]
-        assert client.delete('/api/observations/'+key, headers=HEADERS).status_code == 200
-        assert client.get('/api/observations/'+key+'/image', headers=HEADERS).status_code == 404
+def test_auth_and_evidence_flow(client,cloud,monkeypatch):
+    monkeypatch.setattr('backend.vision.shutil.which',lambda _:None)
+    assert client.get('/api/status').status_code==401
+    assert client.get('/api/status',headers={'Authorization':'Bearer invented-secret'}).status_code==401
+    assert client.get('/api/status',headers=HEADERS).json()['search_mode']=='postgres_full_text'
+    assert client.post('/api/frame',content=b'invalid',headers=HEADERS).status_code==422
+    picture=np.random.default_rng(20).integers(0,255,(128,128,3),np.uint8)
+    jpg=cv2.imencode('.jpg',picture)[1].tobytes()
+    result=client.post('/api/frame',content=jpg,headers=HEADERS)
+    assert result.status_code==200 and result.json()['saved']==1
+    rows=client.get('/api/observations',headers=HEADERS).json();key=rows[0]['id']
+    assert client.get('/api/observations',headers={'Authorization':'Bearer user-b'}).json()==[]
+    assert client.get('/api/observations/'+key+'/image').status_code==401
+    assert client.get('/api/observations/'+key+'/image',headers=HEADERS).status_code==200
+    assert client.get('/api/observations/'+key+'/image',headers={'Authorization':'Bearer user-b'}).status_code==404
+    assert client.post('/api/ask',headers=HEADERS,json={'question':'hello','language':'ar'}).status_code==422
+    result=client.post('/api/ask',headers=HEADERS,json={'question':'What is here?','language':'fr'}).json()
+    assert 'pas assez' in result['answer'] and result['history_saved']
+    assert result['evidence']==[key]
+    assert len(client.get('/api/questions',headers=HEADERS).json())==1
+    assert client.get('/api/questions',headers={'Authorization':'Bearer user-b'}).json()==[]
+    deleted=client.delete('/api/observations/'+key,headers=HEADERS)
+    assert deleted.status_code==202 and deleted.json()['status']=='deleting'
+    assert client.get('/api/observations/'+key+'/image',headers=HEADERS).status_code==404
+
+
+def test_login_refresh_logout(client):
+    assert client.post('/api/auth/login',json={'email':'a@example.test','password':'bad'}).status_code==401
+    signed_in=client.post('/api/auth/login',json={'email':'a@example.test','password':'valid-password'})
+    assert signed_in.status_code==200 and signed_in.headers['cache-control']=='no-store'
+    assert client.post('/api/auth/refresh',json={'refresh_token':'refresh-a'}).status_code==200
+    assert client.post('/api/auth/logout',headers=HEADERS).status_code==200
+
+
+def test_cloud_errors_never_report_a_save(client,cloud,monkeypatch):
+    monkeypatch.setattr('backend.vision.shutil.which',lambda _:None)
+    cloud.fail('storage-POST',429)
+    picture=np.random.default_rng(29).integers(0,255,(128,128,3),np.uint8)
+    jpg=cv2.imencode('.jpg',picture)[1].tobytes()
+    result=client.post('/api/frame',content=jpg,headers=HEADERS)
+    assert result.status_code==429 and result.json()['save_confirmed'] is False
+    assert client.get('/api/status',headers=HEADERS).json()['metrics']['saved']==0
+    cloud.fail('search_observations',503)
+    assert client.get('/api/observations',headers=HEADERS).status_code==503
+
+
+def test_missing_configuration_is_explicit(client,monkeypatch):
+    import backend.app as application
+    monkeypatch.setattr(application.app.state,'auth',None)
+    assert client.get('/api/config').json()['supabase_configured'] is False
+    response=client.get('/api/observations',headers=HEADERS)
+    assert response.status_code==503 and response.json()['detail']=='SUPABASE_NOT_CONFIGURED'

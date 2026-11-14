@@ -43,19 +43,18 @@ def test_live_protocol_audio_and_language():
     assert 'fr' in config['systemInstruction']['parts'][0]['text']
 
 
-def test_live_disabled_without_cloud_access(monkeypatch):
-    monkeypatch.setenv('APP_TOKEN','test-secret-with-at-least-24-characters')
+def test_live_disabled_without_cloud_access(monkeypatch,client):
     monkeypatch.delenv('ALLOW_GEMINI_LIVE',raising=False)
-    with TestClient(app) as client:
-        with client.websocket_connect('/api/live') as socket:
-            socket.send_json({'token':os.environ['APP_TOKEN'],'language':'en'})
-            assert socket.receive_json()['error']=='LIVE_DISABLED'
-        headers={'Authorization':'Bearer '+os.environ['APP_TOKEN']}
-        assert client.post('/api/quest/observations',json=batch(),headers=headers).status_code==200
-        assert client.get('/api/quest/observations').status_code==401
+    with client.websocket_connect('/api/live') as socket:
+        socket.send_json({'token':'user-a','language':'en'})
+        assert socket.receive_json()['error']=='LIVE_DISABLED'
+    headers={'Authorization':'Bearer user-a'}
+    assert client.post('/api/quest/observations',json=batch(),headers=headers).status_code==200
+    assert client.get('/api/quest/observations').status_code==401
+    assert client.get('/api/quest/observations',headers={'Authorization':'Bearer user-b'}).json()['observation'] is None
 
 
-def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch):
+def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch,client):
     """Protocol simulation only; does not establish actual Gemini compatibility."""
     sent=[]
     class Provider:
@@ -73,31 +72,28 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
                 await self.queue.put({'toolCall':{'functionCalls':[{'id':'call-1','name':'search_memory','args':{'query':'door'}}]}})
             if 'toolResponse' in event:
                 await self.queue.put({'serverContent':{'interrupted':True,'turnComplete':True}})
-    for name,value in {'APP_TOKEN':'test-secret-with-at-least-24-characters','ALLOW_GEMINI_LIVE':'true',
+    for name,value in {'ALLOW_GEMINI_LIVE':'true',
                        'FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'test-model','GEMINI_API_KEY':'never-leak-provider-key'}.items():
         monkeypatch.setenv(name,value)
     monkeypatch.setattr('backend.live.websockets.connect',lambda *a,**k:Provider())
-    with TestClient(app) as client:
-        with client.websocket_connect('/api/live') as socket:
-            socket.send_json({'token':os.environ['APP_TOKEN'],'language':'fr'})
-            ready=socket.receive_json()
-            assert ready['ready'] and 'resume_id' in ready
-            socket.send_json({'audio':base64.b64encode(b'\x00\x00'*320).decode()})
-            response=socket.receive_json()
-            assert response['serverContent']['interrupted'] is True
-            assert 'provider-private-handle' not in json.dumps(response)
-            assert 'never-leak-provider-key' not in json.dumps(response)
+    with client.websocket_connect('/api/live') as socket:
+        socket.send_json({'token':'user-a','language':'fr'})
+        ready=socket.receive_json()
+        assert ready['ready'] and 'resume_id' in ready
+        socket.send_json({'audio':base64.b64encode(b'\x00\x00'*320).decode()})
+        response=socket.receive_json()
+        assert response['serverContent']['interrupted'] is True
+        assert 'provider-private-handle' not in json.dumps(response)
+        assert 'never-leak-provider-key' not in json.dumps(response)
     assert any('toolResponse' in event for event in sent)
 
 
-def test_speech_fallback_uses_separate_local_services(monkeypatch):
+def test_speech_fallback_uses_separate_local_services(monkeypatch,client):
     monkeypatch.setenv('ALLOW_LOCAL_SPEECH','true')
-    monkeypatch.setenv('APP_TOKEN','test-secret-with-at-least-24-characters')
     monkeypatch.delenv('GEMINI_API_KEY',raising=False)
     monkeypatch.setattr('backend.speech.transcribe',lambda raw,lang:'what was here before')
     monkeypatch.setattr('backend.speech.synthesize',lambda text,lang:base64.b64encode(b'\0\0'*240).decode())
-    with TestClient(app) as client:
-        result=client.post('/api/speech',headers={'Authorization':'Bearer '+os.environ['APP_TOKEN']},
-                           json={'language':'en','audio':base64.b64encode(b'\0\0'*320).decode()})
-        assert result.status_code==200
-        assert result.json()['sample_rate']==24000
+    result=client.post('/api/speech',headers={'Authorization':'Bearer user-a'},
+                       json={'language':'en','audio':base64.b64encode(b'\0\0'*320).decode()})
+    assert result.status_code==200
+    assert result.json()['sample_rate']==24000
