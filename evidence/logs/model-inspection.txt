@@ -1,0 +1,19 @@
+{
+  "source_revision": "3baac1a1a53aa00af3f639425914f14238a97f84",
+  "model_sha256": "189ed26d273423b02243ce7f0a7795acc7da8049f879f8b73a0684d25d1138fd",
+  "onnx_checker": "PASS",
+  "input": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "output": [
+    1,
+    84,
+    8400
+  ],
+  "bytes": 8331824,
+  "unity_execution": "NOT-RUN",
+  "architecture_source": "Meta official Inference Engine tutorial identifies YOLOv9t"
+}

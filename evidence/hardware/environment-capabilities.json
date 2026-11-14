@@ -1,0 +1,9 @@
+{
+  "Unity_on_PATH": false,
+  "adb_on_PATH": false,
+  "standard_editor_root_exists": false,
+  "gemini_key_configured": false,
+  "gemini_live_model_configured": false,
+  "live_opt_in": false,
+  "free_tier_confirmation": false
+}

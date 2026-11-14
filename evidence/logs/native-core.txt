@@ -1,0 +1,11 @@
+PASS normalized box
+PASS same box IoU
+PASS duplicate suppression
+PASS different classes retained
+PASS invalid coordinate rejected
+PASS stale inference rejected
+PASS future clock rejected
+PASS fresh inference accepted
+PASS median depth
+PASS insufficient depth rejected
+PASS depth discontinuity rejected

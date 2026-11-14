@@ -1,0 +1,48 @@
+# Professor defense guide
+
+## What the project does and what is unverified
+
+The tested local backend receives real encoded synthetic video, selects useful frames,
+stores images/text/object metadata and retrieves evidence. Native Quest source now uses
+official camera/model/depth APIs, continuous WebRTC and voice/session integration.
+Unity/APK/device/provider execution is NOT-RUN; source creation is not a successful demo.
+
+## Questions both students must answer
+
+1. **Why isn't YOLO the image-selection system?** Detection recognizes trained object
+   categories. OpenCV separately checks sharpness, novelty and save interval, enhances
+   dark frames, and runs OCR; those jobs remain active for received Quest/Android video.
+2. **How does a box become a distance?** Normalize model coordinates, flip image Y for
+   viewport rays, use the frozen frame's camera pose, sample valid depth hits inside
+   the box, reject movement/discontinuities and report median or null. Current depth
+   is not exact historical depth; no size-based distance or safety assertion is made.
+3. **What is actually streamed?** The raw PCA texture copied to a native RenderTexture
+   becomes a WebRTC video track. It is not screen casting and not JPEG polling. Selected
+   JPEG images for Gemini are a different, lower-rate reasoning input.
+4. **Why can video and inference interfere anyway?** Independent routines and async
+   readback remove explicit waiting in the video loop, but both share GPU/thermal limits.
+   Only the device experiment can establish smooth combined performance.
+5. **What happens to stale detections?** Capture age, inference age, tracking and motion
+   gates reject results; local context expires and backend validates timestamp/box/range.
+   Null range is uncertainty, not absence of obstacles.
+6. **Where are secrets?** APP_TOKEN is private per local demo session. Quest authenticates
+   WSS in its first message. Provider key and resumption handles stay on the backend.
+   Shared-token demo is not a multi-tenant production authorization design.
+7. **Does Live work?** Protocol simulation passes; legitimate Gemini model access and
+   actual headset conversation are NOT-RUN. Model names are configured, never presumed.
+8. **What is the fallback?** Local Vosk recognizes EN/FR turns, regular Gemini/evidence
+   answers, Piper speaks. Models/binaries remain unconfigured; fallback is not Live.
+9. **What is stored and deleted?** Selected local JPEGs, metadata and Q&A have retention.
+   Supabase is currently a partial manual archive; cloud Q&A/deletion are still incomplete.
+10. **What proves the technology comparisons?** Official references justify design;
+    reproducible synthetic checks provide limited measurements. No invented alternative
+    benchmark, participant feedback, Quest timing or OCR accuracy is presented.
+11. **Why keep Android?** The written phone requirement remains until explicit professor
+    approval changes it. CameraX is the planned native option; browser support alone
+    does not prove acceptance of the mobile deliverable.
+12. **Who wrote this?** Initial and continued code is AI-assisted. Students must review,
+    run, explain and record their real commits; no invented contribution attribution.
+
+Student 1 leads native Quest/mobile/dashboard review; Student 2 leads backend/vision/
+retrieval/cloud review. Both own integration and oral explanations. Do not merge the
+draft PR until the recorded implementation and outstanding gates are understood.

@@ -1,5 +1,11 @@
 # Verification - 2026-11-14
 
+This is the original browser/backend milestone record. For the later native Quest
+source and Gemini Live work, current component status and fresh logs, see
+[root evidence report](../evidence/COMPONENT_REPORT.md) and
+[test matrix](../evidence/TEST_MATRIX.csv). Original unimplemented-Quest notes below
+describe the earlier milestone, not the later source additions.
+
 This is an initial implementation, not completion of the full project specification.
 
 ## Executed successfully

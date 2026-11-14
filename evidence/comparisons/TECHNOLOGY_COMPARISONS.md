@@ -1,0 +1,23 @@
+# Technology decisions, not fabricated benchmark results
+
+| Choice | Realistic alternative | Why chosen for WorldOutLoud | Cost / limitation / comparison gate |
+|---|---|---|---|
+| CameraX for eventual native Android | Camera2, browser getUserMedia | Lifecycle-aware Android camera use cases and simpler native integration; preserves original phone requirement | Proposed, not implemented here. Compare permission/reconnect/latency on the same phone; professor's Quest substitution approval pending. |
+| Meta XR / MRUK camera + depth | Unity screen capture, generic WebCamTexture, ARCore | Official raw headset camera source, calibration/pose and Quest spatial APIs | Requires supported headset/OS and permissions. Screen casting cannot stand in for sensor capture. Compare original samples with integrated app. |
+| YOLOv9t + Inference Engine | Cloud detector, SSD/MobileNet, training a custom model | Official compatible sample and small pretrained everyday-object model; avoids training burden | Actual Quest compilation/FPS/accuracy pending. Run same scenes/resolution before claiming speed or superiority. |
+| Gemini Live | Regular Gemini + STT/TTS, local VLM | Planned continuous multimodal audio and interruptions with historical-memory tool | Actual compatible model/free-account access BLOCKED. Regular model with local Vosk/Piper is explicit turn-based fallback. Free eligibility changes; no paid fallback. |
+| WebRTC | RTSP, HLS, JPEG polling | Native encoded video and browser relay with SDP/ICE contract already tested using synthetic RTP | HLS segment delay and RTSP browser adaptation are design tradeoffs, not measured results here. Android encoder/thermal and LAN/NAT tests pending. Unity package deprecated. |
+| Supabase private storage/Postgres | SQLite only, Firebase, public image hosting | Shared SQL metadata and private image archive integration | Existing archive is partial; cloud Q&A/deletion remain incomplete. Local SQLite remains the working $0 default. Never claim full cloud integration. |
+| OpenCV selector + CLAHE | Store all frames, fixed interval only, end-to-end learned selection | Explainable sharpness/novelty tests and low-cost contrast improvement, independent of YOLO | Synthetic selection comparison exists. Thresholds and real low-light/OCR improvements need held-out scenes. CLAHE cannot restore missing detail. |
+| Tesseract EN+FR | Cloud OCR, EasyOCR, Gemini-only OCR | Local OCR without per-frame cloud charges and explicit language data | Not installed in this environment; no measured OCR result. Test word/character error rates on the same bilingual signs. |
+
+## Honest experiment design
+
+For every alternative record identical inputs, hardware/OS, package/model hashes,
+resolution, repeat count, warm-up, p50/p95 time, failures and storage/network cost.
+Never compare a cloud vendor's published benchmark with our synthetic noise timing
+as if they were the same experiment. No technology is declared universally best.
+
+Current reproducible results: model schema/hash inspection, native geometry/freshness
+checks, actual synthetic WebRTC transport/relay, selector versus save-all count,
+frontend build and protocol tests. Device/provider alternatives remain NOT-RUN.

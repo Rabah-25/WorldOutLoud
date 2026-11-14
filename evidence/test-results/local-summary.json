@@ -1,0 +1,36 @@
+{
+  "recorded_utc": "2026-11-14T20:10:51.817819+00:00",
+  "platform": "Windows",
+  "python": "3.12.16",
+  "kind": "local automated and synthetic checks only",
+  "checks": {
+    "python-tests": {
+      "exit_code": 0,
+      "wall_seconds": 3.449
+    },
+    "native-core": {
+      "exit_code": 0,
+      "wall_seconds": 2.589
+    },
+    "unity-source-syntax": {
+      "exit_code": 0,
+      "wall_seconds": 2.304
+    },
+    "web-tests": {
+      "exit_code": 0,
+      "wall_seconds": 0.866
+    },
+    "web-build": {
+      "exit_code": 0,
+      "wall_seconds": 1.849
+    },
+    "frame-experiment": {
+      "exit_code": 0,
+      "wall_seconds": 0.512
+    },
+    "model-inspection": {
+      "exit_code": 0,
+      "wall_seconds": 0.54
+    }
+  }
+}

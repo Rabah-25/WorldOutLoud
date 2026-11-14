@@ -12,17 +12,17 @@ no invented reconstruction of that text is treated as an instruction.
 |---|---|
 | Phone-to-server stream | Browser getUserMedia → WebRTC → server; physical Android test outstanding |
 | Mobile application | Responsive browser client; native Android decision/APK outstanding |
-| Quest camera | Official sample integration guide + snapshot component; build/binding/test outstanding |
-| Local Quest YOLO | Upstream reference only; not yet integrated or benchmarked |
-| Quest distances | Not implemented; null distances, requires aligned valid depth |
+| Quest camera | Native Unity PCA source and official-scene build generator; Unity/APK/device tests BLOCKED |
+| Local Quest YOLO | Native Inference Engine source; pinned official YOLOv9t ONNX validated; Unity execution NOT-RUN |
+| Quest distances | Native saved-pose raycasting and range rejection; approximate current depth only; device alignment NOT-RUN |
 | Useful-frame selection / enhancement | OpenCV implementation with synthetic checks |
 | OCR | Real optional Tesseract subprocess, EN/FR data required |
 | Object detection | Real optional pretrained Ultralytics path, weights required |
 | Multimedia memory | Local images/text/objects/time/Q&A; optional cloud observation archive |
 | Supabase | Schema/private bucket/manual archive; live credentials, Q&A sync, deletion job outstanding |
 | Meaning search | Optional local multilingual embeddings; download and relevance evaluation outstanding |
-| Voice | Browser dictation/TTS with typed fallback; headset and hands-free turn-taking outstanding |
-| Gemini | Opt-in image question API; key/model/free-tier validation outstanding |
+| Voice | Native mic/speaker/interrupt/recovery source plus browser support and Vosk/Piper fallback; headset speech NOT-RUN |
+| Gemini | Regular image API and authenticated Live proxy/native client; mocked protocols pass; legitimate model/free-tier access NOT-RUN |
 | Privacy | Shared secret, no face identification, local retention/delete; cloud retention outstanding |
 | Deliverables | README, architecture, evaluation protocol, presentation outline, team/demo docs |
 | Genuine evaluation | Only executed automated/synthetic checks may be reported; participants/device trials outstanding |

@@ -7,8 +7,8 @@
     0,
     40
   ],
-  "selector_median_ms": 0.26649999199435115,
-  "selector_p95_ms": 0.3976550011429927,
+  "selector_median_ms": 0.3610500134527683,
+  "selector_p95_ms": 0.5164850619621564,
   "resolution": "320x240",
   "seed": 42
 }

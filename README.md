@@ -13,7 +13,14 @@ memory → text/time or optional multilingual semantic retrieval → short evide
 answer → browser speech. Authorized viewers receive the server's relayed video track.
 No prerecorded video, simulated detection or invented depth is used.
 
-The native Quest application is **not complete**. See [Quest status](quest/README.md)
+The native Quest Unity project and camera/YOLO/depth/WebRTC/voice source now live in
+`quest/WorldOutLoud`, with a pinned official-sample bootstrap and scene/APK generator.
+**Unity compilation, APK and device tests remain BLOCKED/NOT-RUN**. Gemini Live has
+a proxy/native client and simulated protocol tests; real provider access is untested.
+See [component report](evidence/COMPONENT_REPORT.md), [test matrix](evidence/TEST_MATRIX.csv)
+and [Quest build instructions](quest/README.md).
+
+See [Quest status](quest/README.md)
 and [verification](docs/VERIFICATION.md). A phone browser client is implemented;
 an independently packaged Android app remains outstanding unless the professor
 accepts the browser workflow or Quest replacement in writing.

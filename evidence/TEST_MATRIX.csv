@@ -1,0 +1,20 @@
+id,component,requirement,code,compilation,automated,device_or_provider,evidence,blocker
+Q01,Quest project,Pinned Unity build project,IMPLEMENTED,NOT-RUN,PASS bootstrap hashes,NOT-RUN,references/DEPENDENCY_PROVENANCE.md,Unity editor Android modules absent
+Q02,PCA,Actual raw left camera,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,No headset or Unity runtime
+Q03,YOLOv9t,Repeated inference timestamps confidence,IMPLEMENTED,NOT-RUN,PASS ONNX validation,NOT-RUN,experiments/model-inspection.json,Unity worker execution unavailable
+Q04,Detections,Invalid stale and NMS handling,IMPLEMENTED,CORE COMPILED,PASS core checks,NOT-RUN,logs/native-core.txt,Unity API type checking unavailable
+Q05,Depth,Camera rays and approximate current range,IMPLEMENTED,CORE COMPILED,PASS median math,NOT-RUN,logs/native-core.txt,Physical registration dynamic depth unverified
+Q06,Video,Continuous native camera WebRTC,IMPLEMENTED,NOT-RUN,PASS synthetic backend RTP,NOT-RUN,logs/python-tests.txt,Android encoder and real receiver trial required
+Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Shared GPU thermal effects unmeasured
+Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Device permission dialogs required
+Q09,Quest audio,EN FR microphone speaker interruptions,IMPLEMENTED,NOT-RUN,PASS protocol formats,NOT-RUN,logs/python-tests.txt,Headset routing echo and latency untested
+L01,Live,Real Gemini model handshake,IMPLEMENTED,Python PASS,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,No legitimate provider key or eligible free model configured
+L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,Real provider recovery and audio untested
+L03,Fallback,Vosk regular Gemini Piper,IMPLEMENTED,PARTIAL Python,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,Speech binaries models provider missing
+M01,OpenCV,Sharpness novelty useful-frame selection,PRESERVED,Python PASS,PASS synthetic,NOT-RUN,performance/synthetic-selection.json,Physical Quest Android source test pending
+M02,OCR,English French Tesseract,PRESERVED optional,Python PASS,NOT-RUN real OCR,NOT-RUN,comparisons/TECHNOLOGY_COMPARISONS.md,Tesseract language data not installed
+M03,Memory,Local storage retrieval deletion,PRESERVED,Python PASS,PASS,NOT-RUN,logs/python-tests.txt,Real scene search accuracy unmeasured
+M04,Supabase,Full memory and retention,PARTIAL archive,Python PASS,NOT-RUN cloud,NOT-RUN,../docs/REQUIREMENTS.md,Credentials Q&A sync deletion remain incomplete
+W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS,NOT-RUN phone,screenshots/browser-dashboard-en.jpg,Physical phone and user study pending
+E01,Evidence,Comparisons experiments logs matrix defense,IMPLEMENTED,NA,PASS collector,NOT-RUN hardware,README.md,No invented hardware or participant evidence
+A01,Android,Phone substitution acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor response pending original requirement remains
