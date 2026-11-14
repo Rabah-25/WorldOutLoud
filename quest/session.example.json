@@ -1,0 +1,8 @@
+{
+  "server_url":"https://YOUR-TRUSTED-LAN-SERVER:8000",
+  "session_token":"REPLACE_WITH_YOUR_PRIVATE_APP_TOKEN",
+  "language":"en",
+  "enable_live_voice":false,
+  "enable_fallback_voice":false,
+  "allow_cloud_images":false
+}

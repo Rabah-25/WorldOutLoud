@@ -1,0 +1,55 @@
+using System;
+using System.Collections;
+using Meta.XR;
+using UnityEngine;
+
+namespace WorldOutLoud
+{
+    // End-of-frame copy avoids PCA's documented previous-frame Graphics.Blit trap.
+    public sealed class QuestCamera : MonoBehaviour
+    {
+        public PassthroughCameraAccess Access;
+        public RenderTexture Video { get; private set; }
+        public bool Consented;
+        public long Sequence { get; private set; }
+        public DateTime Timestamp { get; private set; }
+        public Pose Pose { get; private set; }
+        public double CopiedAt { get; private set; }
+        public bool Ready => Consented && Access != null && Access.IsPlaying && Video != null;
+        public event Action FrameCopied;
+
+        IEnumerator Start()
+        {
+            Video = new RenderTexture(960, 720, 0, RenderTextureFormat.ARGB32);
+            Video.Create();
+            while (enabled)
+            {
+                yield return new WaitForEndOfFrame();
+                if (!Consented || !Access.IsPlaying || !Access.IsUpdatedThisFrame) continue;
+                if (!OVRPlugin.GetNodePositionTracked(OVRPlugin.Node.Head) ||
+                    !OVRPlugin.GetNodeOrientationTracked(OVRPlugin.Node.Head)) continue;
+                var texture = Access.GetTexture();
+                if (texture == null || Access.Timestamp == default) continue;
+                var age=(DateTime.UtcNow-Access.Timestamp.ToUniversalTime()).TotalSeconds;
+                if (age < -.1 || age > .35) continue;
+                // Keep the source aspect ratio. Recreate stream resources only before publishing.
+                if (Sequence == 0 && Video.width * texture.height != Video.height * texture.width)
+                {
+                    Video.Release();
+                    Video.width = 960;
+                    Video.height = Mathf.RoundToInt(960f * texture.height / texture.width);
+                    Video.Create();
+                }
+                Timestamp = Access.Timestamp;
+                Pose = Access.GetCameraPose();
+                Graphics.Blit(texture, Video);
+                CopiedAt = Time.realtimeSinceStartupAsDouble;
+                Sequence++;
+                FrameCopied?.Invoke();
+            }
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) Consented = false; }
+        void OnDestroy() { if (Video != null) { Video.Release(); Destroy(Video); } }
+    }
+}

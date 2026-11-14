@@ -9,3 +9,14 @@ data/
 *.onnx
 *.log
 tmp/
+quest/WorldOutLoud/Library/
+quest/WorldOutLoud/Temp/
+quest/WorldOutLoud/Logs/
+quest/WorldOutLoud/Obj/
+quest/WorldOutLoud/UserSettings/
+quest/WorldOutLoud/Assets/Models/
+quest/WorldOutLoud/Assets/OfficialMeta/
+quest/WorldOutLoud/Builds/
+**/bin/
+**/obj/
+*.apk

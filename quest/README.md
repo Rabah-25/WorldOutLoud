@@ -1,38 +1,129 @@
-# Quest integration status
+# Native Quest 3S application
 
-This folder is an integration component, **not a built Quest application**.
-There is no Unity editor, Android SDK or connected headset available in this workspace.
-Camera capture, on-device inference, aligned depth, headset voice and Quest WebRTC
-must not be reported as tested or complete.
+Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
+depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
+generator. **Unity compilation, APK creation and physical execution are NOT-RUN.**
+The old WorldOutLoudFramePublisher.cs is outside Assets and is not used by this app.
 
-Start from Meta's official project, not a screenshot of the rendered headset view:
-https://github.com/oculus-samples/Unity-PassthroughCameraApiSamples
+## Exact baseline
 
-Verified upstream README on 2026-11-14: Unity 6000.0.38f1+, MRUK 81+,
-Inference Engine 2.2.1, Quest 3/3S Horizon OS 74+, HEADSET_CAMERA permission.
-Use the upstream checked-out package manifest as the actual compatibility authority.
-Clone with Git LFS and record its commit before importing. Do not redistribute
-SDK/model assets without respecting their individual upstream licenses.
+| Dependency | Pin |
+|---|---|
+| Unity + Android SDK/NDK/OpenJDK modules | 6000.3.0f1 |
+| Official Meta sample | 3baac1a1a53aa00af3f639425914f14238a97f84 |
+| MRUK / transitive Meta XR Core | 85.0.0 |
+| Inference Engine | 2.2.1 |
+| Unity WebRTC | 3.0.0 |
+| OpenXR / XR Management | 1.15.1 / 4.5.4 |
+| Newtonsoft JSON | 3.2.1 |
+| Model | Official converted Uint8 YOLOv9t |
+| Device target | Quest 3S, Horizon OS 85+ for this pinned camera path |
 
-1. Build CameraViewer unmodified, grant camera permission, record device and OS.
-2. Import WorldOutLoudFramePublisher.cs. Call SetCameraTexture with the actual
-   PassthroughCameraAccess camera texture after startup; this binding depends on
-   the pinned MRUK version. Never use screen capture as camera evidence.
-3. Connect a consent toggle and session-secret input to the component's setters.
-   Use a trusted HTTPS backend URL; never bypass certificate validation.
-4. Confirm real frames arrive in /api/observations. This path is snapshots only.
-5. Validate upstream MultiObjectDetection with its supplied pretrained YOLO model.
-   Record model name/hash and inference timings. Do not call the upstream model
-   YOLOv9 until its actual metadata proves that architecture.
-6. Use upstream CameraToWorld / MultiObjectDetection depth raycasting with scene
-   permission. Align camera timestamp, intrinsics, eye and pose. Sample multiple
-   pixels within the object box, reject unavailable/discontinuous depth, and report
-   median valid range with uncertainty. Never derive distance from box size.
-7. Add Unity WebRTC video-track publishing using the same /api/rtc contract as web.
-   Keep camera capture, video transport and inference rates independent. This is
-   outstanding; the working phone browser transport is not Quest transport proof.
-8. Add Quest microphone STT and speaker playback in EN/FR; measure interruptions,
-   echo and latency on-device. Browser speech is not headset speech proof.
+Meta's sample used editor 6000.0.66f2. WebRTC's current platform documentation lists
+6000.3 and Android ARM64, so our editor upgrade is explicit and uncompiled. WebRTC
+is upstream-deprecated; compatibility must be tested. Unity has not resolved a
+packages-lock.json here; transitive dependencies/ABI remain a build gate. Use an
+eligible free Unity Personal license only; do not buy a license or cloud build.
 
-Distances in server results remain null until measured aligned depth is integrated.
-Quest 3S must not be described as having Quest 3's dedicated depth sensor.
+## Build
+
+1. Install the pinned editor and Android modules with Unity Hub.
+2. From repository root: `powershell -ExecutionPolicy Bypass -File quest/bootstrap.ps1`.
+   It fetches the exact official commit, checks model hashes, preserves licenses,
+   and imports the original Assets and ProjectSettings. It refuses to overwrite an
+   existing OfficialMeta directory. Third-party assets are ignored in Git and
+   reproducibly fetched; authored native source is committed.
+3. Open quest/WorldOutLoud. Resolve declared Meta/Unity packages. Run Meta Project
+   Setup Tool, inspect OpenXR + Meta Quest support, passthrough and scene permissions.
+   Record any required fixes; don't report source import as compilation success.
+4. Choose **WorldOutLoud > Generate Quest Scene**. The generator reuses CameraViewer's
+   XR rig, binds the real left camera, model/labels, depth raycaster, streamer and
+   voice session, and saves Assets/Scenes/WorldOutLoud.unity. Commit the generated
+   scene/.meta changes after a successful import. No fabricated serialized scene is supplied.
+5. Choose **WorldOutLoud > Build Quest APK**. Output: Builds/WorldOutLoud.apk.
+   It configures IL2CPP, ARM64, OpenGLES3, Internet permission and disabled optimized
+   frame pacing. Minimum Android API is 32. Manifest declares headset camera,
+   microphone and scene permissions; runtime denial is handled separately.
+
+Batch equivalent:
+
+```powershell
+& 'C:\PATH\TO\6000.3.0f1\Editor\Unity.exe' -batchmode -quit -buildTarget Android `
+  -projectPath "$PWD\quest\WorldOutLoud" -executeMethod WorldOutLoud.Editor.BuildQuest.Build `
+  -logFile "$PWD\evidence\logs\unity-build-private.log"
+```
+
+Review/sanitize build logs before committing. No APK was produced here.
+
+## Provision and run
+
+Use trusted HTTPS/WSS on the LAN. Example backend command:
+`python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000 --ssl-certfile CERT --ssl-keyfile KEY`.
+Trust your CA through the device's normal trust process; never bypass certificates.
+No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
+
+Copy session.example.json to a private file outside Git. Set server URL, APP_TOKEN,
+language en/fr and opt-in voice/image flags. Provision as session.json under
+Application.persistentDataPath, normally Android's app-specific files directory:
+`/sdcard/Android/data/org.worldoutloud.quest/files/session.json`. Confirm this on the
+actual build. Use Meta hzdb or your device tooling to install/push/launch on a
+consenting developer-mode headset. Do not commit real session files or log secrets.
+
+A confirms consent and starts permissions/capture. B stops camera, depth, microphone
+and publishing. A restarts after stop; resume from pause requires consent again.
+Primary thumbstick toggles EN/FR. A head-relative world-space text panel shows status.
+Controller UX and accessibility still need real-user testing.
+
+## Scheduling and alignment
+
+- End-of-frame PCA copy uses SDK image timestamp and pose, addressing the documented
+  previous-frame hazard of a mid-frame blocking Blit. Camera age is bounded.
+- WebRTC publishes the camera RenderTexture continuously; no headset screen capture,
+  casting or JPEG-upload loop substitutes for video.
+- Inference freezes a separate 640x640 texture, schedules GPUCompute and reads back
+  outputs asynchronously. Official outputs are corner boxes/class IDs/scores. Boxes
+  are normalized back to source aspect ratio; NMS is class-aware.
+- Results older than 350ms and invalid coordinates/confidence are rejected. Native
+  context expires after 500ms; server rejects camera clock skew beyond five seconds.
+- Each object's 3x3 interior points become camera rays using saved pose and flipped
+  image Y. MRUK Depth API hits produce median range; missing hits, >3cm/2deg camera
+  motion, range outside .15–8m or depth spread >.5m yield null.
+- Depth is **current SDK depth**, not a retained timestamp-synchronized map. Moving
+  objects may invalidate association. Output explicitly says approximate current
+  depth. No exact RGB-depth synchronization or distance accuracy is claimed.
+- Independent routines avoid waiting for inference readback in the video routine.
+  Shared GPU/thermal contention can still lower FPS and requires hardware measurements.
+
+## Voice and recovery
+
+Live: enable server ALLOW_GEMINI_LIVE and FREE_TIER_CONFIRMED only after verifying a
+free-only account and currently eligible model. Set GEMINI_API_KEY and GEMINI_LIVE_MODEL
+server-side, then enable_live_voice in the private headset configuration. No model ID
+is hard-coded or claimed to work. PCM16 input is mono 16kHz, output playback is 24kHz.
+Server interruption messages and local mic energy clear queued speech. Acoustic echo
+cancellation is not implemented in this Unity microphone path; speaker feedback and
+natural full-duplex interaction remain NOT-RUN.
+
+Quest authenticates via first WSS message; provider key stays on the server. Provider
+resumption handles stay server-side for five minutes; Quest receives an opaque ID.
+Sessions last at most 120 seconds with four bounded client connection attempts.
+These bounds do not make a paid account free. No billing activation is authorized.
+Recovery does not replay microphone backlog; a lost turn may need repetition.
+
+Selected server-side stream frames go to Gemini only if both server and headset
+opt in to cloud images. Fresh native estimates are separate context, not a claimed
+exact match to a particular RTP frame. Historical questions use search_memory.
+
+Fallback: enable_fallback_voice, install requirements-speech.txt and configure local
+Vosk EN/FR models and Piper executable/voice paths; set ALLOW_LOCAL_SPEECH=true.
+Silence-segmented <=6s turns use Vosk → regular Gemini/evidence response → Piper →
+24kHz headset playback. Missing models/services return 503. This is turn-based and
+not equivalent to Live. Check each downloaded model/voice license.
+
+## Device gates
+
+Build original CameraViewer and MultiObjectDetection first, then this application.
+Test permissions, left-eye checkerboard orientation, moving-card live video,
+tape-measured ranges, stale/moving detections, missing depth, 10-minute thermal run,
+EN/FR speech, echo/interruptions, network recovery and pause/reconsent. Record results
+in root evidence/TEST_MATRIX.csv. Source creation and syntax checks are not headset tests.
