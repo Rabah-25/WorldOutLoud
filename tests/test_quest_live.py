@@ -1,0 +1,103 @@
+import base64
+import os
+import time
+import pytest
+from pydantic import ValidationError
+from fastapi.testclient import TestClient
+from backend.app import app
+from backend.quest import NativeBatch, NativeContext
+from backend.live import audio_input, setup
+import asyncio
+import json
+from datetime import datetime, timezone
+
+
+def batch(**changes):
+    return dict(sequence=1,camera_timestamp=datetime.now(timezone.utc).isoformat(),age_ms=80,
+                inference_ms=80,eye='left',objects=[dict(label='chair',confidence=.8,
+                box=[.1,.2,.4,.6],distance_m=1.2,distance_status='approximate_current_depth')],**changes)
+
+
+def test_native_validation_and_expiry(monkeypatch):
+    context=NativeContext()
+    context.update(NativeBatch(**batch()))
+    assert context.current()['objects'][0]['distance_m']==1.2
+    context.received-=1
+    assert context.current() is None
+    bad=batch();bad['age_ms']=400
+    with pytest.raises(ValidationError): NativeBatch(**bad)
+    bad=batch();bad['objects'][0]['box']=[.5,.2,.1,.6]
+    with pytest.raises(ValidationError): NativeBatch(**bad)
+    bad=batch();bad['objects'][0]['distance_status']='invalid_or_unaligned'
+    with pytest.raises(ValidationError): NativeBatch(**bad)
+
+
+def test_live_protocol_audio_and_language():
+    raw=base64.b64encode(b'\x00\x00'*320).decode()
+    assert audio_input({'audio':raw})['realtimeInput']['audio']['mimeType']=='audio/pcm;rate=16000'
+    with pytest.raises(ValueError): audio_input({'audio':'%%%bad'})
+    with pytest.raises(ValueError): audio_input({'audio':base64.b64encode(b'x').decode()})
+    config=setup('configured-model','fr','resume-handle')['setup']
+    assert config['model']=='models/configured-model'
+    assert config['sessionResumption']['handle']=='resume-handle'
+    assert 'fr' in config['systemInstruction']['parts'][0]['text']
+
+
+def test_live_disabled_without_cloud_access(monkeypatch):
+    monkeypatch.setenv('APP_TOKEN','test-secret-with-at-least-24-characters')
+    monkeypatch.delenv('ALLOW_GEMINI_LIVE',raising=False)
+    with TestClient(app) as client:
+        with client.websocket_connect('/api/live') as socket:
+            socket.send_json({'token':os.environ['APP_TOKEN'],'language':'en'})
+            assert socket.receive_json()['error']=='LIVE_DISABLED'
+        headers={'Authorization':'Bearer '+os.environ['APP_TOKEN']}
+        assert client.post('/api/quest/observations',json=batch(),headers=headers).status_code==200
+        assert client.get('/api/quest/observations').status_code==401
+
+
+def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch):
+    """Protocol simulation only; does not establish actual Gemini compatibility."""
+    sent=[]
+    class Provider:
+        def __init__(self): self.queue=asyncio.Queue()
+        async def __aenter__(self): return self
+        async def __aexit__(self,*args): pass
+        def __aiter__(self): return self
+        async def __anext__(self): return json.dumps(await self.queue.get())
+        async def send(self,raw):
+            event=json.loads(raw);sent.append(event)
+            if 'setup' in event:
+                await self.queue.put({'setupComplete':{}})
+            if 'audio' in event.get('realtimeInput',{}):
+                await self.queue.put({'sessionResumptionUpdate':{'newHandle':'provider-private-handle'}})
+                await self.queue.put({'toolCall':{'functionCalls':[{'id':'call-1','name':'search_memory','args':{'query':'door'}}]}})
+            if 'toolResponse' in event:
+                await self.queue.put({'serverContent':{'interrupted':True,'turnComplete':True}})
+    for name,value in {'APP_TOKEN':'test-secret-with-at-least-24-characters','ALLOW_GEMINI_LIVE':'true',
+                       'FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'test-model','GEMINI_API_KEY':'never-leak-provider-key'}.items():
+        monkeypatch.setenv(name,value)
+    monkeypatch.setattr('backend.live.websockets.connect',lambda *a,**k:Provider())
+    with TestClient(app) as client:
+        with client.websocket_connect('/api/live') as socket:
+            socket.send_json({'token':os.environ['APP_TOKEN'],'language':'fr'})
+            ready=socket.receive_json()
+            assert ready['ready'] and 'resume_id' in ready
+            socket.send_json({'audio':base64.b64encode(b'\x00\x00'*320).decode()})
+            response=socket.receive_json()
+            assert response['serverContent']['interrupted'] is True
+            assert 'provider-private-handle' not in json.dumps(response)
+            assert 'never-leak-provider-key' not in json.dumps(response)
+    assert any('toolResponse' in event for event in sent)
+
+
+def test_speech_fallback_uses_separate_local_services(monkeypatch):
+    monkeypatch.setenv('ALLOW_LOCAL_SPEECH','true')
+    monkeypatch.setenv('APP_TOKEN','test-secret-with-at-least-24-characters')
+    monkeypatch.delenv('GEMINI_API_KEY',raising=False)
+    monkeypatch.setattr('backend.speech.transcribe',lambda raw,lang:'what was here before')
+    monkeypatch.setattr('backend.speech.synthesize',lambda text,lang:base64.b64encode(b'\0\0'*240).decode())
+    with TestClient(app) as client:
+        result=client.post('/api/speech',headers={'Authorization':'Bearer '+os.environ['APP_TOKEN']},
+                           json={'language':'en','audio':base64.b64encode(b'\0\0'*320).decode()})
+        assert result.status_code==200
+        assert result.json()['sample_rate']==24000

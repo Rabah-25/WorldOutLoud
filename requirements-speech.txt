@@ -1,0 +1,2 @@
+# Install only if using the separate local-speech fallback. Supply downloaded EN/FR models.
+vosk==0.3.45

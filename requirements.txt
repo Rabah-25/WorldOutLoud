@@ -6,3 +6,4 @@ opencv-python-headless==4.11.0.86
 aiortc==1.14.0
 pytest==8.3.5
 python-dotenv==1.1.0
+websockets==15.0.1

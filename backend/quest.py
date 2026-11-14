@@ -1,0 +1,54 @@
+"""Fresh native metadata is context, never a substitute for received camera video."""
+import time
+from datetime import datetime, timezone
+from typing import Literal
+from pydantic import BaseModel, Field, model_validator
+
+
+class NativeObject(BaseModel):
+    label: str = Field(min_length=1, max_length=80)
+    confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
+    box: list[float] = Field(min_length=4, max_length=4)
+    distance_m: float | None = Field(default=None, ge=.15, le=8, allow_inf_nan=False)
+    distance_status: Literal['approximate_current_depth', 'invalid_or_unaligned']
+
+    @model_validator(mode='after')
+    def coordinates(self):
+        x1, y1, x2, y2 = self.box
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            raise ValueError('Normalized top-left box required')
+        if (self.distance_m is not None) != (self.distance_status == 'approximate_current_depth'):
+            raise ValueError('Distance and status disagree')
+        return self
+
+
+class NativeBatch(BaseModel):
+    sequence: int = Field(ge=1)
+    camera_timestamp: datetime
+    age_ms: float = Field(ge=0, le=350, allow_inf_nan=False)
+    inference_ms: float = Field(ge=0, le=350, allow_inf_nan=False)
+    eye: Literal['left']
+    objects: list[NativeObject] = Field(max_length=30)
+
+    @model_validator(mode='after')
+    def timestamp(self):
+        if self.camera_timestamp.tzinfo is None:
+            raise ValueError('Timezone-aware camera timestamp required')
+        if abs((datetime.now(timezone.utc)-self.camera_timestamp).total_seconds()) > 5:
+            raise ValueError('Camera clock skew or stale frame exceeds five seconds')
+        return self
+
+
+class NativeContext:
+    def __init__(self):
+        self.batch = None
+        self.received = 0
+
+    def update(self, batch):
+        self.batch = batch.model_dump(mode='json')
+        self.received = time.monotonic()
+
+    def current(self):
+        if self.batch is None or time.monotonic() - self.received > .5:
+            return None
+        return self.batch
