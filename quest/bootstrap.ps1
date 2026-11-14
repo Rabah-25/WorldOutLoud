@@ -31,4 +31,14 @@ Get-ChildItem -LiteralPath (Join-Path $SamplePath 'ProjectSettings') -File |
     Where-Object Name -ne 'ProjectVersion.txt' |
     Copy-Item -Destination (Join-Path $project 'ProjectSettings')
 Copy-Item -LiteralPath (Join-Path $SamplePath 'LICENSE.txt') -Destination (Join-Path $official 'UPSTREAM-LICENSE.txt')
+# Preserve every official sample module dependency, adding our explicitly pinned packages.
+$manifestPath = Join-Path $project 'Packages/manifest.json'
+$localManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+$officialManifest = Get-Content -LiteralPath (Join-Path $SamplePath 'Packages/manifest.json') -Raw | ConvertFrom-Json
+foreach ($dependency in $officialManifest.dependencies.PSObject.Properties) {
+    if (!$localManifest.dependencies.PSObject.Properties[$dependency.Name]) {
+        $localManifest.dependencies | Add-Member -NotePropertyName $dependency.Name -NotePropertyValue $dependency.Value
+    }
+}
+$localManifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 Write-Output 'Official source and model hashes verified. Open Unity 6000.3.0f1 and run WorldOutLoud > Generate Quest Scene.'
