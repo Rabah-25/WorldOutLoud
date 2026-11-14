@@ -1,0 +1,8 @@
+{
+  "kind": "PostgreSQL syntax only; no database execution",
+  "parser_version": "v8.8",
+  "sql_statements": 56,
+  "plpgsql_functions": 13,
+  "status": "PASS",
+  "real_supabase_rls": "BLOCKED: credentials not supplied"
+}

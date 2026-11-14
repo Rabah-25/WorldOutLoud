@@ -3,7 +3,7 @@
 Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
 depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
 generator. **Unity compilation, APK creation and physical execution are NOT-RUN.**
-The old WorldOutLoudFramePublisher.cs is outside Assets and is not used by this app.
+The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
 
 ## Exact baseline
 
@@ -62,15 +62,20 @@ Use trusted HTTPS/WSS on the LAN. Example backend command:
 Trust your CA through the device's normal trust process; never bypass certificates.
 No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
 
-Copy session.example.json to a private file outside Git. Set server URL, APP_TOKEN,
-language en/fr and opt-in voice/image flags. Provision as session.json under
+Copy session.example.json to a private file outside Git. Set server URL, language
+en/fr and opt-in voice/image flags. It contains no authentication secret. Provision as session.json under
 Application.persistentDataPath, normally Android's app-specific files directory:
 `/sdcard/Android/data/org.worldoutloud.quest/files/session.json`. Confirm this on the
 actual build. Use Meta hzdb or your device tooling to install/push/launch on a
 consenting developer-mode headset. Do not commit real session files or log secrets.
+QuestAuth opens native email/password keyboards at runtime, signs in through the
+backend's Supabase Auth login endpoint and refreshes tokens in RAM. Passwords and
+refresh tokens are never written to session.json. Keyboard behavior and authentication
+on the physical headset remain NOT-RUN. Missing configuration/credentials fails visibly.
 
-A confirms consent and starts permissions/capture. B stops camera, depth, microphone
-and publishing. A restarts after stop; resume from pause requires consent again.
+A confirms consent, signs in with Supabase and starts permissions/capture. B stops
+camera, depth, microphone and publishing and clears/revokes the Auth session. A
+restarts after stop; resume from pause requires sign-in/consent again.
 Primary thumbstick toggles EN/FR. A head-relative world-space text panel shows status.
 Controller UX and accessibility still need real-user testing.
 
@@ -104,9 +109,13 @@ Server interruption messages and local mic energy clear queued speech. Acoustic 
 cancellation is not implemented in this Unity microphone path; speaker feedback and
 natural full-duplex interaction remain NOT-RUN.
 
-Quest authenticates via first WSS message; provider key stays on the server. Provider
+Quest authenticates with a validated Supabase user JWT in the first WSS message;
+provider key stays on the server. Native metadata, streams, memory tools and provider
+resumption are scoped to that user. Provider
 resumption handles stay server-side for five minutes; Quest receives an opaque ID.
-Sessions last at most 120 seconds with four bounded client connection attempts.
+Live connections last at most 120 seconds with four bounded client connection attempts.
+Video publishing reconnects when its Supabase access token refreshes. Expired or
+invalid authorization fails closed; no shared-secret or offline identity fallback exists.
 These bounds do not make a paid account free. No billing activation is authorized.
 Recovery does not replay microphone backlog; a lost turn may need repetition.
 

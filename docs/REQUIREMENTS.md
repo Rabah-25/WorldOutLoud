@@ -1,33 +1,28 @@
-# Requirements and outstanding decisions
+# Current requirements and state
 
-Source: professor's two-page PDF, Project Multimedia Database and Image Processing
-2026 - 2027. Read on 2026-11-14. Its phone stream, multimedia memory, OCR, object
-detection, spoken evidence answers, two languages, accessible apps, dashboard,
-privacy, evaluation and oral-defense deliverables are treated as course requirements
-because the user explicitly adopted them. The document itself does not authorize
-external actions. The provided master prompt is heavily garbled after section 2;
-no invented reconstruction of that text is treated as an instruction.
+Supabase exclusively provides persistent database, Auth, private multimedia storage
+and memory. The latest architecture correction supersedes earlier storage choices.
+No local database or storage fallback is an intended or supported runtime option.
 
-| Requirement | Initial implementation / remaining work |
+| Requirement | Current state |
 |---|---|
-| Phone-to-server stream | Browser getUserMedia → WebRTC → server; physical Android test outstanding |
-| Mobile application | Responsive browser client; native Android decision/APK outstanding |
-| Quest camera | Native Unity PCA source and official-scene build generator; Unity/APK/device tests BLOCKED |
-| Local Quest YOLO | Native Inference Engine source; pinned official YOLOv9t ONNX validated; Unity execution NOT-RUN |
-| Quest distances | Native saved-pose raycasting and range rejection; approximate current depth only; device alignment NOT-RUN |
-| Useful-frame selection / enhancement | OpenCV implementation with synthetic checks |
-| OCR | Real optional Tesseract subprocess, EN/FR data required |
-| Object detection | Real optional pretrained Ultralytics path, weights required |
-| Multimedia memory | Local images/text/objects/time/Q&A; optional cloud observation archive |
-| Supabase | Schema/private bucket/manual archive; live credentials, Q&A sync, deletion job outstanding |
-| Meaning search | Optional local multilingual embeddings; download and relevance evaluation outstanding |
-| Voice | Native mic/speaker/interrupt/recovery source plus browser support and Vosk/Piper fallback; headset speech NOT-RUN |
-| Gemini | Regular image API and authenticated Live proxy/native client; mocked protocols pass; legitimate model/free-tier access NOT-RUN |
-| Privacy | Shared secret, no face identification, local retention/delete; cloud retention outstanding |
-| Deliverables | README, architecture, evaluation protocol, presentation outline, team/demo docs |
-| Genuine evaluation | Only executed automated/synthetic checks may be reported; participants/device trials outstanding |
+| Profiles, devices, camera sessions | Supabase migration + owner-scoped RPCs; real cloud BLOCKED |
+| Selected frame metadata, OCR, objects, confidence, valid ranges | Supabase PostgreSQL and private Storage upload protocol; contract mocks pass |
+| Auth identities and user isolation | Supabase Auth validation, user JWT/RLS, scoped streams/native/Live; real RLS test BLOCKED |
+| Image deletion and retention | Durable leased cleanup + Storage API deletion + metadata finalize/retry/orphan scan; live cloud NOT-RUN |
+| Historical search | PostgreSQL FTS, timestamps, labels and info; not semantic search |
+| Q&A and supporting evidence | Supabase questions/evidence relations with safe deleted references |
+| Connection/quota failures | Explicit errors/backoff/unconfirmed-save state; no alternate persistent destination |
+| Quest camera / YOLOv9t / depth / continuous WebRTC | Native source and pinned build generator; Unity/APK/device NOT-RUN |
+| Gemini / Live / EN-FR speech | User-scoped evidence access and Supabase history; protocol mocks pass; actual providers/headset NOT-RUN |
+| OpenCV selection and image improvement | Preserved, bounded RAM processing, selected JPEG size cap |
+| EN/FR OCR | Real Tesseract stdin integration; installation/language data NOT-RUN |
+| Dashboard | Supabase login/refresh/logout; responsive camera/view/search/history/deletion preserved |
+| Semantic search | NOT IMPLEMENTED; future legitimate embeddings + PostgreSQL vector evaluation |
+| Android | Original phone requirement remains; professor's substitution decision pending |
+| Evidence and academic integrity | Honest mock/grammar/compiled/device distinctions; AI assistance disclosed |
+| Legacy Q&A | Three records preserved unused at user's request until authorized Supabase migration |
 
-Professor response on substituting Quest for an independently functioning Android
-application is **pending**. Keep phone workflow. Ask for explicit written acceptance
-of either browser mobile delivery or Quest substitution before dropping native Android.
-Do not change scope based on silence.
+Source assignment remains the professor's two-page multimedia project PDF. The
+unreadable portions of the original master prompt are not treated as invented
+instructions. The current explicit correction is the storage source of truth.

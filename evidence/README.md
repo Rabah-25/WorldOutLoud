@@ -25,5 +25,10 @@ additionally needs `pip install onnx==1.18.0` and `quest/bootstrap.ps1`. Native 
 checks use .NET 9; syntax checks use .NET 10's local Roslyn assemblies without NuGet.
 Unity compilation needs the pinned editor/Android toolchain and remains separate.
 
+Current architecture is Supabase-only. Auth/database/Storage tests use a labeled
+in-memory provider contract mock; genuine cloud RLS and retention tests are skipped
+without authorized credentials. The PostgreSQL parser checks grammar only, not live
+function execution or policies. See docs/VERIFICATION.md and supabase/README.md.
+
 All execution times are measurements on this computer with synthetic inputs. They
 are not detector accuracy, Quest latency, headset battery life or user-study results.

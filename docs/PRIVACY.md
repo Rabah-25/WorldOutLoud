@@ -1,34 +1,35 @@
-# Privacy and zero-cost operation
+# Privacy
 
-The development computer stores selected JPEGs and SQLite metadata under data/,
-excluded from Git. All secret holders share this demonstration database. It is
-intended for a consenting two-student local session, not production multi-tenancy.
-Do not record private locations, bystanders or sensitive documents.
+Supabase is the only persistent application platform. Selected images, OCR/objects,
+timestamps and Q&A are stored in an authorized Supabase project. Profiles refer to
+Supabase Auth identities; each user owns devices/sessions/observations/history.
+Only useful selected frames are uploaded. No face recognition is implemented.
 
-Only camera video is sent to the Python server. Audio dictation may leave the
-browser through its vendor's speech recognition service. Explicit user initiation
-is required; there is no always-on microphone. Stop releases camera tracks and
-speech resources. Secret remains in React memory, not localStorage or URLs.
+Private Storage, PostgreSQL RLS and authenticated backend routes restrict access.
+Service-role cleanup credentials never reach clients. Tokens remain in browser or
+headset RAM; credentials are not placed in URLs or logs. Tesseract and Piper use
+stdin/stdout, so frame/audio scratch files are not retained on the development computer.
+Only model assets, source code and sanitized technical evidence are local files.
 
-Gemini receives up to three selected images only when configured and explicitly
-enabled. Free-tier content may be used to improve Google's products according to
-the current pricing/terms. Use non-sensitive consented test scenes. No billing
-activation, paid TURN, paid hosting, paid model, or subscriptions are required or
-authorized. An API key cannot enforce $0 if its owning account has paid billing;
-students must verify a free-only project before enabling cloud calls.
+Camera frames, selected image bytes during upload, audio and native current context
+are transient bounded RAM buffers. They are not a separate persistent memory system.
+Tests use explicitly labeled in-memory provider mocks and synthetic frames.
 
-Local retention defaults to seven days. Delete removes the image and observation.
-Question records retain historical evidence IDs until retention; deleted image IDs
-may therefore no longer resolve. Cloud archive copies are independent: arrange
-storage-object AND database deletion before using cloud storage with personal data.
-Manual archive is disabled by missing credentials and is never run automatically.
+Images expire from authorized visibility after 24 hours. Physical deletion requires
+the cleanup worker/project to be available; durable jobs retry both Storage and metadata
+operations, reconcile abandoned uploads/orphans, and safely update evidence references.
+Offline time delays physical deletion and must be reported, not described as completed cleanup.
 
-No face embeddings or identity matching are implemented. Generic YOLO 'person'
-labels are object classes, not identities. Do not describe obstacle or navigation
-output as a safety decision. Cloud model behavior cannot be guaranteed by prompt
-wording alone; the assistant is not mobility equipment.
+Gemini selected-image upload requires separate explicit consent and free-account
+configuration. Browser speech recognition may use a vendor service. Native Live sends
+consented microphone audio and optional selected images via the authenticated backend.
+No raw audio archive is created. Review provider terms before sending sensitive data.
 
-Before public hosting, implement individual accounts/RLS ownership, robust request
-limits, upload decoding limits before decompression, peer timeouts, audit/deletion
-flows, TLS, server hardening and cloud retention. Current shared secret is suitable
-only for the described private local demo.
+Test with consenting people only. Do not store sensitive locations/documents. Never
+use output to declare a route/environment safe or replace mobility assistance.
+Shared-account viewing is supported; cross-user sharing is not. Supabase role policies
+and actual deployment remain unverified until genuine two-user cloud tests run.
+
+Three retired Q&A records remain unused in the ignored legacy artifact, as explicitly
+requested by the user. They await one-time authorized migration, not an application
+fallback or second memory database. See supabase/LEGACY_DATA.md.

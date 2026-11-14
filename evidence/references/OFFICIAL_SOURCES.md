@@ -17,6 +17,10 @@
 | Live tools | https://aistudio.google.com/docs/live-api/tools | Explicit historical-memory tool responses |
 | Gemini pricing | https://ai.google.dev/gemini-api/docs/pricing | Verify account/model free tier before enabling; not a $0 guarantee for paid accounts |
 | Supabase storage | https://supabase.com/docs/guides/storage/security/access-control | Private bucket and RLS |
+| Supabase Auth validation | https://supabase.com/docs/reference/python/auth-getuser | Provider-validated identities, not unverified JWT claims |
+| Supabase deletion | https://supabase.com/docs/guides/storage/management/delete-objects | API deletes actual objects; SQL metadata deletion is insufficient |
+| Supabase FTS | https://supabase.com/docs/guides/database/full-text-search | PostgreSQL keyword search, not semantic similarity |
+| Supabase Free limits | https://supabase.com/pricing | Verified limits recorded in docs/COST_AND_PRIVACY.md |
 | OpenCV | https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html | CLAHE contrast enhancement |
 | Tesseract | https://tesseract-ocr.github.io/tessdoc/ | Local OCR and language data |
 | Vosk models | https://alphacephei.com/vosk/models | Optional EN/FR local STT, model-specific licenses |

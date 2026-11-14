@@ -1,0 +1,4 @@
+project_id = "worldoutloud"
+
+[db.migrations]
+enabled = true

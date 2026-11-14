@@ -13,8 +13,10 @@ L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS MOC
 L03,Fallback,Vosk regular Gemini Piper,IMPLEMENTED,PARTIAL Python,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,Speech binaries models provider missing
 M01,OpenCV,Sharpness novelty useful-frame selection,PRESERVED,Python PASS,PASS synthetic,NOT-RUN,performance/synthetic-selection.json,Physical Quest Android source test pending
 M02,OCR,English French Tesseract,PRESERVED optional,Python PASS,NOT-RUN real OCR,NOT-RUN,comparisons/TECHNOLOGY_COMPARISONS.md,Tesseract language data not installed
-M03,Memory,Local storage retrieval deletion,PRESERVED,Python PASS,PASS,NOT-RUN,logs/python-tests.txt,Real scene search accuracy unmeasured
-M04,Supabase,Full memory and retention,PARTIAL archive,Python PASS,NOT-RUN cloud,NOT-RUN,../docs/REQUIREMENTS.md,Credentials Q&A sync deletion remain incomplete
+M03,Memory,Supabase-only storage retrieval history,IMPLEMENTED,Python PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,logs/python-tests.txt,Authorized project keys migrations and two user JWTs missing
+M04,Supabase,Private file and DB retention retry orphan reconciliation,IMPLEMENTED,GRAMMAR PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,experiments/supabase-migration-syntax.json,Actual Storage bytes and metadata cleanup NOT-RUN
+M05,Auth,Login refresh logout JWT validation and user isolation,IMPLEMENTED,Python and JS PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,logs/python-tests.txt,Real Supabase Auth and direct RLS test credentials missing
+M06,Legacy data,Preserve three Q&A records until migration,UNUSED ARTIFACT,NA,READ-ONLY COUNTS VERIFIED,NOT-RUN migration,../supabase/LEGACY_DATA.md,User explicitly requested preservation and owning cloud account not yet supplied
 W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS,NOT-RUN phone,screenshots/browser-dashboard-en.jpg,Physical phone and user study pending
 E01,Evidence,Comparisons experiments logs matrix defense,IMPLEMENTED,NA,PASS collector,NOT-RUN hardware,README.md,No invented hardware or participant evidence
 A01,Android,Phone substitution acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor response pending original requirement remains

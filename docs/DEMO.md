@@ -1,6 +1,7 @@
 # Live demonstration checklist
 
-1. Start with fresh local data, configured secret, optional OCR/model available.
+1. Use an authorized Supabase Free test project, applied migrations and two Auth users.
+   Sign in as the same owner on publisher/viewer; use the second user to test isolation.
 2. Show status truthfully, including disabled cloud/detector capabilities.
 3. Publish a consented phone/browser camera stream. Use a second authorized viewer.
 4. Show a moving handwritten card to establish that video is live, not a still image.
@@ -9,7 +10,9 @@
 6. Ask a current scene question, then search a known earlier sign. Show evidence IDs.
 7. Ask about an unseen object. Demonstrate uncertainty, not an invented response.
 8. Test English/French dictation/TTS if the browser supports them; show typed fallback.
-9. Delete an observation, show image 404, and explain local/cloud copy boundaries.
+9. Delete an observation: show 202 deleting and immediate private access rejection,
+   then verify Storage bytes AND metadata are removed after the cleanup grace/worker cycle.
+   Explain that no persistent local copy or fallback is made.
 10. Stop camera and show tracks stop. Test unauthorized API access.
 11. Present Quest hardware only after a real successful build/device trial. Never
     substitute the laptop camera as evidence that Quest passthrough/depth works.

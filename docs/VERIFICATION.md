@@ -1,66 +1,51 @@
-# Verification - 2026-11-14
+# Verification: Supabase architecture correction
 
-This is the original browser/backend milestone record. For the later native Quest
-source and Gemini Live work, current component status and fresh logs, see
-[root evidence report](../evidence/COMPONENT_REPORT.md) and
-[test matrix](../evidence/TEST_MATRIX.csv). Original unimplemented-Quest notes below
-describe the earlier milestone, not the later source additions.
+The previous local-database and manual-archive paths are removed from application
+source. Current evidence is under root evidence/. Historical test logs in Git history
+do not establish the current storage architecture.
 
-This is an initial implementation, not completion of the full project specification.
+## Executed locally
 
-## Executed successfully
+- Supabase Auth/REST/Storage **contract mocks** cover validated login/token rejection,
+  isolation, selected upload, object/OCR metadata, FTS/time/label payloads, history,
+  private retrieval, deletion and retry/retention orchestration.
+- Tests cover duplicate suppression, rate/quota/connection errors, ambiguous upload
+  response loss, metadata-finalization failure, deletion-finalization failure,
+  idempotent retry and orphan reconciliation.
+- Real encoded synthetic WebRTC reaches server and same-user receiving peer while
+  persistence is mocked; a different user's viewer is rejected.
+- Browser login/refresh/sign-out and stale login-response isolation tests pass.
+- PostgreSQL grammar parsing validates the versioned SQL/PLpgSQL migration. This
+  does not execute schema grants, functions, triggers or RLS on Supabase.
+- Native core checks compile; authored native source passes syntax checks. Unity
+  package/API compilation and APK/device execution remain NOT-RUN.
+- Actual counts/output, build logs and synthetic timings are recorded by
+  `python -m scripts.collect_evidence` under evidence/logs and evidence/test-results.
 
-- Repository fetched; all six requested branches exist. dev and initial-build
-  started at 5223792 with README only. Work stayed on feature/initial-build.
-- Python 3.12.16 virtual environment and backend dependencies installed locally.
-- `python -m pytest -q -p no:cacheprovider --basetemp=tmp/pytest-full-2`:
-  **5 passed in 0.88s**, one dependency deprecation warning.
-- Tests cover image metadata/time/text search, retention, image deletion,
-  authentication, JPEG ingestion, EN/FR validation, unsupported Arabic rejection,
-  evidence-linked uncertainty, blur/duplicate selection and real RTP video relay.
-- WebRTC test uses synthetic 320x240 video through actual aiortc encode/SDP/ICE/RTP
-  and a receiving peer. It verifies saved observations and received video dimensions.
-  It is not a phone, headset or browser camera measurement.
-- `npm test`: **1 passed** (client negotiation and failure cleanup).
-- `npm run build`: production bundle built successfully with Vite 6.4.6.
-- `npm audit`: zero vulnerabilities after updating Vite from the initial vulnerable pin.
-- Actual running HTTP server: authorized status 200; unauthorized status 401.
-- Chrome inspected EN/FR language switching, labeled inputs and polite/assertive
-  status regions; no horizontal overflow in tested phone-width viewport.
-- Rendered mobile page viewed. Saving screenshot evidence was rejected by the
-  Chrome tool's configured workspace roots; no screenshot artifact is claimed.
-- Synthetic selector comparison: 60 inputs, 2 saved versus 60 save-all. Median
-  selector 0.2665 ms, p95 0.3977 ms on this computer for seeded 320x240 noise,
-  duplicates and blurred copies. See evidence/synthetic-selection.json and
-  `python -m scripts.evaluate_frames`. This says nothing about real-world accuracy.
+## Real cloud: BLOCKED
 
-## Limitations and genuine blockers
+No authorized Supabase URL/keys/test-user credentials were provided. No real Auth,
+PostgreSQL, Storage, RLS, retention, quota or deletion result is claimed. The genuine
+integration tests are explicitly skipped unless their environment opt-ins and
+disposable project credentials are supplied. Provider mocks are not genuine RLS proof.
 
-- No Unity editor, Android SDK or headset found in the inspected standard paths.
-  Quest C# component is uncompiled, unbound to a pinned MRUK version and untested.
-  Quest local YOLO/depth/voice/WebRTC are not implemented as a working native app.
-- No Tesseract installation, local YOLO weights, embedding model, Gemini key/model
-  or Supabase credentials configured. Their optional code paths have not been
-  exercised with real providers/models. No detection, OCR, semantic quality or
-  Gemini accuracy result is claimed.
-- No physical Android camera, native APK, browser microphone or speech playback
-  test completed. Phone browser workflow requires device testing and secure origin.
-- Professor approval for Quest-only delivery is pending; browser versus native
-  mobile acceptance also needs confirmation. Phone functionality is retained.
-- Cloud archiving is a manual partial path, not full Supabase multimedia memory.
-  Cloud Q&A synchronization and object/row retention remain outstanding.
-- No participant feedback, actual scene accuracy, physical distance accuracy,
-  headset performance or technology benchmark beyond the synthetic selector test.
-- One Starlette/AnyIO deprecation warning remains; no test failure is hidden.
-- Windows sandbox directory ownership caused failed intermediate pytest runs;
-  using a new workspace temp parent resolved them. Those failed runs are not
-  represented as passing results.
-- GitHub checks are manual-only to avoid automatically consuming potentially
-  billable private-repository Actions minutes. Verify free quota before dispatch.
+Before accepting this architecture as operational: apply migrations to the authorized
+Free project, test both direct PostgREST and direct Storage isolation with two users,
+observe actual private uploads/search/history, run deletion and expiry through the
+grace/lease loop, confirm both bytes and metadata disappear, and test failure recovery.
+Use supabase/README.md and tests/test_supabase_live.py. Do not supply service-role keys
+to clients or activate billing to run these tests.
 
-## Required next verification gates
+## Preserved legacy data
 
-Real phone publisher + second browser viewer; install and evaluate OCR/model
-weights; configure only a verified free Gemini project; finish Supabase deletion;
-build official Quest samples; validate camera alignment and distance with hardware;
-complete native/headset voice; collect consenting bilingual retrieval/answer trials.
+The retired ignored file contains zero images/observations and three Q&A records.
+The user explicitly requested preservation until Supabase migration. It is not used,
+opened, synchronized, backed up into a new database or exposed by the application.
+Migration needs a real Supabase target and an explicitly selected owning Auth account.
+
+## Other outstanding gates
+
+Unity/Android toolchain and physical Quest; real Gemini Live model/account access;
+real local speech/OCR model validation; real EN/FR search/answer quality and feedback;
+and professor approval of the Android/Quest deliverable decision. No successful
+hardware run, real provider handshake or participant feedback is fabricated.

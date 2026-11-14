@@ -10,7 +10,8 @@
 | EN/FR microphone/speaker | Native PCM capture/playback, interruption and recovery | Syntax only | Audio routing/echo/interaction NOT-RUN |
 | Gemini Live | Proxy + native client + historical-memory tool | Python compiled; protocol mocks PASS | Legitimate real model access NOT-RUN |
 | Speech fallback | Vosk → regular Gemini/evidence → Piper | Python compiled; mocked service test PASS | Local models/binaries/provider unconfigured |
-| Backend OpenCV/memory | Preserved real frame ingestion and selection | Encoded synthetic RTP/relay and storage tests PASS | Actual Quest/Android source NOT-RUN |
+| Backend OpenCV/memory | Preserved selection; Supabase-only Auth/DB/private Storage | Real synthetic RTP; storage/Auth/cleanup contract mocks PASS | Actual Supabase and Quest/Android source BLOCKED |
+| Retention/deletion | PostgreSQL durable jobs, Storage API removal, metadata finalize and orphan scan | Grammar and failure/retry mocks PASS | Actual file + DB deletion NOT-RUN |
 | Evidence | Root reports, references, experiments, matrix, defense | Actual logs/measurements and browser screenshot | No fabricated hardware result or feedback |
 
 Syntax is not Unity API compilation. Core .NET checks cover only production
@@ -19,8 +20,8 @@ Provider mocks do not prove Gemini Live works.
 
 Remaining gates: eligible free Unity + Android toolchain, package resolution, scene
 generation/APK build, physical camera/depth/video/thermal/audio trials, verified
-free-only Gemini model access, local speech model configuration, full Supabase
-retention/Q&A and the professor's Android decision.
+free-only Gemini model access, local speech model configuration, real Supabase
+migration/Auth/RLS/Storage/retention validation and the professor's Android decision.
 
 No billing activation, paid cloud/relay/build or modification of main/dev is authorized.
 PR #1 remains draft and must not be merged automatically.

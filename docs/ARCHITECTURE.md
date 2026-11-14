@@ -1,70 +1,98 @@
-# Architecture and decisions
+# Supabase-only architecture
 
 ```mermaid
 flowchart LR
-  P[Phone browser camera] -->|WebRTC actual video| R[aiortc relay]
-  R -->|authorized recvonly peer| V[Dashboard live video]
-  R --> B[One active processing job]
-  B --> F[Sharpness / novelty / interval gate]
-  F --> O[CLAHE / OCR / optional YOLO]
-  O --> D[SQLite metadata + private JPEG]
-  D --> S[Time / lexical / optional semantic search]
-  S --> A[Evidence response / optional Gemini]
-  A --> T[Browser speech EN / FR]
-  D -. manual opt-in archive .-> C[Private Supabase bucket + table]
-  Q[Quest official camera sample] -. snapshot bridge not validated .-> B
+  Q[Quest PCA / phone camera] -->|continuous WebRTC| R[Per-user aiortc relay]
+  A[Supabase Auth] -->|validated user JWT| R
+  R --> V[Same-user authorized viewer]
+  R --> F[Bounded OpenCV sharpness / novelty / enhancement]
+  F --> O[EN-FR Tesseract / YOLO]
+  O --> I[PostgreSQL pending upload intent]
+  I --> S[Private Supabase Storage JPEG]
+  S --> D[Finalize metadata / objects in PostgreSQL]
+  D --> H[Owner-scoped FTS / label / time search]
+  H --> G[Gemini / Live memory tool]
+  G --> T[EN-FR voice output]
+  G --> P[Supabase Q-and-A + evidence references]
+  D --> J[PostgreSQL cleanup jobs / leases]
+  J --> C[Storage API delete then metadata finalize]
 ```
 
-## Why these choices
+PostgreSQL is the single source of truth. There is no persistent local image directory,
+question store, database, offline fallback, dual-write architecture or archive sync.
+Video/JPEG/audio processing, token validation caches and current detections are bounded
+RAM state. Model files are pretrained assets, not a separate observation memory.
 
-| Decision | Alternative | Reason and limit |
-|---|---|---|
-| WebRTC + aiortc | HLS / RTSP | Browser capture and low-latency viewing; HLS adds segment delay, RTSP requires extra browser adaptation. LAN-only ICE initially. |
-| React + Vite | Native Android only | One accessible phone/dashboard UI; does not satisfy an unconfirmed native APK requirement. |
-| SQLite local default | Supabase mandatory | Works at $0 without accounts/network; cloud archive remains explicit and incomplete. |
-| OpenCV Laplacian + thumbnail difference | Save all frames | Cheap selection and bounded storage; thresholds are initial choices requiring measurements. Lighting changes can look novel. |
-| Tesseract eng+fra | Cloud OCR | Local, no per-request charge; small/rotated signs need testing. |
-| Pretrained YOLO | Training a new detector | Avoid unnecessary dataset/training work; actual weights/license must be recorded. Server YOLO is not Quest YOLO. |
-| Optional multilingual embeddings | Keywords only | Meaning retrieval across EN/FR; local model download, memory and relevance threshold cost. No measured superiority claimed. |
-| Gemini opt-in | Always cloud / local VLM | Complex image questions with no local VLM hardware requirement; free quota, privacy and availability constraints. |
-| Meta official camera/depth samples | Screenshot capture / box-size distance | Real sensor-aligned inputs; cannot validate without SDK and hardware. |
+## Identity and authorization
 
-The captured video rate is independent of selected-frame saving. Browser tracks
-are continuously drained; at most one analysis task runs, and accepted observations
-are separated by at least two seconds. The CPU pipeline currently serves one
-publisher. No audio is streamed with video; question dictation is a separate browser
-operation. Video received by the server is real encoded WebRTC, not JPEG polling.
+Browser and Quest use /api/auth/login and /api/auth/refresh against Supabase Auth.
+The backend validates bearer tokens with the project's Auth /user endpoint; it never
+trusts a caller-supplied user ID or unverified decoded JWT as identity. Successful
+validations are cached for at most five seconds, bounded to 128 entries. Supabase
+PostgREST/Storage independently validate the caller JWT and enforce RLS on each request.
+The shared-secret identity mechanism has been removed.
 
-## API contract
+Streams, publisher slots, frame gates, native estimates, Live occupancy and resumption
+handles are scoped by validated user ID. A viewer must sign in as the stream owner;
+there is no cross-user sharing policy. Active peers revalidate authorization every
+30 seconds and close on failure. Supabase logout revokes refresh sessions; existing
+JWT access-token expiry semantics still apply. Do not claim instantaneous global JWT
+revocation. Prefer short access-token lifetimes appropriate to the demo.
 
-All /api endpoints require `Authorization: Bearer APP_TOKEN` except the framework's
-documentation pages (which contain schema only). No secret is embedded in URLs.
+Normal repository operations always use the caller JWT and publishable project key.
+The service-role key is exclusively a server cleanup credential. RPCs revoke default
+PUBLIC execution; user RPCs enforce auth.uid(), and cleanup RPCs grant only service_role.
+Private bucket paths are owner UUID/observation UUID.jpg and are never accepted from
+an image-request caller. Browser image blobs are transient and revoked on unmount.
 
-| Endpoint | Contract |
-|---|---|
-| POST /api/rtc | `{sdp,type:"offer",role:"publish" or "view"}` → SDP answer; complete ICE gathering before posting |
-| POST /api/frame | raw JPEG, maximum 2 MB; alternative snapshot ingestion, not live video |
-| GET /api/status | actual stream/capability flags, processing counters and last error |
-| GET /api/observations | q, since, until query parameters; timestamp bounds are ISO UTC |
-| GET /api/observations/{uuid}/image | authorized private JPEG |
-| DELETE /api/observations/{uuid} | delete local image and metadata |
-| POST /api/ask | question, language en/fr, scope current/memory; returns answer, evidence IDs, provider |
-| GET /api/questions | last 50 question/answer records |
+## Data model
 
-Current evidence older than 30 seconds is excluded. This can produce uncertainty
-for a static scene because duplicate images are intentionally not resaved; that
-is a conservative limitation, not proof that an object disappeared. OCR and model
-text may be wrong. Prompt constraints and a small safety phrase filter reduce
-unsafe answers but cannot establish a complete safety guarantee.
+profiles references auth.users; devices and camera_sessions belong to profiles.
+observations links session/owner and records image path, capture/receipt timestamp,
+hash, bytes, expiry, OCR, processing metadata and state. detected_objects stores labels,
+confidence, image-space boxes and valid optional ranges. Native Quest context is
+stored in selected-frame processing metadata with its own timestamp and an explicit
+concurrent_not_frame_aligned association; it is not falsely assigned to an exact RTP frame.
+questions and answer_evidence keep the answer's supporting observations. Deleting an
+image nulls its live evidence reference; Q&A itself expires separately after 24 hours.
 
-## Official sources checked 2026-11-14
+## Upload/failure protocol
 
-- Meta camera/sample requirements: https://github.com/oculus-samples/Unity-PassthroughCameraApiSamples
-- Camera versus composited passthrough: https://developers.meta.com/vr/documentation/unity/unity-pca-overview/
-- Depth: https://developers.meta.com/vr/documentation/unity/unity-depthapi-overview/
-- aiortc server example: https://github.com/aiortc/aiortc/tree/main/examples/server
-- Gemini image inputs: https://ai.google.dev/gemini-api/docs/image-understanding
-- Gemini quota/privacy pricing: https://ai.google.dev/gemini-api/docs/pricing
-- Supabase private storage: https://supabase.com/docs/guides/storage/security/access-control
+1. Reserve a pending observation in PostgreSQL under a project quota lock. Per-user
+   content hash uniqueness suppresses duplicate processing/uploads.
+2. Upload only the chosen JPEG to the private bucket, without overwrite permission.
+3. Finalize OCR/objects/processing metadata and ready state in one database transaction.
 
-These sources justify engineering choices. They are not project performance experiments.
+If any network step fails or its response is lost, no saved counter is incremented.
+The API reports save_confirmed=false, which does **not** assert that an ambiguous
+remote operation definitely rolled back. A durable pending intent lets cleanup find
+uploaded bytes after a crash. No local retry database or local image copy is created.
+One active processing job per user and one shared inference execution are bounded;
+cloud failures back off that user's persistence attempts for 30 seconds.
+
+## Retention/deletion
+
+RLS exposes only ready, nonexpired observations/images. A delete request transaction
+marks deleting and inserts a unique durable job. New uploads require a fresh pending
+intent; no authenticated image overwrite policy exists. A two-minute grace exceeds
+the application's bounded upload timeout. The worker claims at most 50 leased jobs,
+deletes Storage bytes using the API, then transactionally removes metadata/job state.
+If deletion/finalization fails, retry state/backoff remains in PostgreSQL; lost worker
+leases expire. Repeating a Storage delete is idempotent. Orphan Storage metadata older
+than ten minutes is reconciled into the same job queue. Storage metadata is only read
+with SQL; actual files are never deleted by SQL manipulation of storage.objects.
+
+The free development computer runs the worker every 60 seconds. No paid scheduled
+service is needed. Offline/paused project time delays physical deletion, and health
+reports that condition. No actual cloud cleanup completion has been verified here.
+See supabase/README.md for crash cases and the opt-in live tests.
+
+## Search and reasoning
+
+PostgreSQL generated tsvector + GIN index uses the simple dictionary across EN/FR OCR,
+object labels and related observation info. Search also filters ISO timestamps and
+explicit labels. It is full-text keyword retrieval, with accent/inflection limitations,
+not semantic similarity. Real multilingual embeddings + pgvector require a future
+migration, resource budget and retrieval-quality experiment before any semantic claim.
+Gemini and Live retrieve private evidence through the same user's repository. Q&A is
+stored only in Supabase. Missing cloud memory causes a visible failure, not a local answer-history fallback.

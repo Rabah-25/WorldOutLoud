@@ -1,108 +1,123 @@
 # WorldOutLoud
 
-**See through AI. Understand through sound.**
+**See through AI. Understand through sound.** EN/FR university visual assistant.
 
-University project: Multimedia Database and Image Processing, Fall 2026/2027.
-English and French only. Two students. $0 additional spending.
+**Supabase is the only persistent application data platform:** PostgreSQL metadata,
+Supabase Auth identities and a private Storage image bucket. No local database,
+offline image memory, sync database or storage fallback is implemented.
 
-## What runs
+Camera → actual WebRTC → FastAPI/OpenCV → useful-frame selection → OCR/YOLO →
+Supabase Storage + PostgreSQL. Questions → owner-scoped Supabase full-text/time/label
+search → evidence/images → Gemini/evidence response → spoken output; Q&A is saved
+in Supabase with supporting observation references. Full-text search is **not semantic search**.
 
-React dashboard/mobile browser camera → actual WebRTC video → Python aiortc server
-→ bounded OpenCV frame selection → optional Tesseract/YOLO → private SQLite image
-memory → text/time or optional multilingual semantic retrieval → short evidence-based
-answer → browser speech. Authorized viewers receive the server's relayed video track.
-No prerecorded video, simulated detection or invented depth is used.
+The native Unity Quest project is in [quest/WorldOutLoud](quest/WorldOutLoud), with
+[exact build instructions](quest/README.md). Native camera, YOLOv9t, approximate
+depth, continuous WebRTC, microphone/speakers and Live source are present.
+**Unity/APK/device and legitimate Gemini Live execution remain BLOCKED/NOT-RUN.**
+The working browser workflow remains for the original phone requirement, pending
+explicit professor approval of any replacement.
 
-The native Quest Unity project and camera/YOLO/depth/WebRTC/voice source now live in
-`quest/WorldOutLoud`, with a pinned official-sample bootstrap and scene/APK generator.
-**Unity compilation, APK and device tests remain BLOCKED/NOT-RUN**. Gemini Live has
-a proxy/native client and simulated protocol tests; real provider access is untested.
-See [component report](evidence/COMPONENT_REPORT.md), [test matrix](evidence/TEST_MATRIX.csv)
-and [Quest build instructions](quest/README.md).
+## Configure Supabase first
 
-See [Quest status](quest/README.md)
-and [verification](docs/VERIFICATION.md). A phone browser client is implemented;
-an independently packaged Android app remains outstanding unless the professor
-accepts the browser workflow or Quest replacement in writing.
+Use an authorized **Free** project and apply [the migration/setup instructions](supabase/README.md).
+Create the two student Auth accounts in that project; no shared demo secret or fake
+users are built into the application. Copy `.env.example` to `.env` and configure:
 
-## Local setup (Windows)
+```dotenv
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PROJECT_KEY
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_WORKER_KEY
+```
 
-Install Node.js 22+ and Python 3.12. No cloud account is required for local memory.
+Never commit keys or paste a service-role key into browser/Quest config. The public
+key is for server Auth requests; user data operations carry the validated user JWT.
+The service-role key is used only by the bounded retention worker.
+
+If configuration/network/quota is unavailable, the app reports the failure. It does
+not store observations elsewhere or pretend they were saved. Real Supabase execution
+has not been tested here because no project credentials were supplied.
+
+## Run locally (development computer)
+
+Install free Python 3.12 and Node.js 22+, then:
 
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd ci
 Copy-Item .env.example .env
-.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Put that random value in `.env` as APP_TOKEN. Keep it secret. Start two terminals:
+After configuring the project/migration/keys, run in separate terminals:
 
 ```powershell
 .venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 npm.cmd run dev
 ```
 
-Open http://localhost:5173, enter the secret, connect, confirm consent, start camera.
-Open another tab, enter the same secret, confirm consent, choose Watch live.
-Refresh status/timeline after capture. Ask a typed question or dictate, then press Ask.
-Only one publisher and at most six peers are supported. All secret holders share
-one demonstration workspace; this is **not** a multi-user hosted service.
+Open http://localhost:5173 and sign in with your Supabase Auth email/password. Sign
+in to the **same user account** on a camera publisher and its authorized viewer.
+Other users cannot access that user's stream, images, metadata or history. Cross-user
+sharing is not implemented. Confirm consent, start camera, watch live, refresh the
+timeline and ask a question. Tokens are held in memory and refreshed; closing the
+tab requires sign-in again. Expired stream authorization closes the peer; reconnect
+using the refreshed session. Sign-out clears displayed private data and stops capture.
 
-For an Android phone, use Chrome over a trusted HTTPS origin. HTTP over a LAN IP
-cannot normally access getUserMedia. For USB development, `adb reverse tcp:5173
-tcp:5173` and `adb reverse tcp:8000 tcp:8000` allow phone localhost access; install
-Android platform tools separately. Two remote devices need reachable ICE candidates
-on the same LAN and HTTPS. No paid TURN server is configured; cross-NAT streaming
-is not guaranteed. For LAN use bind both services to the LAN address and configure
-the firewall deliberately. Do not expose the demo on the public internet.
+For a physical phone use trusted HTTPS or USB development with localhost port
+forwarding. A plain HTTP LAN IP normally cannot access browser cameras. Quest uses
+HTTPS/WSS with trusted certificates. No paid TURN/tunnel is configured; cross-NAT
+connectivity is not promised.
 
-## Vision and memory configuration
+## Optional vision and reasoning capabilities
 
-- Install Tesseract with **eng and fra** language data and add it to PATH. Missing
-  OCR is visible in status. OCR errors are reported instead of silently fabricated.
-- Install `requirements-vision.txt` for Ultralytics and semantic retrieval. Download
-  a licensed pretrained YOLO model explicitly, set YOLO_MODEL to its local path.
-  This runs on the development computer; Quest local inference is separate.
-- Set EMBEDDING_MODEL to a downloaded multilingual SentenceTransformer model path
-  (e.g. paraphrase-multilingual-MiniLM-L12-v2). Default retrieval is lexical, not
-  semantic. Semantic quality and thresholds need bilingual evaluation.
-- Optional Gemini: set GEMINI_API_KEY, a currently free-tier eligible GEMINI_MODEL,
-  and ALLOW_CLOUD_IMAGES=true only after consent. Images then leave your computer.
-  No automatic retries or paid fallback. Free-tier eligibility/quotas are account
-  dependent; never attach billing for this project. Browser speech services may
-  also transmit audio to their vendor. Typed questions and local evidence remain
-  usable when speech/Gemini is unavailable.
-- Optional Supabase: run `supabase/schema.sql` in your own free-tier project,
-  set the server-only credentials, then run `python -m backend.archive`. This is a
-  manual archive of up to 500 recent observations, not live replication. It does
-  not archive question history. Cloud deletion/retention is not automated yet;
-  do not archive personal data until that outstanding work is complete.
-- Local retention deletes images, observations and question records older than
-  RETENTION_DAYS (default 7) at startup and hourly. Deletion of a local observation
-  does not delete a separately archived cloud copy.
+- Tesseract plus **eng/fra** language data on PATH enables real local OCR. Input/output
+  is piped in memory. Missing OCR is shown in status, never replaced by fake text.
+- Install requirements-vision.txt and set YOLO_MODEL to licensed local pretrained
+  server weights. Native Quest inference uses the separately pinned official model.
+- Set GEMINI_API_KEY/GEMINI_MODEL and ALLOW_CLOUD_IMAGES=true only for a verified
+  free-only project and consented images. No paid fallback or billing activation.
+- Gemini Live also requires ALLOW_GEMINI_LIVE=true, FREE_TIER_CONFIRMED=true and an
+  actually accessible GEMINI_LIVE_MODEL. No real Live handshake is claimed here.
+- Local speech fallback requires requirements-speech.txt, Vosk EN/FR models and a
+  Piper executable/voices. Generated audio remains in memory. Missing services fail clearly.
+- PostgreSQL vector search and embedding evaluation are outstanding; keyword search
+  is not advertised as meaning/semantic retrieval.
 
-## Checks
+## Retention and privacy
+
+Only selected frames are uploaded, resized and JPEG-bounded to 150,000 bytes.
+Observations/Q&A default to 24-hour retention. Caps are 200 observations per user,
+1,000 per project and 500 Q&A per user. PostgreSQL deduplicates image hashes per user.
+Deletion returns **202 deleting**: data is hidden by RLS immediately, then durable
+jobs remove Storage bytes through the Storage API and finalize metadata deletion.
+Retries/leases, stale upload cleanup and orphan reconciliation run every minute
+while the development backend is running. Physical cleanup pauses when that worker
+or project is unavailable; expiry access policies do not themselves delete bytes.
+See [cost/privacy](docs/COST_AND_PRIVACY.md) and [cleanup details](supabase/README.md).
+
+Three pre-existing Q&A records in the retired, ignored local artifact are preserved
+**at the user's explicit request pending Supabase migration**. The application never
+opens it and has no import, fallback or sync path using it. See [legacy disposition](supabase/LEGACY_DATA.md).
+
+## Verify and review
 
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
 npm.cmd test
 npm.cmd run build
+dotnet run --project quest/CoreChecks
+dotnet run --project quest/SourceChecks
 ```
 
-Use [demo instructions](docs/DEMO.md) and record actual device measurements in
-[evaluation](docs/EVALUATION.md). Passing synthetic tests does not establish
-real-world accuracy or accessibility with visually impaired participants.
+Install requirements-test.txt and run `python -m scripts.collect_evidence` to record
+sanitized logs, migration grammar validation and synthetic experiments. Cloud tests
+are opt-in and skipped without authorized project/test-user credentials.
 
-## Safety, academic integrity and ownership
+Review [verification](docs/VERIFICATION.md), [architecture](docs/ARCHITECTURE.md),
+[requirements](docs/REQUIREMENTS.md), [evidence](evidence/README.md),
+[demo](docs/DEMO.md) and [team responsibilities](docs/TEAM.md).
 
-No face recognition. Test only with consenting people. Do not rely on this for
-navigation, traffic, obstacle avoidance or route safety. Distances remain unknown
-unless aligned spatial measurements are actually available. Read
-[privacy](docs/PRIVACY.md), [architecture](docs/ARCHITECTURE.md),
-[requirements](docs/REQUIREMENTS.md) and [team responsibilities](docs/TEAM.md).
-
-Initial implementation is AI-assisted. Student contributions and experiments must
-be recorded honestly; neither student should claim these generated files as
-independently authored work without review and explanation.
+No face recognition. Test only with consent. Never use output as a navigation/safety
+decision or replacement for a white cane/guide dog. Implementation is AI-assisted;
+students must review, explain and record their real contributions. PR #1 stays draft.

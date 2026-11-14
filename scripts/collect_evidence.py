@@ -24,6 +24,7 @@ def main():
         'web-tests':[npm,'test'], 'web-build':[npm,'run','build'],
         'frame-experiment':[sys.executable,'-m','scripts.evaluate_frames'],
         'model-inspection':[sys.executable,'-m','scripts.inspect_quest_model']}
+    commands['supabase-migration-syntax']=[sys.executable,'-m','scripts.check_supabase_migration']
     summary={'recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),
              'python':platform.python_version(),'kind':'local automated and synthetic checks only','checks':{}}
     environment={**os.environ,'DOTNET_CLI_TELEMETRY_OPTOUT':'1'}

@@ -25,15 +25,19 @@ Unity/APK/device/provider execution is NOT-RUN; source creation is not a success
 5. **What happens to stale detections?** Capture age, inference age, tracking and motion
    gates reject results; local context expires and backend validates timestamp/box/range.
    Null range is uncertainty, not absence of obstacles.
-6. **Where are secrets?** APP_TOKEN is private per local demo session. Quest authenticates
-   WSS in its first message. Provider key and resumption handles stay on the backend.
-   Shared-token demo is not a multi-tenant production authorization design.
+6. **Where are secrets?** Supabase Auth supplies user JWTs; the backend verifies them
+   through Auth and sends them to RLS-protected PostgreSQL/Storage. Browser/Quest tokens
+   stay in RAM. Service-role cleanup and provider credentials stay server-side.
+   Streams, native context and Live resumption are scoped by validated user ID.
 7. **Does Live work?** Protocol simulation passes; legitimate Gemini model access and
    actual headset conversation are NOT-RUN. Model names are configured, never presumed.
 8. **What is the fallback?** Local Vosk recognizes EN/FR turns, regular Gemini/evidence
    answers, Piper speaks. Models/binaries remain unconfigured; fallback is not Live.
-9. **What is stored and deleted?** Selected local JPEGs, metadata and Q&A have retention.
-   Supabase is currently a partial manual archive; cloud Q&A/deletion are still incomplete.
+9. **What is stored and deleted?** Selected private JPEGs, metadata and Q&A live only in
+   Supabase. A DB intent precedes upload. RLS hides expired/deleting data; a durable leased
+   worker deletes bytes via Storage API, then metadata. Retries/orphan reconciliation
+   are implemented; actual cloud retention is not yet verified. Three legacy Q&A records
+   remain unused pending migration at the user's explicit request.
 10. **What proves the technology comparisons?** Official references justify design;
     reproducible synthetic checks provide limited measurements. No invented alternative
     benchmark, participant feedback, Quest timing or OCR accuracy is presented.

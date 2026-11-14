@@ -1,0 +1,11 @@
+{
+  "kind": "actual live browser DOM check; not cloud authentication",
+  "language": "fr",
+  "horizontal_overflow": false,
+  "email_password_form_present": true,
+  "sign_in_label": "Connexion Supabase",
+  "configuration_error_visible": true,
+  "camera_disabled_while_signed_out": true,
+  "new_screenshot": "NOT-SAVED: capture did not complete",
+  "real_supabase_auth": "BLOCKED: credentials not supplied"
+}

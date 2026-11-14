@@ -3,18 +3,36 @@
 > node --test tests/*.test.js
 
 TAP version 13
-# Subtest: viewer negotiates a real receive-only video track and closes on rejection
-ok 1 - viewer negotiates a real receive-only video track and closes on rejection
+# Subtest: Supabase login, serialized refresh and sign-out clear in-memory tokens
+ok 1 - Supabase login, serialized refresh and sign-out clear in-memory tokens
   ---
-  duration_ms: 1.4706
+  duration_ms: 18.6184
   type: 'test'
   ...
-1..1
-# tests 1
+# Subtest: failed refresh cannot silently retain an authenticated session
+ok 2 - failed refresh cannot silently retain an authenticated session
+  ---
+  duration_ms: 0.6223
+  type: 'test'
+  ...
+# Subtest: a pending login response cannot restore a signed-out session
+ok 3 - a pending login response cannot restore a signed-out session
+  ---
+  duration_ms: 0.4292
+  type: 'test'
+  ...
+# Subtest: viewer negotiates a real receive-only video track and closes on rejection
+ok 4 - viewer negotiates a real receive-only video track and closes on rejection
+  ---
+  duration_ms: 0.8442
+  type: 'test'
+  ...
+1..4
+# tests 4
 # suites 0
-# pass 1
+# pass 4
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 87.9401
+# duration_ms 95.1417

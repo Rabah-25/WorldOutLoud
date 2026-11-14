@@ -1,0 +1,13 @@
+{
+  "config": {
+    "supabase_configured": false,
+    "persistent_platform": "Supabase",
+    "search_mode": "postgres_full_text",
+    "semantic_search": false,
+    "cleanup_configured": false
+  },
+  "unauthorized_status": 401,
+  "unconfigured_login_status": 503,
+  "unconfigured_login_code": "SUPABASE_NOT_CONFIGURED",
+  "kind": "actual local HTTP only; no Supabase configured or contacted"
+}

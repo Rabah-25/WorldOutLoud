@@ -16,8 +16,10 @@ initial engineering choices, not experimentally optimized values.
 
 Create at least 20 English and 20 French questions with manually labeled relevant
 observation IDs. Include paraphrases, translated queries, absent evidence and time
-bounds. Compare lexical and multilingual semantic search with recall@3, precision@3,
-MRR and query latency. Keep evaluation questions separate from threshold tuning.
+bounds. Evaluate current Supabase PostgreSQL full-text search with recall@3,
+precision@3, MRR and query latency. Only compare a future pgvector search after real
+multilingual embeddings and a Supabase migration exist; semantic retrieval is not
+currently implemented. Keep evaluation questions separate from threshold tuning.
 
 ## Answer accuracy
 
@@ -42,4 +44,4 @@ Record anonymized task completion and their exact feedback with permission.
 No visually impaired participant or user feedback has been claimed here.
 
 Evidence directory: save consent-safe screenshots/logs and CSV results under a
-reviewed docs/evidence/ folder. Do not commit secrets, raw personal images or audio.
+reviewed root evidence/ folder. Do not commit secrets, raw personal images or audio.
