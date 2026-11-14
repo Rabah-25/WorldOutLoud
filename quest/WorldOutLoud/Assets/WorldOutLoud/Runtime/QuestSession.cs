@@ -88,6 +88,8 @@ namespace WorldOutLoud
                 panel.transform.SetParent(UnityEngine.Camera.main.transform, false);
                 panel.transform.localPosition = new Vector3(-.55f, .2f, 1.5f);
                 display = panel.AddComponent<TextMesh>();
+                display.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                display.GetComponent<MeshRenderer>().sharedMaterial = display.font.material;
                 display.characterSize = .012f;
                 display.fontSize = 40;
                 display.color = Color.white;
