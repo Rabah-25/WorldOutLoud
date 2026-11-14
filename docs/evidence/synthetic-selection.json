@@ -1,0 +1,14 @@
+{
+  "kind": "synthetic selector experiment, no OCR/model",
+  "input_frames": 60,
+  "save_all_count": 60,
+  "selected_count": 2,
+  "selected_indices": [
+    0,
+    40
+  ],
+  "selector_median_ms": 0.26649999199435115,
+  "selector_p95_ms": 0.3976550011429927,
+  "resolution": "320x240",
+  "seed": 42
+}
