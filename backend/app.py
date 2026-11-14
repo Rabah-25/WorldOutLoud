@@ -279,6 +279,9 @@ async def rtc(offer: Offer,repo=Depends(repository)):
             if state.publisher is pc:
                 state.publisher=None
                 state.live=None
+                if session_id:
+                    try:await repo.end_session(session_id)
+                    except CloudError:state.metrics['memory_error']='SESSION_END_NOT_CONFIRMED'
             await pc.close()
             state.peers.discard(pc)
 
@@ -332,6 +335,10 @@ class Question(BaseModel):
 
 async def answer_question(body,repo):
     evidence=await repo.search(body.question if body.scope=='memory' else '',limit=3)
+    if body.scope=='memory' and not evidence:
+        # Natural questions may contain terms absent from OCR/labels. Recent evidence
+        # still comes from Supabase; the model must admit when it does not answer the question.
+        evidence=await repo.search(limit=3)
     if body.scope=='current':
         evidence=[e for e in evidence if (datetime.now(timezone.utc)-datetime.fromisoformat(e['timestamp'].replace('Z','+00:00'))).total_seconds()<30]
     answer="I'm not sure. I don't have enough visual evidence." if body.language=='en' else "Je ne suis pas sûr. Je n'ai pas assez de preuves visuelles."
@@ -343,10 +350,13 @@ async def answer_question(body,repo):
         current=state_for(repo.principal).native.current()
         if body.scope=='current' and current:parts.append({'text':'Approximate current native context: '+json.dumps(current)})
         for item in evidence:
-            parts.extend([{'text':item['timestamp']+' OCR: '+item['text']},{'inline_data':{
+            parts.extend([{'text':item['timestamp']+' OCR: '+item['text']+' Objects: '+json.dumps(item['objects'])+' Related info: '+item.get('info','')},{'inline_data':{
                 'mime_type':'image/jpeg','data':base64.b64encode(await repo.image(item['id'])).decode()}}])
-        response=await app.state.http.post('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
-            headers={'x-goog-api-key':os.environ['GEMINI_API_KEY']},json={'contents':[{'parts':parts}],'generationConfig':{'maxOutputTokens':180}})
+        try:
+            response=await app.state.http.post('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
+                headers={'x-goog-api-key':os.environ['GEMINI_API_KEY']},json={'contents':[{'parts':parts}],'generationConfig':{'maxOutputTokens':180}})
+        except httpx.RequestError:
+            raise HTTPException(503,'Gemini connection unavailable') from None
         if response.status_code!=200:raise HTTPException(503,'Gemini unavailable; no paid fallback')
         try:answer=response.json()['candidates'][0]['content']['parts'][0]['text']
         except (KeyError,IndexError):raise HTTPException(503,'Gemini returned no answer')

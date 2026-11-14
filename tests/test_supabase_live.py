@@ -2,6 +2,7 @@
 import asyncio
 import os
 import secrets
+import time
 import pytest
 import httpx
 from backend.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
@@ -29,10 +30,49 @@ def test_real_supabase_owner_isolation_and_private_storage():
                 assert await owner.image(key)==jpeg
                 assert any(row['id']==key for row in await owner.search(label))
                 assert not await other.search(label)
+                direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,
+                                        params={'select':'id','id':'eq.'+key})
+                assert direct.status_code==200 and direct.json()==[]  # Actual PostgreSQL SELECT RLS.
+                direct_image=await client.get(config.url+'/storage/v1/object/authenticated/observations/'+a.user_id+'/'+key+'.jpg',headers=other.headers)
+                assert direct_image.status_code!=200  # Actual Storage RLS, not only a backend path check.
                 with pytest.raises(CloudError):await other.image(key)
                 with pytest.raises(CloudError):await other.delete(key)
                 await owner.question('What sign?',label,'en',[key],'integration-test')
                 assert any(row['answer']==label for row in await owner.history())
             finally:
                 if key:await owner.delete(key)  # Durable deletion; two-minute grace applies.
+    asyncio.run(scenario())
+
+
+@pytest.mark.skipif(os.getenv('RUN_SUPABASE_CLEANUP_INTEGRATION')!='1',reason='BLOCKED: disposable project, service-role cleanup key and explicit cleanup opt-in required')
+def test_real_retention_removes_metadata_and_storage_bytes():
+    async def scenario():
+        from backend.cleanup import cleanup_batch
+        config=Config.environment()
+        expected=os.environ['SUPABASE_TEST_PROJECT_REF']
+        assert config.url=='https://'+expected+'.supabase.co', 'Use only the explicitly designated disposable test project'
+        service_key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
+        admin={'apikey':service_key,'Authorization':'Bearer '+service_key}
+        async with httpx.AsyncClient(timeout=20) as client:
+            auth=AuthService(config,client)
+            user=await auth.verify(os.environ['SUPABASE_TEST_TOKEN_A'])
+            repo=SupabaseRepository(config,client,user)
+            session=await repo.start_session('web','Explicit retention integration')
+            import cv2,numpy as np
+            jpeg=cv2.imencode('.jpg',np.random.default_rng().integers(0,255,(64,64,3),np.uint8))[1].tobytes()
+            key=(await repo.save(jpeg,'retention test',[],100,session))['id']
+            # Expire ONLY this test's row. The worker operates the dedicated test bucket.
+            changed=await client.patch(config.url+'/rest/v1/observations',headers=admin,
+                                       params={'id':'eq.'+key},json={'expires_at':'2000-01-01T00:00:00Z'})
+            changed.raise_for_status()
+            deadline=time.monotonic()+180
+            while time.monotonic()<deadline:
+                await cleanup_batch(config,client,service_key)
+                remaining=await client.get(config.url+'/rest/v1/observations',headers=admin,params={'select':'id','id':'eq.'+key})
+                remaining.raise_for_status()
+                if not remaining.json():break
+                await asyncio.sleep(5)
+            assert remaining.json()==[], 'Cleanup did not finalize within the bounded test window'
+            asset=await client.get(config.url+'/storage/v1/object/authenticated/observations/'+user.user_id+'/'+key+'.jpg',headers=admin)
+            assert asset.status_code!=200, 'Private storage bytes still retrievable'
     asyncio.run(scenario())

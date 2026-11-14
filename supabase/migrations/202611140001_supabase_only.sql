@@ -1,4 +1,9 @@
 -- Supabase is the ONLY persistent application platform. Apply with supabase db push.
+do $$ begin
+  if exists(select 1 from storage.objects where bucket_id='observations') then
+    raise exception 'Nonempty observations bucket: review existing cloud data before migration';
+  end if;
+end $$;
 create extension if not exists pgcrypto;
 
 create table public.profiles (
@@ -50,7 +55,8 @@ create table public.detected_objects (
   confidence double precision not null check(confidence>=0 and confidence<=1),
   box jsonb not null check(jsonb_typeof(box)='array' and jsonb_array_length(box)=4),
   distance_m double precision check(distance_m>=0.15 and distance_m<=8),
-  distance_status text not null default 'unavailable',
+  distance_status text not null default 'unavailable' check(distance_status in ('unavailable','approximate_current_depth')),
+  check((distance_m is null and distance_status='unavailable') or (distance_m is not null and distance_status='approximate_current_depth')),
   foreign key(observation_id,user_id) references public.observations(id,user_id) on delete cascade
 );
 create table public.questions (
@@ -91,7 +97,7 @@ create policy own_sessions on public.camera_sessions for select to authenticated
 create policy own_observations on public.observations for select to authenticated using(user_id=(select auth.uid()) and status='ready' and expires_at>now());
 create policy own_objects on public.detected_objects for select to authenticated using(user_id=(select auth.uid()) and exists(select 1 from public.observations o where o.id=observation_id and o.status='ready'));
 create policy own_questions on public.questions for select to authenticated using(user_id=(select auth.uid()) and expires_at>now());
-create policy own_evidence on public.answer_evidence for select to authenticated using(user_id=(select auth.uid()));
+create policy own_evidence on public.answer_evidence for select to authenticated using(user_id=(select auth.uid()) and exists(select 1 from public.questions q where q.id=question_id));
 -- Cleanup jobs have no authenticated policies: only the bounded service-role worker uses them.
 revoke all on public.profiles,public.devices,public.camera_sessions,public.observations,public.detected_objects,public.questions,public.answer_evidence,public.storage_cleanup_jobs from anon,authenticated;
 grant select on public.profiles,public.devices,public.camera_sessions,public.observations,public.detected_objects,public.questions,public.answer_evidence to authenticated;
@@ -126,6 +132,10 @@ begin
   values(p_id,owner,p_session,p_timestamp,owner::text||'/'||p_id::text||'.jpg',p_hash,p_size,p_sharpness) returning * into result;
   return jsonb_build_object('id',result.id,'status',result.status,'image_path',result.image_path,'created',true);
 end $$;
+
+create function public.end_camera_session(p_session uuid) returns void
+language sql security definer set search_path=public,pg_temp as $$
+ update public.camera_sessions set ended_at=coalesce(ended_at,now()) where id=p_session and user_id=auth.uid() $$;
 
 create function public.finalize_observation(p_id uuid,p_text text,p_info text,p_processing jsonb,p_objects jsonb)
 returns void language plpgsql security definer set search_path=public,pg_temp as $$
@@ -211,6 +221,8 @@ begin
  select s.name from storage.objects s where s.bucket_id='observations' and s.created_at<now()-interval '10 minutes'
  and not exists(select 1 from public.observations o where o.image_path=s.name) on conflict do nothing;
  delete from public.questions where expires_at<now();
+ delete from public.camera_sessions s where s.started_at<now()-interval '7 days'
+ and not exists(select 1 from public.observations o where o.session_id=s.id);
  return query with candidates as (
    select j.id from public.storage_cleanup_jobs j where j.not_before<=now() and (j.lease_until is null or j.lease_until<now())
    order by j.not_before limit least(greatest(p_limit,1),100) for update skip locked
@@ -234,6 +246,8 @@ language sql security definer set search_path=public,pg_temp as $$
 
 -- PostgreSQL grants EXECUTE to PUBLIC by default. Revoke explicitly for every RPC.
 revoke all on function public.create_profile() from public,anon,authenticated;
+revoke all on function public.end_camera_session(uuid) from public,anon;
+grant execute on function public.end_camera_session(uuid) to authenticated;
 revoke all on function public.start_camera_session(text,text),public.reserve_observation(uuid,uuid,text,integer,timestamptz,double precision),public.finalize_observation(uuid,text,text,jsonb,jsonb),public.search_observations(text,timestamptz,timestamptz,text,integer),public.record_question(text,text,text,text,uuid[]),public.queue_observation_delete(uuid),public.can_upload_observation(text) from public,anon;
 grant execute on function public.start_camera_session(text,text),public.reserve_observation(uuid,uuid,text,integer,timestamptz,double precision),public.finalize_observation(uuid,text,text,jsonb,jsonb),public.search_observations(text,timestamptz,timestamptz,text,integer),public.record_question(text,text,text,text,uuid[]),public.queue_observation_delete(uuid),public.can_upload_observation(text) to authenticated;
 revoke all on function public.cleanup_claim(integer),public.cleanup_complete(uuid,uuid),public.cleanup_retry(uuid,uuid,text) from public,anon,authenticated;

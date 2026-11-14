@@ -118,6 +118,9 @@ class SupabaseRepository:
     async def start_session(self, platform='web', name='Default camera'):
         return await self.rpc('start_camera_session', {'p_name': name, 'p_platform': platform})
 
+    async def end_session(self, session_id):
+        await self.rpc('end_camera_session',{'p_session':session_id})
+
     async def save(self, image, text, objects, sharpness, session_id, processing=None, captured_at=None):
         if not image or len(image)>150000:
             raise CloudError('SELECTED_IMAGE_SIZE_LIMIT', 413)

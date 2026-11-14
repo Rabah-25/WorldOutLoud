@@ -40,6 +40,8 @@ class CloudMock:
         body=json.loads(request.content) if request.headers.get('content-type','').startswith('application/json') and request.content else {}
         if operation=='start_camera_session':
             key=str(uuid4());self.sessions[key]=owner;return httpx.Response(200,json=key)
+        if operation=='end_camera_session':
+            return httpx.Response(204 if self.sessions.get(body['p_session'])==owner else 403)
         if operation=='reserve_observation':
             if self.sessions.get(body['p_session'])!=owner:return httpx.Response(403,json={})
             for row in self.rows.values():
