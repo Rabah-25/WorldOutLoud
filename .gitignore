@@ -8,6 +8,9 @@ data/
 *.pt
 *.onnx
 *.log
+*.sqlite
+*.sqlite3
+*.db
 tmp/
 quest/WorldOutLoud/Library/
 quest/WorldOutLoud/Temp/

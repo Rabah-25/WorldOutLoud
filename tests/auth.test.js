@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { AuthSession } from "../web/auth.js";
+
+test("Supabase login, serialized refresh and sign-out clear in-memory tokens", async () => {
+  const calls = [];
+  const auth = new AuthSession(async (path, options) => {
+    calls.push([path, options]);
+    if (path.endsWith("logout")) return new Response("{}");
+    return Response.json({
+      access_token: path.endsWith("refresh") ? "refreshed-jwt" : "jwt",
+      refresh_token: "refresh",
+      expires_in: path.endsWith("refresh") ? 3600 : 0,
+    });
+  });
+  await auth.signIn("student@example.test", "password");
+  const tokens = await Promise.all([auth.accessToken(), auth.accessToken()]);
+  assert.deepEqual(tokens, ["refreshed-jwt", "refreshed-jwt"]);
+  assert.equal(calls.filter(([path]) => path.endsWith("refresh")).length, 1);
+  await auth.signOut();
+  await assert.rejects(auth.accessToken(), /sign-in/);
+  assert.equal(auth.session, null);
+});
+
+test("failed refresh cannot silently retain an authenticated session", async () => {
+  let changes = 0;
+  const auth = new AuthSession(
+    async (path) =>
+      path.endsWith("login")
+        ? Response.json({
+            access_token: "jwt",
+            refresh_token: "r",
+            expires_in: 0,
+          })
+        : Response.json(
+            { detail: "AUTH_CREDENTIALS_REJECTED" },
+            { status: 401 },
+          ),
+    () => changes++,
+  );
+  await auth.signIn("student@example.test", "password");
+  await assert.rejects(auth.accessToken(), /AUTH_CREDENTIALS/);
+  assert.equal(auth.session, null);
+  assert.equal(changes, 3);
+});
+
+test("a pending login response cannot restore a signed-out session", async () => {
+  let respond;
+  const auth = new AuthSession(
+    () => new Promise((resolve) => (respond = resolve)),
+  );
+  const pending = auth.signIn("a@example.test", "password");
+  auth.clear();
+  respond(
+    Response.json({
+      access_token: "old-jwt",
+      refresh_token: "old-refresh",
+      expires_in: 3600,
+    }),
+  );
+  await assert.rejects(pending, /AUTH_SESSION_CHANGED/);
+  assert.equal(auth.session, null);
+});

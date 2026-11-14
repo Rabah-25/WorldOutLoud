@@ -59,6 +59,7 @@ namespace WorldOutLoud.Editor
             session.Camera = camera;
             session.Streamer = stream;
             session.Conversation = conversation;
+            session.Auth = root.AddComponent<QuestAuth>();
             PlayerSettings.companyName = "WorldOutLoud";
             PlayerSettings.productName = "WorldOutLoud";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.worldoutloud.quest");

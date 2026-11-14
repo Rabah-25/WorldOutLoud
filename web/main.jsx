@@ -1,12 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
+import { AuthSession } from "./auth";
 import "./style.css";
 
 const strings = {
   en: {
     slogan: "See through AI. Understand through sound.",
-    token: "Session secret",
+    email: "Email",
+    password: "Password",
+    signIn: "Sign in with Supabase",
+    signOut: "Sign out",
     join: "Connect",
     camera: "Start camera",
     view: "Watch live",
@@ -29,7 +33,10 @@ const strings = {
   },
   fr: {
     slogan: "Voyez grâce à l’IA. Comprenez grâce au son.",
-    token: "Secret de session",
+    email: "E-mail",
+    password: "Mot de passe",
+    signIn: "Connexion Supabase",
+    signOut: "Déconnexion",
     join: "Connexion",
     camera: "Démarrer la caméra",
     view: "Voir le direct",
@@ -55,6 +62,8 @@ const strings = {
 function App() {
   const [lang, setLang] = useState("en"),
     [token, setToken] = useState(""),
+    [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
     [status, setStatus] = useState(null),
     [error, setError] = useState(""),
     [consent, setConsent] = useState(false),
@@ -70,17 +79,50 @@ function App() {
     media = useRef(),
     recognition = useRef();
   const t = strings[lang];
+  const auth = useRef(null);
+  if (!auth.current)
+    auth.current = new AuthSession(fetch, (session) => {
+      setToken(session?.access_token || "");
+      if (!session) {
+        stop();
+        setItems([]);
+        setHistory([]);
+        setStatus(null);
+        setAnswer("");
+        setQuery("");
+      }
+    });
+  useEffect(() => {
+    let active = true;
+    fetch("/api/config")
+      .then((response) => response.json())
+      .then((config) => {
+        if (active && !config.supabase_configured)
+          setError("Supabase is not configured / Supabase non configuré.");
+      })
+      .catch(() => {
+        if (active) setError("Backend unavailable / Serveur indisponible.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   async function api(path, options = {}) {
+    const accessToken = await auth.current.accessToken();
+    const generation = auth.current.generation;
     const response = await fetch("/api" + path, {
       ...options,
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + token,
+        Authorization: "Bearer " + accessToken,
         ...options.headers,
       },
     });
     if (!response.ok) throw new Error((await response.text()).slice(0, 250));
-    return response.json();
+    const data = await response.json();
+    if (generation !== auth.current.generation)
+      throw new Error("AUTH_SESSION_CHANGED");
+    return data;
   }
   async function run(action) {
     setError("");
@@ -177,16 +219,51 @@ function App() {
       </header>
       <p className="notice">{t.warning}</p>
       <section className="connection">
-        <label>
-          {t.token}
-          <input
-            type="password"
-            autoComplete="off"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-        </label>
-        <button onClick={() => run(refresh)}>{t.join}</button>
+        {!token ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(async () => {
+                try {
+                  await auth.current.signIn(email, password);
+                  await refresh();
+                } finally {
+                  setPassword("");
+                }
+              });
+            }}
+          >
+            <label>
+              {t.email}
+              <input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              {t.password}
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+            <button type="submit">{t.signIn}</button>
+          </form>
+        ) : (
+          <>
+            <p>{email}</p>
+            <button onClick={() => run(() => auth.current.signOut())}>
+              {t.signOut}
+            </button>
+            <button onClick={() => run(refresh)}>{t.join}</button>
+          </>
+        )}
         <p role="status">{status ? JSON.stringify(status) : t.offline}</p>
       </section>
       <p role="alert">{error}</p>

@@ -39,13 +39,15 @@ namespace WorldOutLoud
                 video = new VideoStreamTrack(Camera.Video);
                 var sender = peer.AddTrack(video);
                 var parameters = sender.GetParameters();
-                if (parameters.encodings != null) foreach (var encoding in parameters.encodings)
-                {
-                    encoding.maxFramerate = 24;
-                    encoding.maxBitrate = 1500000;
-                }
+                if (parameters.encodings != null)
+                    foreach (var encoding in parameters.encodings)
+                    {
+                        encoding.maxFramerate = 24;
+                        encoding.maxBitrate = 1500000;
+                    }
 
-                if (parameters.encodings != null) sender.SetParameters(parameters);
+                if (parameters.encodings != null)
+                    sender.SetParameters(parameters);
                 var offer = peer.CreateOffer();
                 yield return offer;
                 if (offer.IsError)
@@ -75,14 +77,15 @@ namespace WorldOutLoud
                     continue;
                 }
 
-                var body = JsonConvert.SerializeObject(new { sdp = peer.LocalDescription.sdp, type = "offer", role = "publish" });
+                var authorizedToken = session.Auth.AccessToken;
+                var body = JsonConvert.SerializeObject(new { sdp = peer.LocalDescription.sdp, type = "offer", role = "publish", platform = "quest", device_name = "Quest 3S" });
                 using (var request = new UnityWebRequest(session.Config.server_url.TrimEnd('/') + "/api/rtc", "POST"))
                 {
                     request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                     request.downloadHandler = new DownloadHandlerBuffer();
                     request.timeout = 15;
                     request.SetRequestHeader("Content-Type", "application/json");
-                    request.SetRequestHeader("Authorization", "Bearer " + session.Config.session_token);
+                    request.SetRequestHeader("Authorization", "Bearer " + authorizedToken);
                     yield return request.SendWebRequest();
                     if (request.result != UnityWebRequest.Result.Success)
                     {
@@ -115,7 +118,7 @@ namespace WorldOutLoud
                 {
                     failures = 0;
                     session.Status = "Camera video connected (WebRTC)";
-                    while (session.Active && peer.ConnectionState == RTCPeerConnectionState.Connected)
+                    while (session.Active && session.Auth.AccessToken == authorizedToken && peer.ConnectionState == RTCPeerConnectionState.Connected)
                         yield return null;
                 }
 

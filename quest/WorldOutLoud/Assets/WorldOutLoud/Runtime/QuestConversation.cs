@@ -67,7 +67,7 @@ namespace WorldOutLoud
                         Query = ""
                     }.Uri;
                     await socket.ConnectAsync(uri, token);
-                    await Send(new { token = session.Config.session_token, language = session.Config.language, resume_id = resumeId, allow_images = session.Config.allow_cloud_images }, token);
+                    await Send(new { token = session.Auth.AccessToken, language = session.Config.language, resume_id = resumeId, allow_images = session.Config.allow_cloud_images }, token);
                     var sending = SendAudio(token);
                     await Receive(token);
                     // Stop sender before disposing/replacing the shared connection.
@@ -285,7 +285,7 @@ namespace WorldOutLoud
             request.downloadHandler = new DownloadHandlerBuffer();
             request.timeout = 30;
             request.SetRequestHeader("Content-Type", "application/json");
-            request.SetRequestHeader("Authorization", "Bearer " + session.Config.session_token);
+            request.SetRequestHeader("Authorization", "Bearer " + session.Auth.AccessToken);
             return request;
         }
 

@@ -11,7 +11,6 @@ namespace WorldOutLoud
     public class SessionConfig
     {
         public string server_url;
-        public string session_token;
         public string language = "en";
         public bool enable_live_voice;
         public bool enable_fallback_voice;
@@ -23,6 +22,7 @@ namespace WorldOutLoud
         public QuestCamera Camera;
         public QuestStreamer Streamer;
         public QuestConversation Conversation;
+        public QuestAuth Auth;
         public SessionConfig Config { get; private set; }
         public string Status { get; set; } = "Loading configuration";
         public bool Active => Camera.Consented;
@@ -38,9 +38,9 @@ namespace WorldOutLoud
             }
 
             Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path));
-            if (!Uri.TryCreate(Config.server_url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || Config.session_token == null || Config.session_token.Length < 24 || (Config.language != "en" && Config.language != "fr"))
+            if (!Uri.TryCreate(Config.server_url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || (Config.language != "en" && Config.language != "fr"))
             {
-                Status = "BLOCKED: HTTPS, secret and EN/FR config required";
+                Status = "BLOCKED: HTTPS and EN/FR config required";
                 yield break;
             }
 
@@ -49,6 +49,9 @@ namespace WorldOutLoud
             {
                 while (!OVRInput.GetDown(OVRInput.Button.One))
                     yield return null;
+                yield return Auth.SignIn(this);
+                if (!Auth.SignedIn)
+                    continue;
                 // No microphone starts before consent. Internet permission is manifest-only.
                 Permission.RequestUserPermissions(new[] { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE", Permission.Microphone });
                 double permissionDeadline = Time.realtimeSinceStartupAsDouble + 20;
@@ -63,6 +66,7 @@ namespace WorldOutLoud
                 Camera.Access.enabled = true;
                 Conversation.Detector.Depth.enabled = Permission.HasUserAuthorizedPermission("com.oculus.permission.USE_SCENE");
                 Camera.Consented = true;
+                Auth.StartRefresh(this);
                 Streamer.Begin(this);
                 Conversation.Begin(this);
                 Status = "Starting real camera and streaming";
@@ -107,6 +111,7 @@ namespace WorldOutLoud
             Conversation.Detector.Depth.enabled = false;
             Streamer.StopPublishing();
             Conversation.StopConversation();
+            Auth.SignOut(this);
             Status = "Stopped";
         }
 
