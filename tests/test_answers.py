@@ -22,7 +22,7 @@ def test_explicit_scope_overrides_rules():
 
 def test_distance_requires_unique_current_valid_depth():
     question='How far is the chair?'
-    native={'objects':[{'label':'chair','distance_m':1.25,'distance_status':'approximate_current_depth'}]}
+    native={'objects':[{'label':'chair','confidence':.9,'distance_m':1.25,'distance_status':'approximate_current_depth'}]}
     assert '1.2 metres' in evidence_answer(question,'en','current','distance',[],native)
     assert 'cannot be determined' in evidence_answer(question,'en','memory','distance',[],native)
     assert 'cannot be determined' in evidence_answer(question,'en','current','distance',[],None)
@@ -42,3 +42,14 @@ def test_read_answer_uses_best_retrieved_observation_not_unrelated_signs():
     rows=[{'text':'EXIT ROOM 204'},{'text':'UNRELATED LOBBY NOTE'}]
     answer=evidence_answer('what did the sign say','en','memory','read',rows)
     assert answer=='Recognized text: EXIT ROOM 204'
+
+
+def test_memory_where_question_reports_time_without_inventing_location():
+    row={'text':'','timestamp':'2026-11-15T12:30:00Z','objects':[{'label':'chair','confidence':.9}]}
+    answer=evidence_answer('Où ai-je vu une chaise ?','fr','memory','position',[row,row])
+    assert '12:30 UTC' in answer and 'position réelle' in answer
+
+
+def test_low_confidence_depth_label_is_not_spoken_as_a_distance():
+    native={'objects':[{'label':'chair','confidence':.1,'distance_m':1.25,'distance_status':'approximate_current_depth'}]}
+    assert 'cannot be determined' in evidence_answer('how far is the chair','en','current','distance',[],native)

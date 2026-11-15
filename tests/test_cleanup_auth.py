@@ -6,6 +6,7 @@ from backend.supabase_repository import Config, CloudError
 
 
 def test_secret_environment_has_no_legacy_fallback(monkeypatch):
+    monkeypatch.setenv('CLEANUP_ENABLED','true')
     monkeypatch.delenv('SUPABASE_SECRET_KEY', raising=False)
     monkeypatch.setenv('SUPABASE_SERVICE_ROLE_KEY', 'legacy-jwt')
     assert not cleanup_configured()
@@ -52,6 +53,7 @@ def test_secret_is_only_in_apikey_for_every_cleanup_request(fail_delete):
 
 
 def test_api_configuration_reports_only_valid_secret(client, monkeypatch):
+    monkeypatch.setenv('CLEANUP_ENABLED','true')
     for value, expected in [('',False), ('legacy-jwt',False), ('sb_secret_test_key',True)]:
         monkeypatch.setenv('SUPABASE_SECRET_KEY', value)
         result=client.get('/api/config')

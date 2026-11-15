@@ -1,6 +1,7 @@
 """Small explainable EN/FR intent rules and honest evidence-only answers."""
 import re
 import unicodedata
+from datetime import datetime,timezone
 
 
 def normalized(text):
@@ -45,7 +46,7 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
         # are not a calibrated distance measurement, nor synchronized depth evidence.
         objects=(native or {}).get('objects',[]) if scope=='current' else []
         label=requested_label(question,[o['label'] for o in objects])
-        matches=[o for o in objects if o['label']==label and o.get('distance_m') is not None and o.get('distance_status')=='approximate_current_depth']
+        matches=[o for o in objects if o['label']==label and o.get('distance_m') is not None and o.get('distance_status')=='approximate_current_depth' and o.get('confidence',0)>=.45]
         if len(matches)==1:
             metres=matches[0]['distance_m']
             if fr:return f"Distance approximative actuelle pour {LABELS_FR.get(label,label)} : {metres:.1f} mètres."
@@ -61,6 +62,13 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
         if kind=='position':
             label=requested_label(question,labels)
             matches=[(row,o) for row,o in objects if o['label']==label]
+            if scope=='memory' and matches:
+                row,_=matches[0]
+                timestamp=row.get('timestamp')
+                if timestamp:
+                    when=datetime.fromisoformat(timestamp.replace('Z','+00:00')).astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+                    if fr:return f"{LABELS_FR.get(label,label)} a été observé à {when}. La position réelle n'est pas connue."
+                    return f'{label} was observed at {when}. Its real-world location is not known.'
             if len(matches)==1:
                 row,obj=matches[0];width=row.get('processing',{}).get('width',0);box=obj.get('box',[])
                 if width and len(box)==4 and 0<=box[0]<box[2]<=width:

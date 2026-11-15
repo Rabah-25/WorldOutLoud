@@ -75,3 +75,10 @@ def test_current_questions_use_fresh_ram_evidence_without_archiving_every_frame(
     state.latest_received-=3
     data=client.post('/api/ask',headers=HEADERS,json={'question':'Read the sign','scope':'current'}).json()
     assert data['current_frame_timestamp'] is None and 'CURRENT SIGN' not in data['answer']
+
+
+def test_authenticated_memory_and_errors_are_not_browser_cached(client):
+    for path,headers in [('/api/config',{}),('/api/observations',HEADERS),('/api/questions',HEADERS),('/api/status',{})]:
+        result=client.get(path,headers=headers)
+        assert result.headers['cache-control']=='no-store'
+        assert result.headers['x-content-type-options']=='nosniff'

@@ -130,3 +130,5 @@ def isolate_optional_local_assets(monkeypatch):
     monkeypatch.delenv('YOLO_MODEL',raising=False)
     monkeypatch.delenv('TESSDATA_DIR',raising=False)
     monkeypatch.setattr(application.model_template,'model',None)
+    monkeypatch.setattr(application,'embedder',None)
+    monkeypatch.setattr(application,'embedding_error',None)

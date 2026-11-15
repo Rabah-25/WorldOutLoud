@@ -111,6 +111,7 @@ function App() {
     fetch("/api/config")
       .then((response) => response.json())
       .then((config) => {
+        if(active && config.local_speech_enabled)setSpeechEngine("local");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
       })

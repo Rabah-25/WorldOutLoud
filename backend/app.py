@@ -77,6 +77,8 @@ class UserState:
         self.latest_frame = None
         self.latest_received = 0
         self.latest_timestamp = None
+        self.last_rtp_pts = None
+        self.last_rtp_received = 0
         self.last_activity = time.monotonic()
         self.retry_at = 0
         self.metrics = {'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
@@ -130,6 +132,15 @@ async def lifespan(application):
 app=FastAPI(title='WorldOutLoud',lifespan=lifespan)
 
 
+@app.middleware('http')
+async def private_api_responses(request,call_next):
+    response=await call_next(request)
+    if request.url.path.startswith('/api/'):
+        response.headers['Cache-Control']='no-store'
+        response.headers['X-Content-Type-Options']='nosniff'
+    return response
+
+
 @app.exception_handler(CloudError)
 async def cloud_failure(request,error):
     return JSONResponse(status_code=error.status,content={'detail':error.code,'save_confirmed':False},
@@ -156,7 +167,7 @@ def repository(user: Principal=Depends(authenticate)):
 def configuration():
     return {'supabase_configured':getattr(app.state,'auth',None) is not None,
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
-            'cleanup_configured':cleanup_configured()}
+            'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true'}
 
 
 class Login(BaseModel):
@@ -354,6 +365,8 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                 while True:
                     video_frame=await subscription.recv()
                     state.metrics['received']+=1
+                    state.last_rtp_pts=video_frame.pts
+                    state.last_rtp_received=time.monotonic()
                     if pending is None or pending.done():
                         pending=asyncio.create_task(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id))
                         state.tasks.add(pending);pending.add_done_callback(state.tasks.discard)
