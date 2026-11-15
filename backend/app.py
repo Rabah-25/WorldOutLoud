@@ -297,7 +297,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                     video_frame=await subscription.recv()
                     state.metrics['received']+=1
                     if pending is None or pending.done():
-                        pending=asyncio.create_task(process(video_frame.to_ndarray(format='bgr24'),repo,state,session_id))
+                        pending=asyncio.create_task(process(cv2.flip(video_frame.to_ndarray(format='bgr24'), 1),repo,state,session_id))
                         state.tasks.add(pending);pending.add_done_callback(state.tasks.discard)
             except Exception:
                 pass

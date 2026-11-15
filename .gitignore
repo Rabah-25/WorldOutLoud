@@ -23,3 +23,5 @@ quest/WorldOutLoud/Builds/
 **/bin/
 **/obj/
 *.apk
+
+.venv-broken/

@@ -81,7 +81,7 @@ function App() {
   const t = strings[lang];
   const auth = useRef(null);
   if (!auth.current)
-    auth.current = new AuthSession(fetch, (session) => {
+    auth.current = new AuthSession(window.fetch.bind(window), (session) => {
       setToken(session?.access_token || "");
       if (!session) {
         stop();
