@@ -11,7 +11,8 @@ from backend.supabase_repository import Config,AuthService,SupabaseRepository,Cl
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_INTEGRATION')!='1',reason='BLOCKED: authorized disposable Supabase project and two user JWTs not supplied')
 def test_real_supabase_owner_isolation_and_private_storage():
     async def scenario():
-        config=Config.environment()
+        from tests_target_guard import disposable_config
+        config=disposable_config()
         async with httpx.AsyncClient(timeout=20) as client:
             auth=AuthService(config,client)
             a=await auth.verify(os.environ['SUPABASE_TEST_TOKEN_A'])
@@ -48,7 +49,8 @@ def test_real_supabase_owner_isolation_and_private_storage():
 def test_real_retention_removes_metadata_and_storage_bytes():
     async def scenario():
         from backend.cleanup import cleanup_batch
-        config=Config.environment()
+        from tests_target_guard import disposable_config
+        config=disposable_config()
         expected=os.environ['SUPABASE_TEST_PROJECT_REF']
         assert config.url=='https://'+expected+'.supabase.co', 'Use only the explicitly designated disposable test project'
         service_key=os.environ['SUPABASE_SECRET_KEY']

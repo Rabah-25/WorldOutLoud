@@ -1,0 +1,112 @@
+"""Actual encoded synthetic video -> real cloud memory -> semantic answer -> local speech.
+Run only via run_disposable_checks.py. This is NOT physical camera/microphone evidence.
+"""
+import asyncio,base64,json,os,time,platform,ctypes,secrets
+from datetime import datetime,timezone
+from pathlib import Path
+import numpy as np
+from PIL import Image,ImageDraw,ImageFont
+import httpx
+from av import VideoFrame
+from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
+from backend.app import app,model_template,embedder,states
+from backend.supabase_repository import Config
+from backend.speech import synthesize
+
+
+class SignSource(VideoStreamTrack):
+    def __init__(self):
+        super().__init__()
+        image=Image.new('RGB',(640,360),tuple(220+secrets.randbelow(36) for _ in range(3)))
+        ImageDraw.Draw(image).rectangle((570,300,620,345),fill=tuple(secrets.randbelow(200) for _ in range(3)))
+        ImageDraw.Draw(image).text((40,120),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',48),fill='black')
+        self.image=np.array(image)[:,:,::-1].copy()
+        self.captured={}
+    async def recv(self):
+        pts,base=await self.next_timestamp()
+        self.captured[pts]=time.monotonic()
+        frame=VideoFrame.from_ndarray(self.image,format='bgr24');frame.pts=pts;frame.time_base=base
+        return frame
+
+
+def memory_mib():
+    if os.name!='nt':return None
+    from ctypes import wintypes as w
+    class Counters(ctypes.Structure):
+        _fields_=[('cb',w.DWORD),('PageFaultCount',w.DWORD),('PeakWorkingSetSize',ctypes.c_size_t),('WorkingSetSize',ctypes.c_size_t),('QuotaPeakPagedPoolUsage',ctypes.c_size_t),('QuotaPagedPoolUsage',ctypes.c_size_t),('QuotaPeakNonPagedPoolUsage',ctypes.c_size_t),('QuotaNonPagedPoolUsage',ctypes.c_size_t),('PagefileUsage',ctypes.c_size_t),('PeakPagefileUsage',ctypes.c_size_t)]
+    counters=Counters();counters.cb=ctypes.sizeof(counters)
+    kernel=ctypes.WinDLL('kernel32');kernel.GetCurrentProcess.restype=w.HANDLE
+    psapi=ctypes.WinDLL('psapi');psapi.GetProcessMemoryInfo.argtypes=[w.HANDLE,ctypes.c_void_p,w.DWORD]
+    if psapi.GetProcessMemoryInfo(kernel.GetCurrentProcess(),ctypes.byref(counters),counters.cb):return round(counters.PeakWorkingSetSize/2**20,2)
+    return None
+
+
+async def main():
+    import vosk;vosk.SetLogLevel(-1)
+    from dotenv import dotenv_values
+    prod=dotenv_values('.env').get('SUPABASE_URL')
+    if os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
+    if model_template.model is None or embedder is None:raise RuntimeError('Real YOLO and embedding assets required')
+    started=time.perf_counter();cpu_start=time.process_time()
+    report={'kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app),base_url='http://test',timeout=40) as api:
+            login=await api.post('/api/auth/login',json={'email':os.environ['SUPABASE_TEST_EMAIL_A'],'password':os.environ['SUPABASE_TEST_PASSWORD_A']})
+            if login.status_code!=200:raise RuntimeError('Real Auth login failed')
+            token=login.json()['access_token'];api.headers['Authorization']='Bearer '+token
+            producer=RTCPeerConnection(RTCConfiguration(iceServers=[]))
+            try:
+                source=SignSource();producer.addTrack(source);await producer.setLocalDescription(await producer.createOffer())
+                response=await api.post('/api/rtc',json={'sdp':producer.localDescription.sdp,'type':'offer','role':'publish','platform':'web','device_name':'Explicit synthetic end-to-end test'})
+                if response.status_code!=200:raise RuntimeError('Actual stream negotiation failed')
+                await producer.setRemoteDescription(RTCSessionDescription(**response.json()))
+                deadline=time.monotonic()+50
+                state=None
+                while time.monotonic()<deadline:
+                    state=next(iter(states.values()),None)
+                    if state and state.metrics['saved'] and not state.lock.locked():break
+                    await asyncio.sleep(.15)
+                if not state or not state.metrics['saved'] or state.lock.locked():raise RuntimeError('Real stream processing/save did not complete')
+                if state.metrics.get('embedding_error'):raise RuntimeError('Actual selected-frame embedding save failed')
+                report['vision_and_save_metrics']=dict(state.metrics);report['local_inference_ms']=dict(state.vision.timings)
+                before=state.metrics['received'];sample_start=time.perf_counter();latencies=[];seen=set()
+                for _ in range(30):
+                    await asyncio.sleep(.1)
+                    pts=state.last_rtp_pts
+                    if pts in source.captured and pts not in seen:
+                        delay=1000*(state.last_rtp_received-source.captured[pts])
+                        if delay>=0:latencies.append(delay);seen.add(pts)
+                report['synthetic_received_fps']=round((state.metrics['received']-before)/(time.perf_counter()-sample_start),2)
+                report['loopback_rtp_latency']={'kind':'same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport','samples':len(latencies),'median_ms':round(float(np.median(latencies)),2) if latencies else None,'p95_ms':round(float(np.percentile(latencies,95)),2) if latencies else None}
+                query_start=time.perf_counter();found=await api.get('/api/observations',params={'q':'sortie salle 204'})
+                if found.status_code!=200 or not any('204' in row['text'] for row in found.json()):raise RuntimeError('Real cloud semantic retrieval did not recover the OCR card')
+                report['semantic_query_ms']=round((time.perf_counter()-query_start)*1000,2)
+                report['retrieved_frame_text']='EXIT ROOM 204';report['retrieved_by_french_query']=True
+                replies=[]
+                for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur la porte ?")]:
+                    result=await api.post('/api/ask',json={'question':text,'language':lang,'scope':'auto'})
+                    if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError('Real evidence question/answer failed')
+                    data=result.json();replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
+                report['typed_answers']=replies
+                speech=[]
+                for lang,text in [('en','Read the sign.'),('fr','Lis le panneau.')]:
+                    generated=await asyncio.to_thread(synthesize,text,lang)
+                    values=np.frombuffer(base64.b64decode(generated),dtype='<i2')
+                    samples=np.interp(np.arange(0,len(values),24000/16000),np.arange(len(values)),values).astype('<i2')
+                    if len(samples)>96000:raise RuntimeError('Test utterance exceeds six-second speech contract')
+                    result=await api.post('/api/speech',json={'audio':base64.b64encode(samples.tobytes()).decode(),'language':lang})
+                    if result.status_code!=200:raise RuntimeError('Real local speech route failed: HTTP '+str(result.status_code))
+                    data=result.json();pcm=base64.b64decode(data['audio'])
+                    if '204' not in data['answer'] or len(pcm)<4800:raise RuntimeError('Speech evidence/output missing')
+                    speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
+                report['synthesized_speech_roundtrips']=speech
+                history=await api.get('/api/questions')
+                if history.status_code!=200 or len(history.json())<4:raise RuntimeError('Actual Supabase Q&A history missing')
+                report['questions_persisted_in_supabase']=True
+            finally:await producer.close()
+    elapsed=time.perf_counter()-started;cpu=time.process_time()-cpu_start
+    report['wall_seconds']=round(elapsed,2);report['cpu_seconds']=round(cpu,2);report['process_cpu_percent_single_core_basis']=round(100*cpu/elapsed,2);report['peak_working_set_mib']=memory_mib()
+    report['limitations']=['synthetic video is not physical camera capture','synthesized speech is not microphone accuracy or audible-device playback','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
+    Path('evidence/test-results/disposable-pipeline.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+
+if __name__=='__main__':asyncio.run(main())

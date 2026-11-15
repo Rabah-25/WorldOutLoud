@@ -1,0 +1,39 @@
+"""Explicit real tests in the authorized disposable project; production remains untouched."""
+import argparse,os,re,subprocess,sys
+from pathlib import Path
+from dotenv import dotenv_values
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
+    root=Path(__file__).resolve().parents[1];os.chdir(root)
+    path=Path(args.environment)
+    if not path.is_file():raise SystemExit('Create/configure an explicitly authorized disposable project first; never use production credentials')
+    private={k:v for k,v in dotenv_values(path).items() if v is not None};production=dotenv_values('.env')
+    ref=private.get('SUPABASE_TEST_PROJECT_REF')
+    if private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')==production.get('SUPABASE_URL') or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co':raise SystemExit('Separate authorized disposable target required')
+    env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','GEMINI_MODEL':'','PYTHONIOENCODING':'utf-8'}
+    if args.pipeline:
+        for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR'):env[key]=production.get(key,'')
+        env.update(ENABLE_SEMANTIC_SEARCH='true',EMBEDDING_MODEL_DIR=str(root/'models/multilingual-minilm'),ALLOW_LOCAL_SPEECH='true',PIPER_EXECUTABLE=str(root/'.venv/Scripts/piper.exe'))
+        for lang,voice,model in [('EN','en_US-ryan-low','vosk-model-small-en-us-0.15'),('FR','fr_FR-siwis-medium','vosk-model-small-fr-0.22')]:
+            env['PIPER_MODEL_'+lang]=str(root/'models/speech'/(voice+'.onnx'));env['VOSK_MODEL_'+lang]=str(root/'models/speech'/model)
+        command=[sys.executable,'-m','scripts.evaluate_pipeline'];log='disposable-pipeline.txt'
+    else:
+        import httpx
+        for letter in ('A','B'):
+            response=httpx.post(private['SUPABASE_URL']+'/auth/v1/token',params={'grant_type':'password'},headers={'apikey':private['SUPABASE_PUBLISHABLE_KEY']},json={'email':private['SUPABASE_TEST_EMAIL_'+letter],'password':private['SUPABASE_TEST_PASSWORD_'+letter]},timeout=20)
+            if response.status_code!=200:raise SystemExit('Disposable test user login failed')
+            env['SUPABASE_TEST_TOKEN_'+letter]=response.json()['access_token']
+        command=[sys.executable,'-m','pytest',*(['tests/test_supabase_semantic_live.py'] if args.semantic_only else ['tests/test_supabase_semantic_live.py','tests/test_supabase_live.py']),'-q','--tb=short','-p','no:cacheprovider','--basetemp=tmp/disposable-'+str(os.getpid())];log='disposable-semantic-tests.txt' if args.semantic_only else 'disposable-cloud-tests-final.txt'
+    result=subprocess.run(command,env=env,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300)
+    text=result.stdout+result.stderr
+    for value in private.values():
+        if len(value)>12:text=text.replace(value,'<PRIVATE>')
+    text=re.sub(r'eyJ[A-Za-z0-9_.-]{12,}','<JWT>',text)
+    text=re.sub(r'(?i)(Bearer\s+)[^\s"\']+',r'\1<REDACTED>',text)
+    text=text.replace(str(root),'<WORKSPACE>').replace(str(Path.home()),'<USER>')
+    Path('evidence/logs/'+log).write_text(text,encoding='utf-8');print(text)
+    raise SystemExit(result.returncode)
+
+if __name__=='__main__':main()

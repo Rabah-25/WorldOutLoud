@@ -5,7 +5,9 @@ from dotenv import dotenv_values
 
 
 def main():
-    values=dotenv_values('.env')
+    values={}
+    for path in ('.env','.env.disposable'):
+        for key,value in dotenv_values(path).items():values[path+':'+key]=value
     secrets=[value for name,value in values.items() if value and len(value)>12 and
              any(word in name for word in ('SECRET','PASSWORD','TOKEN','API_KEY')) and 'PUBLISHABLE' not in name]
     paths=[Path(p) for p in subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],text=True).splitlines()]
