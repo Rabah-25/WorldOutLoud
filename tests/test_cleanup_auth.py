@@ -58,3 +58,10 @@ def test_api_configuration_reports_only_valid_secret(client, monkeypatch):
         assert result.status_code==200
         assert result.json()['cleanup_configured'] is expected
         assert 'sb_secret_test_key' not in result.text
+
+
+def test_read_only_switch_blocks_worker_even_with_real_format_key(monkeypatch):
+    monkeypatch.setenv('SUPABASE_SECRET_KEY','sb_secret_test_key')
+    monkeypatch.setenv('CLEANUP_ENABLED','false')
+    assert not cleanup_configured()
+    with pytest.raises(CloudError,match='SUPABASE_CLEANUP_DISABLED'):cleanup_secret_key()

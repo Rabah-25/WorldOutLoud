@@ -122,3 +122,11 @@ def cloud(monkeypatch):
 @pytest.fixture
 def client(cloud):
     with TestClient(application.app) as result:yield result
+
+
+@pytest.fixture(autouse=True)
+def isolate_optional_local_assets(monkeypatch):
+    # Provider/model execution has separate explicit experiments. Unit tests stay reproducible.
+    monkeypatch.delenv('YOLO_MODEL',raising=False)
+    monkeypatch.delenv('TESSDATA_DIR',raising=False)
+    monkeypatch.setattr(application.model_template,'model',None)

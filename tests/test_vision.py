@@ -55,3 +55,10 @@ def test_selection_has_maximum_frequency(monkeypatch):
     assert vision.process(image)
     monkeypatch.setattr('backend.vision.time.monotonic',lambda:102)
     assert vision.process(255-image) is None
+
+
+def test_missing_detector_does_not_download_or_disable_backend(monkeypatch):
+    monkeypatch.setenv('YOLO_MODEL','definitely-not-an-installed-model.pt')
+    vision=Vision()
+    assert vision.model is None
+    assert vision.detector_error=='LOCAL_DETECTOR_UNAVAILABLE'

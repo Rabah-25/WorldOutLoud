@@ -2,6 +2,7 @@
 from pathlib import Path
 from threading import Lock
 import numpy as np
+import hashlib
 
 
 class Embedder:
@@ -10,6 +11,8 @@ class Embedder:
         import onnxruntime as ort
         from tokenizers import Tokenizer
         root=Path(directory)
+        digest=hashlib.sha256((root/'model_quint8_avx2.onnx').read_bytes()).hexdigest()
+        if digest!='98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f':raise ValueError('Embedding model hash mismatch')
         self.tokenizer=Tokenizer.from_file(str(root/'tokenizer.json'))
         self.tokenizer.enable_truncation(max_length=128)
         self.tokenizer.enable_padding(pad_id=0,pad_token='[PAD]')

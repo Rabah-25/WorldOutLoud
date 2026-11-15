@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import time
+from pathlib import Path
 import cv2
 import numpy as np
 
@@ -24,12 +25,19 @@ class Vision:
         self.recent = []
         self.timings = {}
         weights = os.getenv('YOLO_MODEL') if load_model else None
-        if weights and weights.lower().endswith('.onnx'):
-            from .detection import OnnxDetector
-            self.model=OnnxDetector(weights,os.environ['YOLO_LABELS'])
-        elif weights:
-            from ultralytics import YOLO
-            self.model = YOLO(weights)  # Explicit local weights; no automatic model download.
+        self.detector_error=None
+        if weights:
+            try:
+                if not Path(weights).is_file():raise FileNotFoundError()
+                if weights.lower().endswith('.onnx'):
+                    from .detection import OnnxDetector
+                    self.model=OnnxDetector(weights,os.environ['YOLO_LABELS'])
+                else:
+                    from ultralytics import YOLO
+                    self.model=YOLO(weights)
+            except Exception:
+                self.model=None
+                self.detector_error='LOCAL_DETECTOR_UNAVAILABLE'
 
     def process(self, image):
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)

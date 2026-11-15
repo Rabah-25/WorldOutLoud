@@ -7,6 +7,8 @@ from .supabase_repository import Config, CloudError, checked
 
 
 def cleanup_secret_key():
+    if os.getenv('CLEANUP_ENABLED','true')!='true':
+        raise CloudError('SUPABASE_CLEANUP_DISABLED')
     key=os.getenv('SUPABASE_SECRET_KEY', '')
     validate_secret_key(key)
     return key
