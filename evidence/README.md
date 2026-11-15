@@ -32,3 +32,9 @@ function execution or policies. See docs/VERIFICATION.md and supabase/README.md.
 
 All execution times are measurements on this computer with synthetic inputs. They
 are not detector accuracy, Quest latency, headset battery life or user-study results.
+
+2026-11-15 additions: actual read-only Supabase/image/YOLO experiment, actual local
+EN/FR OCR and multilingual semantic retrieval, mobile DOM checks, production
+migration dry run, and refreshed local tests/builds. See docs/FINAL_INTEGRATION.md.
+Production vector mutation is pending explicit approval; no real RLS/retention or
+headset result is inferred from these additions.

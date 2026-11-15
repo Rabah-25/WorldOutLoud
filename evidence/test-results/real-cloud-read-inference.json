@@ -1,0 +1,42 @@
+{
+  "kind": "bounded real cloud read and existing-camera-image inference; no writes/deletes",
+  "auth_mode": "server secret apikey; does not verify user JWT or RLS isolation",
+  "model_sha256": "189ed26d273423b02243ce7f0a7795acc7da8049f879f8b73a0684d25d1138fd",
+  "samples": [
+    {
+      "storage_bytes": 17231,
+      "width": 640,
+      "height": 360,
+      "storage_read_ms": 3547.45,
+      "inference_ms": 142.18,
+      "detection_count": 1,
+      "labels": [
+        "person"
+      ]
+    },
+    {
+      "storage_bytes": 17754,
+      "width": 640,
+      "height": 360,
+      "storage_read_ms": 2775.14,
+      "inference_ms": 94.55,
+      "detection_count": 1,
+      "labels": [
+        "person"
+      ]
+    },
+    {
+      "storage_bytes": 21115,
+      "width": 640,
+      "height": 360,
+      "storage_read_ms": 2854.74,
+      "inference_ms": 108.83,
+      "detection_count": 1,
+      "labels": [
+        "person"
+      ]
+    }
+  ],
+  "query_ms": 1537.61,
+  "checked_matching_images": 3
+}

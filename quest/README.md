@@ -58,7 +58,7 @@ Review/sanitize build logs before committing. No APK was produced here.
 ## Provision and run
 
 Use trusted HTTPS/WSS on the LAN. Example backend command:
-`python -m uvicorn backend.app:app --host 0.0.0.0 --port 8000 --ssl-certfile CERT --ssl-keyfile KEY`.
+`python -m uvicorn backend.app:app --host 0.0.0.0 --port 8001 --ssl-certfile CERT --ssl-keyfile KEY`.
 Trust your CA through the device's normal trust process; never bypass certificates.
 No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
 

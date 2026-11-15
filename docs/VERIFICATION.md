@@ -22,10 +22,12 @@ do not establish the current storage architecture.
 - Actual counts/output, build logs and synthetic timings are recorded by
   `python -m scripts.collect_evidence` under evidence/logs and evidence/test-results.
 
-## Real cloud: BLOCKED
+## Real cloud: partial (updated 2026-11-15)
 
-No authorized Supabase URL/keys/test-user credentials were provided. No real Auth,
-PostgreSQL, Storage, RLS, retention, quota or deletion result is claimed. The genuine
+Authorized project keys are now configured. Three actual ready records and matching
+private Storage images were read using the secret apikey (see real-cloud-read-inference.json).
+This does not establish user JWT validation or two-user RLS. No fresh real Auth,
+retention, quota or deletion result is claimed. The genuine
 integration tests are explicitly skipped unless their environment opt-ins and
 disposable project credentials are supplied. Provider mocks are not genuine RLS proof.
 
@@ -49,3 +51,11 @@ Unity/Android toolchain and physical Quest; real Gemini Live model/account acces
 real local speech/OCR model validation; real EN/FR search/answer quality and feedback;
 and professor approval of the Android/Quest deliverable decision. No successful
 hardware run, real provider handshake or participant feedback is fabricated.
+
+## New local actual inference
+
+YOLOv9t/OpenCV ran on three existing camera images. Tesseract eng+fra recognized
+four rendered cards. Quantized multilingual MiniLM ranked four French queries against
+English descriptions with 4/4 top-1, including three without lexical overlap. These
+are deliberately small tests; they are not field accuracy or cloud-vector validation.
+See FINAL_INTEGRATION.md and the dated machine-readable evidence under evidence/.

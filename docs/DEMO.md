@@ -18,3 +18,11 @@
     substitute the laptop camera as evidence that Quest passthrough/depth works.
 
 Physical phone, Quest, speech provider and cloud results require fresh recordings.
+
+## Current startup
+
+Use backend port8001 (port8000 conflicts on this machine); Vite proxies /api to8001.
+Follow FINAL_INTEGRATION.md for installed local YOLO/OCR and MOBILE.md for USB/PWA.
+For the submitted evidence, show local actual OCR/embedding experiments separately
+from authenticated live streaming. Optional pgvector production migration remains
+approval-gated. Do not demonstrate deletion against valuable existing observations.

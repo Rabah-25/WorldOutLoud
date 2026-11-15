@@ -96,3 +96,16 @@ not semantic similarity. Real multilingual embeddings + pgvector require a futur
 migration, resource budget and retrieval-quality experiment before any semantic claim.
 Gemini and Live retrieve private evidence through the same user's repository. Q&A is
 stored only in Supabase. Missing cloud memory causes a visible failure, not a local answer-history fallback.
+
+## Integration update 2026-11-15
+
+The selector now uses five-second pacing and bounded recent patch similarity.
+Source orientation is explicit offer metadata; preview CSS mirroring does not affect
+stored analysis. YOLOv9t ONNX can run directly in OpenCV DNN with the official labels.
+OCR supports tesserocr with local eng/fra data as well as the existing Tesseract CLI.
+
+Optional normalized multilingual ONNX embeddings feed only Supabase pgvector through
+owner-authenticated RPCs. The migration is additive and existing rows remain searchable
+without vectors. Vector errors preserve keyword search; image confirmation is separate
+from optional embedding confirmation. See FINAL_INTEGRATION.md for actual local
+inference results and the production approval gate. Default semantic mode stays off.

@@ -29,3 +29,16 @@
 Sources justify implementation choices. They do not prove this application compiled,
 ran on Quest or outperformed an alternative. Model/provider names in online examples
 are not treated as proof that the team's account can access them.
+
+## Additional integration sources (2026-11-15)
+
+- Supabase key migration: https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys
+- Supabase vector columns: https://supabase.com/docs/guides/ai/vector-columns
+- pgvector upstream: https://github.com/pgvector/pgvector
+- Multilingual model revision/model card (Apache2): https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+- Tesseract data and license: https://github.com/tesseract-ocr/tessdata_fast
+- tesserocr runtime: https://pypi.org/project/tesserocr/2.13.0/
+- PWA installability: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable
+
+Pretrained models are downloaded as ignored build/runtime assets, not user memory.
+The fetcher checks known model/language hashes; no paid inference API is involved.

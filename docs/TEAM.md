@@ -18,3 +18,10 @@ date / author / commit / files / explanation / test evidence / AI assistance.
 Each student should explain: WebRTC versus snapshots; frame sharpness/novelty;
 OCR errors; evidence retrieval; SQL parameterization; API authentication; why null
 distance is honest; how cloud quota failures behave; what their own code changed.
+
+The reviewed baseline now includes commit0e3d11f (Supabase login fetch binding,
+port8001 proxy and temporary orientation fix). Its existence is verified in Git;
+which student claims that contribution must be recorded by the team. This effort
+preserves it and replaces only the global flip with explicit source orientation.
+Codex assisted the later OCR/YOLO/vector/PWA integration and tests. Students should
+review those commits before claiming understanding or individual authorship.

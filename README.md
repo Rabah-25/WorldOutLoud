@@ -35,8 +35,7 @@ key is for server Auth requests; user data operations carry the validated user J
 The secret API key is used only by the bounded retention worker.
 
 If configuration/network/quota is unavailable, the app reports the failure. It does
-not store observations elsewhere or pretend they were saved. Real Supabase execution
-has not been tested here because no project credentials were supplied.
+not store observations elsewhere or pretend they were saved. The 2026-11-15 bounded read-only check verified three real records and their matching private images using the server secret key. User Auth/RLS and destructive retention integration still require dedicated test credentials.
 
 ## Run locally (development computer)
 
@@ -52,7 +51,7 @@ Copy-Item .env.example .env
 After configuring the project/migration/keys, run in separate terminals:
 
 ```powershell
-.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8001
 npm.cmd run dev
 ```
 
@@ -81,8 +80,7 @@ connectivity is not promised.
   actually accessible GEMINI_LIVE_MODEL. No real Live handshake is claimed here.
 - Local speech fallback requires requirements-speech.txt, Vosk EN/FR models and a
   Piper executable/voices. Generated audio remains in memory. Missing services fail clearly.
-- PostgreSQL vector search and embedding evaluation are outstanding; keyword search
-  is not advertised as meaning/semantic retrieval.
+- Optional local multilingual ONNX embeddings and an additive Supabase pgvector migration are implemented. Keep ENABLE_SEMANTIC_SEARCH=false until the model and cloud migration are validated. See docs/FINAL_INTEGRATION.md.
 
 ## Retention and privacy
 
@@ -103,7 +101,7 @@ opens it and has no import, fallback or sync path using it. See [legacy disposit
 ## Verify and review
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m pytest tests -q
 npm.cmd test
 npm.cmd run build
 dotnet run --project quest/CoreChecks
@@ -121,3 +119,13 @@ Review [verification](docs/VERIFICATION.md), [architecture](docs/ARCHITECTURE.md
 No face recognition. Test only with consent. Never use output as a navigation/safety
 decision or replacement for a white cane/guide dog. Implementation is AI-assisted;
 students must review, explain and record their real contributions. PR #1 stays draft.
+
+## November integration update
+
+See [final integration and verification](docs/FINAL_INTEGRATION.md) for the completion
+matrix, exact local model configuration, phone installation and measured evidence.
+The [mobile guide](docs/MOBILE.md) reuses this frontend as a standalone PWA.
+Run `python -m scripts.fetch_local_assets` after installing requirements-ocr.txt to
+obtain the hash-checked free English/French Tesseract language data. The existing
+Meta bootstrap provides the ONNX YOLOv9t and matching 80-class labels, so the server
+can run them directly with OpenCV without installing PyTorch/Ultralytics.

@@ -16,9 +16,9 @@ No local database or storage fallback is an intended or supported runtime option
 | Quest camera / YOLOv9t / depth / continuous WebRTC | Native source and pinned build generator; Unity/APK/device NOT-RUN |
 | Gemini / Live / EN-FR speech | User-scoped evidence access and Supabase history; protocol mocks pass; actual providers/headset NOT-RUN |
 | OpenCV selection and image improvement | Preserved, bounded RAM processing, selected JPEG size cap |
-| EN/FR OCR | Real Tesseract stdin integration; installation/language data NOT-RUN |
+| EN/FR OCR | In-process/CLI Tesseract; four actual rendered-card recognitions PASS; physical-sign evaluation pending |
 | Dashboard | Supabase login/refresh/logout; responsive camera/view/search/history/deletion preserved |
-| Semantic search | NOT IMPLEMENTED; future legitimate embeddings + PostgreSQL vector evaluation |
+| Semantic search | Local multilingual ONNX retrieval 4/4 authored cases; additive pgvector RPCs implemented; actual cloud vector execution pending |
 | Android | Original phone requirement remains; professor's substitution decision pending |
 | Evidence and academic integrity | Honest mock/grammar/compiled/device distinctions; AI assistance disclosed |
 | Legacy Q&A | Three records preserved unused at user's request until authorized Supabase migration |
@@ -26,3 +26,5 @@ No local database or storage fallback is an intended or supported runtime option
 Source assignment remains the professor's two-page multimedia project PDF. The
 unreadable portions of the original master prompt are not treated as invented
 instructions. The current explicit correction is the storage source of truth.
+
+The dated completion matrix in FINAL_INTEGRATION.md supersedes older blocked-cloud notes above.

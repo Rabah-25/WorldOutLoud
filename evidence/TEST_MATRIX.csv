@@ -20,3 +20,9 @@ M06,Legacy data,Preserve three Q&A records until migration,UNUSED ARTIFACT,NA,RE
 W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS,NOT-RUN phone,screenshots/browser-dashboard-en.jpg,Physical phone and user study pending
 E01,Evidence,Comparisons experiments logs matrix defense,IMPLEMENTED,NA,PASS collector,NOT-RUN hardware,README.md,No invented hardware or participant evidence
 A01,Android,Phone substitution acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor response pending original requirement remains
+
+N01,Server YOLO,Actual pinned ONNX on three camera images,IMPLEMENTED,OpenCV PASS,PASS real inference,NOT-RUN accuracy,test-results/real-cloud-read-inference.json,No door stair or activity capability claimed
+N02,OCR,Actual Windows eng fra rendered cards,IMPLEMENTED,Native wheel PASS,PASS 4 of 4,NOT-RUN physical signs,test-results/ocr-rendered-cards.json,Small authored controlled set only
+N03,Semantics,Actual local multilingual cross-language retrieval,IMPLEMENTED,ONNX Runtime PASS,PASS 4 of 4 top1,NOT-RUN cloud vectors,test-results/semantic-local-retrieval.json,Production migration requires explicit approval
+N04,Orientation,Rotation mirroring source regression,IMPLEMENTED,Python PASS,PASS all eight combinations,NOT-RUN physical devices,logs/python-tests.txt,Preview mirroring remains independent
+N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS 390px DOM,NOT-RUN physical installation,test-results/mobile-browser-20261115.json,APK tooling absent

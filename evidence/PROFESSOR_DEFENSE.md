@@ -50,3 +50,27 @@ Unity/APK/device/provider execution is NOT-RUN; source creation is not a success
 Student 1 leads native Quest/mobile/dashboard review; Student 2 leads backend/vision/
 retrieval/cloud review. Both own integration and oral explanations. Do not merge the
 draft PR until the recorded implementation and outstanding gates are understood.
+
+## New integration questions
+
+**How do you prove meaning retrieval rather than keyword matching?** The actual
+MiniLM/ONNX test ranks French queries against English descriptions using cosine
+similarity. Three correct top1 pairs have zero shared words. Four pairs are too few
+for general quality claims, and real cloud vector execution is separately pending.
+
+**Why is an additive migration required?** The original tsvector column stores word
+indexing, not semantic embeddings. The new migration adds 384D vectors and scoped
+RPCs without replacing observations/images. Production approval is still required.
+
+**How are mirroring and rotation handled?** Default transmitted analysis pixels are
+unmirrored. Source corrections unmirror then rotate clockwise. Front-preview CSS
+mirroring is separate. Asymmetric pixel tests cover all eight combinations.
+
+**Why did the cleanup verification need a new flag?** On Windows an empty environment
+setting can remove the variable, letting dotenv reload it. CLEANUP_ENABLED=false is
+an explicit gate before credential acquisition; tests verify it cannot be overridden
+by merely having a valid key. Never run destructive retention tests on existing data.
+
+**What object classes are actually supported?** The pinned model has80 official
+classes. There is no tested door-state/stair/activity detector, no face recognition,
+and no reliable obstacle-free-route inference.

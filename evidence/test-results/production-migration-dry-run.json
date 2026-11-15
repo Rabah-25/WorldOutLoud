@@ -1,0 +1,10 @@
+{
+  "kind": "actual Supabase CLI read-only migration list and dry-run",
+  "initial_migration_applied": true,
+  "pending": [
+    "202611150001_semantic_memory.sql"
+  ],
+  "dry_run_success": true,
+  "applied": false,
+  "blocker": "Automatic approval review requires explicit authorization for linked production schema mutation"
+}

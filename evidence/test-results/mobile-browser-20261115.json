@@ -1,0 +1,29 @@
+{
+  "kind": "actual local HTTP and browser DOM checks, not physical phone execution",
+  "backend_port": 8001,
+  "backend_config": {
+    "supabase_configured": true,
+    "persistent_platform": "Supabase",
+    "search_mode": "postgres_full_text",
+    "semantic_search": false,
+    "embedding_error": null,
+    "cleanup_configured": false
+  },
+  "mobile_en": {
+    "viewport": 390,
+    "scroll_width": 390,
+    "overflow": false,
+    "camera_disabled_before_signin": true,
+    "preview_transform": "none"
+  },
+  "mobile_fr": {
+    "viewport": 390,
+    "scroll_width": 390,
+    "overflow": false,
+    "document_language": "fr",
+    "translated_controls_observed": true
+  },
+  "browser_audio_apis_present": true,
+  "audio_execution": "NOT-RUN",
+  "screenshot": "NOT-SAVED: destination rejected; inline capture did not complete"
+}

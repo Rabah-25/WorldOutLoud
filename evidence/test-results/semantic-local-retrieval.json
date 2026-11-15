@@ -1,0 +1,52 @@
+{
+  "kind": "real local ONNX semantic retrieval on four authored EN documents and FR translations; not cloud RPC validation",
+  "model": "multilingual-minilm-e8f8c211-quint8-v1",
+  "load_ms": 1084.63,
+  "documents": [
+    "The emergency exit is beside the reception desk.",
+    "A blue chair is next to a table.",
+    "A person is holding a bottle.",
+    "The label on the door reads Room 204."
+  ],
+  "results": [
+    {
+      "query": "La sortie de secours est pr\u00e8s de l\u2019accueil.",
+      "expected": 0,
+      "top1": 0,
+      "correct": true,
+      "cosine": 0.5873,
+      "query_ms": 3.13,
+      "shared_words": []
+    },
+    {
+      "query": "Une chaise bleue se trouve \u00e0 c\u00f4t\u00e9 de la table.",
+      "expected": 1,
+      "top1": 1,
+      "correct": true,
+      "cosine": 0.9886,
+      "query_ms": 4.73,
+      "shared_words": [
+        "table"
+      ]
+    },
+    {
+      "query": "Quelqu\u2019un tient une bouteille.",
+      "expected": 2,
+      "top1": 2,
+      "correct": true,
+      "cosine": 0.952,
+      "query_ms": 2.84,
+      "shared_words": []
+    },
+    {
+      "query": "Le num\u00e9ro de la salle est inscrit sur la porte.",
+      "expected": 3,
+      "top1": 3,
+      "correct": true,
+      "cosine": 0.7485,
+      "query_ms": 2.74,
+      "shared_words": []
+    }
+  ],
+  "recall_at_1": 1.0
+}

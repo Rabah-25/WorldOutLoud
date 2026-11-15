@@ -18,12 +18,14 @@ def main():
     (root/'tmp').mkdir(exist_ok=True)
     npm='npm.cmd' if os.name=='nt' else 'npm'
     commands={
-        'python-tests':[sys.executable,'-m','pytest','-q','-p','no:cacheprovider','--basetemp=tmp/evidence-'+run_id],
+        'python-tests':[sys.executable,'-m','pytest','tests','-q','-p','no:cacheprovider','--basetemp=tmp/evidence-'+run_id],
         'native-core':['dotnet','run','--project','quest/CoreChecks'],
         'unity-source-syntax':['dotnet','run','--project','quest/SourceChecks'],
         'web-tests':[npm,'test'], 'web-build':[npm,'run','build'],
         'frame-experiment':[sys.executable,'-m','scripts.evaluate_frames'],
         'model-inspection':[sys.executable,'-m','scripts.inspect_quest_model']}
+    commands['credential-scan']=[sys.executable,'-m','scripts.check_secrets']
+    commands['python-compile']=[sys.executable,'-m','compileall','-q','backend','scripts']
     commands['supabase-migration-syntax']=[sys.executable,'-m','scripts.check_supabase_migration']
     summary={'recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),
              'python':platform.python_version(),'kind':'local automated and synthetic checks only','checks':{}}

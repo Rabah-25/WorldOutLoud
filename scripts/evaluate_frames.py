@@ -14,9 +14,9 @@ def main():
     frames = [scene.copy() for _ in range(20)]
     frames += [cv2.GaussianBlur(scene, (41, 41), 12) for _ in range(20)]
     frames += [255-scene for _ in range(20)]
-    vision = Vision()
+    vision = Vision(load_model=False)
     latencies, saved = [], []
-    with patch('backend.vision.shutil.which', return_value=None):
+    with patch('backend.ocr.recognize', return_value=''):
         for index, frame in enumerate(frames):
             start = time.perf_counter()
             with patch('backend.vision.time.monotonic', return_value=100+index):
