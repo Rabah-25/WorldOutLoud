@@ -38,7 +38,20 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
             from backend.supabase_repository import Config,Principal,SupabaseRepository
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
             result=await application.answer_question(application.Question(question='read',language='fr'),repo)
-            assert result['answer']=='Observations : SORTIE'
+            assert result['answer']=='Texte reconnu : SORTIE'
             assert result['provider']=='evidence-only' and result['provider_error']=='GEMINI_RATE_OR_QUOTA'
             assert result['supporting_observations'][0]['id']==key
     asyncio.run(scenario())
+
+
+def test_semantic_search_keeps_unembedded_keyword_hits(monkeypatch):
+    import backend.app as application
+    class Embedding:
+        model_id='model'
+        def encode(self,text):return [1.]+[0.]*383
+    class Repo:
+        async def semantic_search(self,*args):return [{'id':'vector'},{'id':'both'}]
+        async def search(self,*args):return [{'id':'unembedded'},{'id':'both'}]
+    monkeypatch.setattr(application,'embedder',Embedding())
+    result=asyncio.run(application.retrieve(Repo(),'query',limit=3))
+    assert [row['id'] for row in result]==['unembedded','both','vector']

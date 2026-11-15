@@ -1,0 +1,38 @@
+import pytest
+from backend.answers import intent,evidence_answer
+
+
+@pytest.mark.parametrize('text,scope,kind',[
+    ('What can you see?','current','objects'),
+    ('What did the sign on the door say?','memory','read'),
+    ("Qu'est-ce qui était écrit sur la porte ?",'memory','read'),
+    ('Où ai-je vu une chaise ?','memory','position'),
+    ('How far is the chair?','current','distance'),
+    ('À quelle distance est la chaise ?','current','distance'),
+    ('Is the door open or closed?','current','unsupported'),
+    ('Is it safe to cross?','current','safety'),
+])
+def test_bilingual_intent(text,scope,kind):
+    assert intent(text)==(scope,kind)
+
+
+def test_explicit_scope_overrides_rules():
+    assert intent('What did the sign say?','current')==('current','read')
+
+
+def test_distance_requires_unique_current_valid_depth():
+    question='How far is the chair?'
+    native={'objects':[{'label':'chair','distance_m':1.25,'distance_status':'approximate_current_depth'}]}
+    assert '1.2 metres' in evidence_answer(question,'en','current','distance',[],native)
+    assert 'cannot be determined' in evidence_answer(question,'en','memory','distance',[],native)
+    assert 'cannot be determined' in evidence_answer(question,'en','current','distance',[],None)
+    native['objects']*=2
+    assert 'cannot be determined' in evidence_answer(question,'en','current','distance',[],native)
+
+
+def test_read_objects_and_image_position_are_separate():
+    rows=[{'text':'SORTIE','processing':{'width':640},'objects':[{'label':'chair','confidence':.9,'box':[0,0,100,100]}]}]
+    assert evidence_answer('read','fr','current','read',rows)=='Texte reconnu : SORTIE'
+    assert evidence_answer('objects','fr','current','objects',rows)=='Objets détectés : chaise.'
+    assert 'left of the image' in evidence_answer('where is the chair','en','current','position',rows)
+    assert 'cannot assess safety' in evidence_answer('safe','en','current','safety',rows)
