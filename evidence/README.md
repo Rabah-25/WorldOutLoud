@@ -36,5 +36,5 @@ are not detector accuracy, Quest latency, headset battery life or user-study res
 2026-11-15 additions: actual read-only Supabase/image/YOLO experiment, actual local
 EN/FR OCR and multilingual semantic retrieval, mobile DOM checks, production
 migration dry run, and refreshed local tests/builds. See docs/FINAL_INTEGRATION.md.
-Production vector mutation is pending explicit approval; no real RLS/retention or
+Production vector migration was explicitly approved and applied; no real RLS/retention or
 headset result is inferred from these additions.

@@ -77,7 +77,7 @@ only with consent and actual credentials. No physical Quest demonstration is cla
 ## 8. Limits, responsibilities and next acceptance tests
 
 Need physical phone installation/audio tests, two-user direct RLS verification,
-explicit production migration approval, disposable-project retention tests, real
+owner-token vector write/isolation checks, disposable-project retention tests, real
 Gemini model eligibility, Unity editor/APK and Quest depth/audio/thermal trials.
 
 Student1 leads apps/dashboard; Student2 leads AI/multimedia; both review contracts,

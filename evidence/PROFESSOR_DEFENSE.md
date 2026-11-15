@@ -60,7 +60,7 @@ for general quality claims, and real cloud vector execution is separately pendin
 
 **Why is an additive migration required?** The original tsvector column stores word
 indexing, not semantic embeddings. The new migration adds 384D vectors and scoped
-RPCs without replacing observations/images. Production approval is still required.
+RPCs without replacing observations/images. The user explicitly approved the additive migration and it was applied; owner-token writes and isolation remain unverified.
 
 **How are mirroring and rotation handled?** Default transmitted analysis pixels are
 unmirrored. Source corrections unmirror then rotate clockwise. Front-preview CSS

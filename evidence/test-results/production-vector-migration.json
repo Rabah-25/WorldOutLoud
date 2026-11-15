@@ -1,0 +1,14 @@
+{
+  "kind": "approved additive migration and real read-only cloud schema/RPC checks",
+  "migration": "202611150001_semantic_memory.sql",
+  "applied": true,
+  "migration_history_matches_local": true,
+  "vector_columns_readable": true,
+  "rpc_schema_visible": true,
+  "semantic_rpc_executed": true,
+  "secret_key_without_user_context_returns_no_rows": true,
+  "anonymous_rpc_status": 401,
+  "user_owned_vector_write_and_two_user_isolation": "NOT-RUN: user JWTs not supplied",
+  "existing_observations_backfilled": false,
+  "cleanup_or_deletion_tested": false
+}

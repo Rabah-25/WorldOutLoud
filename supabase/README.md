@@ -84,7 +84,7 @@ search_observations uses generated simple-dictionary tsvector/GIN and parameteri
 websearch_to_tsquery, ISO timestamp bounds and explicit object labels. It searches
 EN/FR OCR and observation information without claiming semantic similarity. Native
 labels in info are explicitly concurrent context, not an exact image-frame association.
-Optional embeddings/pgvector are implemented by the additive 202611150001 migration. Local EN/FR model retrieval has actual evidence; production schema mutation is pending explicit approval. Keep the feature disabled until the migration is applied and verified.
+Optional embeddings/pgvector are implemented by the additive 202611150001 migration. Local EN/FR model retrieval has actual evidence; the production migration was explicitly approved and applied. Read-only column/RPC checks pass; keep the optional feature disabled until owner-token writes and isolation are validated.
 
 ## Genuine cloud tests
 
@@ -117,4 +117,4 @@ Reference: [Supabase API key migration](https://supabase.com/docs/guides/getting
 
 For a read-only diagnostic server use CLEANUP_ENABLED=false. This overrides configured
 worker credentials; normal default true preserves retention. See docs/FINAL_INTEGRATION.md
-for the production approval gate and current verification distinctions.
+for the production migration verification and current verification distinctions.

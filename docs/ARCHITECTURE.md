@@ -108,4 +108,4 @@ Optional normalized multilingual ONNX embeddings feed only Supabase pgvector thr
 owner-authenticated RPCs. The migration is additive and existing rows remain searchable
 without vectors. Vector errors preserve keyword search; image confirmation is separate
 from optional embedding confirmation. See FINAL_INTEGRATION.md for actual local
-inference results and the production approval gate. Default semantic mode stays off.
+inference results and the production migration verification. Default semantic mode stays off.

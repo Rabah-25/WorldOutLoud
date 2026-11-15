@@ -24,5 +24,5 @@ Physical phone, Quest, speech provider and cloud results require fresh recording
 Use backend port8001 (port8000 conflicts on this machine); Vite proxies /api to8001.
 Follow FINAL_INTEGRATION.md for installed local YOLO/OCR and MOBILE.md for USB/PWA.
 For the submitted evidence, show local actual OCR/embedding experiments separately
-from authenticated live streaming. Optional pgvector production migration remains
-approval-gated. Do not demonstrate deletion against valuable existing observations.
+from authenticated live streaming. The additive pgvector migration is approved and applied; owner-token
+write/isolation validation remains pending. Do not demonstrate deletion against valuable existing observations.

@@ -76,8 +76,8 @@ Do not mistake a configured key/model for proof of successful real execution.
 Install requirements-semantic.txt and run `python -m scripts.fetch_local_assets --semantic`.
 The download is about 118 MB plus tokenizer assets; it has no account or paid API.
 The model revision is e8f8c211226b894fcb81acc59f3b34ba3efd5f42 and its hash is checked
-before inference. Review/apply only the new 202611150001_semantic_memory.sql migration
-to the linked intended project; do not rerun the initial migration against existing data.
+before inference. The user approved applying 202611150001_semantic_memory.sql to the linked project;
+it is now applied. Do not rerun the initial migration against existing data.
 Then set ENABLE_SEMANTIC_SEARCH=true and EMBEDDING_MODEL_DIR=models/multilingual-minilm.
 Local embedding quality and actual vector RPC/RLS execution must each be evaluated;
 passing a mock or SQL parser is not evidence of semantic retrieval quality.
@@ -130,7 +130,7 @@ failure does not undo or falsely unconfirm an already saved image.
 | Auth/refresh/user isolation | PARTIAL | Automated contracts; real sign-in user-reported; two-user direct RLS test pending |
 | Retention and deletion | IMPLEMENTED BUT UNVERIFIED | Durable worker/retry tests; dangerous cloud test intentionally skipped |
 | Time/text/object retrieval | PARTIAL | Existing RPC and contracts; field relevance dataset pending |
-| Meaning-based retrieval | IMPLEMENTED BUT UNVERIFIED | Local model/vector path and additive SQL; actual cloud vector execution pending |
+| Meaning-based retrieval | IMPLEMENTED BUT UNVERIFIED | Local model/vector path and additive SQL; owner-token vector writes and isolation pending |
 | Evidence Q&A/history | PARTIAL | Contract tests and honest evidence fallback; real reasoning model unconfigured |
 | Spoken EN/FR interface | PARTIAL | Browser integration/API availability; microphone/TTS field trials pending |
 | Installable accessible mobile app | PARTIAL | Manifest/build/390px EN-FR rendering; physical PWA acceptance and APK pending |
@@ -173,7 +173,24 @@ your authorized project. Do not run retention integration on the current data pr
 | Supabase total storage usage | Not measured; three read samples must not be treated as bucket totals |
 
 No confidence interval, detection accuracy or broad retrieval/answer accuracy is
-claimed from these tiny checks. The production vector dry run succeeded; applying it
-was rejected by automatic approval review pending explicit project authorization.
+claimed from these tiny checks. The production vector dry run succeeded. Automatic approval review initially rejected
+application; the user then explicitly approved it, and it applied successfully. Both
+migration versions match local history. Vector columns and RPCs are visible; real
+search execution with no user context returns no rows, and anonymous execution is
+rejected (401). Owner-token writes and two-user isolation remain NOT-RUN.
 
 Final local suite: 43 Python tests passed, 2 opt-in cloud tests skipped, 6 JavaScript tests passed, frontend build PASS, 11 compiled native core checks PASS, C# syntax PASS, Python compilation PASS, model/SQL grammar checks PASS and private credential scan PASS.
+
+
+## Approved migration follow-up
+
+The user explicitly approved the production additive migration. Supabase CLI applied
+202611150001 successfully and migration list shows both versions synchronized.
+Read-only checks verified embedding/embedding_model columns, both RPC definitions,
+actual vector-search execution returning no rows without a user identity, and an
+anonymous RPC rejection (HTTP401). This is stronger than grammar-only evidence but
+still does not prove owner-token vector writes or two-user RLS isolation.
+No observation backfill, user changes, image writes or cleanup tests were performed.
+Semantic mode remains disabled until those remaining user-token checks are completed.
+Evidence: evidence/test-results/production-vector-migration.json. The earlier dry-run
+report remains as historical evidence rather than being rewritten as an application.

@@ -34,7 +34,7 @@ PR #1 remains draft and must not be merged automatically.
   physical English/French sign accuracy still pending.
 - Multilingual MiniLM: actual offline ONNX embedding + cosine retrieval, 4/4 top-1
   on authored EN/FR pairs; three zero-overlap pairs. Additive cloud pgvector schema
-  and user-scoped RPCs implemented; production migration pending explicit approval.
+  and user-scoped RPCs implemented; production migration applied after explicit approval; owner-token write/isolation tests pending.
 - Actual cloud: three matched metadata/private image reads PASS via secret apikey;
   actual user Auth/RLS/retention tests still require separate credentials/target.
 - Phone: standalone manifest and icons PASS, mobile EN/FR DOM has no overflow at390px;
