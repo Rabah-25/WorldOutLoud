@@ -21,6 +21,7 @@ namespace WorldOutLoud
         public IEnumerator SignIn(QuestSession session)
         {
             Clear();
+            int generation = session.Generation;
             session.Status = session.Config.language == "fr" ? "Connexion Supabase : e-mail" : "Supabase sign-in: email";
             var email = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.EmailAddress, false, false, false, false, "Email");
             if (email == null)
@@ -30,7 +31,11 @@ namespace WorldOutLoud
             }
 
             while (email.status == TouchScreenKeyboard.Status.Visible)
+            {
+                if (generation != session.Generation) { email.active = false; yield break; }
                 yield return null;
+            }
+            if (generation != session.Generation) yield break;
             if (email.status != TouchScreenKeyboard.Status.Done)
                 yield break;
             session.Status = session.Config.language == "fr" ? "Mot de passe Supabase" : "Supabase password";
@@ -42,7 +47,11 @@ namespace WorldOutLoud
             }
 
             while (password.status == TouchScreenKeyboard.Status.Visible)
+            {
+                if (generation != session.Generation) { password.text = ""; password.active = false; yield break; }
                 yield return null;
+            }
+            if (generation != session.Generation) yield break;
             if (password.status != TouchScreenKeyboard.Status.Done)
                 yield break;
             using (var request = Request(session, "/api/auth/login", new { email = email.text, password = password.text }))
@@ -56,6 +65,7 @@ namespace WorldOutLoud
                 }
 
                 Accept(request.downloadHandler.text);
+                if (generation != session.Generation) SignOut(session);
             }
         }
 

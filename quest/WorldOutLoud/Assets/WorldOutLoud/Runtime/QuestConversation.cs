@@ -34,6 +34,7 @@ namespace WorldOutLoud
         readonly List<byte> utterance = new List<byte>();
         double lastVoice;
         bool fallbackBusy;
+        readonly HashSet<UnityWebRequest> requests = new HashSet<UnityWebRequest>();
         public void Begin(QuestSession owner)
         {
             StopConversation();
@@ -56,57 +57,62 @@ namespace WorldOutLoud
         {
             for (int attempt = 0; attempt < 4 && !token.IsCancellationRequested; attempt++)
             {
+                var connection = new ClientWebSocket();
+                using var attemptCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+                var attemptToken = attemptCancellation.Token;
+                Task sending = null;
                 try
                 {
-                    socket?.Dispose();
-                    socket = new ClientWebSocket();
+                    socket = connection;
                     var uri = new UriBuilder(session.Config.server_url)
                     {
-                        Scheme = "wss",
-                        Path = "/api/live",
-                        Query = ""
+                        Scheme = "wss", Path = "/api/live", Query = ""
                     }.Uri;
-                    await socket.ConnectAsync(uri, token);
-                    await Send(new { token = session.Auth.AccessToken, language = session.Config.language, resume_id = resumeId, allow_images = session.Config.allow_cloud_images }, token);
-                    var sending = SendAudio(token);
-                    await Receive(token);
-                    // Stop sender before disposing/replacing the shared connection.
-                    if (socket.State == WebSocketState.Open)
-                        await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "reconnect", token);
-                    await sending;
+                    attemptCancellation.CancelAfter(TimeSpan.FromSeconds(20));
+                    await connection.ConnectAsync(uri, attemptToken);
+                    attemptCancellation.CancelAfter(Timeout.InfiniteTimeSpan);
+                    await Send(connection, new { token = session.Auth.AccessToken, language = session.Config.language, resume_id = resumeId, allow_images = session.Config.allow_cloud_images }, attemptToken);
+                    sending = SendAudio(connection, attemptToken);
+                    await Receive(connection, attemptToken);
                 }
                 catch (OperationCanceledException)
                 {
-                    break;
+                    if (token.IsCancellationRequested) break;
                 }
                 catch (Exception)
                 {
-                    notifications.Enqueue("Live disconnected; bounded recovery");
+                    if (!token.IsCancellationRequested)
+                        notifications.Enqueue("Live disconnected; bounded recovery");
                 }
-
-                if (fallback)
-                    break;
-                try
+                finally
                 {
-                    await Task.Delay(Math.Min(8000, 1000 * (1 << attempt)), token);
+                    // Drain the sender for THIS connection before another attempt starts.
+                    // A previous session must never abort or send through a new socket.
+                    attemptCancellation.Cancel();
+                    connection.Abort();
+                    if (sending != null)
+                    {
+                        try { await sending; }
+                        catch (Exception) { /* Connection cancellation is expected here. */ }
+                    }
+                    connection.Dispose();
+                    if (ReferenceEquals(socket, connection)) socket = null;
                 }
-                catch (OperationCanceledException)
-                {
-                    break;
-                }
+                if (fallback || token.IsCancellationRequested) break;
+                try { await Task.Delay(Math.Min(8000, 1000 * (1 << attempt)), token); }
+                catch (OperationCanceledException) { break; }
             }
-
             if (!token.IsCancellationRequested && !fallback)
                 notifications.Enqueue("Live recovery exhausted; stop/start required");
         }
 
-        async Task Send(object message, CancellationToken token)
+        async Task Send(ClientWebSocket connection, object message, CancellationToken token)
         {
             var bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(message));
             await sendLock.WaitAsync(token);
             try
             {
-                await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
+                await connection.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, token);
             }
             finally
             {
@@ -114,27 +120,27 @@ namespace WorldOutLoud
             }
         }
 
-        async Task SendAudio(CancellationToken token)
+        async Task SendAudio(ClientWebSocket connection, CancellationToken token)
         {
-            while (!token.IsCancellationRequested && socket.State == WebSocketState.Open && !fallback)
+            while (!token.IsCancellationRequested && connection.State == WebSocketState.Open && !fallback)
             {
                 if (microphoneChunks.TryDequeue(out var chunk))
-                    await Send(new { audio = Convert.ToBase64String(chunk) }, token);
+                    await Send(connection, new { audio = Convert.ToBase64String(chunk) }, token);
                 else
                     await Task.Delay(10, token);
             }
         }
 
-        async Task Receive(CancellationToken token)
+        async Task Receive(ClientWebSocket connection, CancellationToken token)
         {
             var buffer = new byte[8192];
-            while (socket.State == WebSocketState.Open && !token.IsCancellationRequested)
+            while (connection.State == WebSocketState.Open && !token.IsCancellationRequested)
             {
                 var message = new List<byte>();
                 WebSocketReceiveResult result;
                 do
                 {
-                    result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
+                    result = await connection.ReceiveAsync(new ArraySegment<byte>(buffer), token);
                     if (result.MessageType == WebSocketMessageType.Close)
                         return;
                     if (message.Count + result.Count > 2000000)
@@ -143,6 +149,7 @@ namespace WorldOutLoud
                         message.Add(buffer[i]);
                 }
                 while (!result.EndOfMessage);
+                token.ThrowIfCancellationRequested();
                 var data = JObject.Parse(Encoding.UTF8.GetString(message.ToArray()));
                 if (data["resume_id"] != null)
                     resumeId = (string)data["resume_id"];
@@ -259,6 +266,7 @@ namespace WorldOutLoud
                 }
                 else
                     session.Status = "Fallback unavailable: " + request.responseCode;
+                requests.Remove(request);
             }
 
             fallbackBusy = false;
@@ -274,7 +282,10 @@ namespace WorldOutLoud
         {
             telemetryBusy = true;
             using (var request = Post("/api/quest/observations", JsonConvert.SerializeObject(batch)))
+            {
                 yield return request.SendWebRequest();
+                requests.Remove(request);
+            }
             telemetryBusy = false;
         }
 
@@ -286,6 +297,7 @@ namespace WorldOutLoud
             request.timeout = 30;
             request.SetRequestHeader("Content-Type", "application/json");
             request.SetRequestHeader("Authorization", "Bearer " + session.Auth.AccessToken);
+            requests.Add(request);
             return request;
         }
 
@@ -322,6 +334,11 @@ namespace WorldOutLoud
             Detector.Observed -= SendTelemetry;
             cancellation?.Cancel();
             socket?.Abort();
+            StopAllCoroutines();
+            foreach (var request in requests) request.Abort();
+            requests.Clear();
+            telemetryBusy = false;
+            fallbackBusy = false;
             if (capture != null)
                 StopCoroutine(capture);
             capture = null;

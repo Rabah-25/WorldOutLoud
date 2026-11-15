@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using Meta.XR;
 using UnityEngine;
@@ -27,6 +28,7 @@ namespace WorldOutLoud
         public string Status { get; set; } = "Loading configuration";
         public bool Active => Camera.Consented;
 
+        public int Generation { get; private set; }
         TextMesh display;
         IEnumerator Start()
         {
@@ -49,14 +51,25 @@ namespace WorldOutLoud
             {
                 while (!OVRInput.GetDown(OVRInput.Button.One))
                     yield return null;
+                int generation = ++Generation;
                 yield return Auth.SignIn(this);
-                if (!Auth.SignedIn)
+                if (generation != Generation || !Auth.SignedIn)
                     continue;
                 // No microphone starts before consent. Internet permission is manifest-only.
-                Permission.RequestUserPermissions(new[] { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE", Permission.Microphone });
+                var permissions = new List<string> { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE" };
+                if (Config.enable_live_voice || Config.enable_fallback_voice)
+                    permissions.Add(Permission.Microphone);
+                var pending = new HashSet<string>();
+                foreach (var permission in permissions)
+                    if (!Permission.HasUserAuthorizedPermission(permission)) pending.Add(permission);
+                var callbacks = new PermissionCallbacks();
+                callbacks.PermissionGranted += permission => pending.Remove(permission);
+                callbacks.PermissionDenied += permission => pending.Remove(permission);
+                Permission.RequestUserPermissions(permissions.ToArray(), callbacks);
                 double permissionDeadline = Time.realtimeSinceStartupAsDouble + 20;
-                while (!Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA") && Time.realtimeSinceStartupAsDouble < permissionDeadline)
+                while (pending.Count > 0 && generation == Generation && Time.realtimeSinceStartupAsDouble < permissionDeadline)
                     yield return null;
+                if (generation != Generation) continue;
                 if (!Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA"))
                 {
                     Status = "Camera permission denied. A: retry consent.";
@@ -106,6 +119,7 @@ namespace WorldOutLoud
 
         public void StopSession()
         {
+            Generation++;
             Camera.Consented = false;
             Camera.Access.enabled = false;
             Conversation.Detector.Depth.enabled = false;
