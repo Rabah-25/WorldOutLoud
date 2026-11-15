@@ -25,3 +25,6 @@ quest/WorldOutLoud/Builds/
 *.apk
 
 .venv-broken/
+
+models/
+supabase/.temp/

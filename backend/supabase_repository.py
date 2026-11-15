@@ -49,8 +49,10 @@ async def checked(client, method, url, **kwargs):
             body = response.json()
         except ValueError:
             body = {}
+        if not isinstance(body,dict):body={}
         if body.get('code') == 'P0001' and 'quota' in str(body.get('message', '')).lower():
             raise CloudError('SUPABASE_QUOTA', 429)
+        if not isinstance(body,dict):body={}
         if body.get('code') == 'P0002':
             raise CloudError('OBSERVATION_NOT_FOUND', 404)
         raise CloudError('SUPABASE_OPERATION_FAILED')
@@ -146,6 +148,13 @@ class SupabaseRepository:
     async def search(self, query='', since=None, until=None, label='', limit=50):
         return await self.rpc('search_observations', {'p_query':query,'p_since':since,'p_until':until,
                                                      'p_label':label,'p_limit':min(limit,50)})
+
+    async def embed_observation(self, key, vector, model):
+        return await self.rpc('set_observation_embedding',{'p_id':key,'p_embedding':vector,'p_model':model})
+
+    async def semantic_search(self, vector, model, query='', since=None, until=None, label='', limit=50):
+        return await self.rpc('search_observations_semantic',{'p_embedding':vector,'p_model':model,
+            'p_query':query,'p_since':since,'p_until':until,'p_label':label,'p_limit':min(limit,50)})
 
     async def image(self, key):
         # Caller-supplied paths are never accepted; private Storage applies its own RLS.

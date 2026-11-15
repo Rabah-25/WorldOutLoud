@@ -1,0 +1,44 @@
+import asyncio
+import httpx
+import pytest
+from backend.supabase_repository import CloudError
+
+
+def test_semantic_provider_failure_preserves_keyword_search(monkeypatch):
+    import backend.app as application
+    class Embedding:
+        model_id='model'
+        def encode(self,text):return [1.]+[0.]*383
+    class Repo:
+        principal=type('User',(),{'user_id':'test-semantic-user'})()
+        async def semantic_search(self,*args):raise CloudError('MISSING_RPC')
+        async def search(self,*args):return [{'text':'SORTIE'}]
+    monkeypatch.setattr(application,'embedder',Embedding())
+    try:
+        assert asyncio.run(application.retrieve(Repo(),'exit'))==[{'text':'SORTIE'}]
+    finally:application.states.pop('test-semantic-user',None)
+
+
+def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
+    import backend.app as application
+    from conftest import USER_A
+    from datetime import datetime,timezone
+    key='33333333-3333-4333-8333-333333333333'
+    cloud.rows[key]={'id':key,'user_id':USER_A,'status':'ready','text':'SORTIE','info':'','objects':[],
+                     'timestamp':datetime.now(timezone.utc).isoformat(),'image_path':USER_A+'/'+key+'.jpg'}
+    cloud.images[USER_A+'/'+key+'.jpg']=b'jpeg'
+    original=cloud.handle
+    def transport(request):
+        if request.url.host=='generativelanguage.googleapis.com':return httpx.Response(429,json={})
+        return original(request)
+    for name,value in {'ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true','GEMINI_API_KEY':'test-key','GEMINI_MODEL':'test-model'}.items():monkeypatch.setenv(name,value)
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
+            monkeypatch.setattr(application.app.state,'http',http)
+            from backend.supabase_repository import Config,Principal,SupabaseRepository
+            repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
+            result=await application.answer_question(application.Question(question='read',language='fr'),repo)
+            assert result['answer']=='Observations : SORTIE'
+            assert result['provider']=='evidence-only' and result['provider_error']=='GEMINI_RATE_OR_QUOTA'
+            assert result['supporting_observations'][0]['id']==key
+    asyncio.run(scenario())
