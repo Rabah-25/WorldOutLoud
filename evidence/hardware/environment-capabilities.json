@@ -1,9 +1,14 @@
 {
+  "recorded_date": "2026-11-15",
   "Unity_on_PATH": false,
   "adb_on_PATH": false,
+  "adb_installed_at_tools_path": true,
+  "unity_hub_verified": "3.22.6.65535",
   "standard_editor_root_exists": false,
-  "gemini_key_configured": false,
+  "gemini_key_configured": true,
   "gemini_live_model_configured": false,
   "live_opt_in": false,
-  "free_tier_confirmation": false
+  "free_tier_confirmation": false,
+  "attached_devices": [],
+  "note": "Models.list passed, generation and real device execution NOT-RUN; see toolchain-20261115.json"
 }

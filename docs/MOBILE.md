@@ -18,15 +18,15 @@ accepted by the professor; a manifest is not proof of physical Android execution
 5. Choose Chrome menu > Install app / Add to Home screen, as offered by that browser.
    Verify standalone launch, sign in, select rear camera, confirm consent, and start.
 6. Give camera/microphone permissions only when requested. Select English/French,
-   authorize browser speech processing, then Speak question. A recognized utterance
+   choose local speech or explicitly authorize browser vendor speech, then start speech. A recognized utterance
    is submitted and the result is spoken; typed questions remain available.
 7. Stop ends capture and speech. Revoking session consent also stops capture.
    Failed connections stop capture; Start camera performs a fresh authenticated
    negotiation. Automatic reconnect is not claimed. Check the displayed connection.
 
 Browser recognition may use the vendor's external service; TTS locality depends on
-installed voices. Local Vosk/Piper is a separate optional backend path whose models
-are still missing. Neither browser service has been verified with a physical phone.
+installed voices. Local Vosk/Piper is configured and tested with synthesized EN/FR input; select
+Local Vosk/Piper for the bounded backend speech path (see SPEECH.md). Neither browser service has been verified with a physical phone.
 
 ## Orientation
 
@@ -43,3 +43,6 @@ again. No new frontend, paid relay, hosting, Play Store account or TURN server i
 No cross-NAT reliability or physical Android installation has been established.
 
 Reference: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable
+
+Official ADB 37.0.1 is installed in ignored tools/android/platform-tools. No phone
+was attached during final verification. No native CameraX APK was built or tested.

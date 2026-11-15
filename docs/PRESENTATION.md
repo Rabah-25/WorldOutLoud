@@ -76,12 +76,17 @@ only with consent and actual credentials. No physical Quest demonstration is cla
 
 ## 8. Limits, responsibilities and next acceptance tests
 
-Need physical phone installation/audio tests, two-user direct RLS verification,
-owner-token vector write/isolation checks, disposable-project retention tests, real
-Gemini model eligibility, Unity editor/APK and Quest depth/audio/thermal trials.
+Real disposable two-user RLS, vector writes/retrieval, private images and retention
+now pass. Still need physical phone installation/audio, real free Gemini eligibility,
+Unity Editor/APK and Quest depth/audio/thermal trials.
 
 Student1 leads apps/dashboard; Student2 leads AI/multimedia; both review contracts,
 privacy and demonstration. Each must explain their real commits and AI assistance.
 Participant feedback is pending; use the consent-aware evaluation protocol.
 
 End with questions. Do not claim an environment or route is safe.
+
+Additional executed evidence: disposable-pipeline.json (actual synthetic RTP, real
+cloud save/retrieval and EN/FR speech), disposable-semantic-cloud.json (real RLS),
+disposable-expired-jwt.json and mobile EN/FR PNGs. Explain the synthetic/device
+boundary and the tiny provisional detector annotations before presenting scores.

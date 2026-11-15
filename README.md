@@ -9,7 +9,7 @@ offline image memory, sync database or storage fallback is implemented.
 Camera → actual WebRTC → FastAPI/OpenCV → useful-frame selection → OCR/YOLO →
 Supabase Storage + PostgreSQL. Questions → owner-scoped Supabase full-text/time/label
 search → evidence/images → Gemini/evidence response → spoken output; Q&A is saved
-in Supabase with supporting observation references. Full-text search is **not semantic search**.
+in Supabase with supporting observation references. Keyword search is complemented by optional normalized multilingual embeddings and Supabase pgvector; both paths have real disposable-project tests.
 
 The native Unity Quest project is in [quest/WorldOutLoud](quest/WorldOutLoud), with
 [exact build instructions](quest/README.md). Native camera, YOLOv9t, approximate
@@ -35,7 +35,7 @@ key is for server Auth requests; user data operations carry the validated user J
 The secret API key is used only by the bounded retention worker.
 
 If configuration/network/quota is unavailable, the app reports the failure. It does
-not store observations elsewhere or pretend they were saved. The 2026-11-15 bounded read-only check verified three real records and their matching private images using the server secret key. User Auth/RLS and destructive retention integration still require dedicated test credentials.
+not store observations elsewhere or pretend they were saved. Production diagnostics remain read-only with cleanup disabled. Real two-user Auth, vector/RLS, private Storage and retention tests passed in a separately authorized disposable Free project; see [cloud testing](docs/CLOUD_TESTING.md).
 
 ## Run locally (development computer)
 
@@ -80,7 +80,7 @@ connectivity is not promised.
   actually accessible GEMINI_LIVE_MODEL. No real Live handshake is claimed here.
 - Local speech fallback requires requirements-speech.txt, Vosk EN/FR models and a
   Piper executable/voices. Generated audio remains in memory. Missing services fail clearly.
-- Optional local multilingual ONNX embeddings and an additive Supabase pgvector migration are implemented. Keep ENABLE_SEMANTIC_SEARCH=false until the model and cloud migration are validated. See docs/FINAL_INTEGRATION.md.
+- Optional local multilingual ONNX embeddings and an additive Supabase pgvector migration are implemented. The configured development environment now enables semantic search after actual disposable-project validation. New installations should validate their model/migration first. See docs/FINAL_INTEGRATION.md.
 
 ## Retention and privacy
 
@@ -90,7 +90,7 @@ Observations/Q&A default to 24-hour retention. Caps are 200 observations per use
 Deletion returns **202 deleting**: data is hidden by RLS immediately, then durable
 jobs remove Storage bytes through the Storage API and finalize metadata deletion.
 Retries/leases, stale upload cleanup and orphan reconciliation run every minute
-while the development backend is running. Physical cleanup pauses when that worker
+while the development backend is running and CLEANUP_ENABLED=true. Current diagnostic configuration keeps it false. Physical cleanup pauses when that worker
 or project is unavailable; expiry access policies do not themselves delete bytes.
 See [cost/privacy](docs/COST_AND_PRIVACY.md) and [cleanup details](supabase/README.md).
 

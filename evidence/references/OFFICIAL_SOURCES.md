@@ -42,3 +42,16 @@ are not treated as proof that the team's account can access them.
 
 Pretrained models are downloaded as ignored build/runtime assets, not user memory.
 The fetcher checks known model/language hashes; no paid inference API is involved.
+
+## Local speech and tooling sources
+
+- Pinned speech voices/model cards: https://huggingface.co/rhasspy/piper-voices/tree/6b9cfaacb4fb2e02a9621227e3c1a48bec9710c3 (Ryan CC BY-NC-SA4.0, Siwis CC BY4.0).
+- Vosk official models: https://alphacephei.com/vosk/models
+- Android official platform-tools: https://developer.android.com/tools/releases/platform-tools
+- Unity Editor archive: https://unity.com/releases/editor/archive
+- Unity Hub command line: https://docs.unity3d.com/hub/manual/HubCLI.html
+- Gemini model catalog: https://ai.google.dev/api/models (metadata is not generation entitlement).
+
+Runtime pins and hashes are enforced by scripts/fetch_speech_assets.py. Free-plan
+verification used the signed-in Supabase organization dashboard, not API-key
+extraction. User screenshots do not expose billing/account identifiers.

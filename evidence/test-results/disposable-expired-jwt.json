@@ -1,0 +1,9 @@
+{
+  "kind": "actual provider-signed JWT expiry on authorized disposable Auth project",
+  "lifetime_seconds": 60,
+  "before_expiry_status": 200,
+  "after_expiry_status": 403,
+  "production_auth_changed": false,
+  "tokens_logged": false,
+  "disposable_prior_ttl_restored": true
+}

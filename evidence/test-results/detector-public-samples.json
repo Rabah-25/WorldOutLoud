@@ -1,0 +1,230 @@
+{
+  "kind": "real local YOLOv9t inference; provisional image-level agreement with AI-assisted visual annotations",
+  "source": "https://github.com/opencv/opencv/tree/4.11.0/samples/data",
+  "source_license": "OpenCV repository Apache-2.0; preserve upstream notices",
+  "sample_count": 3,
+  "thresholds": [
+    {
+      "confidence_threshold": 0.3,
+      "class_presence_precision": 0.8,
+      "class_presence_recall": 1.0,
+      "samples": [
+        {
+          "sample": "fruits.jpg",
+          "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+          "expected_classes": [
+            "orange"
+          ],
+          "predicted_classes": [
+            "orange"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 359.71,
+          "cpu_ms": 2156.25,
+          "cpu_percent_single_core_basis": 599.45
+        },
+        {
+          "sample": "sudoku.png",
+          "sha256": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+          "expected_classes": [],
+          "predicted_classes": [],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 423.0,
+          "cpu_ms": 1390.62,
+          "cpu_percent_single_core_basis": 328.76
+        },
+        {
+          "sample": "left01.jpg",
+          "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+          "expected_classes": [
+            "keyboard",
+            "person",
+            "tvmonitor"
+          ],
+          "predicted_classes": [
+            "keyboard",
+            "laptop",
+            "person",
+            "tvmonitor"
+          ],
+          "false_positive_classes": [
+            "laptop"
+          ],
+          "missed_classes": [],
+          "inference_ms": 237.51,
+          "cpu_ms": 1828.12,
+          "cpu_percent_single_core_basis": 769.71
+        }
+      ]
+    },
+    {
+      "confidence_threshold": 0.45,
+      "class_presence_precision": 0.8,
+      "class_presence_recall": 1.0,
+      "samples": [
+        {
+          "sample": "fruits.jpg",
+          "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+          "expected_classes": [
+            "orange"
+          ],
+          "predicted_classes": [
+            "orange"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 245.8,
+          "cpu_ms": 1765.62,
+          "cpu_percent_single_core_basis": 718.33
+        },
+        {
+          "sample": "sudoku.png",
+          "sha256": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+          "expected_classes": [],
+          "predicted_classes": [],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 234.67,
+          "cpu_ms": 1812.5,
+          "cpu_percent_single_core_basis": 772.37
+        },
+        {
+          "sample": "left01.jpg",
+          "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+          "expected_classes": [
+            "keyboard",
+            "person",
+            "tvmonitor"
+          ],
+          "predicted_classes": [
+            "keyboard",
+            "laptop",
+            "person",
+            "tvmonitor"
+          ],
+          "false_positive_classes": [
+            "laptop"
+          ],
+          "missed_classes": [],
+          "inference_ms": 262.81,
+          "cpu_ms": 1859.38,
+          "cpu_percent_single_core_basis": 707.49
+        }
+      ]
+    },
+    {
+      "confidence_threshold": 0.6,
+      "class_presence_precision": 1.0,
+      "class_presence_recall": 0.5,
+      "samples": [
+        {
+          "sample": "fruits.jpg",
+          "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+          "expected_classes": [
+            "orange"
+          ],
+          "predicted_classes": [
+            "orange"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 275.65,
+          "cpu_ms": 1156.25,
+          "cpu_percent_single_core_basis": 419.47
+        },
+        {
+          "sample": "sudoku.png",
+          "sha256": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+          "expected_classes": [],
+          "predicted_classes": [],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 353.81,
+          "cpu_ms": 1609.38,
+          "cpu_percent_single_core_basis": 454.87
+        },
+        {
+          "sample": "left01.jpg",
+          "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+          "expected_classes": [
+            "keyboard",
+            "person",
+            "tvmonitor"
+          ],
+          "predicted_classes": [
+            "person"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [
+            "keyboard",
+            "tvmonitor"
+          ],
+          "inference_ms": 278.02,
+          "cpu_ms": 1734.38,
+          "cpu_percent_single_core_basis": 623.84
+        }
+      ]
+    },
+    {
+      "confidence_threshold": 0.8,
+      "class_presence_precision": 1.0,
+      "class_presence_recall": 0.5,
+      "samples": [
+        {
+          "sample": "fruits.jpg",
+          "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+          "expected_classes": [
+            "orange"
+          ],
+          "predicted_classes": [
+            "orange"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 250.62,
+          "cpu_ms": 1656.25,
+          "cpu_percent_single_core_basis": 660.87
+        },
+        {
+          "sample": "sudoku.png",
+          "sha256": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+          "expected_classes": [],
+          "predicted_classes": [],
+          "false_positive_classes": [],
+          "missed_classes": [],
+          "inference_ms": 261.85,
+          "cpu_ms": 1906.25,
+          "cpu_percent_single_core_basis": 727.99
+        },
+        {
+          "sample": "left01.jpg",
+          "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+          "expected_classes": [
+            "keyboard",
+            "person",
+            "tvmonitor"
+          ],
+          "predicted_classes": [
+            "person"
+          ],
+          "false_positive_classes": [],
+          "missed_classes": [
+            "keyboard",
+            "tvmonitor"
+          ],
+          "inference_ms": 286.79,
+          "cpu_ms": 1609.38,
+          "cpu_percent_single_core_basis": 561.17
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "not object-level boxes or mAP",
+    "annotations need independent student review",
+    "tiny public sample set not field accuracy",
+    "person sample is published calibration imagery; no identity inference or new camera capture"
+  ]
+}

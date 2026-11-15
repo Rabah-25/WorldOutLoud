@@ -5,7 +5,7 @@
 The tested local backend receives real encoded synthetic video, selects useful frames,
 stores images/text/object metadata and retrieves evidence. Native Quest source now uses
 official camera/model/depth APIs, continuous WebRTC and voice/session integration.
-Unity/APK/device/provider execution is NOT-RUN; source creation is not a successful demo.
+Unity/APK/device and Gemini generation are NOT-RUN; actual disposable Supabase and local models passed; source creation is not a successful demo.
 
 ## Questions both students must answer
 
@@ -27,16 +27,16 @@ Unity/APK/device/provider execution is NOT-RUN; source creation is not a success
    Null range is uncertainty, not absence of obstacles.
 6. **Where are secrets?** Supabase Auth supplies user JWTs; the backend verifies them
    through Auth and sends them to RLS-protected PostgreSQL/Storage. Browser/Quest tokens
-   stay in RAM. Service-role cleanup and provider credentials stay server-side.
+   stay in RAM. The sb_secret cleanup key is sent in apikey and remains server-side, as do provider credentials.
    Streams, native context and Live resumption are scoped by validated user ID.
 7. **Does Live work?** Protocol simulation passes; legitimate Gemini model access and
    actual headset conversation are NOT-RUN. Model names are configured, never presumed.
 8. **What is the fallback?** Local Vosk recognizes EN/FR turns, regular Gemini/evidence
-   answers, Piper speaks. Models/binaries remain unconfigured; fallback is not Live.
+   answers, Piper speaks. Actual Vosk/Piper models passed synthesized EN/FR round trips; physical audio remains untested and fallback is not Live.
 9. **What is stored and deleted?** Selected private JPEGs, metadata and Q&A live only in
    Supabase. A DB intent precedes upload. RLS hides expired/deleting data; a durable leased
    worker deletes bytes via Storage API, then metadata. Retries/orphan reconciliation
-   are implemented; actual cloud retention is not yet verified. Three legacy Q&A records
+   are implemented; actual byte/metadata retention passed only in the separate authorized disposable project. Three legacy Q&A records
    remain unused pending migration at the user's explicit request.
 10. **What proves the technology comparisons?** Official references justify design;
     reproducible synthetic checks provide limited measurements. No invented alternative
@@ -56,11 +56,11 @@ draft PR until the recorded implementation and outstanding gates are understood.
 **How do you prove meaning retrieval rather than keyword matching?** The actual
 MiniLM/ONNX test ranks French queries against English descriptions using cosine
 similarity. Three correct top1 pairs have zero shared words. Four pairs are too few
-for general quality claims, and real cloud vector execution is separately pending.
+for general quality claims, and real cloud vector execution and owner isolation passed separately in the disposable project.
 
 **Why is an additive migration required?** The original tsvector column stores word
 indexing, not semantic embeddings. The new migration adds 384D vectors and scoped
-RPCs without replacing observations/images. The user explicitly approved the additive migration and it was applied; owner-token writes and isolation remain unverified.
+RPCs without replacing observations/images. The user explicitly approved the additive migration and it was applied; owner-token writes and isolation passed in the separately authorized disposable project.
 
 **How are mirroring and rotation handled?** Default transmitted analysis pixels are
 unmirrored. Source corrections unmirror then rotate clockwise. Front-preview CSS
@@ -74,3 +74,13 @@ by merely having a valid key. Never run destructive retention tests on existing 
 **What object classes are actually supported?** The pinned model has80 official
 classes. There is no tested door-state/stair/activity detector, no face recognition,
 and no reliable obstacle-free-route inference.
+
+**Does the real end-to-end trial prove the headset works?** No. The trial encoded
+a synthetic card, ran actual OCR/YOLO, saved private data/vectors and Q&A in Supabase,
+and synthesized/transcribed/spoke PCM with real local models. It did not capture a
+physical camera or microphone or play through a headset. Same-process RTP latency
+cannot be presented as glass-to-glass Quest latency.
+
+**What does the detector score mean?** Three public images, provisional AI-assisted
+class-presence labels and threshold sensitivity. It is not independent human
+ground truth, box mAP or a representative performance benchmark.

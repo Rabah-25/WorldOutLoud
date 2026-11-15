@@ -1,15 +1,13 @@
-# Screenshot provenance
+# Actual screenshot provenance
 
-Only actual UI captures belong here. Browser screenshots demonstrate browser rendering,
-not Quest execution. There are no hardware screenshots because hardware tests are NOT-RUN.
-Do not photograph people, secrets or private scenes without consent.
+mobile-en-20261115.png and mobile-fr-20261115.png were captured from the actual
+running local application with an isolated Chrome headless profile and CDP mobile
+emulation at 390px. No personal profile, login cookies, camera or microphone was
+used. The frontend renders and language controls are real; the images do not
+establish physical Android/PWA installation, camera capture or Quest execution.
+Reproduce: `python -m scripts.capture_browser_evidence` with backend8001/frontend5173.
+DOM measurements are in ../test-results/mobile-isolated-browser.json.
 
-browser-dashboard-en.jpg is a historical browser rendering capture from before the
-Auth refactor. The current Supabase-unconfigured EN/FR state was inspected via live
-DOM/accessibility tools and local HTTP checks; a new screenshot capture did not
-complete, so no screenshot of that state is claimed.
-
-2026-11-15: actual EN/FR mobile DOM inspection at390px is recorded in
-../test-results/mobile-browser-20261115.json. A screenshot destination was rejected
-by the browser tool's workspace roots; the inline attempt did not complete. No new
-image file is claimed. The existing historical screenshot remains untouched.
+browser-dashboard-en.jpg is an older pre-Auth rendering, retained as historical.
+Earlier failed screenshot attempts are superseded by these actual PNG captures.
+No headset, participant or private-scene screenshot has been fabricated.

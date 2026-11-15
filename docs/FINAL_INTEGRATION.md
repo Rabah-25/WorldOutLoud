@@ -1,196 +1,124 @@
-# Final integration effort: 2026-11-15
+# Final integration evidence ? 2026-11-15
 
-This is an incremental prototype with verified components and explicit remaining gates.
-It is not a certified navigation aid. Existing Supabase data and the three retired
-legacy Q&A records are preserved; no destructive integration test was run.
-
-## Implemented changes
-
-- Replaced global flips with explicit source mirroring/clockwise rotation metadata.
-  Front-camera preview mirroring is independent. Regression tests verify asymmetric
-  source pixels for 0/90/180/270 degrees with and without mirroring.
-- Selection uses original-image sharpness, Gaussian-smoothed lighting-normalized
-  similarity, strongest changed patch, bounded eight-scene history and a five-second
-  minimum interval. Local scene changes can survive duplicate filtering. This is
-  pixel-perceptual similarity, not a claim of learned visual semantics or perfect blur
-  classification. It cannot distinguish every directional motion blur from defocus.
-- OpenCV-DNN runs the pinned official YOLOv9t ONNX on CPU, with RGB/normalized
-  letterboxing, source-space box conversion, confidence threshold and class-aware
-  NMS. Matching 80-class labels are required. No door/stair/activity model was added.
-- Tesseract can run in-process through the free tesserocr Windows wheel and eng/fra
-  data, or via the existing CLI. Bounded grayscale resizing, median denoising and
-  conditional CLAHE improve input. Missing tools never create fabricated OCR.
-- Added an optional offline quantized multilingual MiniLM encoder, normalized 384D
-  embeddings, owner-scoped vector write/search RPCs and an additive pgvector migration.
-  Metadata filtering and keyword fallback remain. Embeddings live only in Supabase.
-  Existing observations are not silently rewritten or backfilled.
-  Real local EN-to-FR retrieval achieved 4/4 top-1 on a tiny authored translation set;
-  three queries had no shared words with their expected English document.
-- Regular Gemini requires the free-tier flag and falls back to labeled evidence on
-  connection, quota or response failure. Responses include supporting timestamps.
-- PWA manifest/icons, camera selection, source correction controls, privacy information,
-  EN/FR browser dictation-to-question-to-TTS, consent, conversational states and object
-  confidence/box display. Browser audio may be externally processed by its vendor.
-- Session-refresh and late camera-start races are guarded. Revoking camera consent
-  stops capture; optional recognition consent can be revoked independently.
-- CLEANUP_ENABLED=false blocks scheduled/CLI credential acquisition for read-only
-  diagnostics, even if the ignored .env has a valid secret key. Normal default true
-  preserves the existing retention design. Destructive tests still require a dedicated
-  explicitly authorized disposable project.
-
-## Run on Windows
-
-Use the existing configured .env; do not overwrite it with .env.example.
-
-```powershell
-.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-ocr.txt
-.venv\Scripts\python.exe -m scripts.fetch_local_assets
-# If the pinned Meta assets have not yet been fetched:
-powershell -ExecutionPolicy Bypass -File quest/bootstrap.ps1
-```
-
-Set these non-secret asset paths in the ignored .env:
-
-```dotenv
-YOLO_MODEL=quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model/yolov9onnx.onnx
-YOLO_LABELS=quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model/SentisYoloClasses.txt
-TESSDATA_DIR=models/tessdata
-```
-
-```powershell
-.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8001
-# In a second terminal:
-npm.cmd run dev
-```
-
-Open http://localhost:5173. Sign in using your existing Supabase user; credentials
-are entered only in the application. Confirm consent, select camera, start, wait
-for a sharp new scene, then refresh the timeline. Read a sign, switch language,
-ask a typed/spoken question and inspect the supporting history. Existing user data
-must not be deleted just for a demonstration. Use docs/MOBILE.md for USB phone use.
-For read-only diagnostics set CLEANUP_ENABLED=false in that process before startup.
-Do not mistake a configured key/model for proof of successful real execution.
-
-## Optional semantic activation
-
-Install requirements-semantic.txt and run `python -m scripts.fetch_local_assets --semantic`.
-The download is about 118 MB plus tokenizer assets; it has no account or paid API.
-The model revision is e8f8c211226b894fcb81acc59f3b34ba3efd5f42 and its hash is checked
-before inference. The user approved applying 202611150001_semantic_memory.sql to the linked project;
-it is now applied. Do not rerun the initial migration against existing data.
-Then set ENABLE_SEMANTIC_SEARCH=true and EMBEDDING_MODEL_DIR=models/multilingual-minilm.
-Local embedding quality and actual vector RPC/RLS execution must each be evaluated;
-passing a mock or SQL parser is not evidence of semantic retrieval quality.
-Existing rows without embeddings remain keyword searchable. An explicit bounded
-owner-token backfill is available as `python -m scripts.backfill_embeddings --limit 20`
-using SUPABASE_BACKFILL_USER_TOKEN in the process environment. It does not use the
-secret key, download images or delete records. Do not put a token in Git or chat. Optional vector write
-failure does not undo or falsely unconfirm an already saved image.
-
-## Real evidence and limits
-
-- User-reported baseline: Supabase login/query/upload/display and a laptop stream
-  receiving roughly 1,197 frames with 14 observations. These are user-reported
-  observations, not measurements collected anew by this run.
-- This run: three existing ready rows each had a matching readable private image.
-  Actual local YOLOv9t inference on those camera images took 94.55, 108.83 and
-  142.18 ms and returned person detections. These outputs are not hand-labeled
-  accuracy scores or person identification. No existing images were rewritten.
-- Actual Tesseract inference exactly read four rendered EN/FR cards. First-call
-  time was 446.75 ms; subsequent calls were about 58-60 ms. This small controlled
-  set does not establish physical-sign or document accuracy.
-- Actual multilingual ONNX retrieval: 4/4 top-1 on four English documents/French
-  queries, roughly 2.7-4.7 ms per query after a 1.08 s cold model load. This verifies
-  meaning-based local retrieval, not real Supabase vector execution or field quality.
-- Actual mobile-emulated browser: 390px viewport/390px scroll width in EN and FR,
-  no horizontal overflow, standalone manifest, unmirrored default preview, disabled
-  camera before sign-in. Browser audio APIs exist; spoken execution was not tested.
-- The screenshot tool rejected the workspace destination and its inline capture
-  did not complete. No new screenshot was fabricated or claimed.
-- The first temporary verification-server launch restored the regular cleanup
-  credential through dotenv despite an empty Windows override. It was stopped and
-  replaced with an explicit worker-disabled process. No destructive cleanup test was
-  run; no assertion that this brief normal worker activity deleted nothing is made.
-- Secret-key reads bypass RLS, so they do not verify two-user isolation. No fresh
-  real Auth/RLS/retention test is claimed without two test JWTs/disposable project.
-- Unity/ADB are unavailable. Native source/core/model checks are separate from Unity
-  API compilation, APK creation and actual Quest passthrough/depth/audio execution.
-- Gemini keys exist, but no Gemini or Live model is configured/verified. No paid or
-  unverified model was enabled or called. Vosk/Piper models are also unavailable.
+This delivery has working local models and genuine disposable Supabase integration.
+It is still a partial system: native Quest execution and Gemini conversation are
+blocked. Source, compilation, automated checks and physical execution are distinct.
+The original phone requirement remains until the professor explicitly changes it.
 
 ## Completion matrix
 
-| University capability | Status | Evidence / gate |
+| Component | Status | Executed evidence / remaining gate |
 |---|---|---|
-| Phone/browser continuous WebRTC | PARTIAL | Real synthetic media test; laptop operation user-reported; physical Android pending |
-| Sharp/new/informative selection | VERIFIED | Local regression and synthetic selection experiment; field tuning remains |
-| Local pretrained object detection | VERIFIED | Actual YOLO on three existing camera images; no accuracy dataset |
-| English/French OCR | VERIFIED | Actual engine on four rendered cards; physical-sign evaluation pending |
-| Supabase metadata/private images | VERIFIED | Three actual matching reads; writes user-reported plus contract tests |
-| Auth/refresh/user isolation | PARTIAL | Automated contracts; real sign-in user-reported; two-user direct RLS test pending |
-| Retention and deletion | IMPLEMENTED BUT UNVERIFIED | Durable worker/retry tests; dangerous cloud test intentionally skipped |
-| Time/text/object retrieval | PARTIAL | Existing RPC and contracts; field relevance dataset pending |
-| Meaning-based retrieval | IMPLEMENTED BUT UNVERIFIED | Local model/vector path and additive SQL; owner-token vector writes and isolation pending |
-| Evidence Q&A/history | PARTIAL | Contract tests and honest evidence fallback; real reasoning model unconfigured |
-| Spoken EN/FR interface | PARTIAL | Browser integration/API availability; microphone/TTS field trials pending |
-| Installable accessible mobile app | PARTIAL | Manifest/build/390px EN-FR rendering; physical PWA acceptance and APK pending |
-| Web dashboard | PARTIAL | Build, Auth tests, responsive browser; authenticated interaction field rerun pending |
-| Quest camera/YOLO/depth/WebRTC/audio | BLOCKED | Native source exists; Unity/editor/APK/device unavailable |
-| Safety/privacy | PARTIAL | Consent/uncertainty/no-face-ID protections; broader adversarial/user evaluation pending |
-| Presentation/team/defense | VERIFIED | Written material; student oral understanding and participant feedback still pending |
-| Participant feedback | NOT IMPLEMENTED | Consent-aware protocol exists; no feedback fabricated |
+| OpenCV selection, OCR and CPU YOLOv9t | VERIFIED locally | Real model inference, EN/FR rendered cards, duplicate/orientation tests; physical camera sequence pending |
+| Supabase Auth, private images, Q&A and vector search | VERIFIED in disposable Free project | Two real users, direct RLS/Storage isolation, actual retention deletes; production backfill not run |
+| Browser continuous WebRTC/backend | VERIFIED synthetic integration | Actual encoded RTP, OCR/vector save/retrieve/Q&A; physical Android transport not tested |
+| EN/FR evidence answers and intent routing | VERIFIED automated/integrated | Current/memory routing, OCR, position, supported objects, safety/uncertainty; no general scene reasoning claim |
+| Local Vosk/Piper speech | PARTIAL | Actual synthesized-input STT/TTS and persisted Q&A; physical mic, speaker and noise testing NOT-RUN |
+| EN/FR mobile dashboard/PWA | PARTIAL | Production bundle, JS tests, 390px screenshots; physical installation/accessibility study NOT-RUN |
+| Quest PCA/YOLO/depth/WebRTC/audio source | IMPLEMENTED BUT UNVERIFIED | Native core compiled and source syntax checked; Unity API compilation, APK and device BLOCKED |
+| Gemini regular/Live | BLOCKED | Models.list HTTP 200 only; free-tier entitlement/model generation and conversation not tested |
+| Native CameraX APK | NOT IMPLEMENTED | PWA retained; professor acceptance unresolved; no phone attached |
+| Human feedback and broad accuracy | NOT IMPLEMENTED | No recruited participants or independent held-out dataset |
 
-## Reproduce verification
+## Actual new implementation
 
-```powershell
-.venv\Scripts\python.exe -m pytest tests -q -p no:cacheprovider
-npm.cmd test
-npm.cmd run build
-.venv\Scripts\python.exe -m compileall -q backend scripts
-.venv\Scripts\python.exe -m scripts.collect_evidence
-.venv\Scripts\python.exe -m scripts.evaluate_ocr
-.venv\Scripts\python.exe -m scripts.evaluate_semantics
-.venv\Scripts\python.exe -m scripts.check_secrets
-```
+Bilingual explicit intents route current versus historical questions. Read answers
+use the most relevant readable evidence, rather than concatenating unrelated signs.
+Distance requires a unique target and fresh native depth; server image boxes never
+invent meters. Unsupported door/stair/activity questions and safety questions admit
+limitations. Historical locations use observation timestamps, not invented room names.
 
-The cloud read experiment is `python -m scripts.verify_existing_cloud`: bounded to
-three rows/images, read-only secret-key access, no cleanup or upload. Run only against
-your authorized project. Do not run retention integration on the current data project.
+The latest received frame lives briefly in bounded RAM for current questions,
+independently of storage selection. A current answer does not force saving a duplicate
+image. Historical memory remains in Supabase only. HTTP API responses use no-store.
+Semantic retrieval combines model vectors and keyword evidence, deduplicates IDs,
+and retains searchability of old records without embeddings. No silent backfill.
 
-## Measurement coverage
+Local browser speech uses an audio worklet, 16 kHz bounded PCM capture, Vosk,
+evidence/optional regular Gemini and 24 kHz Piper playback. Stop aborts capture,
+requests and playback. Late permission/answer callbacks cannot restart a stopped turn.
+Quest source now isolates reconnect tasks and cancels stale session work; permission
+logic waits for camera/microphone decisions. These changes still need Unity/device tests.
 
-| Measurement | Actual evidence |
+## Real Supabase tests and data preservation
+
+After explicit authorization, a second Free project was created only after the
+signed-in dashboard confirmed Free Plan, spend cap, no payment methods and one
+existing project. Both migrations were applied there with an isolated CLI workdir.
+Two synthetic users and generated JPEGs were used; no emails or personal images.
+The original production project/link and existing records/images remain preserved.
+The three retired local Q&A records remain preserved pending migration.
+
+All three real cloud tests passed (167.43 seconds). Expanded semantic checks then
+passed separately (32.94 seconds). They cover authenticated vector writes, cross-
+language retrieval, hybrid ranking, filters, malformed inputs, direct two-user and
+anonymous RLS/Storage denial, expiry visibility and actual byte/metadata cleanup.
+A separate genuine provider-signed token trial returned 200 before expiry and 403
+after; the temporary disposable Auth TTL was restored. Cleanup stays disabled on
+the normal backend. See [CLOUD_TESTING.md](CLOUD_TESTING.md).
+
+## Measured end-to-end experiment
+
+`python -m scripts.run_disposable_checks --pipeline` sent actual encoded synthetic
+640x360 video through aiortc into OpenCV, OCR, YOLO and real Supabase. A French query
+retrieved the English EXIT ROOM 204 sign. EN/FR typed and synthesized-speech answers
+read that actual stored text; Q&A was persisted. Gemini was disabled.
+
+| Measurement | Recorded result |
 |---|---|
-| Camera FPS and WebRTC transport latency | No new physical measurement; synthetic encoded-media transport tested |
-| Selector latency | Actual synthetic median/p95 in evidence/performance/synthetic-selection.json |
-| YOLO inference | Three actual existing camera images, 94.55-142.18 ms |
-| OCR inference | Four rendered cards, 57.83-446.75 ms including first initialization |
-| Embedding query inference | Four authored FR queries, 2.74-4.73 ms; load1084.63 ms |
-| DB query and image retrieval | One query1537.61 ms; three private reads2775.14-3547.45 ms in this network run |
-| DB save time | Instrumented save_ms; no new authenticated upload timing collected |
-| Full question-to-answer/speech latency | Not measured against a real model/microphone |
-| CPU/GPU utilization and peak RAM | Not measured; core processing and history are bounded by design |
-| Supabase total storage usage | Not measured; three read samples must not be treated as bucket totals |
+| Received frames / useful images saved | 78 / 1 |
+| Synthetic receive rate | 29.94 fps |
+| Same-process RTP latency, 29 matched timestamps | median 16 ms; p95 63 ms |
+| OCR / detector | 209.49 / 158.66 ms |
+| Image upload / total save | 908.14 / 1672.98 ms |
+| Embedding / vector write | 32.59 / 378.19 ms |
+| Semantic query | 3654.66 ms |
+| EN / FR typed evidence answer | 2695.27 / 2132.46 ms |
+| EN / FR synthesized speech round trip | 5161.09 / 3171.20 ms |
+| Wall / process CPU time | 30.35 / 16.25 s |
+| Peak Python worker working set | 902.39 MiB |
 
-No confidence interval, detection accuracy or broad retrieval/answer accuracy is
-claimed from these tiny checks. The production vector dry run succeeded. Automatic approval review initially rejected
-application; the user then explicitly approved it, and it applied successfully. Both
-migration versions match local history. Vector columns and RPCs are visible; real
-search execution with no user context returns no rows, and anonymous execution is
-rejected (401). Owner-token writes and two-user isolation remain NOT-RUN.
+Loopback transport is not phone/Quest glass-to-glass latency. Memory/CPU excludes
+Piper child processes, whole-system/GPU usage and headset thermals. French Vosk
+returned ?lit le panneau? for synthesized ?Lis le panneau? (homophone). No physical
+microphone accuracy or human listening score is inferred.
 
-Final local suite: 43 Python tests passed, 2 opt-in cloud tests skipped, 6 JavaScript tests passed, frontend build PASS, 11 compiled native core checks PASS, C# syntax PASS, Python compilation PASS, model/SQL grammar checks PASS and private credential scan PASS.
+The tiny three-public-image detector experiment gives class-presence precision .8,
+recall 1.0 at .3/.45 thresholds; precision 1.0, recall .5 at .6/.8. These are
+provisional AI-assisted annotations, not independent human ground truth or box mAP.
+Do not generalize them. The local multilingual retrieval test is only four authored
+pairs. See [EVALUATION.md](EVALUATION.md) for the required larger evaluation.
 
+## Toolchain and blockers
 
-## Approved migration follow-up
+Official ADB 37.0.1 is installed under ignored tools/android; no attached devices.
+Unity Hub 3.22.6 is installed, but no activated Personal license or Editor is verified.
+Pinned Unity 6000.3.0f1 (d1870ce95baf), Android Build Support/SDK/NDK/OpenJDK,
+Meta XR Core/MRUK 85, Inference Engine 2.2.1 and WebRTC 3.0.0 remain the documented
+build target. Native core tests and syntax checks do not resolve Unity APIs.
+No Unity compilation, APK, depth calibration, raw Quest stream or headset audio test.
+Follow [quest/README.md](../quest/README.md); use only eligible free Personal licensing.
 
-The user explicitly approved the production additive migration. Supabase CLI applied
-202611150001 successfully and migration list shows both versions synchronized.
-Read-only checks verified embedding/embedding_model columns, both RPC definitions,
-actual vector-search execution returning no rows without a user identity, and an
-anonymous RPC rejection (HTTP401). This is stronger than grammar-only evidence but
-still does not prove owner-token vector writes or two-user RLS isolation.
-No observation backfill, user changes, image writes or cleanup tests were performed.
-Semantic mode remains disabled until those remaining user-token checks are completed.
-Evidence: evidence/test-results/production-vector-migration.json. The earlier dry-run
-report remains as historical evidence rather than being rewritten as an application.
+Gemini's real authenticated model catalog responded, but catalog visibility is not
+free-tier entitlement. No generation, Live handshake or cloud visual/audio input was
+sent. Google AI Studio tier verification and a compatible free model remain blocked.
+Evidence-only answers and local speech do not require that provider.
+
+## Reproduce and review
+
+Use the existing ignored .env; do not overwrite its credentials. See README for
+startup, [SPEECH.md](SPEECH.md) for pinned models and [DEMO.md](DEMO.md) for the demo.
+Run `python -m scripts.collect_evidence` for every local check; root evidence/logs
+and local-summary.json contain the final command exits/counts. Live tests are
+separate opt-in destructive tests against the disposable target only.
+
+Changes stay on feature/initial-build; PR #1 remains draft and is not merged.
+CI is manual-only to avoid unsolicited billed runs. All continued work is AI-assisted;
+students must review the actual commits and record their real contributions.
+
+Final local collector result: 63 Python tests passed, 3 opt-in cloud tests skipped
+locally; 11 JavaScript tests passed; 11 compiled native core checks passed; eight
+C# source files parsed without syntax errors. Frontend production build, pinned
+model inspection, synthetic selector experiment, credential scan, Python compile
+and SQL grammar check all exited zero. One existing Starlette/AnyIO deprecation
+warning remains. The three skipped cloud cases passed in the separate real run.

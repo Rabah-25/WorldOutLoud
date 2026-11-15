@@ -8,21 +8,24 @@ Q06,Video,Continuous native camera WebRTC,IMPLEMENTED,NOT-RUN,PASS synthetic bac
 Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Shared GPU thermal effects unmeasured
 Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Device permission dialogs required
 Q09,Quest audio,EN FR microphone speaker interruptions,IMPLEMENTED,NOT-RUN,PASS protocol formats,NOT-RUN,logs/python-tests.txt,Headset routing echo and latency untested
-L01,Live,Real Gemini model handshake,IMPLEMENTED,Python PASS,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,No legitimate provider key or eligible free model configured
-L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,Real provider recovery and audio untested
-L03,Fallback,Vosk regular Gemini Piper,IMPLEMENTED,PARTIAL Python,PASS MOCK ONLY,NOT-RUN,logs/python-tests.txt,Speech binaries models provider missing
+L01,Live,Real Gemini model handshake,IMPLEMENTED,Python PASS,PASS protocol mocks,HTTP200 catalog only,test-results/gemini-model-metadata.json,Free entitlement and real generation not verified
+L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS protocol mocks,NOT-RUN Live,logs/python-tests.txt,Real model recovery and headset audio pending
+L03,Fallback,Vosk regular Gemini Piper,IMPLEMENTED,PARTIAL Python,PASS real EN FR models,PASS synthesized audio,test-results/disposable-pipeline.json,Physical microphone speaker and Gemini generation pending
 M01,OpenCV,Sharpness novelty useful-frame selection,PRESERVED,Python PASS,PASS synthetic,NOT-RUN,performance/synthetic-selection.json,Physical Quest Android source test pending
-M02,OCR,English French Tesseract,PRESERVED optional,Python PASS,NOT-RUN real OCR,NOT-RUN,comparisons/TECHNOLOGY_COMPARISONS.md,Tesseract language data not installed
-M03,Memory,Supabase-only storage retrieval history,IMPLEMENTED,Python PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,logs/python-tests.txt,Authorized project keys migrations and two user JWTs missing
-M04,Supabase,Private file and DB retention retry orphan reconciliation,IMPLEMENTED,GRAMMAR PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,experiments/supabase-migration-syntax.json,Actual Storage bytes and metadata cleanup NOT-RUN
-M05,Auth,Login refresh logout JWT validation and user isolation,IMPLEMENTED,Python and JS PASS,PASS CONTRACT MOCKS,NOT-RUN cloud,logs/python-tests.txt,Real Supabase Auth and direct RLS test credentials missing
-M06,Legacy data,Preserve three Q&A records until migration,UNUSED ARTIFACT,NA,READ-ONLY COUNTS VERIFIED,NOT-RUN migration,../supabase/LEGACY_DATA.md,User explicitly requested preservation and owning cloud account not yet supplied
-W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS,NOT-RUN phone,screenshots/browser-dashboard-en.jpg,Physical phone and user study pending
+M02,OCR,English French Tesseract,PRESERVED optional,Python PASS,PASS 4 of 4 rendered cards,PASS local OCR,test-results/ocr-rendered-cards.json,Physical sign corpus pending
+M03,Memory,Supabase-only storage retrieval history,IMPLEMENTED,Python PASS,PASS mocks and real cloud,PASS disposable cloud,test-results/disposable-semantic-cloud.json,Production backfill not run
+M04,Supabase,Private file and DB retention retry orphan reconciliation,IMPLEMENTED,GRAMMAR PASS,PASS mocks and real cloud,PASS disposable byte metadata deletion,logs/disposable-cloud-tests-final.txt,Production cleanup remains disabled
+M05,Auth,Login refresh logout JWT validation and user isolation,IMPLEMENTED,Python and JS PASS,PASS mocks and real cloud,PASS two real users and expired JWT,test-results/disposable-expired-jwt.json,No physical-device session trial
+M06,Legacy data,Preserve three Q&A records until migration,UNUSED ARTIFACT,NA,Preserved per prior verification; not reopened,NOT-RUN migration,../supabase/LEGACY_DATA.md,User preservation instruction; no migration executed
+W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS and mobile renders,NOT-RUN physical phone,screenshots/mobile-en-20261115.png,Physical phone accessibility study pending
 E01,Evidence,Comparisons experiments logs matrix defense,IMPLEMENTED,NA,PASS collector,NOT-RUN hardware,README.md,No invented hardware or participant evidence
 A01,Android,Phone substitution acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor response pending original requirement remains
-
 N01,Server YOLO,Actual pinned ONNX on three camera images,IMPLEMENTED,OpenCV PASS,PASS real inference,NOT-RUN accuracy,test-results/real-cloud-read-inference.json,No door stair or activity capability claimed
 N02,OCR,Actual Windows eng fra rendered cards,IMPLEMENTED,Native wheel PASS,PASS 4 of 4,NOT-RUN physical signs,test-results/ocr-rendered-cards.json,Small authored controlled set only
-N03,Semantics,Actual local multilingual cross-language retrieval,IMPLEMENTED,ONNX Runtime PASS,PASS 4 of 4 top1,NOT-RUN cloud vectors,test-results/semantic-local-retrieval.json,Production migration applied; owner JWT tests pending
+N03,Semantics,Actual local multilingual cross-language retrieval,IMPLEMENTED,ONNX Runtime PASS,PASS local and actual SQL,PASS disposable cloud vectors,test-results/disposable-semantic-cloud.json,Broad human relevance evaluation pending
 N04,Orientation,Rotation mirroring source regression,IMPLEMENTED,Python PASS,PASS all eight combinations,NOT-RUN physical devices,logs/python-tests.txt,Preview mirroring remains independent
-N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS 390px DOM,NOT-RUN physical installation,test-results/mobile-browser-20261115.json,APK tooling absent
+N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS actual 390px EN FR renders,NOT-RUN physical installation,test-results/mobile-isolated-browser.json,No phone attached or native APK
+N06,Integrated pipeline,Real RTP local vision cloud save and EN FR Q&A,IMPLEMENTED,Python PASS,PASS actual pipeline,PASS synthetic with real cloud,test-results/disposable-pipeline.json,No physical source or Gemini generation
+N07,Grounded answers,Auto intent current history freshness safety,IMPLEMENTED,Python PASS,PASS regressions and integration,PASS disposable Q&A,logs/python-tests.txt,Human answer accuracy pending
+N08,Local speech,Bounded EN FR PCM Vosk Piper,IMPLEMENTED,Python JS PASS,PASS real model round trips,PASS synthetic audio,test-results/local-speech-roundtrip.json,Physical microphone speaker echo NOT-RUN
+N09,Detector evaluation,Threshold class presence sensitivity,IMPLEMENTED,OpenCV PASS,PASS real public image inference,NOT-RUN human annotation,test-results/detector-public-samples.json,Only 3 images and provisional AI-assisted labels

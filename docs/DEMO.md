@@ -1,28 +1,41 @@
-# Live demonstration checklist
+# Demonstration and startup
 
-1. Use an authorized Supabase Free test project, applied migrations and two Auth users.
-   Sign in as the same owner on publisher/viewer; use the second user to test isolation.
-2. Show status truthfully, including disabled cloud/detector capabilities.
-3. Publish a consented phone/browser camera stream. Use a second authorized viewer.
-4. Show a moving handwritten card to establish that video is live, not a still image.
-5. Present a sharp English sign, a French sign, a duplicate, a blurred card and a dark
-   scene. Refresh timeline and explain what was selected and why.
-6. Ask a current scene question, then search a known earlier sign. Show evidence IDs.
-7. Ask about an unseen object. Demonstrate uncertainty, not an invented response.
-8. Test English/French dictation/TTS if the browser supports them; show typed fallback.
-9. Delete an observation: show 202 deleting and immediate private access rejection,
-   then verify Storage bytes AND metadata are removed after the cleanup grace/worker cycle.
-   Explain that no persistent local copy or fallback is made.
-10. Stop camera and show tracks stop. Test unauthorized API access.
-11. Present Quest hardware only after a real successful build/device trial. Never
-    substitute the laptop camera as evidence that Quest passthrough/depth works.
+Use the existing ignored .env. Do not overwrite credentials or enable production
+cleanup. For a new checkout, configure .env.example and the authorized Free project
+as described in README, then fetch the local vision/speech assets.
 
-Physical phone, Quest, speech provider and cloud results require fresh recordings.
+```powershell
+.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8001
+# Separate terminal:
+npm.cmd run dev
+```
 
-## Current startup
+1. Open http://localhost:5173. Sign in with your own Supabase Auth account.
+2. Select EN or FR, consent to camera capture and publish a consenting scene.
+   Show a moving card to distinguish live video from a still. A same-user second
+   viewer may subscribe; cross-user viewing must be rejected.
+3. Present a sharp sign, repeated sign, blurred sign and changed scene. Review the
+   timeline and explain sharpness, novelty and interval selection independently of YOLO.
+4. Ask ?Read the sign? / ?Lis le panneau?, then explicitly choose past memory to
+   search an earlier sign. Inspect actual evidence IDs and timestamps.
+5. Ask about an unseen object or safe route; explain uncertainty and safety limits.
+6. Select Local Vosk/Piper, consent to microphone and start. Test a bounded EN/FR
+   spoken turn and Stop. Actual physical audio on this device is still NOT-RUN;
+   do not claim the synthetic speech experiment proves microphone or speaker quality.
+7. Stop capture and confirm tracks stop. Do not delete valuable production evidence.
+8. Separately show the reproducible synthetic/cloud demonstration:
 
-Use backend port8001 (port8000 conflicts on this machine); Vite proxies /api to8001.
-Follow FINAL_INTEGRATION.md for installed local YOLO/OCR and MOBILE.md for USB/PWA.
-For the submitted evidence, show local actual OCR/embedding experiments separately
-from authenticated live streaming. The additive pgvector migration is approved and applied; owner-token
-write/isolation validation remains pending. Do not demonstrate deletion against valuable existing observations.
+```powershell
+.venv\Scripts\python.exe -m scripts.run_disposable_checks --pipeline
+```
+
+This requires the already authorized separate test project and ignored private
+configuration. It sends encoded synthetic video through actual local models and
+Supabase; it does not use a physical camera or Gemini. Show the JSON/logs truthfully.
+Only the dedicated cloud test fixtures may be deleted by the test suite.
+
+No Quest demo is claimed: follow quest/README.md after installing the exact Editor
+and Android modules and attaching a Quest. No Android APK was built. The phone
+requirement remains unresolved by the professor; the browser/PWA remains available.
+Gemini generation is blocked pending confirmed free model access. All generated
+answers in the recorded integration run are evidence-only.

@@ -20,13 +20,13 @@ provider speed/accuracy benchmarks. Supabase is the team's required persistent p
    Mock timings are never presented as network/cloud performance.
 3. The two opt-in tests in tests/test_supabase_live.py verify real direct table/Storage
    isolation and, separately, actual expired file + metadata cleanup in a disposable
-   authorized project. Both are BLOCKED/SKIPPED here because credentials were not supplied.
+   authorized project. Both passed in the explicitly authorized separate disposable Free project; default local runs still skip them.
 4. Once authorized, record upload/search/private-read/delete p50/p95, transferred bytes,
    row/file counts before/after, retry convergence and quota failures on the same project
    and same consent-safe inputs. Measure cloud use from its real logs/dashboard.
-5. A future vector-search comparison must store genuine EN/FR embedding vectors in
+5. The implemented vector-search path stores genuine EN/FR embedding vectors in
    Supabase PostgreSQL (e.g. pgvector), compare held-out recall@3/MRR against FTS and
-   record model/latency/storage costs. That feature is not implemented or claimed.
+   record model/latency/storage costs. Actual semantic SQL and two-user isolation passed; a broad held-out quality comparison is still pending.
 
 No alternative provider account was created, no external benchmark was invented and
 no prohibited local database was reintroduced for testing. Official references:

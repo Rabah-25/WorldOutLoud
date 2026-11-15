@@ -84,7 +84,7 @@ with SQL; actual files are never deleted by SQL manipulation of storage.objects.
 
 The free development computer runs the worker every 60 seconds. No paid scheduled
 service is needed. Offline/paused project time delays physical deletion, and health
-reports that condition. No actual cloud cleanup completion has been verified here.
+reports that condition. Actual byte and metadata cleanup passed in the authorized disposable project; production cleanup stays disabled.
 See supabase/README.md for crash cases and the opt-in live tests.
 
 ## Search and reasoning
@@ -92,8 +92,10 @@ See supabase/README.md for crash cases and the opt-in live tests.
 PostgreSQL generated tsvector + GIN index uses the simple dictionary across EN/FR OCR,
 object labels and related observation info. Search also filters ISO timestamps and
 explicit labels. It is full-text keyword retrieval, with accent/inflection limitations,
-not semantic similarity. Real multilingual embeddings + pgvector require a future
-migration, resource budget and retrieval-quality experiment before any semantic claim.
+not semantic similarity by itself. Normalized multilingual MiniLM embeddings and
+Supabase pgvector now provide optional semantic/hybrid retrieval through owner-scoped
+RPCs; actual cross-language SQL retrieval and two-user isolation passed in the
+disposable project. Broad retrieval-quality evaluation remains pending.
 Gemini and Live retrieve private evidence through the same user's repository. Q&A is
 stored only in Supabase. Missing cloud memory causes a visible failure, not a local answer-history fallback.
 
@@ -108,4 +110,9 @@ Optional normalized multilingual ONNX embeddings feed only Supabase pgvector thr
 owner-authenticated RPCs. The migration is additive and existing rows remain searchable
 without vectors. Vector errors preserve keyword search; image confirmation is separate
 from optional embedding confirmation. See FINAL_INTEGRATION.md for actual local
-inference results and the production migration verification. Default semantic mode stays off.
+inference results and the production migration verification. Default semantic mode stays off for new installs; the validated local configuration enables it.
+
+Current scene reasoning uses the latest bounded RAM frame only while fresh and
+streaming, independently of the archive selector. Historical evidence and Q&A live
+only in Supabase. Local speech sends bounded PCM16 to Vosk and returns Piper PCM;
+cloud generation is optional and was disabled in the recorded integration trial.

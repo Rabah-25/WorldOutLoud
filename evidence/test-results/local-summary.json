@@ -1,48 +1,48 @@
 {
-  "recorded_utc": "2026-11-15T10:55:42.533999+00:00",
+  "recorded_utc": "2026-11-15T18:16:56.513729+00:00",
   "platform": "Windows",
   "python": "3.12.16",
   "kind": "local automated and synthetic checks only",
   "checks": {
     "python-tests": {
       "exit_code": 0,
-      "wall_seconds": 1.874
+      "wall_seconds": 4.15
     },
     "native-core": {
       "exit_code": 0,
-      "wall_seconds": 1.743
+      "wall_seconds": 3.75
     },
     "unity-source-syntax": {
       "exit_code": 0,
-      "wall_seconds": 1.782
+      "wall_seconds": 2.902
     },
     "web-tests": {
       "exit_code": 0,
-      "wall_seconds": 0.522
+      "wall_seconds": 0.92
     },
     "web-build": {
       "exit_code": 0,
-      "wall_seconds": 1.251
+      "wall_seconds": 1.536
     },
     "frame-experiment": {
       "exit_code": 0,
-      "wall_seconds": 0.371
+      "wall_seconds": 0.453
     },
     "model-inspection": {
       "exit_code": 0,
-      "wall_seconds": 0.325
+      "wall_seconds": 0.454
     },
     "credential-scan": {
       "exit_code": 0,
-      "wall_seconds": 0.203
+      "wall_seconds": 0.392
     },
     "python-compile": {
       "exit_code": 0,
-      "wall_seconds": 0.099
+      "wall_seconds": 0.135
     },
     "supabase-migration-syntax": {
       "exit_code": 0,
-      "wall_seconds": 0.155
+      "wall_seconds": 0.194
     }
   }
 }

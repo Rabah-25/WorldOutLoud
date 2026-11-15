@@ -1,47 +1,47 @@
-# Reproducible evaluation protocol
+# Reproducible evaluation
 
-Do not populate this document with guessed performance or invented user feedback.
-Synthetic test outputs belong in VERIFICATION.md; device trials are separate.
+Executed results are in root evidence/test-results and FINAL_INTEGRATION.md.
+They distinguish synthetic inputs, authored fixtures, public images, actual cloud
+execution and untested hardware. No human feedback has been invented.
 
-## Capture and processing comparison
+## Executed experiments
 
-With consenting static signs, moving objects, dark scenes and deliberate blur,
-compare save-all versus the current gate, CLAHE on/off, Tesseract EN/FR quality,
-and available pretrained detectors on the SAME held-out sequence. Record hardware,
-OS, model/version/hash, resolution, input FPS, inference FPS, saved count, rejection
-reasons, storage bytes, median/p95 latency and failures. Current thresholds are
-initial engineering choices, not experimentally optimized values.
+- `python -m scripts.evaluate_frames`: repeatable authored sharp/blur/dark/changed
+  frames; saves decisions and timing, not physical-camera accuracy.
+- `python -m scripts.evaluate_detector`: actual pinned YOLO on three public OpenCV
+  images at four confidence thresholds. Provisional AI-assisted class-presence
+  annotations; no box mAP or independent human labels. Public-image provenance and
+  hashes are in the script/report. A false laptop label on a CRT scene is recorded.
+- `python -m scripts.evaluate_speech`: real EN/FR Piper -> Vosk round trips from
+  synthesized voices. This is not noise/accent/microphone evaluation.
+- `python -m scripts.run_disposable_checks`: real two-user Supabase contracts,
+  semantic SQL/RLS, private Storage and retention against authorized test data.
+- Add `--pipeline`: actual encoded synthetic RTP -> local vision -> real cloud
+  image/vector save -> French retrieval -> EN/FR text/synthesized speech answers.
+  Reports matching-PTS loopback median/p95, CPU and Python process memory limits.
 
-## Search quality
+The four-pair local semantic test and authored real-cloud fixtures establish working
+cross-language machinery. They do not establish general search relevance or answer
+accuracy. Provider metadata listing does not establish Gemini reasoning performance.
 
-Create at least 20 English and 20 French questions with manually labeled relevant
-observation IDs. Include paraphrases, translated queries, absent evidence and time
-bounds. Evaluate current Supabase PostgreSQL full-text search with recall@3,
-precision@3, MRR and query latency. Only compare a future pgvector search after real
-multilingual embeddings and a Supabase migration exist; semantic retrieval is not
-currently implemented. Keep evaluation questions separate from threshold tuning.
+## Required larger study
 
-## Answer accuracy
+Capture a held-out consenting phone/Quest sequence with sharp, dark, blurred and
+moving scenes. Compare save-all/current gate, enhancement on/off and feasible
+pretrained alternatives on the SAME inputs. Record model hashes, CPU/GPU, resolution,
+FPS, saved count, rejection reasons, storage bytes, median/p95 and failure cases.
 
-For current/past scenes and OCR signs, label factual correctness, evidence support,
-uncertainty for absent evidence, language and prohibited safety claims. Compare
-evidence-only and Gemini under identical observations. Record provider/model and
-quota errors. Never score a syntactically successful API response as factual accuracy.
+Manually label at least 20 English and 20 French retrieval questions with relevant
+IDs, paraphrases, translations, absent evidence and time bounds. Compare keyword,
+semantic and hybrid ranking with precision/recall@3, MRR and latency. Keep threshold
+selection separate from the held-out set. Score answers for factual support,
+uncertainty, language and prohibited safety claims. A successful HTTP response is
+not proof of factual accuracy.
 
-## Streaming / Quest
+Measure physical glass-to-glass latency with a visible clock, reconnects, packet
+loss, ten-minute resource/battery/thermal behavior and depth error against measured
+ranges/surfaces. Invalid depth counts as a failure, never zero distance. Test local
+speech with real EN/FR microphone input, accents, noise, speaker echo and Stop.
 
-Measure glass-to-glass latency using a visible clock, packet loss, reconnection,
-ten-minute CPU/memory/temperature and phone/headset battery change. Compare WebRTC
-with one feasible alternative before claiming performance superiority. Measure Quest
-distance error against tape-measured objects at multiple ranges and surfaces;
-include unavailable depth as failure, never as zero meters.
-
-## Accessibility and feedback
-
-Test keyboard-only operation, screen reader labels/status, large text, EN/FR voices,
-permission denial and network interruption. Recruit only consenting participants.
-Record anonymized task completion and their exact feedback with permission.
-No visually impaired participant or user feedback has been claimed here.
-
-Evidence directory: save consent-safe screenshots/logs and CSV results under a
-reviewed root evidence/ folder. Do not commit secrets, raw personal images or audio.
+Run keyboard/screen-reader/large-text and consenting-user tasks. Record anonymized
+feedback only with permission. Those trials and comparisons remain NOT-RUN.

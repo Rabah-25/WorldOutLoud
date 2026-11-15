@@ -6,45 +6,75 @@ TAP version 13
 # Subtest: Supabase login, serialized refresh and sign-out clear in-memory tokens
 ok 1 - Supabase login, serialized refresh and sign-out clear in-memory tokens
   ---
-  duration_ms: 20.1776
+  duration_ms: 51.9128
   type: 'test'
   ...
 # Subtest: failed refresh cannot silently retain an authenticated session
 ok 2 - failed refresh cannot silently retain an authenticated session
   ---
-  duration_ms: 0.5563
+  duration_ms: 0.5721
   type: 'test'
   ...
 # Subtest: a pending login response cannot restore a signed-out session
 ok 3 - a pending login response cannot restore a signed-out session
   ---
-  duration_ms: 0.347
+  duration_ms: 0.3206
   type: 'test'
   ...
 # Subtest: a stale refresh network failure cannot clear a newer login
 ok 4 - a stale refresh network failure cannot clear a newer login
   ---
-  duration_ms: 0.5554
+  duration_ms: 0.5875
+  type: 'test'
+  ...
+# Subtest: PCM16 encoding is little endian including negative samples
+ok 5 - PCM16 encoding is little endian including negative samples
+  ---
+  duration_ms: 3.0861
+  type: 'test'
+  ...
+# Subtest: worklet preserves fractional rate state and emits bounded 16k chunks
+ok 6 - worklet preserves fractional rate state and emits bounded 16k chunks
+  ---
+  duration_ms: 3.2123
+  type: 'test'
+  ...
+# Subtest: microphone denial closes audio resources and never sends a question
+ok 7 - microphone denial closes audio resources and never sends a question
+  ---
+  duration_ms: 0.9917
+  type: 'test'
+  ...
+# Subtest: stop during permission wait releases a late microphone stream
+ok 8 - stop during permission wait releases a late microphone stream
+  ---
+  duration_ms: 0.3803
+  type: 'test'
+  ...
+# Subtest: unsupported local capture fails before requesting microphone permission
+ok 9 - unsupported local capture fails before requesting microphone permission
+  ---
+  duration_ms: 0.2295
   type: 'test'
   ...
 # Subtest: mobile manifest has standalone mode and real install icons
-ok 5 - mobile manifest has standalone mode and real install icons
+ok 10 - mobile manifest has standalone mode and real install icons
   ---
-  duration_ms: 1.0434
+  duration_ms: 2.0975
   type: 'test'
   ...
 # Subtest: viewer negotiates a real receive-only video track and closes on rejection
-ok 6 - viewer negotiates a real receive-only video track and closes on rejection
+ok 11 - viewer negotiates a real receive-only video track and closes on rejection
   ---
-  duration_ms: 1.2252
+  duration_ms: 1.2984
   type: 'test'
   ...
-1..6
-# tests 6
+1..11
+# tests 11
 # suites 0
-# pass 6
+# pass 11
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 91.2473
+# duration_ms 141.7701

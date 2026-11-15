@@ -25,3 +25,9 @@ which student claims that contribution must be recorded by the team. This effort
 preserves it and replaces only the global flip with explicit source orientation.
 Codex assisted the later OCR/YOLO/vector/PWA integration and tests. Students should
 review those commits before claiming understanding or individual authorship.
+
+Continued integration is also Codex-assisted: bilingual grounded intents, current
+RAM evidence, local PCM/Vosk/Piper, native cancellation fixes, guarded disposable
+cloud tests and recorded measurements. These are not attributed to either student
+until they review, explain and record their own contribution. No human feedback
+or independent annotation work has been claimed.

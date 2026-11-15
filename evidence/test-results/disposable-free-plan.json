@@ -1,0 +1,15 @@
+{
+  "recorded_date": "2026-11-15",
+  "method": "signed-in Supabase dashboard DOM; normal supported CLI project list",
+  "organization_plan": "Free Plan",
+  "spend_cap": "enabled",
+  "payment_methods": 0,
+  "existing_projects_before_creation": 1,
+  "additional_test_project": "worldoutloud-disposable-tests",
+  "explicit_user_authorization": true,
+  "paid_addons_enabled": false,
+  "production_link_changed": false,
+  "production_destructive_tests": false,
+  "cleanup_enabled_in_normal_backend": false,
+  "test_project_retained_for_reproduction": true
+}

@@ -25,16 +25,24 @@ additionally needs `pip install onnx==1.18.0` and `quest/bootstrap.ps1`. Native 
 checks use .NET 9; syntax checks use .NET 10's local Roslyn assemblies without NuGet.
 Unity compilation needs the pinned editor/Android toolchain and remains separate.
 
-Current architecture is Supabase-only. Auth/database/Storage tests use a labeled
-in-memory provider contract mock; genuine cloud RLS and retention tests are skipped
-without authorized credentials. The PostgreSQL parser checks grammar only, not live
-function execution or policies. See docs/VERIFICATION.md and supabase/README.md.
+Current architecture is Supabase-only. Local provider contract mocks and SQL grammar
+checks remain separate from the genuine cloud tests. After explicit approval and
+Free-plan verification, a second disposable project passed actual authenticated
+vector, hybrid search, two-user RLS/private Storage and retention tests. Production
+records/link and the three legacy Q&A were preserved; production cleanup is off.
+See [cloud reproduction](../docs/CLOUD_TESTING.md).
 
-All execution times are measurements on this computer with synthetic inputs. They
-are not detector accuracy, Quest latency, headset battery life or user-study results.
+New actual results: disposable-semantic-cloud.json, disposable-expired-jwt.json,
+disposable-pipeline.json, local-speech-roundtrip.json, detector-public-samples.json
+and mobile-isolated-browser.json. The pipeline used encoded synthetic video and
+synthesized speech with real local models and cloud persistence. It did not use
+physical Quest/Android hardware or Gemini generation. Metadata model listing is
+not proof of free Gemini entitlement. Detector labels are provisional AI-assisted
+class-presence annotations, not independent human ground truth or box mAP.
 
-2026-11-15 additions: actual read-only Supabase/image/YOLO experiment, actual local
-EN/FR OCR and multilingual semantic retrieval, mobile DOM checks, production
-migration dry run, and refreshed local tests/builds. See docs/FINAL_INTEGRATION.md.
-Production vector migration was explicitly approved and applied; no real RLS/retention or
-headset result is inferred from these additions.
+Actual EN/FR PNG screenshots are isolated mobile browser renders. All timing
+claims include input/hardware boundaries. No headset performance, microphone
+accuracy, human feedback or comparative superiority is inferred. Older failed
+experiment logs are retained as sanitized history; final logs are clearly named.
+
+See [final report](../docs/FINAL_INTEGRATION.md) for the current completion matrix.

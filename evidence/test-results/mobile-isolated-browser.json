@@ -1,0 +1,23 @@
+{
+  "kind": "actual isolated headless mobile browser rendering, not physical Android",
+  "results": [
+    {
+      "language": "en",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "localSpeechOption": true,
+      "localSpeechSelected": true,
+      "cameraDisabled": true
+    },
+    {
+      "language": "fr",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "localSpeechOption": true,
+      "localSpeechSelected": true,
+      "cameraDisabled": true
+    }
+  ]
+}
