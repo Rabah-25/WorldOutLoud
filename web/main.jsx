@@ -73,7 +73,15 @@ function App() {
     [history, setHistory] = useState([]),
     [answer, setAnswer] = useState(""),
     [since, setSince] = useState(""),
-    [until, setUntil] = useState("");
+    [until, setUntil] = useState(""),
+    [facing, setFacing] = useState("environment"),
+    [rotation, setRotation] = useState(0),
+    [sourceMirrored, setSourceMirrored] = useState(false),
+    [previewMirrored, setPreviewMirrored] = useState(false),
+    [connection, setConnection] = useState("idle"),
+    [conversation, setConversation] = useState("idle"),
+    [speechConsent, setSpeechConsent] = useState(false);
+  const captureGeneration=useRef(0);
   const video = useRef(),
     peer = useRef(),
     media = useRef(),
@@ -118,7 +126,10 @@ function App() {
         ...options.headers,
       },
     });
-    if (!response.ok) throw new Error((await response.text()).slice(0, 250));
+    if (!response.ok) {
+      const failure=await response.json().catch(()=>({}));
+      throw new Error(typeof failure.detail==="string" ? failure.detail : "Request failed / \u00c9chec de la requ\u00eate");
+    }
     const data = await response.json();
     if (generation !== auth.current.generation)
       throw new Error("AUTH_SESSION_CHANGED");
@@ -130,6 +141,7 @@ function App() {
       await action();
     } catch (e) {
       setError(e.message);
+      setConversation("idle");
     }
   }
   async function refresh() {
@@ -138,13 +150,16 @@ function App() {
     setHistory(await api("/questions"));
   }
   function stop() {
+    captureGeneration.current++;
+    setConnection("idle");
+    setConversation("idle");
     peer.current?.close();
     peer.current = null;
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     if (video.current) video.current.srcObject = null;
     recognition.current?.stop();
-    speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
   }
   async function start(role) {
     await auth.current.accessToken();
@@ -153,34 +168,57 @@ function App() {
         lang === "en" ? "Confirm consent first." : "Confirmez le consentement.",
       );
     stop();
+    setConnection("connecting");
+    const epoch=captureGeneration.current;
+    let captured;
     try {
       if (role === "publish") {
-        media.current = await navigator.mediaDevices.getUserMedia({
+        captured = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: "environment",
+            facingMode: { ideal: facing },
             width: { ideal: 960 },
             height: { ideal: 540 },
           },
           audio: false,
         });
-        video.current.srcObject = media.current;
+        if(epoch!==captureGeneration.current){captured.getTracks().forEach(t=>t.stop());return;}
+        media.current=captured;
+        video.current.srcObject = captured;
       }
-      peer.current = await connect(api, role, media.current, (stream) => {
-        video.current.srcObject = stream;
-      });
+      const generation=auth.current.generation;
+      const connectedPeer = await connect(api, role, captured, (stream) => {
+        if(epoch===captureGeneration.current)video.current.srcObject = stream;
+      }, {platform: /Android/i.test(navigator.userAgent) ? "android" : "web", rotation, mirrored: sourceMirrored});
+      if(generation!==auth.current.generation || epoch!==captureGeneration.current){ connectedPeer.close();captured?.getTracks().forEach(t=>t.stop()); return; }
+      peer.current=connectedPeer;
+      const pc=connectedPeer;
+      pc.onconnectionstatechange=()=>{
+        if(peer.current!==pc)return;
+        setConnection(pc.connectionState);
+        if(["failed","closed"].includes(pc.connectionState)){
+          media.current?.getTracks().forEach(track=>track.stop());
+          setError(lang==="en" ? "Connection ended. Start again to reconnect." : "Connexion termin\u00e9e. Red\u00e9marrez pour reconnecter.");
+        }
+      };
+      setConnection(pc.connectionState);
     } catch (e) {
-      stop();
+      if(epoch===captureGeneration.current)stop();
       throw e;
     }
   }
-  async function ask() {
+  async function ask(question = query) {
+    setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
-      body: JSON.stringify({ question: query, language: lang, scope }),
+      body: JSON.stringify({ question, language: lang, scope }),
     });
     setAnswer(result.answer);
-    speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
+    if (!window.speechSynthesis) { setConversation("idle"); return; }
     const voice = new SpeechSynthesisUtterance(result.answer);
+    setConversation("speaking");
+    voice.onend=()=>setConversation("idle");
+    voice.onerror=()=>setConversation("idle");
     voice.lang = lang === "fr" ? "fr-FR" : "en-US";
     speechSynthesis.speak(voice);
     setHistory(await api("/questions"));
@@ -193,16 +231,29 @@ function App() {
           ? "Speech recognition unavailable; type your question."
           : "Reconnaissance vocale indisponible ; saisissez votre question.",
       );
+    if(!speechConsent)throw new Error(lang==="en" ? "Consent to browser speech processing first." : "Autorisez le traitement vocal du navigateur.");
+    recognition.current?.abort();
+    window.speechSynthesis?.cancel();
     recognition.current = new Speech();
+    setConversation("listening");
     recognition.current.lang = lang === "fr" ? "fr-FR" : "en-US";
-    recognition.current.onresult = (e) => setQuery(e.results[0][0].transcript);
-    recognition.current.onerror = (e) => setError(e.error);
+    recognition.current.onresult = (e) => {
+      const question=e.results[0][0].transcript;
+      setQuery(question);
+      run(()=>ask(question));
+    };
+    recognition.current.onerror = (e) => {setError(e.error);setConversation("idle");};
     recognition.current.start();
   }
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
   useEffect(() => () => stop(), []);
+  useEffect(()=>{
+    if(!token || connection!=="connected")return;
+    const timer=setInterval(()=>api("/status").then(setStatus).catch(e=>setError(e.message)),5000);
+    return ()=>clearInterval(timer);
+  },[token,connection]);
   return (
     <main>
       <header>
@@ -219,6 +270,7 @@ function App() {
         </label>
       </header>
       <p className="notice">{t.warning}</p>
+      <p>{lang==="en" ? "Only selected images are stored privately in Supabase. Default retention: 24 hours. Deletion hides an image immediately; physical cleanup is asynchronous." : "Seules les images s\u00e9lectionn\u00e9es sont stock\u00e9es en priv\u00e9 dans Supabase. Conservation : 24 heures. La suppression masque imm\u00e9diatement l\u2019image ; le nettoyage physique est asynchrone."}</p>
       <section className="connection">
         {!token ? (
           <form
@@ -265,7 +317,12 @@ function App() {
             <button onClick={() => run(refresh)}>{t.join}</button>
           </>
         )}
-        <p role="status">{status ? JSON.stringify(status) : t.offline}</p>
+        <div role="status">
+          <p>{token ? (lang==="en" ? "Signed in" : "Connect\u00e9") : t.offline} / {connection}</p>
+          {status && <p>{lang==="en" ? "Received / Saved" : "Re\u00e7ues / Enregistr\u00e9es"}: {status.metrics.received} / {status.metrics.saved} / OCR: {status.ocr ? "ON" : "OFF"} / YOLO: {status.detector ? "ON" : "OFF"}</p>}
+          {status?.metrics.memory_error && <p role="alert">{status.metrics.memory_error}</p>}
+          {status?.cleanup_error && <p role="alert">{status.cleanup_error}</p>}
+        </div>
       </section>
       <p role="alert">{error}</p>
       <section>
@@ -276,11 +333,24 @@ function App() {
           <input
             type="checkbox"
             checked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
+            onChange={(e) => {setConsent(e.target.checked);if(!e.target.checked)stop();}}
           />
           {t.consent}
         </label>
+        <label>{lang==="en" ? "Camera" : "Cam\u00e9ra"}
+          <select value={facing} onChange={e=>{stop();setFacing(e.target.value);setPreviewMirrored(e.target.value==="user");}}>
+            <option value="environment">{lang==="en" ? "Rear / environment" : "Arri\u00e8re / environnement"}</option>
+            <option value="user">{lang==="en" ? "Front / webcam" : "Avant / webcam"}</option>
+          </select>
+        </label>
+        <label className="consent"><input type="checkbox" checked={previewMirrored} onChange={e=>setPreviewMirrored(e.target.checked)}/>{lang==="en" ? "Mirror preview only" : "Miroir de l\u2019aper\u00e7u uniquement"}</label>
+        <details><summary>{lang==="en" ? "Source orientation correction" : "Correction de l\u2019orientation source"}</summary>
+          <p>{lang==="en" ? "Usually leave at 0 degrees and unmirrored. Stop and restart after changing. Preview mirroring never changes analysis pixels." : "Normalement 0 degrees et sans miroir. Arr\u00eatez puis red\u00e9marrez apr\u00e8s modification. Le miroir de l\u2019aper\u00e7u ne modifie pas l\u2019analyse."}</p>
+          <label>Rotation<select value={rotation} onChange={e=>setRotation(Number(e.target.value))}>{[0,90,180,270].map(v=><option key={v} value={v}>{v} degrees</option>)}</select></label>
+          <label className="consent"><input type="checkbox" checked={sourceMirrored} onChange={e=>setSourceMirrored(e.target.checked)}/>{lang==="en" ? "Source pixels are mirrored" : "Les pixels source sont invers\u00e9s"}</label>
+        </details>
         <video
+          className={previewMirrored ? "mirrored-preview" : ""}
           ref={video}
           autoPlay
           playsInline
@@ -317,11 +387,13 @@ function App() {
             <option value="memory">{t.memory}</option>
           </select>
         </label>
+        <label className="consent"><input type="checkbox" checked={speechConsent} onChange={e=>{setSpeechConsent(e.target.checked);if(!e.target.checked)recognition.current?.abort();}}/>{lang==="en" ? "Allow browser speech recognition; it may send audio to the browser vendor." : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur."}</label>
+        <p role="status">{conversation}</p>
         <div className="actions">
           <button disabled={!token} onClick={() => run(listen)}>
             {t.listen}
           </button>
-          <button disabled={!token || !query.trim()} onClick={() => run(ask)}>
+          <button disabled={!token || !query.trim()} onClick={() => run(()=>ask())}>
             {t.ask}
           </button>
         </div>
@@ -425,7 +497,7 @@ function Observation({ item, token, remove, text }) {
   return (
     <article>
       {url && (
-        <img
+        <div className="observation-image"><img
           src={url}
           alt={
             item.text ||
@@ -433,10 +505,13 @@ function Observation({ item, token, remove, text }) {
             "Observation"
           }
         />
+        {item.processing?.width && <svg aria-hidden="true" viewBox={`0 0 ${item.processing.width} ${item.processing.height}`}>
+          {item.objects.filter(o=>o.box?.length===4).map((o,i)=><rect key={i} x={o.box[0]} y={o.box[1]} width={o.box[2]-o.box[0]} height={o.box[3]-o.box[1]} fill="none" stroke="#9de9d4" strokeWidth="2"/>)}</svg>}
+        </div>
       )}
       <time>{new Date(item.timestamp).toLocaleString()}</time>
       <p>{item.text}</p>
-      <p>{item.objects.map((o) => o.label).join(", ")}</p>
+      <p>{item.objects.map((o) => `${o.label} (${Math.round(o.confidence*100)}%)`).join(", ")}</p>
       <button onClick={remove}>{text}</button>
     </article>
   );

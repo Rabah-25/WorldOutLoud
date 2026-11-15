@@ -30,22 +30,25 @@ export class AuthSession {
     if (this.session.expiresAt - Date.now() > 30000)
       return this.session.access_token;
     if (!this.refreshing) {
-      this.refreshing = this.grant("refresh", {
+      const generation=this.generation;
+      const pending = this.grant("refresh", {
         refresh_token: this.session.refresh_token,
       })
         .catch((error) => {
-          if (error.message !== "AUTH_SESSION_CHANGED") this.clear();
+          if (generation===this.generation && error.message !== "AUTH_SESSION_CHANGED") this.clear();
           throw error;
         })
         .finally(() => {
-          this.refreshing = null;
+          if(this.refreshing===pending)this.refreshing = null;
         });
+      this.refreshing=pending;
     }
     return this.refreshing;
   }
   clear() {
     this.generation++;
     this.session = null;
+    this.refreshing = null;
     this.onChange(null);
   }
   async signOut() {

@@ -85,7 +85,6 @@ select:focus-visible {
   background: #302b21;
 }
 video {
-  transform: scaleX(-1);
   display: block;
   width: 100%;
   max-height: 480px;
@@ -95,7 +94,7 @@ video {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 20px;
 }
 article {
@@ -141,3 +140,9 @@ p[role="alert"] {
     width: 100%;
   }
 }
+
+video.mirrored-preview { transform: scaleX(-1); }
+
+.observation-image { position:relative; }
+.observation-image img { display:block; }
+.observation-image svg { position:absolute; inset:0; width:100%; height:100%; }

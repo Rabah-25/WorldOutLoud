@@ -61,3 +61,18 @@ test("a pending login response cannot restore a signed-out session", async () =>
   await assert.rejects(pending, /AUTH_SESSION_CHANGED/);
   assert.equal(auth.session, null);
 });
+
+test('a stale refresh network failure cannot clear a newer login', async()=>{
+ let fail;
+ const auth=new AuthSession(async path=>{
+  if(path.endsWith('refresh'))return new Promise((resolve,reject)=>{fail=reject;});
+  return Response.json({access_token:'new-jwt',refresh_token:'r',expires_in:3600});
+ });
+ await auth.signIn('a@example.test','password');
+ auth.session.expiresAt=0;
+ const pending=auth.accessToken();
+ await auth.signIn('b@example.test','password');
+ fail(new Error('network failed'));
+ await assert.rejects(pending,/network/);
+ assert.equal(await auth.accessToken(),'new-jwt');
+});

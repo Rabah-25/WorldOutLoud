@@ -1,4 +1,4 @@
-export async function connect(api, role, stream, onTrack) {
+export async function connect(api, role, stream, onTrack, source = {}) {
   const pc = new RTCPeerConnection({ iceServers: [] });
   try {
     if (role === "publish")
@@ -22,6 +22,7 @@ export async function connect(api, role, stream, onTrack) {
         sdp: pc.localDescription.sdp,
         type: "offer",
         role,
+        ...source,
       }),
     });
     await pc.setRemoteDescription(answer);
