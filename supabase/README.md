@@ -24,7 +24,7 @@ cloud tables also fail rather than being dropped. Review/migrate any previous cl
 data explicitly; never delete it to make setup pass.
 
 4. Put SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the server-only
-   SUPABASE_SERVICE_ROLE_KEY in ignored `.env`. The first two enable Auth/user-scoped
+   SUPABASE_SECRET_KEY in ignored `.env`. The first two enable Auth/user-scoped
    requests; the role key enables cleanup only. Never embed role keys in apps.
 5. Start the Python backend. `/api/config` reports configuration; authenticated
    `/api/status` performs a real owner-scoped query and exposes cleanup errors.
@@ -104,3 +104,13 @@ not mocked successes. Regular unit tests use a clearly labeled in-memory contrac
 
 See LEGACY_DATA.md. Three existing Q&A records are preserved unused per the user's
 explicit instruction. No runtime import/fallback/sync path accesses them.
+
+### Cleanup authentication
+
+Use `SUPABASE_SECRET_KEY=sb_secret_...` on the server only. Both the scheduled
+worker and standalone CLI send this opaque key exclusively in `apikey`; they do
+not send it as an Authorization Bearer JWT. The legacy service-role environment
+variable is not a fallback. SQL grants still use the PostgreSQL `service_role`
+role, which the gateway assigns to secret-key requests.
+
+Reference: [Supabase API key migration](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).

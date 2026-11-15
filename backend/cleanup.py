@@ -6,8 +6,30 @@ from dotenv import load_dotenv
 from .supabase_repository import Config, CloudError, checked
 
 
+def cleanup_secret_key():
+    key=os.getenv('SUPABASE_SECRET_KEY', '')
+    validate_secret_key(key)
+    return key
+
+
+def validate_secret_key(key):
+    if not key:
+        raise CloudError('SUPABASE_CLEANUP_NOT_CONFIGURED')
+    if not key.startswith('sb_secret_') or len(key)<=len('sb_secret_') or any(c.isspace() for c in key):
+        raise CloudError('SUPABASE_CLEANUP_INVALID_SECRET_KEY')
+
+
+def cleanup_configured():
+    try:
+        cleanup_secret_key()
+        return True
+    except CloudError:
+        return False
+
+
 async def cleanup_batch(config, client, service_key):
-    headers={'apikey':service_key,'Authorization':'Bearer '+service_key}
+    validate_secret_key(service_key)
+    headers={'apikey':service_key}
     async def rpc(name,payload):
         result=await checked(client,'POST',config.url+'/rest/v1/rpc/'+name,headers=headers,json=payload)
         return result.json() if result.content else None
@@ -30,9 +52,7 @@ async def cleanup_batch(config, client, service_key):
 
 async def main():
     load_dotenv()
-    key=os.getenv('SUPABASE_SERVICE_ROLE_KEY')
-    if not key:
-        raise CloudError('SUPABASE_CLEANUP_NOT_CONFIGURED')
+    key=cleanup_secret_key()
     async with httpx.AsyncClient(timeout=20) as client:
         print(await cleanup_batch(Config.environment(),client,key))
 

@@ -42,7 +42,7 @@ def test_selected_upload_ocr_objects_search_history_and_isolation(cloud):
         with pytest.raises(CloudError):await other.delete(key)
         await repo.question('sign?','SORTIE','fr',[key],'test')
         assert len(await repo.history())==1 and await other.history()==[]
-        assert all(headers.get('apikey')!='service-test-key' for _,_,headers in cloud.requests)
+        assert all(headers.get('apikey')!='sb_secret_test_key' for _,_,headers in cloud.requests)
     run(repository_case(cloud,scenario))
 
 
@@ -64,7 +64,7 @@ def test_partial_upload_failures_leave_retryable_cloud_intent(cloud,operation,st
         if operation=='reserve_observation':assert not cloud.rows and not cloud.images;return
         assert all(row['status']=='pending' for row in cloud.rows.values())
         for row in cloud.rows.values():row['stale_pending']=True
-        result=await cleanup_batch(config,client,'service-test-key')
+        result=await cleanup_batch(config,client,'sb_secret_test_key')
         assert result['completed']==1 and not cloud.rows and not cloud.images
     run(repository_case(cloud,scenario))
 
@@ -79,12 +79,12 @@ def test_deletion_and_retention_retry_after_partial_failure(cloud,operation):
         assert await repo.search()==[]
         with pytest.raises(CloudError):await repo.image(key)
         cloud.fail(operation)
-        first=await cleanup_batch(config,client,'service-test-key')
+        first=await cleanup_batch(config,client,'sb_secret_test_key')
         assert first['pending_retry']==1 and cloud.jobs
-        second=await cleanup_batch(config,client,'service-test-key')
+        second=await cleanup_batch(config,client,'sb_secret_test_key')
         assert second['completed']==1 and not cloud.images and not cloud.rows and not cloud.jobs
         assert (await repo.history())[0]['evidence']==[]
-        assert (await cleanup_batch(config,client,'service-test-key'))['claimed']==0
+        assert (await cleanup_batch(config,client,'sb_secret_test_key'))['claimed']==0
     run(repository_case(cloud,scenario))
 
 
@@ -92,7 +92,7 @@ def test_expired_observation_removes_image_and_metadata(cloud):
     async def scenario(repo,other,client,config):
         session=await repo.start_session();key=(await repo.save(b'jpeg','',[],100,session))['id']
         cloud.rows[key]['expired']=True
-        assert (await cleanup_batch(config,client,'service-test-key'))['completed']==1
+        assert (await cleanup_batch(config,client,'sb_secret_test_key'))['completed']==1
         assert not cloud.images and not cloud.rows
     run(repository_case(cloud,scenario))
 
@@ -123,6 +123,6 @@ def test_ambiguous_upload_timeout_and_orphan_reconciliation(cloud):
         assert cloud.images and next(iter(cloud.rows.values()))['status']=='pending'
         for row in cloud.rows.values():row['stale_pending']=True
         cloud.images[USER_A+'/orphan.jpg']=b'orphan'
-        result=await cleanup_batch(config,client,'service-test-key')
+        result=await cleanup_batch(config,client,'sb_secret_test_key')
         assert result['completed']==2 and not cloud.rows and not cloud.images
     run(repository_case(cloud,scenario))

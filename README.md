@@ -27,12 +27,12 @@ users are built into the application. Copy `.env.example` to `.env` and configur
 ```dotenv
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PROJECT_KEY
-SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_WORKER_KEY
+SUPABASE_SECRET_KEY=sb_secret_YOUR_SERVER_ONLY_WORKER_KEY
 ```
 
-Never commit keys or paste a service-role key into browser/Quest config. The public
+Never commit keys or paste a secret API key into browser/Quest config. The public
 key is for server Auth requests; user data operations carry the validated user JWT.
-The service-role key is used only by the bounded retention worker.
+The secret API key is used only by the bounded retention worker.
 
 If configuration/network/quota is unavailable, the app reports the failure. It does
 not store observations elsewhere or pretend they were saved. Real Supabase execution

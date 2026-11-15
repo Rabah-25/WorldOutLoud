@@ -33,7 +33,7 @@ Before accepting this architecture as operational: apply migrations to the autho
 Free project, test both direct PostgREST and direct Storage isolation with two users,
 observe actual private uploads/search/history, run deletion and expiry through the
 grace/lease loop, confirm both bytes and metadata disappear, and test failure recovery.
-Use supabase/README.md and tests/test_supabase_live.py. Do not supply service-role keys
+Use supabase/README.md and tests/test_supabase_live.py. Do not supply secret API keys
 to clients or activate billing to run these tests.
 
 ## Preserved legacy data

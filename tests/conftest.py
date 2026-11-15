@@ -36,7 +36,8 @@ class CloudMock:
         if path=='/auth/v1/user':
             return httpx.Response(200 if owner else 401,json={'id':owner,'role':'authenticated'} if owner else {})
         if path=='/auth/v1/logout':return httpx.Response(204)
-        if not owner and token!='service-test-key':return httpx.Response(401,json={})
+        admin=request.headers.get('apikey')=='sb_secret_test_key' and 'authorization' not in request.headers
+        if not owner and not admin:return httpx.Response(401,json={})
         body=json.loads(request.content) if request.headers.get('content-type','').startswith('application/json') and request.content else {}
         if operation=='start_camera_session':
             key=str(uuid4());self.sessions[key]=owner;return httpx.Response(200,json=key)
@@ -89,7 +90,7 @@ class CloudMock:
             return httpx.Response(204)
         if operation=='cleanup_retry':return httpx.Response(204)
         if path=='/storage/v1/object/observations' and request.method=='DELETE':
-            if token!='service-test-key':return httpx.Response(403,json={})
+            if not admin:return httpx.Response(403,json={})
             for prefix in body['prefixes']:self.images.pop(prefix,None)
             return httpx.Response(200,json=[])
         if '/storage/v1/object/' in path:
@@ -113,7 +114,7 @@ def cloud(monkeypatch):
     result=CloudMock()
     monkeypatch.setenv('SUPABASE_URL','https://mock.supabase.co')
     monkeypatch.setenv('SUPABASE_PUBLISHABLE_KEY','public-test-key')
-    monkeypatch.delenv('SUPABASE_SERVICE_ROLE_KEY',raising=False)
+    monkeypatch.delenv('SUPABASE_SECRET_KEY',raising=False)
     monkeypatch.setattr(application,'cloud_http_client',lambda:httpx.AsyncClient(transport=httpx.MockTransport(result.handle)))
     return result
 

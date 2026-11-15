@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from .supabase_repository import Config, AuthService, Principal, SupabaseRepository, CloudError, checked
+from .cleanup import cleanup_secret_key, cleanup_configured
 from .quest import NativeBatch, NativeContext
 from .vision import Vision
 
@@ -76,8 +77,7 @@ async def lifespan(application):
             from .cleanup import cleanup_batch
             while True:
                 try:
-                    key=os.getenv('SUPABASE_SERVICE_ROLE_KEY')
-                    if not key: raise CloudError('SUPABASE_CLEANUP_NOT_CONFIGURED')
+                    key=cleanup_secret_key()
                     result=await cleanup_batch(Config.environment(),client,key)
                     application.state.cleanup_error=None if not result['pending_retry'] else 'CLEANUP_PENDING_RETRY'
                 except CloudError as error:
@@ -124,7 +124,7 @@ def repository(user: Principal=Depends(authenticate)):
 def configuration():
     return {'supabase_configured':getattr(app.state,'auth',None) is not None,
             'persistent_platform':'Supabase','search_mode':'postgres_full_text','semantic_search':False,
-            'cleanup_configured':bool(os.getenv('SUPABASE_SERVICE_ROLE_KEY'))}
+            'cleanup_configured':cleanup_configured()}
 
 
 class Login(BaseModel):

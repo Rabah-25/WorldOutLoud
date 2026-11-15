@@ -40,7 +40,7 @@ JWT access-token expiry semantics still apply. Do not claim instantaneous global
 revocation. Prefer short access-token lifetimes appropriate to the demo.
 
 Normal repository operations always use the caller JWT and publishable project key.
-The service-role key is exclusively a server cleanup credential. RPCs revoke default
+The secret API key is exclusively a server cleanup credential. RPCs revoke default
 PUBLIC execution; user RPCs enforce auth.uid(), and cleanup RPCs grant only service_role.
 Private bucket paths are owner UUID/observation UUID.jpg and are never accepted from
 an image-request caller. Browser image blobs are transient and revoked on unmount.

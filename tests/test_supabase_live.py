@@ -51,8 +51,8 @@ def test_real_retention_removes_metadata_and_storage_bytes():
         config=Config.environment()
         expected=os.environ['SUPABASE_TEST_PROJECT_REF']
         assert config.url=='https://'+expected+'.supabase.co', 'Use only the explicitly designated disposable test project'
-        service_key=os.environ['SUPABASE_SERVICE_ROLE_KEY']
-        admin={'apikey':service_key,'Authorization':'Bearer '+service_key}
+        service_key=os.environ['SUPABASE_SECRET_KEY']
+        admin={'apikey':service_key}
         async with httpx.AsyncClient(timeout=20) as client:
             auth=AuthService(config,client)
             user=await auth.verify(os.environ['SUPABASE_TEST_TOKEN_A'])
