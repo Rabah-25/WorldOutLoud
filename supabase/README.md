@@ -84,7 +84,7 @@ search_observations uses generated simple-dictionary tsvector/GIN and parameteri
 websearch_to_tsquery, ISO timestamp bounds and explicit object labels. It searches
 EN/FR OCR and observation information without claiming semantic similarity. Native
 labels in info are explicitly concurrent context, not an exact image-frame association.
-Optional embeddings/pgvector are implemented by the additive 202611150001 migration. Local EN/FR model retrieval has actual evidence; the production migration was explicitly approved and applied. Read-only column/RPC checks pass; keep the optional feature disabled until owner-token writes and isolation are validated.
+Optional embeddings/pgvector are implemented by the additive 202611150001 migration. Local EN/FR model retrieval has actual evidence; the production migration was explicitly approved and applied. Real owner-token vector writes, semantic SQL and two-user isolation now pass in the separate disposable project. The validated local configuration enables semantics; new installations must validate their own migration/model.
 
 ## Genuine cloud tests
 
@@ -97,8 +97,8 @@ For actual deletion/expiry proof additionally set RUN_SUPABASE_CLEANUP_INTEGRATI
 SUPABASE_TEST_PROJECT_REF and the worker key. This deliberately expires its test row,
 waits through the grace interval and checks both metadata and private bytes disappear.
 The cleanup worker may process other due jobs in that **disposable project**; do not
-point it at unrelated production data. These tests are currently SKIPPED/BLOCKED,
-not mocked successes. Regular unit tests use a clearly labeled in-memory contract mock.
+point it at unrelated production data. These tests passed against the explicitly authorized disposable Free project.
+Default local runs skip them unless opted in; this does not convert mocks into proof. Regular unit tests use a clearly labeled in-memory contract mock.
 
 ## Legacy Q&A
 
@@ -118,3 +118,8 @@ Reference: [Supabase API key migration](https://supabase.com/docs/guides/getting
 For a read-only diagnostic server use CLEANUP_ENABLED=false. This overrides configured
 worker credentials; normal default true preserves retention. See docs/FINAL_INTEGRATION.md
 for the production migration verification and current verification distinctions.
+
+For guarded fresh-token execution and the additional semantic cloud test, use
+`python -m scripts.run_disposable_checks`. See docs/CLOUD_TESTING.md for isolated
+CLI workdirs, target guards and the real expired-JWT experiment. Never direct the
+opt-in destructive tests at production.

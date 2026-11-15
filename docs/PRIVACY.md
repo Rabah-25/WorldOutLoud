@@ -27,8 +27,8 @@ No raw audio archive is created. Review provider terms before sending sensitive 
 
 Test with consenting people only. Do not store sensitive locations/documents. Never
 use output to declare a route/environment safe or replace mobility assistance.
-Shared-account viewing is supported; cross-user sharing is not. Supabase role policies
-and actual deployment remain unverified until genuine two-user cloud tests run.
+Shared-account viewing is supported; cross-user sharing is not. Real two-user direct Supabase RLS/private Storage tests passed only in the
+separate authorized disposable project. Physical-device deployment remains untested.
 
 Three retired Q&A records remain unused in the ignored legacy artifact, as explicitly
 requested by the user. They await one-time authorized migration, not an application

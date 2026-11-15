@@ -30,7 +30,8 @@ private-image reads, Auth requests, other clients and external project use still
 consume resources. Monitor Supabase usage during measured demos. Do not upgrade
 when limits are reached; stop capture or allow cleanup/recovery.
 
-RLS/Storage code has not been exercised on a real project in this environment.
+RLS, private Storage and actual retention passed in the separately authorized
+disposable Free project; production cleanup remains disabled during diagnostics.
 Physical retention is only complete when both the file and metadata deletion are
 confirmed. Worker downtime or a paused project delays that process. See
 supabase/README.md and docs/PRIVACY.md for the actual lifecycle and limitations.

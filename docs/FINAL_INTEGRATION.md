@@ -122,3 +122,10 @@ C# source files parsed without syntax errors. Frontend production build, pinned
 model inspection, synthetic selector experiment, credential scan, Python compile
 and SQL grammar check all exited zero. One existing Starlette/AnyIO deprecation
 warning remains. The three skipped cloud cases passed in the separate real run.
+
+Historical diagnostic caveat (retained from the prior delivery): an earlier
+temporary server launch inherited the regular cleanup credential through dotenv
+despite an empty Windows override. It was stopped and replaced by an explicitly
+worker-disabled process. No assertion that this brief prior normal worker activity
+deleted nothing is made. The later real destructive tests described here targeted
+only the newly authorized disposable project.
