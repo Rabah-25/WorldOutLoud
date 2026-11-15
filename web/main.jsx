@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession } from "./auth";
+import { localSpeechTurn } from "./local-speech";
 import "./style.css";
 
 const strings = {
@@ -68,10 +69,11 @@ function App() {
     [error, setError] = useState(""),
     [consent, setConsent] = useState(false),
     [query, setQuery] = useState(""),
-    [scope, setScope] = useState("current"),
+    [scope, setScope] = useState("auto"),
     [items, setItems] = useState([]),
     [history, setHistory] = useState([]),
     [answer, setAnswer] = useState(""),
+    [supporting, setSupporting] = useState([]),
     [since, setSince] = useState(""),
     [until, setUntil] = useState(""),
     [facing, setFacing] = useState("environment"),
@@ -80,7 +82,10 @@ function App() {
     [previewMirrored, setPreviewMirrored] = useState(false),
     [connection, setConnection] = useState("idle"),
     [conversation, setConversation] = useState("idle"),
-    [speechConsent, setSpeechConsent] = useState(false);
+    [speechConsent, setSpeechConsent] = useState(false),
+    [speechEngine,setSpeechEngine]=useState("browser");
+  const localSpeechAbort=useRef();
+  const speechGeneration=useRef(0);
   const captureGeneration=useRef(0);
   const video = useRef(),
     peer = useRef(),
@@ -97,6 +102,7 @@ function App() {
         setHistory([]);
         setStatus(null);
         setAnswer("");
+        setSupporting([]);
         setQuery("");
       }
     });
@@ -140,6 +146,7 @@ function App() {
     try {
       await action();
     } catch (e) {
+      if(e.name==="AbortError")return;
       setError(e.message);
       setConversation("idle");
     }
@@ -150,6 +157,7 @@ function App() {
     setHistory(await api("/questions"));
   }
   function stop() {
+    speechGeneration.current++;
     captureGeneration.current++;
     setConnection("idle");
     setConversation("idle");
@@ -158,7 +166,8 @@ function App() {
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     if (video.current) video.current.srcObject = null;
-    recognition.current?.stop();
+    recognition.current?.abort();
+    localSpeechAbort.current?.abort();
     window.speechSynthesis?.cancel();
   }
   async function start(role) {
@@ -207,23 +216,39 @@ function App() {
     }
   }
   async function ask(question = query) {
+    const epoch=++speechGeneration.current;
+    localSpeechAbort.current?.abort();recognition.current?.abort();
     setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
       body: JSON.stringify({ question, language: lang, scope }),
     });
+    if(epoch!==speechGeneration.current)return;
     setAnswer(result.answer);
+    setSupporting(result.supporting_observations || []);
     window.speechSynthesis?.cancel();
     if (!window.speechSynthesis) { setConversation("idle"); return; }
     const voice = new SpeechSynthesisUtterance(result.answer);
     setConversation("speaking");
-    voice.onend=()=>setConversation("idle");
-    voice.onerror=()=>setConversation("idle");
+    voice.onend=()=>{if(epoch===speechGeneration.current)setConversation("idle");};
+    voice.onerror=()=>{if(epoch===speechGeneration.current)setConversation("idle");};
     voice.lang = lang === "fr" ? "fr-FR" : "en-US";
     speechSynthesis.speak(voice);
     setHistory(await api("/questions"));
   }
-  function listen() {
+  async function listen() {
+    const epoch=++speechGeneration.current;
+    if(!speechConsent)throw Error("Microphone consent required / Consentement du microphone requis");
+    localSpeechAbort.current?.abort();
+    recognition.current?.abort();window.speechSynthesis?.cancel();
+    if(speechEngine==="local"){
+      const controller=new AbortController();localSpeechAbort.current=controller;
+      await localSpeechTurn(api,lang,controller.signal,setConversation,result=>{
+        setQuery(result.question);setAnswer(result.answer);setSupporting(result.supporting_observations || []);
+        run(async()=>setHistory(await api("/questions")));
+      });
+      return;
+    }
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech)
       throw new Error(
@@ -238,11 +263,13 @@ function App() {
     setConversation("listening");
     recognition.current.lang = lang === "fr" ? "fr-FR" : "en-US";
     recognition.current.onresult = (e) => {
+      if(epoch!==speechGeneration.current)return;
       const question=e.results[0][0].transcript;
       setQuery(question);
       run(()=>ask(question));
     };
-    recognition.current.onerror = (e) => {setError(e.error);setConversation("idle");};
+    recognition.current.onerror = (e) => {if(epoch===speechGeneration.current){setError(e.error);setConversation("idle");}};
+    recognition.current.onend = () => {if(epoch===speechGeneration.current)setConversation(current=>current==="listening" ? "idle" : current);};
     recognition.current.start();
   }
   useEffect(() => {
@@ -321,7 +348,8 @@ function App() {
           <p>{token ? (lang==="en" ? "Signed in" : "Connect\u00e9") : t.offline} / {connection}</p>
           {status && <p>{lang==="en" ? "Received / Saved" : "Re\u00e7ues / Enregistr\u00e9es"}: {status.metrics.received} / {status.metrics.saved} / OCR: {status.ocr ? "ON" : "OFF"} / YOLO: {status.detector ? "ON" : "OFF"}</p>}
           {status?.metrics.memory_error && <p role="alert">{status.metrics.memory_error}</p>}
-          {status?.cleanup_error && <p role="alert">{status.cleanup_error}</p>}
+          {status?.cleanup_error && <p>{status.cleanup_error==="SUPABASE_CLEANUP_DISABLED" ? (lang==="en" ? "Read-only diagnostics: scheduled cleanup is disabled." : "Diagnostic en lecture seule : nettoyage automatique d\u00e9sactiv\u00e9.") : status.cleanup_error}</p>}
+          {status && <details><summary>{lang==="en" ? "Developer diagnostics" : "Diagnostic technique"}</summary><pre>{JSON.stringify(status.metrics,null,2)}</pre></details>}
         </div>
       </section>
       <p role="alert">{error}</p>
@@ -383,12 +411,17 @@ function App() {
         <label>
           {lang === "en" ? "Evidence" : "Preuves"}
           <select value={scope} onChange={(e) => setScope(e.target.value)}>
+            <option value="auto">{lang==="en" ? "Automatic question intent" : "Intention automatique"}</option>
             <option value="current">{t.current}</option>
             <option value="memory">{t.memory}</option>
           </select>
         </label>
-        <label className="consent"><input type="checkbox" checked={speechConsent} onChange={e=>{setSpeechConsent(e.target.checked);if(!e.target.checked)recognition.current?.abort();}}/>{lang==="en" ? "Allow browser speech recognition; it may send audio to the browser vendor." : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur."}</label>
-        <p role="status">{conversation}</p>
+        <label>{lang==="en" ? "Speech processing" : "Traitement vocal"}<select value={speechEngine} onChange={e=>{speechGeneration.current++;localSpeechAbort.current?.abort();recognition.current?.abort();setSpeechConsent(false);setSpeechEngine(e.target.value);}}>
+          <option value="browser">{lang==="en" ? "Browser recognition (may use vendor service)" : "Reconnaissance navigateur (service externe possible)"}</option>
+          <option value="local">{lang==="en" ? "Local Vosk and Piper on the server" : "Vosk et Piper locaux sur le serveur"}</option>
+        </select></label>
+        <label className="consent"><input type="checkbox" checked={speechConsent} onChange={e=>{setSpeechConsent(e.target.checked);if(!e.target.checked){speechGeneration.current++;recognition.current?.abort();localSpeechAbort.current?.abort();}}}/>{speechEngine==="local" ? (lang==="en" ? "Allow up to six seconds of microphone audio for local server processing." : "Autoriser six secondes d\u2019audio pour le traitement local du serveur.") : (lang==="en" ? "Allow browser speech recognition; it may send audio to the browser vendor." : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur.")}</label>
+        <p role="status">{({en:{idle:"Ready",listening:"Listening",thinking:"Finding evidence",speaking:"Speaking"},fr:{idle:"Pr\u00eat",listening:"\u00c0 l\u2019\u00e9coute",thinking:"Recherche de preuves",speaking:"R\u00e9ponse vocale"}})[lang][conversation] || conversation}</p>
         <div className="actions">
           <button disabled={!token} onClick={() => run(listen)}>
             {t.listen}
@@ -398,6 +431,7 @@ function App() {
           </button>
         </div>
         <p aria-live="polite">{answer}</p>
+        {supporting.length>0 && <ul aria-label={lang==="en" ? "Supporting observations" : "Observations sources"}>{supporting.map(item=><li key={item.id}><a href={"#observation-"+item.id}>{new Date(item.timestamp).toLocaleString(lang)}</a></li>)}</ul>}
       </section>
       <section>
         <h2>{t.timeline}</h2>
@@ -446,6 +480,7 @@ function App() {
             <Observation
               key={item.id}
               item={item}
+              lang={lang}
               token={token}
               remove={() =>
                 run(async () => {
@@ -471,8 +506,9 @@ function App() {
     </main>
   );
 }
-function Observation({ item, token, remove, text }) {
+function Observation({ item, token, remove, text, lang }) {
   const [url, setUrl] = useState("");
+  const [imageError,setImageError]=useState(false);
   useEffect(() => {
     let active = true,
       objectUrl;
@@ -488,14 +524,15 @@ function Observation({ item, token, remove, text }) {
         if (active) setUrl(objectUrl);
         else URL.revokeObjectURL(objectUrl);
       })
-      .catch(() => {});
+      .catch(() => {if(active)setImageError(true);});
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [item.id, token]);
   return (
-    <article>
+    <article id={"observation-"+item.id}>
+      {imageError && <p role="alert">{lang==="en" ? "Private image unavailable. Refresh your session." : "Image priv\u00e9e indisponible. Actualisez votre session."}</p>}
       {url && (
         <div className="observation-image"><img
           src={url}

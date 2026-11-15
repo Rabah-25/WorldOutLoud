@@ -29,7 +29,7 @@ def synthesize(text, language):
     if not voice or not executable:
         raise RuntimeError('Local Piper voice missing')
     # Voice config is a pretrained asset. Generated speech is never written to disk.
-    rate=int(json.loads(Path(voice+'.json').read_text())['audio']['sample_rate'])
+    rate=int(json.loads(Path(voice+'.json').read_text(encoding='utf-8'))['audio']['sample_rate'])
     if rate<8000 or rate>48000:raise ValueError('Unsupported voice sample rate')
     result=subprocess.run([executable,'--model',voice,'--output-raw'],input=text.encode('utf-8'),
                           capture_output=True,timeout=25,check=True)

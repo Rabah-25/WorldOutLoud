@@ -56,3 +56,22 @@ def test_missing_configuration_is_explicit(client,monkeypatch):
     assert client.get('/api/config').json()['supabase_configured'] is False
     response=client.get('/api/observations',headers=HEADERS)
     assert response.status_code==503 and response.json()['detail']=='SUPABASE_NOT_CONFIGURED'
+
+
+def test_current_questions_use_fresh_ram_evidence_without_archiving_every_frame(client,cloud,monkeypatch):
+    import backend.app as application
+    from backend.supabase_repository import Principal
+    from conftest import USER_A
+    from datetime import datetime,timezone
+    import time
+    state=application.state_for(Principal(USER_A,'user-a'))
+    state.live=object();state.latest_frame=np.zeros((100,100,3),np.uint8)
+    state.latest_received=time.monotonic();state.latest_timestamp=datetime.now(timezone.utc).isoformat()
+    monkeypatch.setattr(state.vision,'describe',lambda image:(b'jpeg','CURRENT SIGN',[],100))
+    response=client.post('/api/ask',headers=HEADERS,json={'question':'Read the sign','scope':'current'})
+    assert response.status_code==200
+    data=response.json();assert data['answer']=='Recognized text: CURRENT SIGN'
+    assert data['current_frame_timestamp'] and data['evidence']==[] and not cloud.rows
+    state.latest_received-=3
+    data=client.post('/api/ask',headers=HEADERS,json={'question':'Read the sign','scope':'current'}).json()
+    assert data['current_frame_timestamp'] is None and 'CURRENT SIGN' not in data['answer']

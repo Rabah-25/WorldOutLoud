@@ -54,7 +54,7 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
     if kind=='read':
         texts=[row['text'].strip() for row in evidence if row.get('text','').strip()]
         if not texts:return "Je n'ai pas de texte lisible dans les observations sélectionnées." if fr else 'I have no readable text in the selected observations.'
-        return ('Texte reconnu : ' if fr else 'Recognized text: ')+'; '.join(texts)[:700]
+        return ('Texte reconnu : ' if fr else 'Recognized text: ')+texts[0][:700]
     if kind in ('objects','position'):
         objects=[(row,o) for row in evidence for o in row.get('objects',[]) if o.get('confidence',0)>=.45]
         labels=list(dict.fromkeys(o['label'] for _,o in objects))

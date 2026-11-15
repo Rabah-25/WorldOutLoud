@@ -56,6 +56,17 @@ class Vision:
             patches=delta.reshape(8,8,8,8).mean(axis=(1,3))
             if delta.mean()<9 and patches.max()<28:
                 return None
+        result=self.describe(image)
+        if result is None:return None
+        self.previous, self.last_saved = thumb, now
+        self.recent=(self.recent+[thumb])[-8:]
+        return result
+
+    def describe(self,image):
+        """Fresh in-memory reasoning without changing the storage selector history."""
+        gray=cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
+        sharpness=float(cv2.Laplacian(gray,cv2.CV_64F).var())
+        if sharpness<40:return None
         enhanced = image
         if gray.mean() < 65:
             lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
@@ -85,6 +96,4 @@ class Vision:
             raise ValueError('Image encoding failed')
         if len(jpg)>150000:
             raise ValueError('Selected image exceeds private bucket limit')
-        self.previous, self.last_saved = thumb, now
-        self.recent=(self.recent+[thumb])[-8:]
         return jpg.tobytes(), text, objects, sharpness

@@ -36,3 +36,9 @@ def test_read_objects_and_image_position_are_separate():
     assert evidence_answer('objects','fr','current','objects',rows)=='Objets détectés : chaise.'
     assert 'left of the image' in evidence_answer('where is the chair','en','current','position',rows)
     assert 'cannot assess safety' in evidence_answer('safe','en','current','safety',rows)
+
+
+def test_read_answer_uses_best_retrieved_observation_not_unrelated_signs():
+    rows=[{'text':'EXIT ROOM 204'},{'text':'UNRELATED LOBBY NOTE'}]
+    answer=evidence_answer('what did the sign say','en','memory','read',rows)
+    assert answer=='Recognized text: EXIT ROOM 204'

@@ -137,13 +137,15 @@ class SupabaseRepository:
         expected = self.principal.user_id+'/'+key+'.jpg'
         if intent['image_path'] != expected:
             raise CloudError('INVALID_STORAGE_PATH')
+        upload_start=time.perf_counter()
         await checked(self.client, 'POST', self.config.url+'/storage/v1/object/observations/'+expected,
                       headers={**self.headers,'Content-Type':'image/jpeg','x-upsert':'false'}, content=image)
+        upload_ms=round((time.perf_counter()-upload_start)*1000,2)
         context=(processing or {}).get('native_context') or {}
         info='Concurrent native labels (not exact image alignment): '+', '.join(o['label'] for o in context.get('objects',[])) if context else ''
         await self.rpc('finalize_observation', {'p_id':key,'p_text':text[:12000],'p_info':info[:2000],
             'p_processing':processing or {},'p_objects':objects[:50]})
-        return {'id':key,'saved':True,'duplicate':False,'status':'ready'}
+        return {'id':key,'saved':True,'duplicate':False,'status':'ready','upload_ms':upload_ms}
 
     async def search(self, query='', since=None, until=None, label='', limit=50):
         return await self.rpc('search_observations', {'p_query':query,'p_since':since,'p_until':until,

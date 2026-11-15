@@ -74,6 +74,9 @@ class UserState:
         self.publisher = None
         self.peers, self.tasks = set(), set()
         self.session = None
+        self.latest_frame = None
+        self.latest_received = 0
+        self.latest_timestamp = None
         self.last_activity = time.monotonic()
         self.retry_at = 0
         self.metrics = {'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
@@ -233,6 +236,12 @@ async def delete(key: UUID,repo=Depends(repository)):
 
 
 async def process(picture,repo,state,session_id,strict=False):
+    height,width=picture.shape[:2]
+    if max(height,width)>640:
+        picture=cv2.resize(picture,(round(width*640/max(height,width)),round(height*640/max(height,width))))
+    state.latest_frame=picture
+    state.latest_received=time.monotonic()
+    state.latest_timestamp=datetime.now(timezone.utc).isoformat()
     if time.monotonic()<state.retry_at:
         if strict:raise CloudError('MEMORY_RETRY_LATER')
         return
@@ -240,9 +249,6 @@ async def process(picture,repo,state,session_id,strict=False):
     async with state.lock:
         start=time.monotonic()
         try:
-            height,width=picture.shape[:2]
-            if max(height,width)>640:
-                picture=cv2.resize(picture,(round(width*640/max(height,width)),round(height*640/max(height,width))))
             async with inference_lock:
                 result=await asyncio.to_thread(state.vision.process,picture)
             if result:
@@ -256,12 +262,17 @@ async def process(picture,repo,state,session_id,strict=False):
                 state.metrics['save_ms']=round((time.perf_counter()-save_start)*1000,2)
                 if saved['saved']:
                     state.metrics['saved']+=1
+                    state.metrics['upload_ms']=saved.get('upload_ms')
                     if embedder is not None:
                         try:
                             description=text+' '+', '.join(o['label'] for o in objects)
                             if description.strip():
+                                embedding_start=time.perf_counter()
                                 vector=await asyncio.to_thread(embedder.encode,description)
+                                state.metrics['embedding_ms']=round((time.perf_counter()-embedding_start)*1000,2)
+                                vector_start=time.perf_counter()
                                 await repo.embed_observation(saved['id'],vector,embedder.model_id)
+                                state.metrics['vector_save_ms']=round((time.perf_counter()-vector_start)*1000,2)
                             state.metrics['embedding_error']=None
                         except Exception:
                             state.metrics['embedding_error']='EMBEDDING_SAVE_FAILED'
@@ -324,6 +335,8 @@ async def rtc(offer: Offer,repo=Depends(repository)):
             if state.publisher is pc:
                 state.publisher=None
                 state.live=None
+                state.latest_frame=None
+                state.latest_timestamp=None
                 if session_id:
                     try:await repo.end_session(session_id)
                     except CloudError:state.metrics['memory_error']='SESSION_END_NOT_CONFIRMED'
@@ -386,7 +399,20 @@ async def answer_question(body,repo):
         evidence=await repo.search(limit=3)
     if scope=='current':
         evidence=[e for e in evidence if 0 <= (datetime.now(timezone.utc)-datetime.fromisoformat(e['timestamp'].replace('Z','+00:00'))).total_seconds()<30]
-    current=state_for(repo.principal).native.current() if scope=='current' else None
+    state=state_for(repo.principal)
+    current=state.native.current() if scope=='current' else None
+    current_frame_timestamp=None
+    if scope=='current' and kind not in ('distance','safety','unsupported') and state.live is not None and state.latest_frame is not None and time.monotonic()-state.latest_received<2:
+        # New frames need not be stored merely because a scene remains unchanged.
+        # Current questions can inspect a fresh RAM frame; historical search stays cloud-only.
+        picture=state.latest_frame;captured=state.latest_timestamp
+        async with inference_lock:
+            fresh=await asyncio.to_thread(state.vision.describe,picture)
+        if fresh:
+            jpeg,text,objects,sharpness=fresh
+            evidence=[{'id':None,'timestamp':captured,'text':text,'objects':objects,'info':'Fresh transient camera frame; not archived',
+                       'processing':{'width':picture.shape[1],'height':picture.shape[0]},'_jpeg':jpeg}]
+            current_frame_timestamp=captured
     answer=evidence_answer(body.question,body.language,scope,kind,evidence,current)
     provider='evidence-only'
     provider_error=None
@@ -396,7 +422,7 @@ async def answer_question(body,repo):
         if scope=='current' and current:parts.append({'text':'Approximate current native context: '+json.dumps(current)})
         for item in evidence:
             parts.extend([{'text':item['timestamp']+' OCR: '+item['text']+' Objects: '+json.dumps(item['objects'])+' Related info: '+item.get('info','')},{'inline_data':{
-                'mime_type':'image/jpeg','data':base64.b64encode(await repo.image(item['id'])).decode()}}])
+                'mime_type':'image/jpeg','data':base64.b64encode(item['_jpeg'] if '_jpeg' in item else await repo.image(item['id'])).decode()}}])
         try:
             response=await app.state.http.post('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
                 headers={'x-goog-api-key':os.environ['GEMINI_API_KEY']},json={'contents':[{'parts':parts}],'generationConfig':{'maxOutputTokens':180}})
@@ -412,9 +438,9 @@ async def answer_question(body,repo):
             provider_error='GEMINI_EMPTY_RESPONSE'
     if any(word in answer.casefold() for word in ('safe','sans danger','sécurisé','sûr de traverser')):
         answer='I cannot assess safety.' if body.language=='en' else 'Je ne peux pas évaluer la sécurité.'
-    ids=[e['id'] for e in evidence]
+    ids=[e['id'] for e in evidence if e['id'] is not None]
     await repo.question(body.question,answer,body.language,ids,provider)
-    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence],'scope':scope,'intent':kind,'response_ms':round((time.perf_counter()-started)*1000,2)}
+    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'response_ms':round((time.perf_counter()-started)*1000,2)}
 
 
 @app.post('/api/ask')
@@ -429,6 +455,7 @@ class SpeechTurn(BaseModel):
 
 @app.post('/api/speech')
 async def speech(body: SpeechTurn,repo=Depends(repository)):
+    started=time.perf_counter()
     if os.getenv('ALLOW_LOCAL_SPEECH')!='true':raise HTTPException(503,'Local speech disabled')
     if speech_lock.locked():raise HTTPException(429,'Speech busy')
     try:
@@ -438,12 +465,14 @@ async def speech(body: SpeechTurn,repo=Depends(repository)):
     async with speech_lock:
         from .speech import transcribe,synthesize
         try:
+            stt_start=time.perf_counter()
             question=await asyncio.to_thread(transcribe,raw,body.language)
+            stt_ms=round((time.perf_counter()-stt_start)*1000,2)
             if not question:raise HTTPException(422,'No speech recognized')
-            scope='memory' if any(w in question.casefold() for w in ('previous','earlier','passed','avant','passé','précédent')) else 'current'
-            result=await answer_question(Question(question=question,language=body.language,scope=scope),repo)
+            result=await answer_question(Question(question=question,language=body.language,scope='auto'),repo)
+            tts_start=time.perf_counter()
             audio=await asyncio.to_thread(synthesize,result['answer'],body.language)
-            return {**result,'question':question,'audio':audio,'sample_rate':24000}
+            return {**result,'question':question,'audio':audio,'sample_rate':24000,'stt_ms':stt_ms,'tts_ms':round((time.perf_counter()-tts_start)*1000,2),'speech_response_ms':round((time.perf_counter()-started)*1000,2)}
         except (CloudError,HTTPException):raise
         except Exception:raise HTTPException(503,'Local STT/TTS unavailable')
 

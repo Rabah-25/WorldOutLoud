@@ -28,3 +28,6 @@ quest/WorldOutLoud/Builds/
 
 models/
 supabase/.temp/
+
+tools/
+.env.disposable

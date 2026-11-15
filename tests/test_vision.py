@@ -62,3 +62,13 @@ def test_missing_detector_does_not_download_or_disable_backend(monkeypatch):
     vision=Vision()
     assert vision.model is None
     assert vision.detector_error=='LOCAL_DETECTOR_UNAVAILABLE'
+
+
+def test_current_description_does_not_modify_storage_selector(monkeypatch):
+    monkeypatch.setattr('backend.ocr.recognize',lambda image:'ACTUAL TEST FIXTURE')
+    vision=Vision(load_model=False)
+    image=np.random.default_rng(10).integers(0,255,(256,256,3),np.uint8)
+    assert vision.process(image)
+    previous=vision.previous.copy();saved_at=vision.last_saved;recent=len(vision.recent)
+    assert vision.describe(255-image)[1]=='ACTUAL TEST FIXTURE'
+    assert np.array_equal(vision.previous,previous) and vision.last_saved==saved_at and len(vision.recent)==recent
