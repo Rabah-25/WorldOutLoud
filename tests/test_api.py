@@ -3,6 +3,21 @@ import numpy as np
 from conftest import HEADERS
 
 
+def test_no_public_debug_schema(client):
+    for path in ('/docs', '/redoc', '/openapi.json'):
+        assert client.get(path).status_code == 404
+    for path in ('/.env', '/backend/app.py', '/api/unknown'):
+        assert client.get(path).status_code == 404
+
+
+def test_rtc_without_video_is_rejected(client):
+    response=client.post('/api/rtc',headers=HEADERS,json={
+        'sdp':'v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n',
+        'type':'offer','role':'publish'})
+    assert response.status_code==422
+    assert response.json()['detail']=='Invalid WebRTC video offer'
+
+
 def test_auth_and_evidence_flow(client,cloud,monkeypatch):
     monkeypatch.setattr('backend.vision.shutil.which',lambda _:None)
     assert client.get('/api/status').status_code==401

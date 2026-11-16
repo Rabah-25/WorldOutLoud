@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import shutil
 import time
 from typing import Literal
@@ -17,6 +18,7 @@ from aiortc.contrib.media import MediaRelay
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .supabase_repository import Config, AuthService, Principal, SupabaseRepository, CloudError, checked
@@ -129,7 +131,7 @@ async def lifespan(application):
             await asyncio.gather(job,return_exceptions=True)
 
 
-app=FastAPI(title='WorldOutLoud',lifespan=lifespan)
+app=FastAPI(title='WorldOutLoud',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 
 
 @app.middleware('http')
@@ -388,13 +390,16 @@ async def rtc(offer: Offer,repo=Depends(repository)):
         if offer.role=='publish':
             session_id=await repo.start_session(offer.platform,offer.device_name)
         await pc.setRemoteDescription(RTCSessionDescription(sdp=offer.sdp,type=offer.type))
+        if not any(t.kind=='video' for t in pc.getTransceivers()):
+            raise ValueError('Video transceiver required')
         if offer.role=='view':pc.addTrack(state.relay.subscribe(state.live))
         await pc.setLocalDescription(await pc.createAnswer())
         watcher=asyncio.create_task(watch_auth());state.tasks.add(watcher);watcher.add_done_callback(state.tasks.discard)
         return {'sdp':pc.localDescription.sdp,'type':pc.localDescription.type}
-    except Exception:
+    except Exception as error:
         await pc.close();state.peers.discard(pc)
         if state.publisher is pc:state.publisher=None
+        if isinstance(error,ValueError):raise HTTPException(422,'Invalid WebRTC video offer') from None
         raise
 
 
@@ -494,3 +499,9 @@ async def speech(body: SpeechTurn,repo=Depends(repository)):
 async def live_conversation(socket: WebSocket):
     from .live import serve
     await serve(socket,auth_service,lambda user:repository(user),state_for)
+
+
+# Serve only the compiled dashboard, after API routes; never expose the repository.
+dashboard=Path(__file__).resolve().parents[1]/'dist'
+if dashboard.is_dir():
+    app.mount('/',StaticFiles(directory=dashboard,html=True),name='dashboard')
