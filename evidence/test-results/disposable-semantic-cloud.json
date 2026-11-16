@@ -18,13 +18,13 @@
   ],
   "timings": {
     "vector_write_ms": [
-      316.41,
-      200.68,
-      830.08
+      421.42,
+      370.63,
+      342.45
     ],
-    "semantic_search_ms": 855.49
+    "semantic_search_ms": 354.05
   },
   "model": "multilingual-minilm-e8f8c211-quint8-v1",
-  "real_expired_jwt_test": "Separate executed experiment: disposable-expired-jwt.json; not asserted by this test",
+  "real_expired_jwt_test": "Separate experiment: disposable-expired-jwt.json; not asserted by this test",
   "fixture_kind": "authored DB fixtures and synthetic JPEGs, not claimed detector outputs"
 }
