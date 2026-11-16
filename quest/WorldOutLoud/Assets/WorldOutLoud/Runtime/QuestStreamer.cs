@@ -68,9 +68,9 @@ namespace WorldOutLoud
                 }
 
                 double deadline = Time.realtimeSinceStartupAsDouble + 15;
-                while (peer.IceGatheringState != RTCIceGatheringState.Complete && Time.realtimeSinceStartupAsDouble < deadline)
+                while (peer.GatheringState != RTCIceGatheringState.Complete && Time.realtimeSinceStartupAsDouble < deadline)
                     yield return null;
-                if (peer.IceGatheringState != RTCIceGatheringState.Complete)
+                if (peer.GatheringState != RTCIceGatheringState.Complete)
                 {
                     ClosePeer();
                     yield return Delay(++failures);
@@ -129,7 +129,7 @@ namespace WorldOutLoud
             ClosePeer();
         }
 
-        WaitForSecondsRealtime Delay(int failures) => new WaitForSecondsRealtime(Math.Min(20, Math.Pow(2, Math.Min(4, failures))));
+        WaitForSecondsRealtime Delay(int failures) => new WaitForSecondsRealtime(Mathf.Min(20, Mathf.Pow(2, Mathf.Min(4, failures))));
         void ClosePeer()
         {
             peer?.Close();

@@ -7,6 +7,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.XR.OpenXR;
 
 namespace WorldOutLoud.Editor
 {
@@ -14,6 +15,27 @@ namespace WorldOutLoud.Editor
     {
         const string Official = "Assets/OfficialMeta/PassthroughCameraApiSamples/";
         const string Scene = "Assets/Scenes/WorldOutLoud.unity";
+
+        [MenuItem("WorldOutLoud/Validate Local Model On CPU")]
+        public static void ValidateLocalModel()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<ModelAsset>(Official + "MultiObjectDetection/SentisInference/Model/yolov9sentis.sentis");
+            if (asset == null) throw new InvalidOperationException("Official converted model not imported");
+            double start = EditorApplication.timeSinceStartup;
+            using var worker = new Worker(ModelLoader.Load(asset), BackendType.CPU);
+            using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640), new float[3 * 640 * 640]);
+            worker.Schedule(input);
+            using var boxes = ((Tensor<float>)worker.PeekOutput(0)).ReadbackAndClone();
+            using var classes = ((Tensor<int>)worker.PeekOutput(1)).ReadbackAndClone();
+            using var scores = ((Tensor<float>)worker.PeekOutput(2)).ReadbackAndClone();
+            if (boxes.shape.rank != 2 || boxes.shape[1] != 4 || classes.shape.rank != 1 || scores.shape.rank != 1 || boxes.shape[0] != scores.shape[0] || classes.shape[0] != scores.shape[0])
+                throw new InvalidOperationException("Model output contract does not match the Quest detector");
+            for (int i = 0; i < scores.shape[0]; i++)
+                if (float.IsNaN(scores[i]) || float.IsInfinity(scores[i]) || scores[i] < 0 || scores[i] > 1 || classes[i] < 0 || classes[i] >= 80)
+                    throw new InvalidOperationException("Invalid model confidence or class ID");
+            Debug.Log($"WOL CPU model contract PASS; synthetic zero input; raw_candidates={scores.shape[0]}; elapsed_ms={(EditorApplication.timeSinceStartup - start) * 1000:F2}. Not a headset or accuracy test.");
+        }
+
         [MenuItem("WorldOutLoud/Generate Quest Scene")]
         public static void Generate()
         {
@@ -29,6 +51,9 @@ namespace WorldOutLoud.Editor
 
             foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 canvas.gameObject.SetActive(false);
+            foreach (var transform in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (transform != null && transform.name.StartsWith("[BuildingBlock] Hand Tracking ", StringComparison.Ordinal))
+                    UnityEngine.Object.DestroyImmediate(transform.gameObject);
             var access = UnityEngine.Object.FindFirstObjectByType<PassthroughCameraAccess>(FindObjectsInactive.Include);
             if (access == null)
                 throw new InvalidOperationException("Official camera source missing");
@@ -66,10 +91,28 @@ namespace WorldOutLoud.Editor
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
             PlayerSettings.Android.forceInternetPermission = true;
             PlayerSettings.Android.optimizedFramePacing = false;
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.GameActivity;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+            var openxr = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
+            if (openxr == null) throw new InvalidOperationException("Android OpenXR settings missing");
+            var subsampled = openxr.GetFeature<MetaXRSubsampledLayout>();
+            // This optional rendering optimization requires Vulkan; the stream uses GLES3.
+            if (subsampled != null)
+            {
+                subsampled.enabled = false;
+                EditorUtility.SetDirty(subsampled);
+            }
+            var projectConfig = OVRProjectConfig.CachedProjectConfig;
+            projectConfig.targetDeviceTypes = new System.Collections.Generic.List<OVRProjectConfig.DeviceType> { OVRProjectConfig.DeviceType.Quest3, OVRProjectConfig.DeviceType.Quest3S };
+            projectConfig.insightPassthroughSupport = OVRProjectConfig.FeatureSupport.Required;
+            projectConfig.isPassthroughCameraAccessEnabled = true;
+            projectConfig.sceneSupport = OVRProjectConfig.FeatureSupport.Required;
+            projectConfig.requiresSystemKeyboard = true;
+            OVRProjectConfig.CommitProjectConfig(projectConfig);
             Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), Scene);
             EditorBuildSettings.scenes = new[]
@@ -82,7 +125,17 @@ namespace WorldOutLoud.Editor
         [MenuItem("WorldOutLoud/Build Quest APK")]
         public static void Build()
         {
+            foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
+            {
+                var scene = EditorSceneManager.OpenScene(Official + example);
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                        if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject) != 0)
+                            throw new InvalidOperationException("Missing script in official example: " + example + " / " + child.name);
+                Debug.Log("WOL official scene scripts verified: " + example);
+            }
             Generate();
+            EditorUserBuildSettings.buildAppBundle = false;
             Directory.CreateDirectory("Builds");
             var report = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/WorldOutLoud.apk", BuildTarget.Android, BuildOptions.Development);
             if (report.summary.result != BuildResult.Succeeded)
