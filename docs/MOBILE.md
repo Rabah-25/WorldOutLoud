@@ -11,7 +11,9 @@ accepted by the professor; a manifest is not proof of physical Android execution
 1. Start the backend on 127.0.0.1:8001 and Vite on 127.0.0.1:5173.
 2. Install free Android platform-tools if needed. Enable USB debugging on your own
    phone, connect it, and authorize only your development computer.
-3. Run `adb devices`, then `adb reverse tcp:5173 tcp:5173`.
+3. On the independently authorized Android phone only, run `adb devices`, then
+   `adb reverse tcp:5173 tcp:5173`. This forwarding instruction does not authorize
+   networking changes on the Quest; follow quest/STOCK_DEVICE_POLICY.md there.
 4. Open http://localhost:5173 in Android Chrome. This localhost origin is used for
    camera access. For Wi-Fi instead, supply trusted HTTPS; HTTP LAN camera access
    normally fails. Do not bypass certificate validation.

@@ -1,0 +1,34 @@
+{
+  "recorded_date": "2026-11-16",
+  "scope": "operations performed in the installation continuation; not a forensic guarantee about prior device history",
+  "device_commands_executed": [
+    "adb devices -l"
+  ],
+  "attached_devices": [],
+  "apk_created": false,
+  "apk_installed": false,
+  "firmware_modified": false,
+  "bootloader_modified": false,
+  "system_partitions_modified": false,
+  "meta_system_applications_modified": false,
+  "privileged_adb_commands_executed": false,
+  "headset_os_settings_changed": false,
+  "other_applications_installed_or_changed": false,
+  "actual_device_runtime_tests": "NOT-RUN",
+  "unity_compilation": "NOT-RUN: pinned Editor still downloading",
+  "personal_license": "NOT VERIFIED: supported status query timed out",
+  "dependency_verification": {
+    "official_sample_revision": "3baac1a1a53aa00af3f639425914f14238a97f84",
+    "official_onnx_hash": "PASS",
+    "official_sentis_hash": "PASS"
+  },
+  "local_regressions": {
+    "python_passed": 63,
+    "cloud_opt_in_skipped": 3,
+    "javascript_passed": 11,
+    "native_core_passed": 11,
+    "frontend_build": "PASS",
+    "source_syntax": "PASS; not Unity API compilation"
+  },
+  "policy": "quest/STOCK_DEVICE_POLICY.md"
+}

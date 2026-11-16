@@ -57,17 +57,26 @@ Review/sanitize build logs before committing. No APK was produced here.
 
 ## Provision and run
 
-Use trusted HTTPS/WSS on the LAN. Example backend command:
+Follow [the stock-device boundary](STOCK_DEVICE_POLICY.md) before any device work.
+Never change headset firmware, OS settings, security, developer/network settings,
+system apps or permissions through ADB. Only the verified org.worldoutloud.quest
+package may be installed/updated; retain its data.
+
+Use HTTPS/WSS already trusted by the stock headset. Example backend command:
 `python -m uvicorn backend.app:app --host 0.0.0.0 --port 8001 --ssl-certfile CERT --ssl-keyfile KEY`.
-Trust your CA through the device's normal trust process; never bypass certificates.
+Do not install a custom CA on the headset or bypass certificates. If no already
+trusted endpoint is available, leave device streaming blocked.
 No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
 
 Copy session.example.json to a private file outside Git. Set server URL, language
 en/fr and opt-in voice/image flags. It contains no authentication secret. Provision as session.json under
 Application.persistentDataPath, normally Android's app-specific files directory:
 `/sdcard/Android/data/org.worldoutloud.quest/files/session.json`. Confirm this on the
-actual build. Use Meta hzdb or your device tooling to install/push/launch on a
-consenting developer-mode headset. Do not commit real session files or log secrets.
+actual build. An already available authorized ADB connection is required; do not
+change headset developer or networking settings to enable it. Verify the actual
+APK identifier/permissions before standard install -r and application-only launch.
+Do not commit real session files or log secrets. Private configuration provisioning
+is application-scoped only; it cannot change system settings or clear existing data.
 QuestAuth opens native email/password keyboards at runtime, signs in through the
 backend's Supabase Auth login endpoint and refreshes tokens in RAM. Passwords and
 refresh tokens are never written to session.json. Keyboard behavior and authentication
@@ -131,7 +140,9 @@ not equivalent to Live. Check each downloaded model/voice license.
 
 ## Device gates
 
-Build original CameraViewer and MultiObjectDetection first, then this application.
+Import/compile original CameraViewer and MultiObjectDetection on the computer first,
+then this application. Do not install their separate sample packages on the headset;
+only org.worldoutloud.quest is authorized for device installation/testing.
 Test permissions, left-eye checkerboard orientation, moving-card live video,
 tape-measured ranges, stale/moving detections, missing depth, 10-minute thermal run,
 EN/FR speech, echo/interruptions, network recovery and pause/reconsent. Record results

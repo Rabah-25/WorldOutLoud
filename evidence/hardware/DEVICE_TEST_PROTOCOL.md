@@ -4,7 +4,9 @@ No accessible Quest, Unity editor or Android build modules were found in this ru
 No APK, headset screenshot, physical distance score or device performance trace exists.
 
 1. Record device model, Horizon OS, Unity editor, SDK versions, upstream/model hashes.
-2. Build official CameraViewer and MultiObjectDetection unchanged before the integrated app.
+2. Import/compile official CameraViewer and MultiObjectDetection on the computer.
+   Do not install separate sample APKs; device installation is restricted to the
+   verified org.worldoutloud.quest package. Follow quest/STOCK_DEVICE_POLICY.md.
 3. Confirm raw left-camera texture using a moving printed clock/checkerboard. Check
    image rotation, mirror and aspect ratio; compare all four box corners against the
    real scene before accepting depth alignment.
@@ -24,5 +26,7 @@ No APK, headset screenshot, physical distance score or device performance trace 
 8. Test denied permissions, B stop, background/pause, A reconsent, expired token and
    unauthorized viewer. Verify camera/microphone stop and no cloud data when disabled.
 
-Use Meta hzdb/device tools where available. Keep raw captures private until sanitized
+Use only existing authorized ADB connectivity and standard app-only operations;
+never change headset OS, firmware, developer/network/security settings or Meta apps.
+Keep raw captures private until sanitized
 and consent reviewed. Populate TEST_MATRIX.csv with actual logs/measurements only.

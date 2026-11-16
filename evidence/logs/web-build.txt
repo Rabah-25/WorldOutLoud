@@ -10,4 +10,4 @@ computing gzip size...
 dist/index.html                   0.56 kB â”‚ gzip:  0.33 kB
 dist/assets/index-DdTHEpg-.css    1.86 kB â”‚ gzip:  0.87 kB
 dist/assets/index-4IE9q0xF.js   208.69 kB â”‚ gzip: 66.78 kB
-âœ“ built in 623ms
+âœ“ built in 565ms
