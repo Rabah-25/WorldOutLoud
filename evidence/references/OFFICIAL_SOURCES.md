@@ -55,3 +55,9 @@ The fetcher checks known model/language hashes; no paid inference API is involve
 Runtime pins and hashes are enforced by scripts/fetch_speech_assets.py. Free-plan
 verification used the signed-in Supabase organization dashboard, not API-key
 extraction. User screenshots do not expose billing/account identifiers.
+
+2026-11-16 native recovery sources: Meta Core85 release notes at
+https://developers.meta.com/vr/downloads/package/meta-xr-core-sdk/85.0/ and
+Meta-published Core85 metadata at https://packages.unity.com/com.meta.xr.sdk.core .
+The installed pinned SDK source provided the exact WebRTC GatheringState and
+Meta/OpenXR application-validation APIs. See the dated build report for real results.

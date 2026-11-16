@@ -1,0 +1,19 @@
+{
+  "recorded_date": "2026-11-16",
+  "editor_installed_and_compiled": "6000.3.0f1 d1870ce95baf",
+  "Personal_entitlement": "reported active by Editor",
+  "android": {
+    "ABI": "ARM64 only",
+    "backend": "IL2CPP",
+    "min_sdk": 32,
+    "target_and_compile_sdk": 35,
+    "build_tools": "36.0.0",
+    "OpenJDK": "17.0.9",
+    "NDK": "27.2.12479018 r27c",
+    "Gradle": "8.13",
+    "Android_Gradle_Plugin": "8.10.0"
+  },
+  "physical_devices": [],
+  "APK": "created and APK v2 signature verified",
+  "details": "../test-results/unity-quest-build-20261116.json"
+}

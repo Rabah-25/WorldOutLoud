@@ -46,3 +46,12 @@ accuracy, human feedback or comparative superiority is inferred. Older failed
 experiment logs are retained as sanitized history; final logs are clearly named.
 
 See [final report](../docs/FINAL_INTEGRATION.md) for the current completion matrix.
+
+## Native build update ? 2026-11-16
+
+Unity Android compilation and an actual ARM64 IL2CPP APK now passed. The original
+Meta scenes passed script validation and the converted model ran on a synthetic
+CPU tensor. Physical Quest tests remain NOT-RUN. The dated
+[build report](../docs/QUEST_BUILD_20261116.md) and quest-apk-20261116.json supersede
+earlier toolchain/APK blockers; they do not establish camera, depth, GPU or audio
+runtime success.

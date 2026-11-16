@@ -2,7 +2,8 @@
 
 The React application has a standalone web app manifest and real 192/512 PNG icons.
 It reuses the same Supabase Auth, WebRTC, observations, Q&A and EN/FR controls.
-An Android APK was not built: Android SDK/ADB and packaging tooling are unavailable.
+A native CameraX phone APK is not implemented. Android tools are now installed;
+the separately built Quest APK does not replace the phone deliverable.
 The original professor mobile/phone requirement remains in force. A PWA must be
 accepted by the professor; a manifest is not proof of physical Android execution.
 

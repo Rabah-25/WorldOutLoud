@@ -31,3 +31,7 @@ RAM evidence, local PCM/Vosk/Piper, native cancellation fixes, guarded disposabl
 cloud tests and recorded measurements. These are not attributed to either student
 until they review, explain and record their own contribution. No human feedback
 or independent annotation work has been claimed.
+
+Codex also assisted the 2026-11-16 real Unity SDK recovery, WebRTC API compilation
+fixes, application build settings, original-scene/model checks and APK verification.
+Students must review the actual source and logs before claiming personal authorship.

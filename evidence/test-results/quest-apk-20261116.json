@@ -1,0 +1,39 @@
+{
+  "recorded_date": "2026-11-16",
+  "apk_path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+  "bytes": 74331624,
+  "sha256": "c751f26dedbda5fb3416e56b2884541956a74b8e99cc0e453c237fde0dd9cc68",
+  "native_abis": [
+    "arm64-v8a"
+  ],
+  "il2cpp_library_present": true,
+  "badging": [
+    "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+    "minSdkVersion:'32'",
+    "targetSdkVersion:'35'",
+    "launchable-activity: name='com.unity3d.player.UnityPlayerGameActivity'  label='' icon=''",
+    "native-code: 'arm64-v8a'"
+  ],
+  "permissions": [
+    "package: org.worldoutloud.quest",
+    "uses-permission: name='android.permission.INTERNET'",
+    "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'",
+    "uses-permission: name='android.permission.RECORD_AUDIO'",
+    "uses-permission: name='horizonos.permission.HEADSET_CAMERA'",
+    "uses-permission: name='com.oculus.permission.USE_SCENE'",
+    "uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'",
+    "uses-permission: name='android.permission.BLUETOOTH'",
+    "uses-permission: name='com.oculus.permission.USE_ANCHOR_API'",
+    "permission: org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "uses-permission: name='org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+  ],
+  "physical_device_test": "NOT-RUN",
+  "normal_application_identity": true,
+  "apk_v2_signature_verified": true,
+  "signers": 1,
+  "unity_exit_code": 0,
+  "min_sdk": 32,
+  "target_sdk": 35,
+  "package_id": "org.worldoutloud.quest",
+  "activity": "com.unity3d.player.UnityPlayerGameActivity"
+}

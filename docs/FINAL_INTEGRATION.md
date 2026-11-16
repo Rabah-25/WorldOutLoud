@@ -129,3 +129,12 @@ despite an empty Windows override. It was stopped and replaced by an explicitly
 worker-disabled process. No assertion that this brief prior normal worker activity
 deleted nothing is made. The later real destructive tests described here targeted
 only the newly authorized disposable project.
+
+## Native build update ? 2026-11-16
+
+Unity Android compilation and an actual ARM64 IL2CPP APK now passed. The original
+Meta scenes passed script validation and the converted model ran on a synthetic
+CPU tensor. Physical Quest tests remain NOT-RUN. The dated
+[build report](QUEST_BUILD_20261116.md) and quest-apk-20261116.json supersede
+earlier toolchain/APK blockers; they do not establish camera, depth, GPU or audio
+runtime success.

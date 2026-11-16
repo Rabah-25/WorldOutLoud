@@ -1,0 +1,2 @@
+WOL CPU model contract PASS; synthetic zero input; detections=8400; elapsed_ms=3663.25. Not a headset or accuracy test.
+Exiting batchmode successfully now!

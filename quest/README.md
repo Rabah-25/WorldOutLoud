@@ -2,7 +2,8 @@
 
 Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
 depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
-generator. **Unity compilation, APK creation and physical execution are NOT-RUN.**
+generator. **Unity Android compilation and APK creation passed on 2026-11-16;
+physical Quest execution remains NOT-RUN.** See docs/QUEST_BUILD_20261116.md.
 The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
 
 ## Exact baseline
@@ -20,9 +21,9 @@ The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
 | Device target | Quest 3S, Horizon OS 85+ for this pinned camera path |
 
 Meta's sample used editor 6000.0.66f2. WebRTC's current platform documentation lists
-6000.3 and Android ARM64, so our editor upgrade is explicit and uncompiled. WebRTC
-is upstream-deprecated; compatibility must be tested. Unity has not resolved a
-packages-lock.json here; transitive dependencies/ABI remain a build gate. Use an
+6000.3 and Android ARM64, and the pinned upgrade now compiles and builds on Windows. WebRTC
+is upstream-deprecated; runtime compatibility still needs headset testing. The generated packages-lock.json
+now pins the successfully resolved dependencies. Use an
 eligible free Unity Personal license only; do not buy a license or cloud build.
 
 ## Build
@@ -42,7 +43,9 @@ eligible free Unity Personal license only; do not buy a license or cloud build.
    scene/.meta changes after a successful import. No fabricated serialized scene is supplied.
 5. Choose **WorldOutLoud > Build Quest APK**. Output: Builds/WorldOutLoud.apk.
    It configures IL2CPP, ARM64, OpenGLES3, Internet permission and disabled optimized
-   frame pacing. Minimum Android API is 32. Manifest declares headset camera,
+   frame pacing. Minimum Android API is 32, target/compile API is 35. It selects
+   GameActivity and declares required passthrough/scene support. Unused hand-tracking
+   blocks and optional Vulkan-only subsampled rendering are excluded from this app. Manifest declares headset camera,
    microphone and scene permissions; runtime denial is handled separately.
 
 Batch equivalent:
@@ -53,7 +56,25 @@ Batch equivalent:
   -logFile "$PWD\evidence\logs\unity-build-private.log"
 ```
 
-Review/sanitize build logs before committing. No APK was produced here.
+Review/sanitize build logs before committing. The actual APK is at
+quest/WorldOutLoud/Builds/WorldOutLoud.apk (ignored). See the dated build report for
+its verified identity, permissions, signature, hash and exact stock-safe USB steps.
+
+### Registry download recovery
+
+The Meta registry's Core tarball was truncated in this environment and failed
+integrity checks. The scoped registry now covers MRUK only; Core 85.0.0 resolves
+from Unity's official registry, which identifies Meta Platforms as its publisher.
+The version is unchanged. Unity validates its own distribution checksum; this is
+a differently packaged archive, not a claim that its bytes match Meta's tarball.
+If the ordinary transfer stalls, close only the stalled Editor after preserving
+your work, run `python -m scripts.recover_quest_sdk`, then rerun the existing build.
+This Windows helper reuses bounded range downloads, verifies pinned SHA-256 and
+Unity's published SHA-1 plus package identity, and preloads only that SDK into the
+initialized Unity 6000.3 cache using Node's bundled npm cache library. It does not
+restart Unity, touch a headset, or change package validation. Preserve installed
+tools and other cached packages. SDK source and binaries remain in ignored Unity
+caches; no SDK patch or embedded copy is required.
 
 ## Provision and run
 
@@ -147,3 +168,8 @@ Test permissions, left-eye checkerboard orientation, moving-card live video,
 tape-measured ranges, stale/moving detections, missing depth, 10-minute thermal run,
 EN/FR speech, echo/interruptions, network recovery and pause/reconsent. Record results
 in root evidence/TEST_MATRIX.csv. Source creation and syntax checks are not headset tests.
+
+Desktop-only model check: choose WorldOutLoud > Validate Local Model On CPU, or
+use executeMethod WorldOutLoud.Editor.BuildQuest.ValidateLocalModel in the same
+batch command. It executes a synthetic zero tensor and checks output shape/type/
+confidence contracts. It does not measure detection accuracy or Quest GPU speed.

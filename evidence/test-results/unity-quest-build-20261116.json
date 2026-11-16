@@ -1,0 +1,73 @@
+{
+  "recorded_date": "2026-11-16",
+  "kind": "actual desktop Unity import, model execution and Android APK build; no physical Quest execution",
+  "unity": "6000.3.0f1 d1870ce95baf",
+  "license": {
+    "product_reported_by_editor": "Unity Personal",
+    "entitlement_resolution": "PASS",
+    "type": "Assigned",
+    "expiration": "Unlimited",
+    "financial_eligibility_independently_verified": false,
+    "paid_service_or_license_activated": false
+  },
+  "dependencies": {
+    "Meta_Core": "85.0.0 via official Unity registry",
+    "MRUK": "85.0.0 via Meta registry",
+    "Inference_Engine": "2.2.1",
+    "WebRTC": "3.0.0",
+    "OpenXR": "1.15.1",
+    "XR_Management": "4.5.4"
+  },
+  "android": {
+    "ABI": "ARM64 only",
+    "backend": "IL2CPP",
+    "min_sdk": 32,
+    "target_and_compile_sdk": 35,
+    "build_tools": "36.0.0",
+    "OpenJDK": "17.0.9",
+    "NDK": "27.2.12479018 r27c",
+    "Gradle": "8.13",
+    "Android_Gradle_Plugin": "8.10.0"
+  },
+  "unity_csharp_compilation": "PASS",
+  "unity_process_exit_code": 0,
+  "apk_creation": "PASS",
+  "apk_details": "quest-apk-20261116.json",
+  "original_scene_script_validation": [
+    "CameraViewer PASS",
+    "MultiObjectDetection PASS"
+  ],
+  "worldoutloud_scene_generated": true,
+  "model_contract": {
+    "backend": "Unity Inference Engine CPU",
+    "input": "synthetic zeros 1x3x640x640",
+    "output_boxes": "8400x4 float",
+    "output_classes": "8400 int",
+    "output_scores": "8400 finite floats in [0,1]",
+    "cold_check_ms": 3663.25,
+    "cached_check_ms": 169.77,
+    "accuracy_test": false,
+    "Quest_GPU_execution": "NOT-RUN"
+  },
+  "recovery": {
+    "script": "scripts/recover_quest_sdk.py",
+    "official_unity_archive_bytes": 151930622,
+    "published_sha1": "f8b4cfb2789f06cb55ea30b9a379bf52c98d1af3",
+    "verified_sha256": "13858b25908ef81c983dd09baefd9f68e9425919f5ce6b6539a68b2cee3f5835",
+    "Meta_registry_incomplete_archive_rejected": true,
+    "sdk_code_or_integrity_validation_patched": false
+  },
+  "device": {
+    "explicit_adb_operations": [
+      "connect <USER_PROVIDED_QUEST_IP>:5555: refused (10061)",
+      "devices -l: no devices"
+    ],
+    "host_sdk_adb_daemon_lifecycle": "Unity starts/stops the PC ADB server; no on-device operation",
+    "headset_installed_launched_or_tested": false,
+    "firmware_bootloader_partition_or_Meta_app_modifications": false,
+    "privileged_adb_commands": false,
+    "headset_os_or_security_settings_changed": false,
+    "physical_runtime_tests": "NOT-RUN"
+  },
+  "production_Supabase_modified": false
+}

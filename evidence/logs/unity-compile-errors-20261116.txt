@@ -1,0 +1,3 @@
+Assets\WorldOutLoud\Runtime\QuestStreamer.cs(71,29): error CS1061: 'RTCPeerConnection' does not contain a definition for 'IceGatheringState' and no accessible extension method 'IceGatheringState' accepting a first argument of type 'RTCPeerConnection' could be found (are you missing a using directive or an assembly reference?)
+Assets\WorldOutLoud\Runtime\QuestStreamer.cs(73,26): error CS1061: 'RTCPeerConnection' does not contain a definition for 'IceGatheringState' and no accessible extension method 'IceGatheringState' accepting a first argument of type 'RTCPeerConnection' could be found (are you missing a using directive or an assembly reference?)
+Assets\WorldOutLoud\Runtime\QuestStreamer.cs(132,82): error CS1503: Argument 1: cannot convert from 'double' to 'float'

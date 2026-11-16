@@ -30,3 +30,12 @@ Android hardware, Live recovery/echo and human accessibility trials remain block
 
 The old historical logs/screenshots are retained with provenance. New measurements
 do not retroactively validate earlier mock tests or unexecuted hardware paths.
+
+## Native build update ? 2026-11-16
+
+Unity Android compilation and an actual ARM64 IL2CPP APK now passed. The original
+Meta scenes passed script validation and the converted model ran on a synthetic
+CPU tensor. Physical Quest tests remain NOT-RUN. The dated
+[build report](QUEST_BUILD_20261116.md) and quest-apk-20261116.json supersede
+earlier toolchain/APK blockers; they do not establish camera, depth, GPU or audio
+runtime success.

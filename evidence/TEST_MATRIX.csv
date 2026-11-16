@@ -1,13 +1,13 @@
 id,component,requirement,code,compilation,automated,device_or_provider,evidence,blocker
-Q01,Quest project,Pinned Unity build project,IMPLEMENTED,NOT-RUN,PASS bootstrap hashes,NOT-RUN,references/DEPENDENCY_PROVENANCE.md,Unity editor Android modules absent
-Q02,PCA,Actual raw left camera,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,No headset or Unity runtime
-Q03,YOLOv9t,Repeated inference timestamps confidence,IMPLEMENTED,NOT-RUN,PASS ONNX validation,NOT-RUN,experiments/model-inspection.json,Unity worker execution unavailable
-Q04,Detections,Invalid stale and NMS handling,IMPLEMENTED,CORE COMPILED,PASS core checks,NOT-RUN,logs/native-core.txt,Unity API type checking unavailable
-Q05,Depth,Camera rays and approximate current range,IMPLEMENTED,CORE COMPILED,PASS median math,NOT-RUN,logs/native-core.txt,Physical registration dynamic depth unverified
-Q06,Video,Continuous native camera WebRTC,IMPLEMENTED,NOT-RUN,PASS synthetic backend RTP,NOT-RUN,logs/python-tests.txt,Android encoder and real receiver trial required
-Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Shared GPU thermal effects unmeasured
-Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,NOT-RUN,PASS syntax only,NOT-RUN,../quest/README.md,Device permission dialogs required
-Q09,Quest audio,EN FR microphone speaker interruptions,IMPLEMENTED,NOT-RUN,PASS protocol formats,NOT-RUN,logs/python-tests.txt,Headset routing echo and latency untested
+Q01,Quest project,Pinned Unity build project,IMPLEMENTED,Unity Android PASS,PASS real APK build,NOT-RUN physical Quest,test-results/quest-apk-20261116.json,Physical Quest runtime and calibration NOT-RUN
+Q02,PCA,Actual raw left camera,IMPLEMENTED,Unity Android PASS,PASS syntax only,NOT-RUN,../quest/README.md,Physical Quest runtime and calibration NOT-RUN
+Q03,YOLOv9t,Repeated inference timestamps confidence,IMPLEMENTED,Unity Android PASS,PASS real Unity CPU model contract,NOT-RUN,logs/unity-model-final-20261116.txt,Physical Quest runtime and calibration NOT-RUN
+Q04,Detections,Invalid stale and NMS handling,IMPLEMENTED,Unity Android PASS,PASS core checks,NOT-RUN,logs/native-core.txt,Physical Quest runtime and calibration NOT-RUN
+Q05,Depth,Camera rays and approximate current range,IMPLEMENTED,Unity Android PASS,PASS median math,NOT-RUN,logs/native-core.txt,Physical Quest runtime and calibration NOT-RUN
+Q06,Video,Continuous native camera WebRTC,IMPLEMENTED,Unity Android PASS,PASS synthetic backend RTP,NOT-RUN,logs/python-tests.txt,Physical Quest runtime and calibration NOT-RUN
+Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,Unity Android PASS,PASS syntax only,NOT-RUN,../quest/README.md,Physical Quest runtime and calibration NOT-RUN
+Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,Unity Android PASS,PASS actual APK identity and permissions inspection,NOT-RUN,test-results/quest-apk-20261116.json,Physical permission dialogs NOT-RUN
+Q09,Quest audio,EN FR microphone speaker interruptions,IMPLEMENTED,Unity Android PASS,PASS protocol formats,NOT-RUN,logs/python-tests.txt,Physical Quest runtime and calibration NOT-RUN
 L01,Live,Real Gemini model handshake,IMPLEMENTED,Python PASS,PASS protocol mocks,HTTP200 catalog only,test-results/gemini-model-metadata.json,Free entitlement and real generation not verified
 L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS protocol mocks,NOT-RUN Live,logs/python-tests.txt,Real model recovery and headset audio pending
 L03,Fallback,Vosk regular Gemini Piper,IMPLEMENTED,PARTIAL Python,PASS real EN FR models,PASS synthesized audio,test-results/disposable-pipeline.json,Physical microphone speaker and Gemini generation pending
@@ -24,8 +24,9 @@ N01,Server YOLO,Actual pinned ONNX on three camera images,IMPLEMENTED,OpenCV PAS
 N02,OCR,Actual Windows eng fra rendered cards,IMPLEMENTED,Native wheel PASS,PASS 4 of 4,NOT-RUN physical signs,test-results/ocr-rendered-cards.json,Small authored controlled set only
 N03,Semantics,Actual local multilingual cross-language retrieval,IMPLEMENTED,ONNX Runtime PASS,PASS local and actual SQL,PASS disposable cloud vectors,test-results/disposable-semantic-cloud.json,Broad human relevance evaluation pending
 N04,Orientation,Rotation mirroring source regression,IMPLEMENTED,Python PASS,PASS all eight combinations,NOT-RUN physical devices,logs/python-tests.txt,Preview mirroring remains independent
-N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS actual 390px EN FR renders,NOT-RUN physical installation,test-results/mobile-isolated-browser.json,No phone attached or native APK
+N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS actual 390px EN FR renders,NOT-RUN physical installation,test-results/mobile-isolated-browser.json,No phone attached; CameraX APK not implemented
 N06,Integrated pipeline,Real RTP local vision cloud save and EN FR Q&A,IMPLEMENTED,Python PASS,PASS actual pipeline,PASS synthetic with real cloud,test-results/disposable-pipeline.json,No physical source or Gemini generation
 N07,Grounded answers,Auto intent current history freshness safety,IMPLEMENTED,Python PASS,PASS regressions and integration,PASS disposable Q&A,logs/python-tests.txt,Human answer accuracy pending
 N08,Local speech,Bounded EN FR PCM Vosk Piper,IMPLEMENTED,Python JS PASS,PASS real model round trips,PASS synthetic audio,test-results/local-speech-roundtrip.json,Physical microphone speaker echo NOT-RUN
 N09,Detector evaluation,Threshold class presence sensitivity,IMPLEMENTED,OpenCV PASS,PASS real public image inference,NOT-RUN human annotation,test-results/detector-public-samples.json,Only 3 images and provisional AI-assisted labels
+Q10,APK,Normal app package ARM64 IL2CPP target and signature,IMPLEMENTED,Unity Android PASS,PASS package ABI SDK and signature,NOT-RUN physical install,test-results/quest-apk-20261116.json,No authorized Quest connected

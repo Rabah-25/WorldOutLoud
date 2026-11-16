@@ -1,7 +1,8 @@
-# Device tests: BLOCKED / NOT-RUN
+# Desktop build PASS; device tests NOT-RUN
 
-No accessible Quest, Unity editor or Android build modules were found in this run.
-No APK, headset screenshot, physical distance score or device performance trace exists.
+Unity6000.3.0f1 and Android modules are installed. An actual ARM64 IL2CPP APK
+was created and inspected on 2026-11-16. No accessible Quest, headset screenshot,
+physical distance score or device performance trace exists. See docs/QUEST_BUILD_20261116.md.
 
 1. Record device model, Horizon OS, Unity editor, SDK versions, upstream/model hashes.
 2. Import/compile official CameraViewer and MultiObjectDetection on the computer.

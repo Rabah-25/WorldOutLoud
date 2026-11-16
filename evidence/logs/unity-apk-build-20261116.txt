@@ -1,0 +1,4 @@
+WOL official scene scripts verified: CameraViewer/CameraViewer.unity
+WOL official scene scripts verified: MultiObjectDetection/MultiObjectDetection.unity
+Build Finished, Result: Success.
+Exiting batchmode successfully now!
