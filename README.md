@@ -14,9 +14,10 @@ in Supabase with supporting observation references. Keyword search is complement
 The native Unity Quest project is in [quest/WorldOutLoud](quest/WorldOutLoud), with
 [exact build instructions](quest/README.md). Native camera, YOLOv9t, approximate
 depth, continuous WebRTC, microphone/speakers and Live source are present.
-**Unity Android compilation and APK creation passed on 2026-11-16. Physical Quest
-tests and legitimate Gemini Live execution remain NOT-RUN.** See the
-[actual native build report](docs/QUEST_BUILD_20261116.md).
+**Unity compilation, APK creation, physical Quest installation/update and idle
+startup passed on 2026-11-16. Consented camera/YOLO/depth/audio and Gemini Live
+execution remain NOT-RUN.** See the [build report](docs/QUEST_BUILD_20261116.md)
+and [actual device/HTTPS test report](docs/QUEST_DEVICE_20261116.md).
 Headset work follows the [stock-device boundary](quest/STOCK_DEVICE_POLICY.md):
 only the verified WorldOutLoud app may be installed/updated; no OS, firmware,
 system applications or headset settings may be changed.

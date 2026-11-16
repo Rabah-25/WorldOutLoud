@@ -5,7 +5,9 @@
 The tested local backend receives real encoded synthetic video, selects useful frames,
 stores images/text/object metadata and retrieves evidence. Native Quest source now uses
 official camera/model/depth APIs, continuous WebRTC and voice/session integration.
-Unity/APK/device and Gemini generation are NOT-RUN; actual disposable Supabase and local models passed; source creation is not a successful demo.
+Unity compilation, APK creation and physical install/launch passed. Physical camera,
+YOLO/depth/audio and Gemini generation remain NOT-RUN; disposable Supabase and local
+models passed. Source creation is not a successful end-to-end device demonstration.
 
 ## Questions both students must answer
 
@@ -89,7 +91,22 @@ ground truth, box mAP or a representative performance benchmark.
 
 Unity Android compilation and an actual ARM64 IL2CPP APK now passed. The original
 Meta scenes passed script validation and the converted model ran on a synthetic
-CPU tensor. Physical Quest tests remain NOT-RUN. The dated
+CPU tensor. At this earlier build snapshot physical tests were NOT-RUN. The dated
 [build report](../docs/QUEST_BUILD_20261116.md) and quest-apk-20261116.json supersede
 earlier toolchain/APK blockers; they do not establish camera, depth, GPU or audio
 runtime success.
+
+## Device and HTTPS evidence added 16 November 2026
+
+The native ARM64 IL2CPP APK now compiles and is installed on the physical Quest_3S
+as an ordinary user application. Installation, update, launch and idle rendering
+were measured; actual consented camera/YOLO/depth/audio remain NOT-RUN. Activity
+launch time (522 ms) is distinct from SDK app-load telemetry (29.87 s). Idle render
+FPS (~72) is not an inference benchmark. See [device report](../docs/QUEST_DEVICE_20261116.md).
+
+An approved temporary public HTTPS tunnel to an isolated disposable-project backend
+passed actual Supabase login, private reads and encoded synthetic 320x240 video.
+Its media was same-computer host ICE, not a cross-network or Quest-camera test.
+The root deployment can now serve the built React dashboard with the API on one
+origin. It still needs permanent compute and a verified zero-spend relay strategy.
+Production Supabase and headset system configuration were not modified.

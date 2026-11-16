@@ -101,9 +101,16 @@ is application-scoped only; it cannot change system settings or clear existing d
 QuestAuth opens native email/password keyboards at runtime, signs in through the
 backend's Supabase Auth login endpoint and refreshes tokens in RAM. Passwords and
 refresh tokens are never written to session.json. Keyboard behavior and authentication
-on the physical headset remain NOT-RUN. Missing configuration/credentials fails visibly.
+on the physical headset remain NOT-RUN. A missing backend configuration allows
+consented local diagnostics. A configured backend still requires valid Supabase authentication.
 
-A confirms consent, signs in with Supabase and starts permissions/capture. B stops
+A confirms consent and starts local permissions/capture. When HTTPS is configured,
+it first signs in with Supabase. In development builds, X records three seconds in
+RAM and plays it back locally; no audio file is saved. Y, while stopped, opens the
+normal native keyboard for an HTTPS backend URL and verifies `/api/config` using
+normal certificate validation. An overwritten app-private `diagnostics.json`
+contains operational metrics only, with no images/audio/tokens or object labels.
+B stops
 camera, depth, microphone and publishing and clears/revokes the Auth session. A
 restarts after stop; resume from pause requires sign-in/consent again.
 Primary thumbstick toggles EN/FR. A head-relative world-space text panel shows status.

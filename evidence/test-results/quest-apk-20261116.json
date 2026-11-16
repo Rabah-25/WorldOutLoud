@@ -1,8 +1,8 @@
 {
   "recorded_date": "2026-11-16",
   "apk_path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
-  "bytes": 74331624,
-  "sha256": "c751f26dedbda5fb3416e56b2884541956a74b8e99cc0e453c237fde0dd9cc68",
+  "bytes": 99078848,
+  "sha256": "8b0412104d2b0742b1231af46a8887b0eabd3a4766b2459dbcf8fdfb1a0a4a4a",
   "native_abis": [
     "arm64-v8a"
   ],
@@ -27,7 +27,7 @@
     "permission: org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     "uses-permission: name='org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
   ],
-  "physical_device_test": "NOT-RUN",
+  "physical_device_test": "PASS install update launch and idle diagnostics only; capture audio depth and real-camera video NOT-RUN",
   "normal_application_identity": true,
   "apk_v2_signature_verified": true,
   "signers": 1,
