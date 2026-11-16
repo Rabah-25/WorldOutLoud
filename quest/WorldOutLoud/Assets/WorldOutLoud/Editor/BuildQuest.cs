@@ -85,6 +85,8 @@ namespace WorldOutLoud.Editor
             session.Streamer = stream;
             session.Conversation = conversation;
             session.Auth = root.AddComponent<QuestAuth>();
+            session.Diagnostics = root.AddComponent<QuestDiagnostics>();
+            session.Diagnostics.Session = session;
             PlayerSettings.companyName = "WorldOutLoud";
             PlayerSettings.productName = "WorldOutLoud";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.worldoutloud.quest");
@@ -125,6 +127,11 @@ namespace WorldOutLoud.Editor
         [MenuItem("WorldOutLoud/Build Quest APK")]
         public static void Build()
         {
+            foreach (var url in new[] { null, "", "http://example.test", "https://user:password@example.test", "https://example.test?token=secret", "https://example.test#fragment" })
+                if (new SessionConfig { server_url = url }.HasBackend) throw new InvalidOperationException("Unsafe backend URL accepted");
+            if (!new SessionConfig { server_url = "https://example.test" }.HasBackend || new SessionConfig().allow_cloud_images)
+                throw new InvalidOperationException("Session defaults invalid");
+            Debug.Log("WOL local session defaults and HTTPS URL validation PASS");
             foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
             {
                 var scene = EditorSceneManager.OpenScene(Official + example);

@@ -5,6 +5,7 @@ using System.IO;
 using Meta.XR;
 using UnityEngine;
 using UnityEngine.Android;
+using UnityEngine.Networking;
 
 namespace WorldOutLoud
 {
@@ -16,6 +17,7 @@ namespace WorldOutLoud
         public bool enable_live_voice;
         public bool enable_fallback_voice;
         public bool allow_cloud_images;
+        public bool HasBackend => Uri.TryCreate(server_url, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0;
     }
 
     public sealed class QuestSession : MonoBehaviour
@@ -24,40 +26,43 @@ namespace WorldOutLoud
         public QuestStreamer Streamer;
         public QuestConversation Conversation;
         public QuestAuth Auth;
+        public QuestDiagnostics Diagnostics;
         public SessionConfig Config { get; private set; }
         public string Status { get; set; } = "Loading configuration";
         public bool Active => Camera.Consented;
+        public bool HasBackend => Config?.HasBackend == true;
 
         public int Generation { get; private set; }
         TextMesh display;
+        bool starting;
+        bool configuring;
+        bool French => Config?.language == "fr";
         IEnumerator Start()
         {
             var path = Path.Combine(Application.persistentDataPath, "session.json");
-            if (!File.Exists(path))
-            {
-                Status = "BLOCKED: provision private session.json";
-                yield break;
-            }
-
-            Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path));
-            if (!Uri.TryCreate(Config.server_url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || (Config.language != "en" && Config.language != "fr"))
-            {
-                Status = "BLOCKED: HTTPS and EN/FR config required";
-                yield break;
-            }
-
-            Status = "A: consent and start. B: stop. Thumbstick: EN/FR. Not mobility equipment.";
+            Config = new SessionConfig();
+            if (File.Exists(path))
+                try { Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path)) ?? new SessionConfig(); }
+                catch (Exception) { Debug.LogWarning("WOL invalid private configuration; local diagnostics available"); }
+            if (Config.language != "en" && Config.language != "fr") Config.language = "en";
+            Status = "A: local start / demarrer. B: stop. X: audio. Y: HTTPS. EN/FR: thumbstick.";
             while (enabled)
             {
-                while (!OVRInput.GetDown(OVRInput.Button.One))
+                while (!OVRInput.GetDown(OVRInput.Button.One) || configuring)
                     yield return null;
                 int generation = ++Generation;
-                yield return Auth.SignIn(this);
-                if (generation != Generation || !Auth.SignedIn)
+                starting = true;
+                if (HasBackend) yield return Auth.SignIn(this);
+                starting = false;
+                if (generation != Generation || (HasBackend && !Auth.SignedIn)) continue;
+                if (!PassthroughCameraAccess.IsSupported)
+                {
+                    Status = French ? "Camera non prise en charge; aucun changement systeme." : "Camera API unsupported; no system changes.";
                     continue;
+                }
                 // No microphone starts before consent. Internet permission is manifest-only.
                 var permissions = new List<string> { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE" };
-                if (Config.enable_live_voice || Config.enable_fallback_voice)
+                if (HasBackend && (Config.enable_live_voice || Config.enable_fallback_voice))
                     permissions.Add(Permission.Microphone);
                 var pending = new HashSet<string>();
                 foreach (var permission in permissions)
@@ -79,10 +84,14 @@ namespace WorldOutLoud
                 Camera.Access.enabled = true;
                 Conversation.Detector.Depth.enabled = Permission.HasUserAuthorizedPermission("com.oculus.permission.USE_SCENE");
                 Camera.Consented = true;
-                Auth.StartRefresh(this);
-                Streamer.Begin(this);
-                Conversation.Begin(this);
-                Status = "Starting real camera and streaming";
+                if (HasBackend)
+                {
+                    Auth.StartRefresh(this);
+                    Streamer.Begin(this);
+                    Conversation.Begin(this);
+                    Status = French ? "Camera et connexion en cours" : "Starting camera and connection";
+                }
+                else Status = French ? "Diagnostic local; aucune connexion serveur." : "Local diagnostics; no backend connection.";
                 while (Active)
                     yield return null;
                 Status = "Stopped. A: consent and restart. B: stop.";
@@ -96,8 +105,10 @@ namespace WorldOutLoud
             if (Config != null && OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick))
             {
                 Config.language = Config.language == "en" ? "fr" : "en";
-                Conversation.RestartLanguage();
+                if (Auth.SignedIn) Conversation.RestartLanguage();
             }
+            if (Config != null && !Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.Four))
+                StartCoroutine(ConfigureBackend());
 
             if (display == null && UnityEngine.Camera.main != null)
             {
@@ -114,7 +125,39 @@ namespace WorldOutLoud
             }
 
             if (display != null)
-                display.text = Status + "\n" + (Config?.language ?? "en");
+                display.text = Status + "\n" + (Config?.language ?? "en") + "\n" + Diagnostics?.Summary;
+        }
+
+        IEnumerator ConfigureBackend()
+        {
+            configuring = true;
+            int generation = Generation;
+            var keyboard = TouchScreenKeyboard.Open(Config.server_url ?? "https://", TouchScreenKeyboardType.URL, false, false, false, false, "Trusted HTTPS backend");
+            if (keyboard != null)
+            {
+                while (keyboard.status == TouchScreenKeyboard.Status.Visible && generation == Generation) yield return null;
+                if (generation == Generation && keyboard.status == TouchScreenKeyboard.Status.Done)
+                {
+                    var value = keyboard.text.Trim().TrimEnd('/');
+                    if (new SessionConfig { server_url = value }.HasBackend)
+                    {
+                        using var request = UnityWebRequest.Get(value + "/api/config");
+                        request.timeout = 15;
+                        yield return request.SendWebRequest();
+                        if (generation == Generation && request.result == UnityWebRequest.Result.Success && request.downloadHandler.text.Contains("Supabase"))
+                        {
+                            Config.server_url = value;
+                            Config.enable_fallback_voice = true;
+                            File.WriteAllText(Path.Combine(Application.persistentDataPath, "session.json"), JsonUtility.ToJson(Config));
+                            Status = French ? "HTTPS verifie. A: connexion et consentement." : "HTTPS verified. A: sign in and consent.";
+                        }
+                        else Status = French ? "HTTPS indisponible; diagnostic local." : "HTTPS unavailable; local diagnostics.";
+                    }
+                    else Status = "HTTPS required / HTTPS requis";
+                }
+                keyboard.active = false;
+            }
+            configuring = false;
         }
 
         public void StopSession()
@@ -125,6 +168,7 @@ namespace WorldOutLoud
             Conversation.Detector.Depth.enabled = false;
             Streamer.StopPublishing();
             Conversation.StopConversation();
+            Diagnostics?.StopAudio();
             Auth.SignOut(this);
             Status = "Stopped";
         }
