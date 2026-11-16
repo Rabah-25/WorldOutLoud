@@ -18,5 +18,9 @@
   "server_received": 104,
   "result": "PASS",
   "logout_http_status": 200,
-  "elapsed_seconds": 17.48
+  "elapsed_seconds": 17.48,
+  "temporary_tunnel_stopped": true,
+  "isolated_test_backend_stopped": true,
+  "authenticated_browser_form": "NOT-RUN; connector runtime missing; user confirmation pending",
+  "quest_integration": "NOT-RUN; in-app capture and feedback pending"
 }

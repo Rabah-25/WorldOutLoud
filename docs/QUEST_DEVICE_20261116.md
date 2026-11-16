@@ -93,7 +93,19 @@ requires its intended email; authentication is not weakened to permit login.
 An earlier test client omitted a video transceiver and received HTTP 500. The
 backend now rejects this with 422, covered by a regression test. A restart briefly
 returned 502 and another request timed out; the later full run passed. Quick Tunnels
-have no availability guarantee. The tunnel must be stopped after this testing session.
+have no availability guarantee. The identified temporary tunnel and isolated test
+backend were stopped after the automated tests. No permanent public service was left
+running. A later physical-network test needs a new temporary tunnel hostname.
+
+Final regression results: 66 local Python tests passed; the three opt-in real-cloud
+tests passed separately against the disposable project; 11 JavaScript and 11 native
+core checks passed; nine authored C# files parsed; the web production build passed.
+An initial unrestricted pytest discovery encountered ACL errors inside ignored tmp
+directories; running the actual `tests/` directory resolved collection without
+changing permissions or deleting files. The Browser connector's missing runtime
+dependency blocked automatic authenticated-form testing; public rendering and real
+authenticated HTTP APIs were verified independently. No credentials were requested
+again, printed, committed or captured in screenshots.
 
 Reproduce only against the explicitly isolated disposable backend:
 
