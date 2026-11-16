@@ -15,9 +15,10 @@ async def main():
     p=dotenv_values('.env.disposable');url=sys.argv[1];start=time.monotonic()
     production=dotenv_values('.env')
     parsed=urlparse(url)
-    assert parsed.scheme=='https' and parsed.hostname.endswith('.trycloudflare.com') and not parsed.username and not parsed.query and not parsed.fragment
-    assert p.get('DISPOSABLE_AUTHORIZED')=='true' and p['SUPABASE_URL']!=production.get('SUPABASE_URL')
-    assert p['SUPABASE_URL']=='https://'+p['SUPABASE_TEST_PROJECT_REF']+'.supabase.co'
+    if not (parsed.scheme=='https' and (parsed.hostname or '').endswith('.trycloudflare.com') and not parsed.username and not parsed.query and not parsed.fragment):
+        raise SystemExit('Verified temporary HTTPS tunnel URL required')
+    if not (p.get('DISPOSABLE_AUTHORIZED')=='true' and p.get('SUPABASE_URL')!=production.get('SUPABASE_URL') and p.get('SUPABASE_URL')=='https://'+p.get('SUPABASE_TEST_PROJECT_REF','')+'.supabase.co'):
+        raise SystemExit('Separate authorized disposable project required')
     report={'source':'authored synthetic moving bar; no physical camera','signaling':'public HTTPS tunnel','media':'same-computer host ICE; not cross-network','separate_network_test':'NOT-RUN','turn_configured':False}
     async with httpx.AsyncClient(base_url=url,timeout=30) as api:
         for path in ('/docs','/redoc','/openapi.json','/.env','/backend/app.py'):
@@ -29,7 +30,8 @@ async def main():
         # Keep automated stream/sign-out tests separate from the human's account A.
         response=await api.post('/api/auth/login',json={'email':p['SUPABASE_TEST_EMAIL_B'],'password':p['SUPABASE_TEST_PASSWORD_B']});response.raise_for_status();token=response.json()['access_token'];api.headers['Authorization']='Bearer '+token
         payload=json.loads(base64.urlsafe_b64decode(token.split('.')[1]+'==='))
-        assert payload['iss']==p['SUPABASE_URL']+'/auth/v1'
+        if payload.get('iss')!=p['SUPABASE_URL']+'/auth/v1':
+            raise SystemExit('Unexpected authentication issuer; video test aborted')
         report['disposable_issuer_verified']=True
         report['tls_verification']=True
         for path in ('/api/status','/api/observations','/api/questions'):
