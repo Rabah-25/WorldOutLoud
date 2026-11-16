@@ -12,6 +12,9 @@ def fetch(url,path,digest=None):
     part=path.with_suffix(path.suffix+'.partial')
     with urllib.request.urlopen(url,timeout=60) as source,part.open('wb') as target:
         while chunk:=source.read(65536):target.write(chunk)
+        expected=source.headers.get('Content-Length')
+        if expected and target.tell()!=int(expected):
+            raise ValueError('Incomplete asset download: '+path.name)
     if digest and hashlib.sha256(part.read_bytes()).hexdigest()!=digest:
         raise ValueError('Asset hash mismatch: '+path.name)
     part.replace(path)
