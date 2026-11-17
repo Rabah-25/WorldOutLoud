@@ -18,6 +18,29 @@ namespace WorldOutLoud
         public double CopiedAt { get; private set; }
         public bool Ready => Consented && Access != null && Access.IsPlaying && Video != null;
 
+        public void StartCapture()
+        {
+            StopCapture();
+            var source = new GameObject("WorldOutLoud left camera");
+            source.SetActive(false);
+            Access = source.AddComponent<PassthroughCameraAccess>();
+            Access.CameraPosition = PassthroughCameraAccess.CameraPositionType.Left;
+            Access.RequestedResolution = new Vector2Int(1280, 960);
+            Access.MaxFramerate = 30;
+            Consented = true;
+            source.SetActive(true);
+        }
+
+        public void StopCapture()
+        {
+            Consented = false;
+            if (Access == null) return;
+            // A fresh SDK component prevents its automatic pause-resume Play racing app consent.
+            Access.gameObject.SetActive(false);
+            Destroy(Access.gameObject);
+            Access = null;
+        }
+
         public event Action FrameCopied;
         IEnumerator Start()
         {
@@ -29,7 +52,7 @@ namespace WorldOutLoud
             while (enabled)
             {
                 yield return new WaitForEndOfFrame();
-                if (!Consented || !Access.IsPlaying || !Access.IsUpdatedThisFrame)
+                if (!Consented || Access == null || !Access.IsPlaying || !Access.IsUpdatedThisFrame)
                     continue;
                 if (!OVRPlugin.GetNodePositionTracked(OVRPlugin.Node.Head) || !OVRPlugin.GetNodeOrientationTracked(OVRPlugin.Node.Head))
                     continue;
@@ -60,7 +83,7 @@ namespace WorldOutLoud
         void OnApplicationPause(bool paused)
         {
             if (paused)
-                Consented = false;
+                StopCapture();
         }
 
         void OnDestroy()

@@ -37,6 +37,9 @@ namespace WorldOutLoud
         public float Interval = .2f;
         public event Action<DetectionBatch> Observed;
         public DetectionBatch Latest { get; private set; }
+        public string Status { get; private set; } = "Not initialized";
+        public long Inferences { get; private set; }
+        public double LastInferenceMs { get; private set; }
 
         Worker worker;
         RenderTexture snapshot;
@@ -46,13 +49,18 @@ namespace WorldOutLoud
         {
             if (Model == null || Labels == null)
             {
+                Status = "Model missing";
                 Debug.LogError("WOL detector model missing");
                 yield break;
             }
 
             labels = Labels.text.Trim().Split('\n');
             // Official converted sample outputs: Nx4 corners, N class IDs, N scores.
-            worker = new Worker(ModelLoader.Load(Model), BackendType.GPUCompute);
+            Status = "Initializing GPUCompute";
+            try { worker = new Worker(ModelLoader.Load(Model), BackendType.GPUCompute); }
+            catch (Exception error) { Status = "GPU initialization failed"; Debug.LogException(error); }
+            if (worker == null) yield break;
+            Status = "GPUCompute ready";
             snapshot = new RenderTexture(640, 640, 0, RenderTextureFormat.ARGB32);
             snapshot.Create();
             while (enabled)
@@ -69,6 +77,7 @@ namespace WorldOutLoud
             var stamp = Camera.Timestamp;
             var pose = Camera.Pose;
             double captured = Camera.CopiedAt;
+            Status = "GPU inference/readback";
             // Frozen texture is independent of the continuously updated video texture.
             Graphics.Blit(Camera.Video, snapshot);
             using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640));
@@ -82,9 +91,12 @@ namespace WorldOutLoud
             using var boxes = boxesWait.GetResult();
             using var classes = classesWait.GetResult();
             using var scores = scoresWait.GetResult();
+            Inferences++;
+            LastInferenceMs = (Time.realtimeSinceStartupAsDouble - captured) * 1000;
             if (!Camera.Ready || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
             {
                 Latest = null;
+                Status = "Stale result discarded";
                 yield break;
             }
 
@@ -140,6 +152,7 @@ namespace WorldOutLoud
                 objects = observations.ToArray()
             };
             Observed?.Invoke(Latest);
+            Status = "GPU result accepted";
         }
 
         public DetectionBatch FreshObservations => Latest != null && DetectionMath.Fresh(publishedAt, Time.realtimeSinceStartupAsDouble, .5) ? Latest : null;

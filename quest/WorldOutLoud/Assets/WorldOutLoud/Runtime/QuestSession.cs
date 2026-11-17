@@ -31,6 +31,9 @@ namespace WorldOutLoud
         public string Status { get; set; } = "Loading configuration";
         public bool Active => Camera.Consented;
         public bool HasBackend => Config?.HasBackend == true;
+        public bool NetworkEnabled { get; private set; }
+        public bool UseBackend => NetworkEnabled && HasBackend;
+        public string BackendStatus { get; private set; } = "Unconfigured";
 
         public int Generation { get; private set; }
         TextMesh display;
@@ -45,16 +48,17 @@ namespace WorldOutLoud
                 try { Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path)) ?? new SessionConfig(); }
                 catch (Exception) { Debug.LogWarning("WOL invalid private configuration; local diagnostics available"); }
             if (Config.language != "en" && Config.language != "fr") Config.language = "en";
-            Status = "A: local start / demarrer. B: stop. X: audio. Y: HTTPS. EN/FR: thumbstick.";
+            Status = "A: camera. B: stop. X: audio. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
+            if (HasBackend) StartCoroutine(ProbeBackend());
             while (enabled)
             {
                 while (!OVRInput.GetDown(OVRInput.Button.One) || configuring)
                     yield return null;
                 int generation = ++Generation;
                 starting = true;
-                if (HasBackend) yield return Auth.SignIn(this);
+                if (UseBackend) yield return Auth.SignIn(this);
                 starting = false;
-                if (generation != Generation || (HasBackend && !Auth.SignedIn)) continue;
+                if (generation != Generation || (UseBackend && !Auth.SignedIn)) continue;
                 if (!PassthroughCameraAccess.IsSupported)
                 {
                     Status = French ? "Camera non prise en charge; aucun changement systeme." : "Camera API unsupported; no system changes.";
@@ -62,7 +66,7 @@ namespace WorldOutLoud
                 }
                 // No microphone starts before consent. Internet permission is manifest-only.
                 var permissions = new List<string> { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE" };
-                if (HasBackend && (Config.enable_live_voice || Config.enable_fallback_voice))
+                if (UseBackend && (Config.enable_live_voice || Config.enable_fallback_voice))
                     permissions.Add(Permission.Microphone);
                 var pending = new HashSet<string>();
                 foreach (var permission in permissions)
@@ -81,10 +85,10 @@ namespace WorldOutLoud
                     continue;
                 }
 
-                Camera.Access.enabled = true;
+                Camera.StartCapture();
                 Conversation.Detector.Depth.enabled = Permission.HasUserAuthorizedPermission("com.oculus.permission.USE_SCENE");
                 Camera.Consented = true;
-                if (HasBackend)
+                if (UseBackend)
                 {
                     Auth.StartRefresh(this);
                     Streamer.Begin(this);
@@ -109,6 +113,11 @@ namespace WorldOutLoud
             }
             if (Config != null && !Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.Four))
                 StartCoroutine(ConfigureBackend());
+            if (!Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
+            {
+                NetworkEnabled = !NetworkEnabled;
+                Status = NetworkEnabled ? "Online selected. A: sign in and camera." : "Local selected. A: camera without backend.";
+            }
 
             if (display == null && UnityEngine.Camera.main != null)
             {
@@ -125,7 +134,16 @@ namespace WorldOutLoud
             }
 
             if (display != null)
-                display.text = Status + "\n" + (Config?.language ?? "en") + "\n" + Diagnostics?.Summary;
+                display.text = Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
+        }
+
+        IEnumerator ProbeBackend()
+        {
+            using var request = UnityWebRequest.Get(Config.server_url + "/api/config");
+            request.timeout = 15;
+            yield return request.SendWebRequest();
+            BackendStatus = $"HTTPS /api/config: {request.result}, HTTP {request.responseCode}, {request.error}";
+            Debug.Log("WOL " + BackendStatus);
         }
 
         IEnumerator ConfigureBackend()
@@ -163,8 +181,7 @@ namespace WorldOutLoud
         public void StopSession()
         {
             Generation++;
-            Camera.Consented = false;
-            Camera.Access.enabled = false;
+            Camera.StopCapture();
             Conversation.Detector.Depth.enabled = false;
             Streamer.StopPublishing();
             Conversation.StopConversation();

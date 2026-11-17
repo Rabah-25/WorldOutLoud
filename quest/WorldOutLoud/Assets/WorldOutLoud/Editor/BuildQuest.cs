@@ -62,9 +62,9 @@ namespace WorldOutLoud.Editor
             access.CameraPosition = PassthroughCameraAccess.CameraPositionType.Left;
             access.RequestedResolution = new Vector2Int(1280, 960);
             access.MaxFramerate = 30;
+            UnityEngine.Object.DestroyImmediate(access);
             var root = new GameObject("WorldOutLoud");
             var camera = root.AddComponent<QuestCamera>();
-            camera.Access = access;
             var detector = root.AddComponent<QuestDetector>();
             detector.Camera = camera;
             detector.Depth = root.AddComponent<EnvironmentRaycastManager>();
@@ -132,6 +132,10 @@ namespace WorldOutLoud.Editor
             if (!new SessionConfig { server_url = "https://example.test" }.HasBackend || new SessionConfig().allow_cloud_images)
                 throw new InvalidOperationException("Session defaults invalid");
             Debug.Log("WOL local session defaults and HTTPS URL validation PASS");
+            var ice = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]}");
+            if (ice.iceServers.Length != 1 || ice.iceServers[0].urls[0] != "stun:stun.cloudflare.com:3478")
+                throw new InvalidOperationException("Authenticated ICE configuration contract invalid");
+            Debug.Log("WOL shared ICE configuration contract PASS");
             foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
             {
                 var scene = EditorSceneManager.OpenScene(Official + example);
@@ -142,6 +146,9 @@ namespace WorldOutLoud.Editor
                 Debug.Log("WOL official scene scripts verified: " + example);
             }
             Generate();
+            if (UnityEngine.Object.FindObjectsByType<PassthroughCameraAccess>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length != 0)
+                throw new InvalidOperationException("Camera SDK components must be created only by app consent");
+            Debug.Log("WOL consent-owned camera scene check PASS");
             EditorUserBuildSettings.buildAppBundle = false;
             Directory.CreateDirectory("Builds");
             var report = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/WorldOutLoud.apk", BuildTarget.Android, BuildOptions.Development);

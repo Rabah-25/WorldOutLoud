@@ -15,9 +15,11 @@ namespace WorldOutLoud
         VideoStreamTrack video;
         Coroutine publishing;
         Coroutine pump;
+        public string Status { get; private set; } = "Stopped";
         public void Begin(QuestSession session)
         {
             StopPublishing();
+            Status = "Waiting for camera frames";
             pump = StartCoroutine(WebRTC.Update());
             publishing = StartCoroutine(Publish(session));
         }
@@ -31,10 +33,21 @@ namespace WorldOutLoud
                     yield return null;
                 if (!session.Active)
                     break;
-                var config = new RTCConfiguration
+                RTCConfiguration config;
+                using (var settings = UnityWebRequest.Get(session.Config.server_url.TrimEnd('/') + "/api/rtc/config"))
                 {
-                    iceServers = Array.Empty<RTCIceServer>()
-                };
+                    settings.timeout = 15;
+                    settings.SetRequestHeader("Authorization", "Bearer " + session.Auth.AccessToken);
+                    yield return settings.SendWebRequest();
+                    if (settings.result != UnityWebRequest.Result.Success)
+                    {
+                        session.Status = Status = $"ICE configuration: HTTP {settings.responseCode}, {settings.error}";
+                        yield return Delay(++failures);
+                        continue;
+                    }
+                    config = JsonConvert.DeserializeObject<RTCConfiguration>(settings.downloadHandler.text);
+                }
+                Status = "Creating WebRTC camera offer";
                 peer = new RTCPeerConnection(ref config);
                 video = new VideoStreamTrack(Camera.Video);
                 var sender = peer.AddTrack(video);
@@ -52,6 +65,7 @@ namespace WorldOutLoud
                 yield return offer;
                 if (offer.IsError)
                 {
+                    session.Status = Status = "WebRTC offer failed: " + offer.Error.message;
                     ClosePeer();
                     yield return Delay(++failures);
                     continue;
@@ -62,6 +76,7 @@ namespace WorldOutLoud
                 yield return local;
                 if (local.IsError)
                 {
+                    session.Status = Status = "WebRTC local description failed: " + local.Error.message;
                     ClosePeer();
                     yield return Delay(++failures);
                     continue;
@@ -72,6 +87,7 @@ namespace WorldOutLoud
                     yield return null;
                 if (peer.GatheringState != RTCIceGatheringState.Complete)
                 {
+                    session.Status = Status = "ICE candidate gathering timed out";
                     ClosePeer();
                     yield return Delay(++failures);
                     continue;
@@ -89,7 +105,7 @@ namespace WorldOutLoud
                     yield return request.SendWebRequest();
                     if (request.result != UnityWebRequest.Result.Success)
                     {
-                        session.Status = "Stream negotiation failed: " + request.responseCode;
+                        session.Status = Status = $"Publisher /api/rtc: HTTP {request.responseCode}, {request.error}";
                         ClosePeer();
                         yield return Delay(++failures);
                         continue;
@@ -105,6 +121,7 @@ namespace WorldOutLoud
                     yield return operation;
                     if (operation.IsError)
                     {
+                        session.Status = Status = "WebRTC answer rejected: " + operation.Error.message;
                         ClosePeer();
                         yield return Delay(++failures);
                         continue;
@@ -117,11 +134,12 @@ namespace WorldOutLoud
                 if (peer.ConnectionState == RTCPeerConnectionState.Connected)
                 {
                     failures = 0;
-                    session.Status = "Camera video connected (WebRTC)";
+                    session.Status = Status = "Camera video connected (WebRTC)";
                     while (session.Active && session.Auth.AccessToken == authorizedToken && peer.ConnectionState == RTCPeerConnectionState.Connected)
                         yield return null;
                 }
 
+                session.Status = Status = "ICE/media disconnected; reconnecting";
                 ClosePeer();
                 yield return Delay(++failures);
             }
@@ -141,6 +159,7 @@ namespace WorldOutLoud
 
         public void StopPublishing()
         {
+            Status = "Stopped";
             if (publishing != null)
                 StopCoroutine(publishing);
             publishing = null;

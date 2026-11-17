@@ -14,14 +14,21 @@ namespace WorldOutLoud
         AudioClip clip;
         double last;
         long frames;
+        long inferences;
         long detectionSequence;
         int detections;
         string error;
+        string errorStack;
         readonly Metrics metrics = new Metrics();
 
         [Serializable] sealed class Metrics
         {
-            public string timestamp, status, last_error, language;
+            public string timestamp, status, last_error, error_stack, language, backend_host, backend_status;
+            public bool online;
+            public bool camera_permission;
+            public string camera_status, yolo_status, stream_status;
+            public float inference_fps;
+            public long completed_inferences;
             public bool active, camera_ready, tracking, microphone_permission, speaker_playing;
             public long copied_frames;
             public float camera_fps, render_fps, inference_ms, microphone_peak;
@@ -34,7 +41,10 @@ namespace WorldOutLoud
         void CaptureError(string message, string stack, LogType type)
         {
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
+            {
                 error = message.Length > 240 ? message.Substring(0, 240) : message;
+                errorStack = stack.Length > 2000 ? stack.Substring(0, 2000) : stack;
+            }
         }
 
         void Update()
@@ -58,6 +68,17 @@ namespace WorldOutLoud
             metrics.render_fps = Time.smoothDeltaTime > 0 ? 1 / Time.smoothDeltaTime : 0;
             metrics.detections_received = detections;
             metrics.last_error = error;
+            metrics.error_stack = errorStack;
+            metrics.backend_host = Session.HasBackend ? new Uri(Session.Config.server_url).Host : "";
+            metrics.backend_status = Session.BackendStatus;
+            metrics.online = Session.UseBackend;
+            metrics.camera_permission = Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA");
+            metrics.camera_status = !Session.Active ? "Stopped" : Session.Camera.Access == null ? "Missing source" : Session.Camera.Access.IsPlaying ? "Playing" : "Initializing";
+            metrics.yolo_status = detector.Status;
+            metrics.stream_status = Session.Streamer.Status;
+            metrics.completed_inferences = detector.Inferences;
+            metrics.inference_fps = (float)((detector.Inferences - inferences) / (now - last));
+            metrics.inference_ms = (float)detector.LastInferenceMs;
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
             var batch = detector.FreshObservations;
@@ -79,11 +100,13 @@ namespace WorldOutLoud
                     if (labels.Length < 110) labels += $"\n{obj.label} {obj.confidence:F2}" + (obj.distance_m.HasValue ? $" ~{obj.distance_m:F1}m" : " ?m");
                 }
             }
-            Summary = $"Camera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO {metrics.inference_ms:F1}ms | depth {metrics.valid_depths}" + labels;
-            // Development metrics only; never persist images, audioTest, labels, questions or tokens.
+            Summary = $"Camera permission: {(metrics.camera_permission ? "granted" : "denied")}\nCamera: {metrics.camera_status} | frames {metrics.copied_frames}\nCamera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO: {metrics.yolo_status}\nInference {metrics.inference_fps:F1} fps / {metrics.inference_ms:F1}ms\nDepth: {metrics.valid_depths}" + labels + "\nError: " + (error ?? "none");
+            Summary += "\nStream: " + metrics.stream_status;
+            // Development metrics only; never persist images, audio, labels, questions or tokens.
             try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "diagnostics.json"), JsonUtility.ToJson(metrics)); }
             catch (IOException) { }
             frames = Session.Camera.Sequence;
+            inferences = detector.Inferences;
             last = now;
         }
 
