@@ -24,10 +24,12 @@ namespace WorldOutLoud
             var source = new GameObject("WorldOutLoud left camera");
             source.SetActive(false);
             Access = source.AddComponent<PassthroughCameraAccess>();
+            Access.enabled = false;
             Access.CameraPosition = PassthroughCameraAccess.CameraPositionType.Left;
             Access.RequestedResolution = new Vector2Int(1280, 960);
             Access.MaxFramerate = 30;
             Consented = true;
+            Access.enabled = true;
             source.SetActive(true);
         }
 

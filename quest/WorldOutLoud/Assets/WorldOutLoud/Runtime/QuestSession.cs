@@ -74,7 +74,9 @@ namespace WorldOutLoud
                 var callbacks = new PermissionCallbacks();
                 callbacks.PermissionGranted += permission => pending.Remove(permission);
                 callbacks.PermissionDenied += permission => pending.Remove(permission);
-                Permission.RequestUserPermissions(permissions.ToArray(), callbacks);
+                if (pending.Count > 0)
+                    Permission.RequestUserPermissions(new List<string>(pending).ToArray(), callbacks);
+                Debug.Log($"WOL permissions requested: {pending.Count}; camera already granted: {Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA")}");
                 double permissionDeadline = Time.realtimeSinceStartupAsDouble + 20;
                 while (pending.Count > 0 && generation == Generation && Time.realtimeSinceStartupAsDouble < permissionDeadline)
                     yield return null;
