@@ -14,6 +14,7 @@ namespace WorldOutLoud
 
     public static class DetectionMath
     {
+        public const float MinimumConfidence = .45f;
         public static float IoU(Box a, Box b)
         {
             float intersection = Math.Max(0, Math.Min(a.X2, b.X2) - Math.Max(a.X1, b.X1)) * Math.Max(0, Math.Min(a.Y2, b.Y2) - Math.Max(a.Y1, b.Y1));
@@ -21,7 +22,7 @@ namespace WorldOutLoud
             return union > 0 ? intersection / union : 0;
         }
 
-        public static List<Box> Suppress(IEnumerable<Box> boxes, float threshold = .45f, int limit = 30)
+        public static List<Box> Suppress(IEnumerable<Box> boxes, float threshold = MinimumConfidence, int limit = 30)
         {
             var kept = new List<Box>();
             foreach (var box in boxes.Where(b => b.Valid && b.Confidence >= threshold).OrderByDescending(b => b.Confidence))

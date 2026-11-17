@@ -34,12 +34,13 @@ namespace WorldOutLoud
         public EnvironmentRaycastManager Depth;
         public ModelAsset Model;
         public TextAsset Labels;
-        public float Interval = .2f;
+        public float Interval = .5f;
         public event Action<DetectionBatch> Observed;
         public DetectionBatch Latest { get; private set; }
         public string Status { get; private set; } = "Not initialized";
         public long Inferences { get; private set; }
         public double LastInferenceMs { get; private set; }
+        public float MaxConfidence { get; private set; }
 
         Worker worker;
         RenderTexture snapshot;
@@ -82,7 +83,11 @@ namespace WorldOutLoud
             Graphics.Blit(Camera.Video, snapshot);
             using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640));
             TextureConverter.ToTensor(snapshot, input, new TextureTransform().SetDimensions(640, 640, 3));
-            worker.Schedule(input);
+            // Spread GPU dispatches across render frames instead of submitting the whole graph at once.
+            var schedule = worker.ScheduleIterable(input);
+            int layers = 0;
+            while (schedule.MoveNext())
+                if (++layers % 32 == 0) yield return null;
             var boxesWait = ((Tensor<float>)worker.PeekOutput(0)).ReadbackAndCloneAsync().GetAwaiter();
             var classesWait = ((Tensor<int>)worker.PeekOutput(1)).ReadbackAndCloneAsync().GetAwaiter();
             var scoresWait = ((Tensor<float>)worker.PeekOutput(2)).ReadbackAndCloneAsync().GetAwaiter();
@@ -101,8 +106,14 @@ namespace WorldOutLoud
             }
 
             var candidates = new List<Box>();
+            MaxConfidence = 0;
             for (int i = 0; i < scores.shape[0]; i++)
+            {
+                if (!float.IsFinite(scores[i])) continue;
+                MaxConfidence = Mathf.Max(MaxConfidence, scores[i]);
+                if (scores[i] < DetectionMath.MinimumConfidence) continue;
                 candidates.Add(new Box { X1 = boxes[i, 0] / 640, Y1 = boxes[i, 1] / 640, X2 = boxes[i, 2] / 640, Y2 = boxes[i, 3] / 640, ClassId = classes[i], Confidence = scores[i] });
+            }
             var observations = new List<ObjectObservation>();
             foreach (var box in DetectionMath.Suppress(candidates))
             {

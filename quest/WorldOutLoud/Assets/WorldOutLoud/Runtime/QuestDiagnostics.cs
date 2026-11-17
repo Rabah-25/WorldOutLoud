@@ -26,8 +26,10 @@ namespace WorldOutLoud
             public string timestamp, status, last_error, error_stack, language, backend_host, backend_status;
             public bool online;
             public bool camera_permission;
+            public bool scene_permission;
             public string camera_status, yolo_status, stream_status;
             public float inference_fps;
+            public float maximum_confidence;
             public long completed_inferences;
             public bool active, camera_ready, tracking, microphone_permission, speaker_playing;
             public long copied_frames;
@@ -73,12 +75,14 @@ namespace WorldOutLoud
             metrics.backend_status = Session.BackendStatus;
             metrics.online = Session.UseBackend;
             metrics.camera_permission = Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA");
+            metrics.scene_permission = Permission.HasUserAuthorizedPermission("com.oculus.permission.USE_SCENE");
             metrics.camera_status = !Session.Active ? "Stopped" : Session.Camera.Access == null ? "Missing source" : Session.Camera.Access.IsPlaying ? "Playing" : "Initializing";
             metrics.yolo_status = detector.Status;
             metrics.stream_status = Session.Streamer.Status;
             metrics.completed_inferences = detector.Inferences;
             metrics.inference_fps = (float)((detector.Inferences - inferences) / (now - last));
             metrics.inference_ms = (float)detector.LastInferenceMs;
+            metrics.maximum_confidence = detector.MaxConfidence;
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
             var batch = detector.FreshObservations;
@@ -102,6 +106,7 @@ namespace WorldOutLoud
             }
             Summary = $"Camera permission: {(metrics.camera_permission ? "granted" : "denied")}\nCamera: {metrics.camera_status} | frames {metrics.copied_frames}\nCamera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO: {metrics.yolo_status}\nInference {metrics.inference_fps:F1} fps / {metrics.inference_ms:F1}ms\nDepth: {metrics.valid_depths}" + labels + "\nError: " + (error ?? "none");
             Summary += "\nStream: " + metrics.stream_status;
+            Summary += $"\nMaximum model confidence: {metrics.maximum_confidence:F2}";
             // Development metrics only; never persist images, audio, labels, questions or tokens.
             try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "diagnostics.json"), JsonUtility.ToJson(metrics)); }
             catch (IOException) { }

@@ -24,7 +24,8 @@ namespace WorldOutLoud.Editor
             double start = EditorApplication.timeSinceStartup;
             using var worker = new Worker(ModelLoader.Load(asset), BackendType.CPU);
             using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640), new float[3 * 640 * 640]);
-            worker.Schedule(input);
+            var scheduling = worker.ScheduleIterable(input);
+            while (scheduling.MoveNext()) { }
             using var boxes = ((Tensor<float>)worker.PeekOutput(0)).ReadbackAndClone();
             using var classes = ((Tensor<int>)worker.PeekOutput(1)).ReadbackAndClone();
             using var scores = ((Tensor<float>)worker.PeekOutput(2)).ReadbackAndClone();
@@ -127,6 +128,7 @@ namespace WorldOutLoud.Editor
         [MenuItem("WorldOutLoud/Build Quest APK")]
         public static void Build()
         {
+            ValidateLocalModel();
             foreach (var url in new[] { null, "", "http://example.test", "https://user:password@example.test", "https://example.test?token=secret", "https://example.test#fragment" })
                 if (new SessionConfig { server_url = url }.HasBackend) throw new InvalidOperationException("Unsafe backend URL accepted");
             if (!new SessionConfig { server_url = "https://example.test" }.HasBackend || new SessionConfig().allow_cloud_images)
