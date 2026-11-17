@@ -1,4 +1,8 @@
 // Supabase Auth tokens stay in this tab's memory; no persistent visual-memory cache.
+export function requestError(path, status, detail) {
+  return new Error(`${path.split("?")[0]}: HTTP ${status} — ${typeof detail === "string" ? detail : "Request failed"}`);
+}
+
 export class AuthSession {
   constructor(fetcher = fetch, onChange = () => {}) {
     this.fetcher = fetcher;
@@ -13,10 +17,10 @@ export class AuthSession {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (generation !== this.generation) throw new Error("AUTH_SESSION_CHANGED");
     if (!response.ok)
-      throw new Error(data.detail || "Supabase authentication unavailable");
+      throw requestError("/api/auth/" + path, response.status, data.detail);
     this.session = { ...data, expiresAt: Date.now() + data.expires_in * 1000 };
     this.onChange(this.session);
     return data.access_token;

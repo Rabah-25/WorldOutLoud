@@ -6,6 +6,7 @@ test("viewer negotiates a real receive-only video track and closes on rejection"
   let closed = false,
     direction;
   globalThis.RTCPeerConnection = class {
+    constructor(config) { assert.deepEqual(config,{iceServers:[{urls:['stun:stun.cloudflare.com:3478']}]}); }
     iceGatheringState = "complete";
     localDescription = { sdp: "offer-sdp" };
     addTransceiver(kind, options) {
@@ -24,6 +25,7 @@ test("viewer negotiates a real receive-only video track and closes on rejection"
   await assert.rejects(
     connect(
       async (path, options) => {
+        if(path==='/rtc/config')return {iceServers:[{urls:['stun:stun.cloudflare.com:3478']}]};
         assert.equal(JSON.parse(options.body).role, "view");
         throw Error("unauthorized");
       },
@@ -34,4 +36,9 @@ test("viewer negotiates a real receive-only video track and closes on rejection"
   );
   assert.equal(direction, "recvonly");
   assert.equal(closed, true);
+});
+
+test('unauthorized ICE configuration never creates a peer',async()=>{
+  globalThis.RTCPeerConnection=class {constructor(){assert.fail('Peer must not be created before authorization');}};
+  await assert.rejects(connect(async()=>{throw Error('unauthorized');},'view',null,()=>{}),/unauthorized/);
 });

@@ -1,10 +1,11 @@
 """Explicit disposable-only HTTPS and real synthetic WebRTC experiment; not Quest evidence."""
 import asyncio,base64,json,time,sys
 from urllib.parse import urlparse
+from datetime import datetime,timezone
 from pathlib import Path
 import httpx,numpy as np
 from dotenv import dotenv_values
-from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
+from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack,RTCIceServer
 from av import VideoFrame
 class ConsentedSynthetic(VideoStreamTrack):
     async def recv(self):
@@ -19,7 +20,7 @@ async def main():
         raise SystemExit('Verified temporary HTTPS tunnel URL required')
     if not (p.get('DISPOSABLE_AUTHORIZED')=='true' and p.get('SUPABASE_URL')!=production.get('SUPABASE_URL') and p.get('SUPABASE_URL')=='https://'+p.get('SUPABASE_TEST_PROJECT_REF','')+'.supabase.co'):
         raise SystemExit('Separate authorized disposable project required')
-    report={'source':'authored synthetic moving bar; no physical camera','signaling':'public HTTPS tunnel','media':'same-computer host ICE; not cross-network','separate_network_test':'NOT-RUN','turn_configured':False}
+    report={'source':'authored synthetic moving bar; no physical camera','signaling':'public HTTPS tunnel','media':'same-computer RTP; not a separate-network test','separate_network_test':'NOT-RUN','turn_configured':False,'recorded_utc':datetime.now(timezone.utc).isoformat()}
     async with httpx.AsyncClient(base_url=url,timeout=30) as api:
         for path in ('/docs','/redoc','/openapi.json','/.env','/backend/app.py'):
             assert (await api.get(path)).status_code==404
@@ -37,7 +38,10 @@ async def main():
         for path in ('/api/status','/api/observations','/api/questions'):
             (await api.get(path)).raise_for_status()
         report['authenticated_private_reads']='PASS'
-        publisher=RTCPeerConnection(RTCConfiguration(iceServers=[]));viewer=RTCPeerConnection(RTCConfiguration(iceServers=[]));frame=asyncio.Future()
+        settings=await api.get('/api/rtc/config');settings.raise_for_status()
+        ice=RTCConfiguration(iceServers=[RTCIceServer(**entry) for entry in settings.json()['iceServers']])
+        report['stun_configured']=bool(ice.iceServers)
+        publisher=RTCPeerConnection(ice);viewer=RTCPeerConnection(ice);frame=asyncio.Future()
         @viewer.on('track')
         def receive(track):
             async def read():
@@ -66,6 +70,6 @@ async def main():
             except httpx.RequestError as error:
                 report.update(result='FAIL',logout_error=type(error).__name__)
     report['elapsed_seconds']=round(time.monotonic()-start,2)
-    Path('evidence/test-results/disposable-https-rtc-20261116.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+    Path('evidence/test-results/disposable-https-rtc-'+datetime.now(timezone.utc).strftime('%Y%m%d')+'.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     if report['result']!='PASS': raise SystemExit(1)
 if __name__=='__main__': asyncio.run(main())

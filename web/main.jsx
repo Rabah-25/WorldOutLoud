@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
-import { AuthSession } from "./auth";
+import { AuthSession, requestError } from "./auth";
 import { localSpeechTurn } from "./local-speech";
 import "./style.css";
 
@@ -135,7 +135,7 @@ function App() {
     });
     if (!response.ok) {
       const failure=await response.json().catch(()=>({}));
-      throw new Error(typeof failure.detail==="string" ? failure.detail : "Request failed / \u00c9chec de la requ\u00eate");
+      throw requestError("/api" + path, response.status, failure.detail);
     }
     const data = await response.json();
     if (generation !== auth.current.generation)

@@ -129,6 +129,7 @@ def isolate_optional_local_assets(monkeypatch):
     # Provider/model execution has separate explicit experiments. Unit tests stay reproducible.
     monkeypatch.delenv('YOLO_MODEL',raising=False)
     monkeypatch.delenv('TESSDATA_DIR',raising=False)
+    monkeypatch.setenv('WEBRTC_STUN_URL','')
     monkeypatch.setattr(application.model_template,'model',None)
     monkeypatch.setattr(application,'embedder',None)
     monkeypatch.setattr(application,'embedding_error',None)

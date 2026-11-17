@@ -1,5 +1,6 @@
 export async function connect(api, role, stream, onTrack, source = {}) {
-  const pc = new RTCPeerConnection({ iceServers: [] });
+  const config = await api("/rtc/config");
+  const pc = new RTCPeerConnection(config);
   try {
     if (role === "publish")
       stream.getVideoTracks().forEach((track) => pc.addTrack(track, stream));

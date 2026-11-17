@@ -3,6 +3,16 @@ import numpy as np
 from conftest import HEADERS
 
 
+def test_authenticated_stun_config_and_local_only_option(client,monkeypatch):
+    assert client.get('/api/rtc/config').status_code==401
+    monkeypatch.setenv('WEBRTC_STUN_URL','stun:stun.cloudflare.com:3478')
+    assert client.get('/api/rtc/config',headers=HEADERS).json()=={'iceServers':[{'urls':['stun:stun.cloudflare.com:3478']}]}
+    monkeypatch.setenv('WEBRTC_STUN_URL','')
+    assert client.get('/api/rtc/config',headers=HEADERS).json()=={'iceServers':[]}
+    monkeypatch.setenv('WEBRTC_STUN_URL','turn:paid.example.test')
+    assert client.get('/api/rtc/config',headers=HEADERS).status_code==503
+
+
 def test_no_public_debug_schema(client):
     for path in ('/docs', '/redoc', '/openapi.json'):
         assert client.get(path).status_code == 404

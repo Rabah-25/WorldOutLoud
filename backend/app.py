@@ -3,6 +3,7 @@ import base64
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import json
+import logging
 import os
 from pathlib import Path
 import shutil
@@ -13,7 +14,7 @@ from uuid import UUID
 import cv2
 import httpx
 import numpy as np
-from aiortc import RTCPeerConnection, RTCSessionDescription, RTCConfiguration
+from aiortc import RTCPeerConnection, RTCSessionDescription, RTCConfiguration, RTCIceServer
 from aiortc.contrib.media import MediaRelay
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket
@@ -195,13 +196,17 @@ async def refresh(body: Refresh):
 
 @app.post('/api/auth/logout')
 async def logout(repo=Depends(repository)):
+    started=time.monotonic()
+    logging.getLogger('uvicorn.error').info('WOL signout: closing user peers')
     state=states.pop(repo.principal.user_id,None)
     if state:
         for task in list(state.tasks):task.cancel()
         await asyncio.gather(*(pc.close() for pc in list(state.peers)))
     auth_service().cache.clear()
+    logging.getLogger('uvicorn.error').info('WOL signout: provider request after %.2fs',time.monotonic()-started)
     await checked(app.state.http,'POST',repo.config.url+'/auth/v1/logout',
                   headers=repo.headers,params={'scope':'local'})
+    logging.getLogger('uvicorn.error').info('WOL signout: complete after %.2fs',time.monotonic()-started)
     return {'signed_out':True}
 
 
@@ -331,13 +336,25 @@ class Offer(BaseModel):
     device_name: str=Field(default='Default camera',min_length=1,max_length=80)
 
 
+def ice_settings():
+    url=os.getenv('WEBRTC_STUN_URL','stun:stun.cloudflare.com:3478').strip()
+    if url and (not url.startswith('stun:') or '@' in url or any(c.isspace() for c in url)):
+        raise HTTPException(503,'Invalid STUN configuration')
+    return {'iceServers':[{'urls':[url]}] if url else []}
+
+
+@app.get('/api/rtc/config')
+async def rtc_config(user=Depends(authenticate)):
+    return ice_settings()
+
+
 @app.post('/api/rtc')
 async def rtc(offer: Offer,repo=Depends(repository)):
     state=state_for(repo.principal)
     if len(state.peers)>=6:raise HTTPException(429,'Peer limit')
     if offer.role=='publish' and state.publisher is not None:raise HTTPException(409,'Publisher already active')
     if offer.role=='view' and state.live is None:raise HTTPException(409,'No live camera for this user')
-    pc=RTCPeerConnection(RTCConfiguration(iceServers=[]))
+    pc=RTCPeerConnection(RTCConfiguration(iceServers=[RTCIceServer(**entry) for entry in ice_settings()['iceServers']]))
     state.peers.add(pc)
     if offer.role=='publish':state.publisher=pc
     session_id=None

@@ -76,3 +76,15 @@ test('a stale refresh network failure cannot clear a newer login', async()=>{
  await assert.rejects(pending,/network/);
  assert.equal(await auth.accessToken(),'new-jwt');
 });
+import { requestError } from "../web/auth.js";
+
+test("HTTP failures identify the endpoint without exposing query text", () => {
+  assert.equal(requestError('/api/observations?q=private',502,undefined).message,'/api/observations: HTTP 502 — Request failed');
+  assert.match(requestError('/api/auth/login',401,'AUTH_CREDENTIALS_REJECTED').message,/HTTP 401.*AUTH_CREDENTIALS_REJECTED/);
+});
+
+test("a stopped tunnel HTML response reports its HTTP status without signing in", async () => {
+  const auth = new AuthSession(async () => ({ok:false,status:530,json:async()=>{throw new SyntaxError('HTML response');}}));
+  await assert.rejects(auth.signIn('test@example.test','test-only'),/\/api\/auth\/login: HTTP 530/);
+  assert.equal(auth.session,null);
+});
