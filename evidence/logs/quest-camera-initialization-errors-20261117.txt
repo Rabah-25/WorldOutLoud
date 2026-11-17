@@ -1,0 +1,3 @@
+11-17 08:23:17.803 12845 12895 E Unity   : MaxFramerate can only be changed while PassthroughCameraAccess is not running. Please disable the component before setting MaxFramerate.
+11-17 08:23:17.803 12845 12895 E Unity   : WorldOutLoud.QuestCamera:StartCapture()
+Earlier app diagnostic stack: Assert.Fail -> Meta.XR.PassthroughCameraAccess.Play -> TryPlayOrDisable -> QuestSession.Start. Transcribed from actual app-private diagnostics, not a fabricated SDK execution.

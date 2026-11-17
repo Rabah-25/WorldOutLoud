@@ -1,0 +1,10 @@
+{
+  "stun": "stun:stun.cloudflare.com:3478",
+  "candidate_types": {
+    "host": 4,
+    "srflx": 1
+  },
+  "elapsed_seconds": 5.06,
+  "relay_configured": false,
+  "cross_network_video_verified": false
+}

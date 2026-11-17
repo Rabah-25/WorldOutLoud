@@ -18,11 +18,11 @@
   ],
   "timings": {
     "vector_write_ms": [
-      421.42,
-      370.63,
-      342.45
+      217.92,
+      206.19,
+      453.83
     ],
-    "semantic_search_ms": 354.05
+    "semantic_search_ms": 721.34
   },
   "model": "multilingual-minilm-e8f8c211-quint8-v1",
   "real_expired_jwt_test": "Separate experiment: disposable-expired-jwt.json; not asserted by this test",

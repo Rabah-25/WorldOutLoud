@@ -1,0 +1,13 @@
+{
+  "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+  "bytes": 99087584,
+  "sha256": "7a96903039ca9f52166c206857602b362547b1e10142a04e8b53311ec69a1c1f",
+  "package_id": "org.worldoutloud.quest",
+  "abi": "arm64-v8a",
+  "signature_v2_verified": true,
+  "signers": 1,
+  "unity_build": "PASS",
+  "model_cpu_iterable_contract": "PASS; 8400 raw candidates; 189.08ms individual desktop run",
+  "installed": "NO; this latest lag-mitigation build awaits connected authorized USB",
+  "performance_improvement_verified": false
+}

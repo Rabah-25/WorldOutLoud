@@ -110,3 +110,19 @@ Its media was same-computer host ICE, not a cross-network or Quest-camera test.
 The root deployment can now serve the built React dashboard with the API on one
 origin. It still needs permanent compute and a verified zero-spend relay strategy.
 Production Supabase and headset system configuration were not modified.
+
+## Physical camera repair — 17 November 2026
+
+Actual Quest camera capture now passed: 22.68–23.98 FPS in snapshots, more than
+2,600 copied frames, and hundreds of completed GPU inferences. Warm inference was
+171.89–180.60 ms. Rendering dropped to 33–54 FPS, matching the user's lag report.
+Latest sampled object/depth counts were zero; execution is not object accuracy.
+See [camera repair and limits](../docs/QUEST_CAMERA_REPAIR_20261117.md).
+
+The SDK resume assertion, disabled-component frame-rate requirement and repeated
+permission request/pause were fixed through application code. A frame-sliced lag
+mitigation APK compiled and passed its real model contract but has not been installed
+or benchmarked because the Quest disconnected from USB. Stock Android TLS reached
+the temporary HTTPS backend with HTTP 200. The account-A publisher remained absent
+and RTP counters zero; HTTP 409 was preserved. Shared authenticated free STUN settings
+and a mapped candidate are verified, not a successful different-network stream.

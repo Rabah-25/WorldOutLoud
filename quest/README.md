@@ -88,6 +88,8 @@ Use HTTPS/WSS already trusted by the stock headset. Example backend command:
 Do not install a custom CA on the headset or bypass certificates. If no already
 trusted endpoint is available, leave device streaming blocked.
 No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
+Authenticated `/api/rtc/config` now supplies shared free STUN settings to all three
+peers. `WEBRTC_STUN_URL=` on the backend keeps host-only ICE. STUN is not a relay.
 
 Copy session.example.json to a private file outside Git. Set server URL, language
 en/fr and opt-in voice/image flags. It contains no authentication secret. Provision as session.json under
@@ -104,14 +106,16 @@ refresh tokens are never written to session.json. Keyboard behavior and authenti
 on the physical headset remain NOT-RUN. A missing backend configuration allows
 consented local diagnostics. A configured backend still requires valid Supabase authentication.
 
-A confirms consent and starts local permissions/capture. When HTTPS is configured,
-it first signs in with Supabase. In development builds, X records three seconds in
+A confirms consent and starts local permissions/capture. In online mode with HTTPS
+configured, it first signs in with Supabase. In development builds, X records three seconds in
 RAM and plays it back locally; no audio file is saved. Y, while stopped, opens the
 normal native keyboard for an HTTPS backend URL and verifies `/api/config` using
 normal certificate validation. An overwritten app-private `diagnostics.json`
 contains operational metrics only, with no images/audio/tokens or object labels.
-B stops
-camera, depth, microphone and publishing and clears/revokes the Auth session. A
+B stops. While stopped, click the right thumbstick to toggle local/online mode;
+local camera tests never require sign-in. The SDK camera component is created only
+after consent and destroyed on stop/pause, avoiding its old automatic-resume race.
+Stopping shuts down camera, depth, microphone and publishing and clears/revokes the Auth session. A
 restarts after stop; resume from pause requires sign-in/consent again.
 Primary thumbstick toggles EN/FR. A head-relative world-space text panel shows status.
 Controller UX and accessibility still need real-user testing.

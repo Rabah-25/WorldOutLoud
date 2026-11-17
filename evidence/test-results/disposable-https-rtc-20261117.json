@@ -1,0 +1,27 @@
+{
+  "source": "authored synthetic moving bar; no physical camera",
+  "signaling": "public HTTPS tunnel",
+  "media": "same-computer RTP; not a separate-network test",
+  "separate_network_test": "NOT-RUN",
+  "turn_configured": false,
+  "recorded_utc": "2026-11-17T06:11:54.000822+00:00",
+  "anonymous_private_routes_denied": true,
+  "debug_and_source_routes_absent": true,
+  "disposable_issuer_verified": true,
+  "tls_verification": true,
+  "authenticated_private_reads": "PASS",
+  "stun_configured": true,
+  "viewer_frame_dimensions": [
+    320,
+    240
+  ],
+  "publisher_connection": "connected",
+  "viewer_connection": "connected",
+  "server_received": 417,
+  "result": "PASS",
+  "logout_http_status": 200,
+  "elapsed_seconds": 41.17,
+  "temporary_tunnel_stopped": true,
+  "quest_source_in_this_experiment": false,
+  "cross_network_media_verified": false
+}

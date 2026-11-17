@@ -1,12 +1,12 @@
 id,component,requirement,code,compilation,automated,device_or_provider,evidence,blocker
-Q01,Quest project,Pinned Unity build project,IMPLEMENTED,Unity Android PASS,PASS real APK build,NOT-RUN physical Quest,test-results/quest-apk-20261116.json,Physical Quest runtime and calibration NOT-RUN
-Q02,PCA,Actual raw left camera,IMPLEMENTED,Unity Android PASS,PASS syntax only,NOT-RUN,../quest/README.md,Physical Quest runtime and calibration NOT-RUN
-Q03,YOLOv9t,Repeated inference timestamps confidence,IMPLEMENTED,Unity Android PASS,PASS real Unity CPU model contract,NOT-RUN,logs/unity-model-final-20261116.txt,Physical Quest runtime and calibration NOT-RUN
-Q04,Detections,Invalid stale and NMS handling,IMPLEMENTED,Unity Android PASS,PASS core checks,NOT-RUN,logs/native-core.txt,Physical Quest runtime and calibration NOT-RUN
+Q01,Quest project,Pinned Unity build project,IMPLEMENTED,Unity Android PASS,PASS real APK build,PASS startup and actual camera,test-results/quest-camera-20261117.json,Device object depth audio streaming validation pending
+Q02,PCA,Actual raw left camera,IMPLEMENTED,Unity Android PASS,PASS syntax only,PASS actual continuous left camera 22-24 FPS,test-results/quest-camera-20261117.json,Latest optimization not installed; USB disconnected
+Q03,YOLOv9t,Repeated inference timestamps confidence,IMPLEMENTED,Unity Android PASS,PASS real Unity CPU model contract,PASS GPU execution and fresh results,test-results/quest-camera-20261117.json,Recognized labels not confirmed; latest objects zero
+Q04,Detections,Invalid stale and NMS handling,IMPLEMENTED,Unity Android PASS,PASS core checks,PASS stale cold result rejection,test-results/quest-camera-20261117.json,Broad physical invalid-motion trials pending
 Q05,Depth,Camera rays and approximate current range,IMPLEMENTED,Unity Android PASS,PASS median math,NOT-RUN,logs/native-core.txt,Physical Quest runtime and calibration NOT-RUN
 Q06,Video,Continuous native camera WebRTC,IMPLEMENTED,Unity Android PASS,PASS synthetic backend RTP,NOT-RUN,logs/python-tests.txt,Physical Quest runtime and calibration NOT-RUN
-Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,Unity Android PASS,PASS syntax only,NOT-RUN,../quest/README.md,Physical Quest runtime and calibration NOT-RUN
-Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,Unity Android PASS,PASS actual APK identity and permissions inspection,NOT-RUN,test-results/quest-apk-20261116.json,Physical permission dialogs NOT-RUN
+Q07,Scheduling,Separate inference and video routines,IMPLEMENTED,Unity Android PASS,PASS syntax only,BASELINE lag measured; new scheduling NOT-RUN,test-results/quest-camera-20261117.json,New APK compiled; headset disconnected
+Q08,Permissions,Consent permission denial stop pause,IMPLEMENTED,Unity Android PASS,PASS actual APK identity and permissions inspection,PASS camera and scene authorized; no ADB grants,test-results/quest-camera-20261117.json,Permission denial scenarios NOT-RUN
 Q09,Quest audio,EN FR microphone speaker interruptions,IMPLEMENTED,Unity Android PASS,PASS protocol formats,NOT-RUN,logs/python-tests.txt,Physical Quest runtime and calibration NOT-RUN
 L01,Live,Real Gemini model handshake,IMPLEMENTED,Python PASS,PASS protocol mocks,HTTP200 catalog only,test-results/gemini-model-metadata.json,Free entitlement and real generation not verified
 L02,Live,Memory tool interruption resumption,IMPLEMENTED,PARTIAL Python,PASS protocol mocks,NOT-RUN Live,logs/python-tests.txt,Real model recovery and headset audio pending
@@ -30,5 +30,5 @@ N07,Grounded answers,Auto intent current history freshness safety,IMPLEMENTED,Py
 N08,Local speech,Bounded EN FR PCM Vosk Piper,IMPLEMENTED,Python JS PASS,PASS real model round trips,PASS synthetic audio,test-results/local-speech-roundtrip.json,Physical microphone speaker echo NOT-RUN
 N09,Detector evaluation,Threshold class presence sensitivity,IMPLEMENTED,OpenCV PASS,PASS real public image inference,NOT-RUN human annotation,test-results/detector-public-samples.json,Only 3 images and provisional AI-assisted labels
 Q10,APK,Normal app package ARM64 IL2CPP target and signature,IMPLEMENTED,Unity Android PASS,PASS package ABI SDK and signature,PASS install update launch,test-results/quest-device-20261116.json,Camera inference depth audio and Quest streaming still NOT-RUN
-Q11,Quest diagnostics,Local consent independent from backend,IMPLEMENTED,Unity Android PASS,PASS URL and defaults assertions,PASS idle render only,test-results/quest-device-20261116.json,User capture and microphone tests pending
+Q11,Quest diagnostics,Local consent independent from backend,IMPLEMENTED,Unity Android PASS,PASS URL and defaults assertions,PASS local capture independent of backend auth,test-results/quest-camera-20261117.json,Native online sign-in and publishing pending
 N10,Public HTTPS,Disposable auth and synthetic WebRTC,IMPLEMENTED,Python JS PASS,PASS actual HTTPS and 104 RTP frames,PASS computer only,test-results/disposable-https-rtc-20261116.json,Quest source and separate networks NOT-RUN; no TURN
