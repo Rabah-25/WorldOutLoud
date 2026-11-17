@@ -21,6 +21,8 @@ export class AuthSession {
     if (generation !== this.generation) throw new Error("AUTH_SESSION_CHANGED");
     if (!response.ok)
       throw requestError("/api/auth/" + path, response.status, data.detail);
+    if (typeof data.access_token !== "string" || !data.access_token || typeof data.refresh_token !== "string" || !data.refresh_token || !Number.isFinite(data.expires_in) || data.expires_in <= 0)
+      throw requestError("/api/auth/" + path, response.status, "Invalid authentication response");
     this.session = { ...data, expiresAt: Date.now() + data.expires_in * 1000 };
     this.onChange(this.session);
     return data.access_token;

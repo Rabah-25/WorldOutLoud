@@ -207,7 +207,9 @@ function App() {
         setConnection(pc.connectionState);
         if(["failed","closed"].includes(pc.connectionState)){
           media.current?.getTracks().forEach(track=>track.stop());
-          setError(lang==="en" ? "Connection ended. Start again to reconnect." : "Connexion termin\u00e9e. Red\u00e9marrez pour reconnecter.");
+          setError(pc.connectionState==="failed"
+            ? (lang==="en" ? "ICE/media connection failed after HTTPS signaling. A relay may be required." : "Connexion ICE/media echouee apres HTTPS. Un relais peut etre necessaire.")
+            : (lang==="en" ? "Stream disconnected. Start again to reconnect." : "Flux deconnecte. Redemarrez pour reconnecter."));
         }
       };
       setConnection(pc.connectionState);

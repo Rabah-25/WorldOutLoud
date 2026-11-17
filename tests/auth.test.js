@@ -10,7 +10,7 @@ test("Supabase login, serialized refresh and sign-out clear in-memory tokens", a
     return Response.json({
       access_token: path.endsWith("refresh") ? "refreshed-jwt" : "jwt",
       refresh_token: "refresh",
-      expires_in: path.endsWith("refresh") ? 3600 : 0,
+      expires_in: path.endsWith("refresh") ? 3600 : 1,
     });
   });
   await auth.signIn("student@example.test", "password");
@@ -30,7 +30,7 @@ test("failed refresh cannot silently retain an authenticated session", async () 
         ? Response.json({
             access_token: "jwt",
             refresh_token: "r",
-            expires_in: 0,
+            expires_in: 1,
           })
         : Response.json(
             { detail: "AUTH_CREDENTIALS_REJECTED" },
@@ -86,5 +86,11 @@ test("HTTP failures identify the endpoint without exposing query text", () => {
 test("a stopped tunnel HTML response reports its HTTP status without signing in", async () => {
   const auth = new AuthSession(async () => ({ok:false,status:530,json:async()=>{throw new SyntaxError('HTML response');}}));
   await assert.rejects(auth.signIn('test@example.test','test-only'),/\/api\/auth\/login: HTTP 530/);
+  assert.equal(auth.session,null);
+});
+
+test("an HTTP 200 HTML challenge never creates an authenticated session", async () => {
+  const auth=new AuthSession(async()=>({ok:true,status:200,json:async()=>{throw new SyntaxError('HTML');}}));
+  await assert.rejects(auth.signIn('test@example.test','test-only'),/Invalid authentication response/);
   assert.equal(auth.session,null);
 });

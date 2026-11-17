@@ -214,7 +214,7 @@ async def logout(repo=Depends(repository)):
 async def status(repo=Depends(repository)):
     state=state_for(repo.principal)
     await repo.search(limit=1)  # Real RLS-scoped connectivity check, no fake saved state.
-    return {'stream':state.live is not None,'metrics':state.metrics,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
+    return {'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
             'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':bool(os.getenv('GEMINI_API_KEY') and os.getenv('GEMINI_MODEL') and os.getenv('ALLOW_CLOUD_IMAGES')=='true' and os.getenv('FREE_TIER_CONFIRMED')=='true'),
             'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
@@ -350,6 +350,7 @@ async def rtc_config(user=Depends(authenticate)):
 
 @app.post('/api/rtc')
 async def rtc(offer: Offer,repo=Depends(repository)):
+    logging.getLogger('uvicorn.error').info('WOL RTC: authenticated %s offer from %s',offer.role,offer.platform)
     state=state_for(repo.principal)
     if len(state.peers)>=6:raise HTTPException(429,'Peer limit')
     if offer.role=='publish' and state.publisher is not None:raise HTTPException(409,'Publisher already active')
@@ -376,13 +377,18 @@ async def rtc(offer: Offer,repo=Depends(repository)):
     @pc.on('track')
     def received(track):
         if offer.role!='publish' or track.kind!='video':track.stop();return
+        logging.getLogger('uvicorn.error').info('WOL RTC: %s video track registered',offer.platform)
         state.live=track
         async def consume():
             subscription=state.relay.subscribe(track)
             pending=None
+            first=True
             try:
                 while True:
                     video_frame=await subscription.recv()
+                    if first:
+                        logging.getLogger('uvicorn.error').info('WOL RTP: first %s frame %dx%d',offer.platform,video_frame.width,video_frame.height)
+                        first=False
                     state.metrics['received']+=1
                     state.last_rtp_pts=video_frame.pts
                     state.last_rtp_received=time.monotonic()
