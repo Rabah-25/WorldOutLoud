@@ -1,6 +1,32 @@
 import cv2
 import numpy as np
+import pytest
+from starlette.websockets import WebSocketDisconnect
 from conftest import HEADERS
+
+
+def test_deployment_label_is_explicit_and_contains_no_credentials(client,monkeypatch):
+    monkeypatch.setenv('WORLDOUTLOUD_ENVIRONMENT','disposable')
+    config=client.get('/api/config').json()
+    assert config['deployment_environment']=='disposable'
+    assert not any('key' in key or 'token' in key or 'password' in key for key in config)
+    monkeypatch.setenv('WORLDOUTLOUD_ENVIRONMENT','unexpected')
+    assert client.get('/api/config').json()['deployment_environment']=='unverified'
+
+
+def test_read_only_preview_allows_signin_and_reads_but_blocks_writes(client,monkeypatch):
+    monkeypatch.setenv('WORLDOUTLOUD_READ_ONLY','true')
+    assert client.post('/api/auth/login',json={'email':'a@example.test','password':'valid-password'}).status_code==200
+    assert client.get('/api/status',headers=HEADERS).status_code==200
+    assert client.get('/api/observations',headers=HEADERS).status_code==200
+    assert client.get('/api/config').json()['read_only'] is True
+    for path in ('/api/frame','/api/ask','/api/rtc','/api/quest/observations'):
+        response=client.post(path,headers=HEADERS,json={})
+        assert response.status_code==403 and response.json()['detail']=='READ_ONLY_ENVIRONMENT'
+    assert client.delete('/api/observations/11111111-1111-4111-8111-111111111111',headers=HEADERS).status_code==403
+    with pytest.raises(WebSocketDisconnect) as error:
+        with client.websocket_connect('/api/live'):pass
+    assert error.value.code==4403
 
 
 def test_authenticated_stun_config_and_local_only_option(client,monkeypatch):

@@ -65,6 +65,8 @@ function App() {
     [token, setToken] = useState(""),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
+    [environment, setEnvironment] = useState("unverified"),
+    [readOnly, setReadOnly] = useState(false),
     [status, setStatus] = useState(null),
     [error, setError] = useState(""),
     [consent, setConsent] = useState(false),
@@ -111,6 +113,8 @@ function App() {
     fetch("/api/config")
       .then((response) => response.json())
       .then((config) => {
+        if(active)setEnvironment(config.deployment_environment || "unverified");
+        if(active)setReadOnly(config.read_only === true);
         if(active && config.local_speech_enabled)setSpeechEngine("local");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
@@ -299,6 +303,14 @@ function App() {
           </select>
         </label>
       </header>
+      <p className="notice" role="status">
+        {environment === "disposable"
+          ? (lang === "en" ? "Disposable test environment — use a disposable test account. Your production account is separate." : "Environnement de test jetable — utilisez un compte de test. Votre compte de production est distinct.")
+          : environment === "production"
+            ? (lang === "en" ? "Production environment — use your production WorldOutLoud account." : "Environnement de production — utilisez votre compte WorldOutLoud de production.")
+            : (lang === "en" ? "Account environment unverified — confirm the Supabase project before signing in." : "Environnement du compte non verifie — verifiez le projet Supabase avant la connexion.")}
+      </p>
+      {readOnly && <p role="status">{lang === "en" ? "Read-only preview: sign-in and search are available; uploads and changes are disabled." : "Apercu en lecture seule : connexion et recherche disponibles ; envois et modifications desactives."}</p>}
       <p className="notice">{t.warning}</p>
       <p>{lang==="en" ? "Only selected images are stored privately in Supabase. Default retention: 24 hours. Deletion hides an image immediately; physical cleanup is asynchronous." : "Seules les images s\u00e9lectionn\u00e9es sont stock\u00e9es en priv\u00e9 dans Supabase. Conservation : 24 heures. La suppression masque imm\u00e9diatement l\u2019image ; le nettoyage physique est asynchrone."}</p>
       <section className="connection">
@@ -389,10 +401,10 @@ function App() {
           aria-label={lang === "en" ? "Live camera" : "Caméra en direct"}
         />
         <div className="actions">
-          <button disabled={!token} onClick={() => run(() => start("publish"))}>
+          <button disabled={!token || readOnly} onClick={() => run(() => start("publish"))}>
             {t.camera}
           </button>
-          <button disabled={!token} onClick={() => run(() => start("view"))}>
+          <button disabled={!token || readOnly} onClick={() => run(() => start("view"))}>
             {t.view}
           </button>
           <button onClick={stop}>{t.stop}</button>
@@ -426,10 +438,10 @@ function App() {
         <label className="consent"><input type="checkbox" checked={speechConsent} onChange={e=>{setSpeechConsent(e.target.checked);if(!e.target.checked){speechGeneration.current++;recognition.current?.abort();localSpeechAbort.current?.abort();}}}/>{speechEngine==="local" ? (lang==="en" ? "Allow up to six seconds of microphone audio for local server processing." : "Autoriser six secondes d\u2019audio pour le traitement local du serveur.") : (lang==="en" ? "Allow browser speech recognition; it may send audio to the browser vendor." : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur.")}</label>
         <p role="status">{({en:{idle:"Ready",listening:"Listening",thinking:"Finding evidence",speaking:"Speaking"},fr:{idle:"Pr\u00eat",listening:"\u00c0 l\u2019\u00e9coute",thinking:"Recherche de preuves",speaking:"R\u00e9ponse vocale"}})[lang][conversation] || conversation}</p>
         <div className="actions">
-          <button disabled={!token} onClick={() => run(listen)}>
+          <button disabled={!token || readOnly} onClick={() => run(listen)}>
             {t.listen}
           </button>
-          <button disabled={!token || !query.trim()} onClick={() => run(()=>ask())}>
+          <button disabled={!token || readOnly || !query.trim()} onClick={() => run(()=>ask())}>
             {t.ask}
           </button>
         </div>
@@ -485,6 +497,7 @@ function App() {
               item={item}
               lang={lang}
               token={token}
+              readOnly={readOnly}
               remove={() =>
                 run(async () => {
                   await api("/observations/" + item.id, { method: "DELETE" });
@@ -509,7 +522,7 @@ function App() {
     </main>
   );
 }
-function Observation({ item, token, remove, text, lang }) {
+function Observation({ item, token, remove, text, lang, readOnly }) {
   const [url, setUrl] = useState("");
   const [imageError,setImageError]=useState(false);
   useEffect(() => {
@@ -552,7 +565,7 @@ function Observation({ item, token, remove, text, lang }) {
       <time>{new Date(item.timestamp).toLocaleString()}</time>
       <p>{item.text}</p>
       <p>{item.objects.map((o) => `${o.label} (${Math.round(o.confidence*100)}%)`).join(", ")}</p>
-      <button onClick={remove}>{text}</button>
+      <button disabled={readOnly} onClick={remove}>{text}</button>
     </article>
   );
 }

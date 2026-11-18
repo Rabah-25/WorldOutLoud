@@ -5,6 +5,14 @@ from backend.cleanup import cleanup_batch, cleanup_secret_key, cleanup_configure
 from backend.supabase_repository import Config, CloudError
 
 
+def test_read_only_preview_disables_cleanup_even_if_enabled(monkeypatch):
+    monkeypatch.setenv('WORLDOUTLOUD_READ_ONLY','true')
+    monkeypatch.setenv('CLEANUP_ENABLED','true')
+    monkeypatch.setenv('SUPABASE_SECRET_KEY','sb_secret_test_key')
+    with pytest.raises(CloudError,match='SUPABASE_CLEANUP_DISABLED'):cleanup_secret_key()
+    assert not cleanup_configured()
+
+
 def test_secret_environment_has_no_legacy_fallback(monkeypatch):
     monkeypatch.setenv('CLEANUP_ENABLED','true')
     monkeypatch.delenv('SUPABASE_SECRET_KEY', raising=False)

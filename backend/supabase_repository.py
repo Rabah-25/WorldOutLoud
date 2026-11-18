@@ -27,6 +27,9 @@ class Config:
         parsed = urlparse(url)
         if parsed.scheme != 'https' or not parsed.hostname or parsed.username or not key:
             raise CloudError('SUPABASE_NOT_CONFIGURED')
+        expected=os.getenv('SUPABASE_EXPECTED_PROJECT_REF','')
+        if expected and parsed.hostname!=expected+'.supabase.co':
+            raise CloudError('SUPABASE_PROJECT_MISMATCH')
         return cls(url, key)
 
 

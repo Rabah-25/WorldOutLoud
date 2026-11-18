@@ -9,6 +9,15 @@ from conftest import USER_A,USER_B
 def run(coroutine):return asyncio.run(coroutine)
 
 
+def test_project_pin_rejects_accidental_project_switch(monkeypatch):
+    monkeypatch.setenv('SUPABASE_URL','https://disposable-example.supabase.co')
+    monkeypatch.setenv('SUPABASE_PUBLISHABLE_KEY','public-test-key')
+    monkeypatch.setenv('SUPABASE_EXPECTED_PROJECT_REF','disposable-example')
+    assert Config.environment().url=='https://disposable-example.supabase.co'
+    monkeypatch.setenv('SUPABASE_URL','https://different-project.supabase.co')
+    with pytest.raises(CloudError,match='SUPABASE_PROJECT_MISMATCH'):Config.environment()
+
+
 async def repository_case(cloud,action):
     async with httpx.AsyncClient(transport=httpx.MockTransport(cloud.handle)) as client:
         config=Config('https://mock.supabase.co','public-test-key')

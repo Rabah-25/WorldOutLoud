@@ -137,6 +137,9 @@ app=FastAPI(title='WorldOutLoud',lifespan=lifespan,docs_url=None,redoc_url=None,
 
 @app.middleware('http')
 async def private_api_responses(request,call_next):
+    auth_paths=('/api/auth/login','/api/auth/refresh','/api/auth/logout')
+    if os.getenv('WORLDOUTLOUD_READ_ONLY')=='true' and request.url.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS') and request.url.path not in auth_paths:
+        return JSONResponse(status_code=403,content={'detail':'READ_ONLY_ENVIRONMENT'},headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
     response=await call_next(request)
     if request.url.path.startswith('/api/'):
         response.headers['Cache-Control']='no-store'
@@ -168,7 +171,11 @@ def repository(user: Principal=Depends(authenticate)):
 
 @app.get('/api/config')
 def configuration():
+    environment=os.getenv('WORLDOUTLOUD_ENVIRONMENT','unverified')
+    if environment not in ('disposable','production','development'):environment='unverified'
     return {'supabase_configured':getattr(app.state,'auth',None) is not None,
+            'deployment_environment':environment,
+            'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
             'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true'}
 
@@ -520,6 +527,9 @@ async def speech(body: SpeechTurn,repo=Depends(repository)):
 
 @app.websocket('/api/live')
 async def live_conversation(socket: WebSocket):
+    if os.getenv('WORLDOUTLOUD_READ_ONLY')=='true':
+        await socket.close(code=4403)
+        return
     from .live import serve
     await serve(socket,auth_service,lambda user:repository(user),state_for)
 
