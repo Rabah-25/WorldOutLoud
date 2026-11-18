@@ -22,41 +22,47 @@ namespace WorldOutLoud
         {
             Clear();
             int generation = session.Generation;
-            session.Status = session.Config.language == "fr" ? "Connexion Supabase : e-mail" : "Supabase sign-in: email";
-            var email = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.EmailAddress, false, false, false, false, "Email");
-            if (email == null)
+            var draft = new LoginDraft();
+            bool french = session.Config.language == "fr";
+            // A opening online mode must be released before it can confirm anything.
+            yield return WaitForButtonsReleased();
+            yield return EditField(session, generation, draft, false);
+            while (generation == session.Generation)
             {
-                session.Status = "BLOCKED: native login keyboard unavailable";
-                yield break;
+                session.Status = french
+                    ? "Connexion : X e-mail, Y mot de passe.\nA confirmer (apres les deux). B annuler."
+                    : "Sign-in: X email, Y password.\nA confirm (after both). B cancel.";
+                yield return WaitForButtonsReleased();
+                while (generation == session.Generation)
+                {
+                    if (OVRInput.GetDown(OVRInput.Button.Three))
+                    {
+                        yield return EditField(session, generation, draft, false);
+                        break;
+                    }
+                    if (OVRInput.GetDown(OVRInput.Button.Four))
+                    {
+                        yield return EditField(session, generation, draft, true);
+                        break;
+                    }
+                    if (OVRInput.GetDown(OVRInput.Button.One))
+                    {
+                        if (draft.Ready) goto Confirmed;
+                        session.Status = french ? "E-mail et mot de passe requis. X/Y modifier."
+                            : "Email and password required. X/Y to edit.";
+                    }
+                    yield return null;
+                }
             }
+            draft.Clear();
+            yield break;
 
-            while (email.status == TouchScreenKeyboard.Status.Visible)
+        Confirmed:
+            if (generation != session.Generation) { draft.Clear(); yield break; }
+            session.Status = french ? "Connexion en cours" : "Signing in";
+            using (var request = Request(session, "/api/auth/login", new { email = draft.Email, password = draft.Password }))
             {
-                if (generation != session.Generation) { email.active = false; yield break; }
-                yield return null;
-            }
-            if (generation != session.Generation) yield break;
-            if (email.status != TouchScreenKeyboard.Status.Done)
-                yield break;
-            session.Status = session.Config.language == "fr" ? "Mot de passe Supabase" : "Supabase password";
-            var password = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.Default, false, false, true, false, "Password");
-            if (password == null)
-            {
-                session.Status = "BLOCKED: native secure keyboard unavailable";
-                yield break;
-            }
-
-            while (password.status == TouchScreenKeyboard.Status.Visible)
-            {
-                if (generation != session.Generation) { password.text = ""; password.active = false; yield break; }
-                yield return null;
-            }
-            if (generation != session.Generation) yield break;
-            if (password.status != TouchScreenKeyboard.Status.Done)
-                yield break;
-            using (var request = Request(session, "/api/auth/login", new { email = email.text, password = password.text }))
-            {
-                password.text = "";
+                draft.Clear();
                 yield return request.SendWebRequest();
                 if (request.result != UnityWebRequest.Result.Success)
                 {
@@ -67,6 +73,53 @@ namespace WorldOutLoud
                 Accept(request.downloadHandler.text);
                 if (generation != session.Generation) SignOut(session);
             }
+        }
+
+        static IEnumerator WaitForButtonsReleased()
+        {
+            while (OVRInput.Get(OVRInput.Button.One) || OVRInput.Get(OVRInput.Button.Three)
+                || OVRInput.Get(OVRInput.Button.Four)) yield return null;
+            // Consume the keyboard-closing frame before accepting a new GetDown.
+            yield return null;
+        }
+
+        static IEnumerator EditField(QuestSession session, int generation, LoginDraft draft, bool secure)
+        {
+            yield return WaitForButtonsReleased();
+            if (generation != session.Generation) yield break;
+            session.Status = secure ? "Password keyboard; close then A to confirm / Y to edit"
+                : "Email keyboard; close then Y for password / X to edit";
+            var keyboard = TouchScreenKeyboard.Open(secure ? draft.Password : draft.Email,
+                secure ? TouchScreenKeyboardType.Default : TouchScreenKeyboardType.EmailAddress,
+                false, false, secure, false, secure ? "Password" : "Email");
+            if (keyboard == null)
+            {
+                session.Status = "BLOCKED: native keyboard unavailable";
+                yield break;
+            }
+            // Native keyboards can retain Done briefly on open/layout transitions.
+            // Capture a value before opening another keyboard: Android shares its buffer.
+            double opened = Time.realtimeSinceStartupAsDouble;
+            double closedSince = -1;
+            string value = secure ? draft.Password : draft.Email;
+            while (generation == session.Generation)
+            {
+                value = keyboard.text ?? "";
+                bool visible = keyboard.status == TouchScreenKeyboard.Status.Visible
+                    || keyboard.active || TouchScreenKeyboard.visible;
+                if (visible || Time.realtimeSinceStartupAsDouble - opened < .5)
+                    closedSince = -1;
+                else if (closedSince < 0) closedSince = Time.realtimeSinceStartupAsDouble;
+                else if (Time.realtimeSinceStartupAsDouble - closedSince >= .5) break;
+                yield return null;
+            }
+            if (generation == session.Generation && keyboard.status != TouchScreenKeyboard.Status.Canceled)
+                draft.Set(secure, value);
+            keyboard.active = false;
+            keyboard.text = "";
+            value = null;
+            // No network request is ever issued from a keyboard status callback.
+            yield return WaitForButtonsReleased();
         }
 
         void Accept(string json)

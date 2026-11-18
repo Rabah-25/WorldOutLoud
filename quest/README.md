@@ -3,7 +3,10 @@
 Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
 depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
 generator. **Unity Android compilation and APK creation passed on 2026-11-16;
-physical Quest execution remains NOT-RUN.** See docs/QUEST_BUILD_20261116.md.
+physical camera capture and GPU execution were verified on 2026-11-17. Native
+sign-in and real Quest streaming remain pending.** See
+[the camera report](../docs/QUEST_CAMERA_REPAIR_20261117.md) and
+[the keyboard repair](../docs/QUEST_SIGNIN_20261118.md).
 The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
 
 ## Exact baseline

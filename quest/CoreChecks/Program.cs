@@ -16,3 +16,15 @@ Check(DetectionMath.Fresh(1,1.1),"fresh inference accepted");
 Check(DetectionMath.Distance(new[]{1f,1.1f,1.2f})==1.1f,"median depth");
 Check(DetectionMath.Distance(new[]{float.NaN,1f,1f})==null,"insufficient depth rejected");
 Check(DetectionMath.Distance(new[]{1f,1.1f,4f})==null,"depth discontinuity rejected");
+
+var login = new LoginDraft();
+Check(!login.Ready, "empty login cannot submit");
+login.Set(true, " p@ss123! ");
+Check(!login.Ready, "password without email cannot submit");
+login.Set(false, " test@example.invalid ");
+Check(login.Ready && login.Email == "test@example.invalid", "email snapshot normalized");
+Check(login.Password == " p@ss123! ", "password symbols and spaces preserved");
+login.Set(false, "other@example.invalid");
+Check(login.Password == " p@ss123! ", "editing email cannot overwrite password snapshot");
+login.Clear();
+Check(!login.Ready && login.Password == "", "cancel clears draft");
