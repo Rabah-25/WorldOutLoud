@@ -1,6 +1,6 @@
 # Controller keyboard repair ? 2026-11-18
 
-The first input repair prevented automatic submission but did not fix native input:
+The first input repair removed automatic submission from the code but did not fix native input:
 the user still reported missing text and symbol-layout keys behaving like Enter.
 The actual app diagnostic remained at the email editor, with no application error
 and no publisher. Successful credential entry was not verified.
@@ -59,3 +59,9 @@ private disposable HTTPS configuration were preserved; this update changed no
 configuration file or headset settings. User-driven typing, pointer alignment,
 layout switching and actual Supabase login are pending. Raw build log stays in
 ignored `tmp/unity-controller-keyboard-private.log`; no credential screen was captured.
+
+After installation, the package update time and running app PID were verified.
+The available diagnostic file still had the prior process timestamp, so it was
+not treated as a fresh controller-build Unity initialization result. No fresh
+Unity error was logged for PID 21425. Wear/open the app normally to complete the
+interactive test; Android launch alone does not prove the keyboard is rendered.

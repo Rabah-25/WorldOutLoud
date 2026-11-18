@@ -11,7 +11,7 @@
   "launch": "PASS: cold GameActivity 456 ms",
   "https_config": "PASS: stock Unity TLS HTTP 200",
   "gpu_initialization": "GPUCompute ready",
-  "keyboard_regression": "NOT-RUN: pending user input",
+  "keyboard_regression": "FAIL: user reported dropped input and 123 acting like Enter; replaced by app keyboard",
   "quest_rtp": "NOT-RUN: no authenticated publisher verified",
   "csharp_checks": 17,
   "python_pass": 71,

@@ -83,3 +83,10 @@ freshness guard. The next online-mode snapshot reached the email keyboard with n
 application error and stream stopped; complete typed input/login still awaits user.
 The completed production preview tunnel was stopped. The disposable tunnel remains
 bounded for the pending interactive input test and must stop when that test ends.
+
+### Superseded native input attempt
+
+The user subsequently reported that text still felt lost and 123 still behaved like
+Enter. The native input repair therefore FAILED its physical usability check; no
+successful native sign-in was established. It is replaced by the compiled and
+installed app-controller keyboard documented in QUEST_CONTROLLER_LOGIN_20261118.md.
