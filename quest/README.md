@@ -105,8 +105,10 @@ Do not commit real session files or log secrets. Private configuration provision
 is application-scoped only; it cannot change system settings or clear existing data.
 QuestAuth opens native email/password keyboards at runtime, signs in through the
 backend's Supabase Auth login endpoint and refreshes tokens in RAM. Passwords and
-refresh tokens are never written to session.json. Keyboard behavior and authentication
-on the physical headset remain NOT-RUN. A missing backend configuration allows
+refresh tokens are never written to session.json. X edits email, Y edits password;
+close the keyboard, then press A separately to confirm. Switching keyboard layouts
+does not submit. The revised flow is compiled and installed; physical input
+regression remains NOT-RUN. A missing backend configuration allows
 consented local diagnostics. A configured backend still requires valid Supabase authentication.
 
 A confirms consent and starts local permissions/capture. In online mode with HTTPS

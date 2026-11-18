@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-18",
+  "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+  "bytes": 99089699,
+  "sha256": "50b19114887bb4946ece6380f7bbcdc85f0e0fcd71e9717bba6c5462c1781b7e",
+  "package_id": "org.worldoutloud.quest",
+  "abi": "arm64-v8a",
+  "signature_v2_verified": true,
+  "unity_android_build": "PASS",
+  "installed": "PASS: normal adb install -r, existing data preserved",
+  "launch": "PASS: cold GameActivity 456 ms",
+  "https_config": "PASS: stock Unity TLS HTTP 200",
+  "gpu_initialization": "GPUCompute ready",
+  "keyboard_regression": "NOT-RUN: pending user input",
+  "quest_rtp": "NOT-RUN: no authenticated publisher verified",
+  "csharp_checks": 17,
+  "python_pass": 71,
+  "python_skipped": 3,
+  "js_pass": 19,
+  "frontend_build": "PASS",
+  "device_operations": [
+    "explicit serial get-state",
+    "normal install -r verified app",
+    "pull app session.json and diagnostics.json",
+    "push app session.json URL-only update",
+    "normal app launch",
+    "app-PID Unity diagnostic log read"
+  ],
+  "system_modifications_performed": false,
+  "production_data_modified": false
+}

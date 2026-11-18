@@ -24,7 +24,7 @@ in status diagnostics, written to disk, or included in logs.
 - Python: 71 PASS, 3 credential-dependent cloud checks SKIP.
 - JavaScript: 19 PASS; Vite production build PASS.
 - Native keyboard layout switching and successful Quest login after this change:
-  NOT-RUN pending installation and physical user interaction.
+  NOT-RUN pending physical user interaction; the verified update is installed.
 - Positive production memory search: NOT-RUN; user reports database empty. No
   production observations were inserted to manufacture a retrieval result.
 
@@ -64,3 +64,13 @@ exited. No uninstall/data clearing, system setting or permission changes, privil
 ADB operations, firmware/bootloader/partition operations, certificate installation,
 or Meta app modifications were performed by the agent. Updated installation and
 runtime results must be recorded below only after observed execution.
+
+### Installed input-repair update
+
+Normal `adb -s 340YC20G7L00MF install -r` returned Success. Only the app-private
+`session.json` server URL was changed, with the prior file backed up locally;
+other fields were preserved. Normal GameActivity launch returned Status ok,
+COLD, TotalTime 456 ms. PID 19981 produced actual stock-TLS `/api/config` Success,
+HTTP 200; GPUCompute ready; no last application error. Camera and stream were
+stopped pending consent. This verifies startup/connectivity, not native input,
+recognition, depth or media delivery. No system operation or data clearing occurred.

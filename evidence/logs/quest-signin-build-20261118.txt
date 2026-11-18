@@ -1,0 +1,10 @@
+Sanitized verification summary; raw editor logs remain ignored.
+Unity 6000.3.0f1 Android ARM64 IL2CPP build: PASS; editor exit 0.
+CPU synthetic model contract: PASS; 8400 candidates; 154.86 ms (not device accuracy).
+Local defaults and HTTPS validation: PASS.
+Shared ICE configuration contract: PASS.
+Consent-owned camera scene check: PASS.
+APK v2 signature: verifies; one signer; package org.worldoutloud.quest.
+Normal install -r: Success. Cold GameActivity launch: Status ok; TotalTime 456 ms.
+Application-only Unity log: WOL HTTPS /api/config: Success, HTTP 200.
+User-driven keyboard / camera / media test for this update: pending; not inferred.
