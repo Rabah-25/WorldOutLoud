@@ -74,3 +74,12 @@ COLD, TotalTime 456 ms. PID 19981 produced actual stock-TLS `/api/config` Succes
 HTTP 200; GPUCompute ready; no last application error. Camera and stream were
 stopped pending consent. This verifies startup/connectivity, not native input,
 recognition, depth or media delivery. No system operation or data clearing occurred.
+
+An actual later local-mode snapshot showed 325 copied frames and 13 completed GPU
+runs, but camera FPS ~1.00, inference 415.17 ms and stale-result rejection. Render
+FPS was 66.39, latest objects/depths zero. This does not verify a performance
+improvement; scheduling latency needs further investigation without relaxing the
+freshness guard. The next online-mode snapshot reached the email keyboard with no
+application error and stream stopped; complete typed input/login still awaits user.
+The completed production preview tunnel was stopped. The disposable tunnel remains
+bounded for the pending interactive input test and must stop when that test ends.

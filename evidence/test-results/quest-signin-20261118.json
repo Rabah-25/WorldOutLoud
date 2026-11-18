@@ -27,5 +27,26 @@
     "app-PID Unity diagnostic log read"
   ],
   "system_modifications_performed": false,
-  "production_data_modified": false
+  "production_data_modified": false,
+  "post_install_local_snapshot": {
+    "timestamp": "2026-11-18T20:30:25.4245630Z",
+    "copied_frames": 325,
+    "completed_inferences": 13,
+    "camera_fps": 0.9996683597564697,
+    "render_fps": 66.38636016845703,
+    "inference_ms": 415.1708068847656,
+    "yolo_status": "Stale result discarded",
+    "objects": 0,
+    "valid_depths": 0,
+    "note": "Single diagnostic snapshot; no inference performance improvement or recognition claim. Investigate scheduling latency without removing freshness checks."
+  },
+  "online_keyboard_snapshot": {
+    "timestamp": "2026-11-18T20:32:14.2286210Z",
+    "status": "Email keyboard; close then Y for password / X to edit",
+    "online": true,
+    "stream_status": "Stopped",
+    "last_error": ""
+  },
+  "production_preview_tunnel": "Stopped after user-confirmed sign-in; production database empty",
+  "disposable_tunnel": "Temporary authenticated test only; awaiting user keyboard interaction; automatic one-hour stop guard"
 }
