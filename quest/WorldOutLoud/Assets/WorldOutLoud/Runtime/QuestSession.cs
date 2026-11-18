@@ -135,7 +135,6 @@ namespace WorldOutLoud
                 display.anchor = TextAnchor.UpperLeft;
             }
 
-            if (display != null) display.gameObject.SetActive(!QuestLoginKeyboard.Visible);
             if (display != null)
                 display.text = Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
         }

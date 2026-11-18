@@ -6,7 +6,7 @@ generator. **Unity Android compilation and APK creation passed on 2026-11-16;
 physical camera capture and GPU execution were verified on 2026-11-17. Native
 sign-in and real Quest streaming remain pending.** See
 [the camera report](../docs/QUEST_CAMERA_REPAIR_20261117.md) and
-[the controller keyboard repair](../docs/QUEST_CONTROLLER_LOGIN_20261118.md).
+[the sign-in history](../docs/QUEST_SIGNIN_20261118.md).
 The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
 
 ## Exact baseline
@@ -103,13 +103,10 @@ change headset developer or networking settings to enable it. Verify the actual
 APK identifier/permissions before standard install -r and application-only launch.
 Do not commit real session files or log secrets. Private configuration provisioning
 is application-scoped only; it cannot change system settings or clear existing data.
-QuestAuth opens an app-rendered controller keyboard at runtime, signs in through the
-backend's Supabase Auth login endpoint and refreshes tokens in RAM. Passwords and
-refresh tokens are never written to session.json. X edits email, Y edits password;
-type with right-controller pointing/index trigger or left stick plus A. Y closes
-a field; close the keyboard, then press A separately to confirm. 123/ABC changes
-layouts without submitting. Right thumbstick recenters the keyboard. The revised flow is compiled and installed; physical input
-regression remains NOT-RUN. A missing backend configuration allows
+QuestAuth opens the Meta system keyboard for email and masked password entry.
+Close the overlay and press Y to keep the field. On the sign-in panel X edits
+email, Y edits password and A submits the completed form. Tokens stay in RAM.
+The physical typing regression requires verification. A missing backend configuration allows
 consented local diagnostics. A configured backend still requires valid Supabase authentication.
 
 A confirms consent and starts local permissions/capture. In online mode with HTTPS

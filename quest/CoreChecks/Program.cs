@@ -28,22 +28,3 @@ login.Set(false, "other@example.invalid");
 Check(login.Password == " p@ss123! ", "editing email cannot overwrite password snapshot");
 login.Clear();
 Check(!login.Ready && login.Password == "", "cancel clears draft");
-
-var keyboard = new ControllerKeyboardInput("start");
-Check(!keyboard.Press(41) && keyboard.Value == "start", "123 only changes layout and never completes or changes text");
-Check(keyboard.SymbolLayout && keyboard.Label(21) == "@", "symbol layout includes at sign");
-keyboard.Press(21);
-Check(keyboard.Value == "start@", "at sign is inserted as text");
-keyboard.Press(43);
-Check(keyboard.Value == "start", "backspace edits only current input");
-Check(keyboard.Press(44) && keyboard.Value == "start", "done returns snapshot without clearing it");
-var supported = new System.Collections.Generic.HashSet<char>();
-for (int page=0;page<3;page++) {
-    if (page == 1) keyboard.Press(41);
-    if (page == 2) keyboard.Press(40);
-    for(int i=0;i<40;i++) supported.Add(keyboard.Label(i)[0]);
-}
-supported.Add(' ');
-for(char c=' ';c<='~';c++) Check(supported.Contains(c), "printable ASCII available " + (int)c);
-keyboard.Clear();
-Check(keyboard.Value == "", "keyboard clears RAM text on close");

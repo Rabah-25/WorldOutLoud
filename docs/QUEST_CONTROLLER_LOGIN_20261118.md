@@ -1,3 +1,5 @@
+> Historical build. The user requested the Meta system keyboard. The custom keyboard has been removed from current source.
+
 # Controller keyboard repair ? 2026-11-18
 
 The first input repair removed automatic submission from the code but did not fix native input:

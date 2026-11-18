@@ -87,8 +87,50 @@ namespace WorldOutLoud
         {
             yield return WaitForButtonsReleased();
             if (generation != session.Generation) yield break;
-            yield return QuestLoginKeyboard.Edit(session, generation, draft, secure);
-            // Closing a field still requires a new controller action to submit.
+            session.Status = secure ? "Password keyboard; close then A to confirm / Y to edit"
+                : "Email keyboard; close then Y for password / X to edit";
+            var keyboard = TouchScreenKeyboard.Open(secure ? draft.Password : draft.Email,
+                secure ? TouchScreenKeyboardType.Default : TouchScreenKeyboardType.EmailAddress,
+                false, false, secure, false, secure ? "Password" : "Email");
+            if (keyboard == null)
+            {
+                session.Status = "BLOCKED: native keyboard unavailable";
+                yield break;
+            }
+            // A layout or focus transition cannot finish the editor. Only the user's
+            // separate controller Y press after dismissing the overlay accepts it.
+            string value = secure ? draft.Password : draft.Email;
+            bool wasVisible = false;
+            bool controllerReady = false;
+            while (generation == session.Generation)
+            {
+                bool visible = keyboard.status == TouchScreenKeyboard.Status.Visible
+                    || keyboard.active || TouchScreenKeyboard.visible;
+                if (visible)
+                {
+                    wasVisible = true;
+                    controllerReady = false;
+                    value = keyboard.text ?? "";
+                }
+                else if (wasVisible)
+                {
+                    if (keyboard.status == TouchScreenKeyboard.Status.Canceled) break;
+                    session.Status = session.Config.language == "fr"
+                        ? "Clavier ferme. Y : garder la saisie. B : annuler."
+                        : "Keyboard closed. Y: keep entry. B: cancel.";
+                    if (controllerReady && OVRInput.GetDown(OVRInput.Button.Four))
+                    {
+                        draft.Set(secure, value);
+                        break;
+                    }
+                    if (!OVRInput.Get(OVRInput.Button.Four)) controllerReady = true;
+                }
+                yield return null;
+            }
+            keyboard.active = false;
+            keyboard.text = "";
+            value = null;
+            // No network request is ever issued from a keyboard status callback.
             yield return WaitForButtonsReleased();
         }
 
