@@ -1,6 +1,9 @@
 package org.worldoutloud.quest;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.view.Window;
+import android.view.WindowManager;
 import android.content.Context;
 import android.text.Editable;
 import android.text.InputType;
@@ -20,7 +23,7 @@ public final class QuestLoginEditor {
     private volatile String preview = "";
     private volatile String confirmed = "";
     private volatile String state = "editing";
-    private View previousFocus;
+    private Dialog dialog;
 
     public QuestLoginEditor(Activity activity, boolean password, boolean french) {
         this.activity = activity;
@@ -29,8 +32,20 @@ public final class QuestLoginEditor {
 
     private void open(boolean password, boolean french) {
         if (!state.equals("editing")) return;
-        previousFocus = activity.getCurrentFocus();
+        dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setOnCancelListener(ignored -> state = "cancel");
         field = new EditText(activity) {
+            @Override public void onWindowFocusChanged(boolean focused) {
+                super.onWindowFocusChanged(focused);
+                if (focused && state.equals("editing")) {
+                    requestFocus();
+                    post(() -> {
+                        if (hasWindowFocus() && state.equals("editing"))
+                            getWindowInsetsController().show(android.view.WindowInsets.Type.ime());
+                    });
+                }
+            }
             @Override public boolean onKeyPreIme(int keyCode, KeyEvent event) {
                 if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_BUTTON_B) {
                     if (event.getAction() == KeyEvent.ACTION_UP) state = "cancel";
@@ -65,13 +80,14 @@ public final class QuestLoginEditor {
             state = "confirmed";
             return true;
         });
-        activity.addContentView(field, new FrameLayout.LayoutParams(1,1));
+        dialog.setContentView(field);
+        dialog.setCanceledOnTouchOutside(false);
+        Window window = dialog.getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         field.setFocusableInTouchMode(true);
         field.requestFocus();
-        field.post(() -> {
-            if (field != null && state.equals("editing") && !ime().showSoftInput(field, InputMethodManager.SHOW_IMPLICIT))
-                state = "unavailable";
-        });
+        dialog.show();
     }
 
     private InputMethodManager ime() {
@@ -87,9 +103,9 @@ public final class QuestLoginEditor {
             if (field != null) {
                 ime().hideSoftInputFromWindow(field.getWindowToken(),0);
                 field.setText("");
-                ((ViewGroup)field.getParent()).removeView(field);
+                dialog.dismiss();
                 field = null;
-                if (previousFocus != null) previousFocus.requestFocus();
+                dialog = null;
             }
             preview = "";
         });

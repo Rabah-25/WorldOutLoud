@@ -130,3 +130,11 @@ Regression counts: C# 20, JS 19, Python 71 passed and 3 skipped. Disposable
 authentication checked over HTTPS from the host. Actual IME delivery of Next
 and Done, symbol switching, headset login and camera publishing require the
 wearer's physical test. No data clearing, system modifications or screenshots.
+
+The initial native editor build returned "Keyboard unavailable" on the physical
+Quest while online and connected to /api/config (HTTP 200). Its showSoftInput
+request was rejected. The revised editor uses a focusable app Dialog hosting
+EditText and requests the system IME when the window receives focus.
+Final APK SHA-256 34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6.
+Unity compilation, normal verified update and cold launch (506 ms) passed.
+Physical typing and successful publisher startup are pending user interaction.
