@@ -112,3 +112,21 @@ identity and permission checks passed, and normal install -r and cold launch
 succeeded (353 ms). SHA-256 388a6fcab87b53cf8e33ec59762ea6aaa6dd3fceff0fff08f9b72e825a8b44be.
 Disposable HTTPS login was checked from the host. Physical layout switching,
 preview behavior, cancel/reopen and successful headset sign-in await user testing.
+
+### November 19 native editor-action test build
+
+The user physically reproduced the password !123 failure on the previous build.
+There was no trace identifying which event Horizon generated. The earlier
+TouchScreenKeyboard visibility and status checks cannot attribute a key press.
+The current build uses Android EditText in the existing GameActivity to request
+Meta's system keyboard. A valid email Next action and nonempty password Done
+action continue the flow. Neither focus loss nor visibility drives a transition.
+X initiates online login. The right stick runs the local audio test during capture.
+
+APK SHA-256 cee0521f60d797816f17b38c5413729349c1645ddeff15c15d96eca0c1b0a3d8.
+Compiled Android ARM64, checked native editor in DEX, signature and permissions,
+updated only org.worldoutloud.quest with install -r and cold-launched in 346 ms.
+Regression counts: C# 20, JS 19, Python 71 passed and 3 skipped. Disposable
+authentication checked over HTTPS from the host. Actual IME delivery of Next
+and Done, symbol switching, headset login and camera publishing require the
+wearer's physical test. No data clearing, system modifications or screenshots.

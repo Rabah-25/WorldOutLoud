@@ -103,17 +103,17 @@ change headset developer or networking settings to enable it. Verify the actual
 APK identifier/permissions before standard install -r and application-only launch.
 Do not commit real session files or log secrets. Private configuration provisioning
 is application-scoped only; it cannot change system settings or clear existing data.
-Online mode opens the sign-in panel. Select X for email or Y for password.
-The Meta keyboard edits the selected field. A separate app preview above the
-panel shows typed email or password stars. The preview is excluded from
-diagnostics. While the overlay owns focus, use its normal typing controls.
-Close the overlay and press Y to keep the field. On the sign-in panel X edits
-email, Y edits password and A submits the completed form. Tokens stay in RAM.
-The physical typing regression requires verification. A missing backend configuration allows
-consented local diagnostics. A configured backend still requires valid Supabase authentication.
+With online mode selected, X starts sign-in and the consented camera session.
+Enter the email with Meta's keyboard and choose Next. Enter the password,
+then choose Done. B cancels. X retries after an authentication error.
+The login editor is an Android EditText attached to the existing GameActivity.
+Only its requested IME action confirms each field. Focus, visibility and
+layout changes are independent of submission. Email and masked password
+previews are separate from diagnostics. No credential screenshots should be taken.
+Physical confirmation of these controls on Horizon OS is pending.
 
-A confirms consent and starts local permissions/capture. In online mode with HTTPS
-configured, it first signs in with Supabase. In development builds, X records three seconds in
+In local mode A starts the camera. During a local camera session the right
+thumbstick button starts the development microphone test, which records in
 RAM and plays it back locally; no audio file is saved. Y, while stopped, opens the
 normal native keyboard for an HTTPS backend URL and verifies `/api/config` using
 normal certificate validation. An overwritten app-private `diagnostics.json`

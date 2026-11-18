@@ -48,12 +48,13 @@ namespace WorldOutLoud
                 try { Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path)) ?? new SessionConfig(); }
                 catch (Exception) { Debug.LogWarning("WOL invalid private configuration; local diagnostics available"); }
             if (Config.language != "en" && Config.language != "fr") Config.language = "en";
-            Status = "A: camera. B: stop. X: audio. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
+            Status = "A: camera. B: stop. X: online sign-in. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
             if (HasBackend) StartCoroutine(ProbeBackend());
             while (enabled)
             {
-                while (!OVRInput.GetDown(OVRInput.Button.One) || configuring)
+                while (!OVRInput.GetDown(NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring)
                     yield return null;
+                if (NetworkEnabled && !HasBackend) { Status = "Configure HTTPS first (Y)."; yield return null; continue; }
                 int generation = ++Generation;
                 starting = true;
                 if (UseBackend) yield return Auth.SignIn(this);
@@ -118,7 +119,7 @@ namespace WorldOutLoud
             if (!Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
             {
                 NetworkEnabled = !NetworkEnabled;
-                Status = NetworkEnabled ? "Online selected. A: sign in and camera." : "Local selected. A: camera without backend.";
+                Status = NetworkEnabled ? "Online selected. X: sign in and start camera." : "Local selected. A: camera without backend.";
             }
 
             if (display == null && UnityEngine.Camera.main != null)

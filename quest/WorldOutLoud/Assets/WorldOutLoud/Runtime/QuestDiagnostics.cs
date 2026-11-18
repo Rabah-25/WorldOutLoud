@@ -55,7 +55,7 @@ namespace WorldOutLoud
             var detector = Session.Conversation.Detector;
             if (detector.Latest != null && detector.Latest.sequence != detectionSequence)
             { detectionSequence = detector.Latest.sequence; detections++; }
-            if (Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.Three))
+            if (Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
                 audioTest = StartCoroutine(TestAudio());
             double now = Time.realtimeSinceStartupAsDouble;
             if (now - last < 1) return;
@@ -145,7 +145,7 @@ namespace WorldOutLoud
             speaker.Play();
             Session.Status = "Local playback / Lecture locale";
             while (speaker.isPlaying && generation == Session.Generation) yield return null;
-            Session.Status = $"Audio peak {metrics.microphone_peak:F3}. X: repeat / repeter";
+            Session.Status = $"Audio peak {metrics.microphone_peak:F3}. Right stick: repeat / repeter";
             StopAudio();
         }
 
