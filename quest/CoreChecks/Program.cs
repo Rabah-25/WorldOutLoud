@@ -28,3 +28,13 @@ login.Set(false, "other@example.invalid");
 Check(login.Password == " p@ss123! ", "editing email cannot overwrite password snapshot");
 login.Clear();
 Check(!login.Ready && login.Password == "", "cancel clears draft");
+
+// Simulate accepted native field snapshots, including replacements and backspace.
+login.Set(false, "test+tag@example.invalid");
+const string symbolPassword = " @!#123.ABC? ";
+login.Set(true, symbolPassword);
+Check(login.Ready && login.Password == symbolPassword, "symbols preserved in accepted password");
+login.Set(false, "edited@example.invalid");
+Check(login.Email == "edited@example.invalid" && login.Password == symbolPassword, "reopened email updates independently");
+login.Set(true, "");
+Check(!login.Ready, "clearing password by backspace prevents sign-in");

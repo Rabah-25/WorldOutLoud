@@ -103,7 +103,10 @@ change headset developer or networking settings to enable it. Verify the actual
 APK identifier/permissions before standard install -r and application-only launch.
 Do not commit real session files or log secrets. Private configuration provisioning
 is application-scoped only; it cannot change system settings or clear existing data.
-QuestAuth opens the Meta system keyboard for email and masked password entry.
+Online mode opens the sign-in panel. Select X for email or Y for password.
+The Meta keyboard edits the selected field. A separate app preview above the
+panel shows typed email or password stars. The preview is excluded from
+diagnostics. While the overlay owns focus, use its normal typing controls.
 Close the overlay and press Y to keep the field. On the sign-in panel X edits
 email, Y edits password and A submits the completed form. Tokens stay in RAM.
 The physical typing regression requires verification. A missing backend configuration allows

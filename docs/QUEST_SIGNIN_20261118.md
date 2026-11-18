@@ -90,3 +90,25 @@ The user subsequently reported that text still felt lost and 123 still behaved l
 Enter. The native input repair therefore FAILED its physical usability check; no
 successful native sign-in was established. It is replaced by the compiled and
 installed app-controller keyboard documented in QUEST_CONTROLLER_LOGIN_20261118.md.
+
+### Current Meta keyboard build
+
+The final app uses Unity GameActivity. The installed Meta XR Core 85
+AndroidCompatibility rule marks this entry point required on Unity 2023.2 and
+later. A desktop trial of Activity triggered this rule. The final APK declares
+the Meta system keyboard overlay. Email and masked password previews use the
+app's TextMesh, separately from diagnostic status. Explicit X/Y field selection,
+Y acceptance after the overlay returns focus and a fresh A submit are required.
+
+The reported [Unity input issue](https://discussions.unity.com/t/oculus-quest-mobile-input-view-missing-incorrect-key-input-when-using-standard-keyboard-type/1697898)
+covered a 2D app. The [Quest developer report](https://communityforums.atmeta.com/discussions/Questions_Discussions/quest-system-keyboard-input-box-is-gone-on-the-new-gameactivity-entry-point-unit/1345610/)
+describes a missing preview with GameActivity. Neither demonstrates the cause
+of 123 closing on this device. The official [Meta keyboard overlay page](https://developers.meta.com/vr/documentation/unity/unity-keyboard-overlay/)
+returned no readable text during review. The integration settings were checked
+against the source of the installed SDK.
+
+20 C# checks passed. Unity built the Android APK, verified signature, package
+identity and permission checks passed, and normal install -r and cold launch
+succeeded (353 ms). SHA-256 388a6fcab87b53cf8e33ec59762ea6aaa6dd3fceff0fff08f9b72e825a8b44be.
+Disposable HTTPS login was checked from the host. Physical layout switching,
+preview behavior, cancel/reopen and successful headset sign-in await user testing.

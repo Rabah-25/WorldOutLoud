@@ -13,6 +13,9 @@ namespace WorldOutLoud
     {
         public string AccessToken { get; private set; }
 
+        // Render only. Never copy this field into Status or diagnostic snapshots.
+        internal string InputPreview { get; private set; } = "";
+        internal bool Editing { get; private set; }
         string refreshToken;
         double expiresAt;
         Coroutine refreshing;
@@ -26,7 +29,6 @@ namespace WorldOutLoud
             bool french = session.Config.language == "fr";
             // A opening online mode must be released before it can confirm anything.
             yield return WaitForButtonsReleased();
-            yield return EditField(session, generation, draft, false);
             while (generation == session.Generation)
             {
                 session.Status = french
@@ -83,12 +85,13 @@ namespace WorldOutLoud
             yield return null;
         }
 
-        static IEnumerator EditField(QuestSession session, int generation, LoginDraft draft, bool secure)
+        IEnumerator EditField(QuestSession session, int generation, LoginDraft draft, bool secure)
         {
             yield return WaitForButtonsReleased();
             if (generation != session.Generation) yield break;
-            session.Status = secure ? "Password keyboard; close then A to confirm / Y to edit"
-                : "Email keyboard; close then Y for password / X to edit";
+            bool french = session.Config.language == "fr";
+            session.Status = secure ? (french ? "Mot de passe" : "Password") : (french ? "E-mail" : "Email");
+            TouchScreenKeyboard.hideInput = false;
             var keyboard = TouchScreenKeyboard.Open(secure ? draft.Password : draft.Email,
                 secure ? TouchScreenKeyboardType.Default : TouchScreenKeyboardType.EmailAddress,
                 false, false, secure, false, secure ? "Password" : "Email");
@@ -100,6 +103,7 @@ namespace WorldOutLoud
             // A layout or focus transition cannot finish the editor. Only the user's
             // separate controller Y press after dismissing the overlay accepts it.
             string value = secure ? draft.Password : draft.Email;
+            Editing = true;
             bool wasVisible = false;
             bool controllerReady = false;
             while (generation == session.Generation)
@@ -110,11 +114,14 @@ namespace WorldOutLoud
                 {
                     wasVisible = true;
                     controllerReady = false;
-                    value = keyboard.text ?? "";
+                    value = keyboard.text ?? value;
                 }
-                else if (wasVisible)
+                else if (wasVisible && Application.isFocused && OVRManager.hasInputFocus)
                 {
                     if (keyboard.status == TouchScreenKeyboard.Status.Canceled) break;
+                    if (keyboard.status == TouchScreenKeyboard.Status.Done && !string.IsNullOrEmpty(keyboard.text))
+                        value = keyboard.text;
+                    if (controllerReady && OVRInput.GetDown(OVRInput.Button.Two)) break;
                     session.Status = session.Config.language == "fr"
                         ? "Clavier ferme. Y : garder la saisie. B : annuler."
                         : "Keyboard closed. Y: keep entry. B: cancel.";
@@ -123,10 +130,13 @@ namespace WorldOutLoud
                         draft.Set(secure, value);
                         break;
                     }
-                    if (!OVRInput.Get(OVRInput.Button.Four)) controllerReady = true;
+                    if (!OVRInput.Get(OVRInput.Button.Four) && !OVRInput.Get(OVRInput.Button.Two)) controllerReady = true;
                 }
+                InputPreview = secure ? new string('*', value.Length) : value;
                 yield return null;
             }
+            InputPreview = "";
+            Editing = false;
             keyboard.active = false;
             keyboard.text = "";
             value = null;

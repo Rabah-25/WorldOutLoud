@@ -106,9 +106,9 @@ namespace WorldOutLoud
 
         void Update()
         {
-            if (OVRInput.GetDown(OVRInput.Button.Two))
+            if (!Auth.Editing && OVRInput.GetDown(OVRInput.Button.Two))
                 StopSession();
-            if (Config != null && OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick))
+            if (!starting && Config != null && OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick))
             {
                 Config.language = Config.language == "en" ? "fr" : "en";
                 if (Auth.SignedIn) Conversation.RestartLanguage();
@@ -131,12 +131,13 @@ namespace WorldOutLoud
                 display.GetComponent<MeshRenderer>().sharedMaterial = display.font.material;
                 display.characterSize = .012f;
                 display.fontSize = 40;
+                display.richText = false;
                 display.color = Color.white;
                 display.anchor = TextAnchor.UpperLeft;
             }
 
             if (display != null)
-                display.text = Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
+                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
         }
 
         IEnumerator ProbeBackend()
@@ -194,7 +195,7 @@ namespace WorldOutLoud
 
         void OnApplicationPause(bool paused)
         {
-            if (paused)
+            if (paused && !(starting && Auth.Editing && !Active))
                 StopSession();
         }
     }
