@@ -87,38 +87,8 @@ namespace WorldOutLoud
         {
             yield return WaitForButtonsReleased();
             if (generation != session.Generation) yield break;
-            session.Status = secure ? "Password keyboard; close then A to confirm / Y to edit"
-                : "Email keyboard; close then Y for password / X to edit";
-            var keyboard = TouchScreenKeyboard.Open(secure ? draft.Password : draft.Email,
-                secure ? TouchScreenKeyboardType.Default : TouchScreenKeyboardType.EmailAddress,
-                false, false, secure, false, secure ? "Password" : "Email");
-            if (keyboard == null)
-            {
-                session.Status = "BLOCKED: native keyboard unavailable";
-                yield break;
-            }
-            // Native keyboards can retain Done briefly on open/layout transitions.
-            // Capture a value before opening another keyboard: Android shares its buffer.
-            double opened = Time.realtimeSinceStartupAsDouble;
-            double closedSince = -1;
-            string value = secure ? draft.Password : draft.Email;
-            while (generation == session.Generation)
-            {
-                value = keyboard.text ?? "";
-                bool visible = keyboard.status == TouchScreenKeyboard.Status.Visible
-                    || keyboard.active || TouchScreenKeyboard.visible;
-                if (visible || Time.realtimeSinceStartupAsDouble - opened < .5)
-                    closedSince = -1;
-                else if (closedSince < 0) closedSince = Time.realtimeSinceStartupAsDouble;
-                else if (Time.realtimeSinceStartupAsDouble - closedSince >= .5) break;
-                yield return null;
-            }
-            if (generation == session.Generation && keyboard.status != TouchScreenKeyboard.Status.Canceled)
-                draft.Set(secure, value);
-            keyboard.active = false;
-            keyboard.text = "";
-            value = null;
-            // No network request is ever issued from a keyboard status callback.
+            yield return QuestLoginKeyboard.Edit(session, generation, draft, secure);
+            // Closing a field still requires a new controller action to submit.
             yield return WaitForButtonsReleased();
         }
 

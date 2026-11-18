@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-18",
+  "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+  "bytes": 99094863,
+  "sha256": "a998e9fe8093c296b6c8d52bc8191a494c5fd1e709fcc6c55ba0320380af7dec",
+  "package_id": "org.worldoutloud.quest",
+  "unity_android_build": "PASS",
+  "build_seconds": 215.935,
+  "signature_v2_verified": true,
+  "abi": "arm64-v8a",
+  "installed": "PASS normal install -r; data preserved",
+  "launch": "PASS cold 320ms",
+  "csharp_assertions_pass": 118,
+  "keyboard": "app-rendered controller keys; no native keyboard in login",
+  "input_regression": "NOT-RUN pending user typing; previous native repair failed",
+  "quest_authentication": "NOT-RUN pending user",
+  "quest_rtp": "NOT-RUN pending authenticated publisher",
+  "system_changes": false,
+  "production_data_modified": false
+}
