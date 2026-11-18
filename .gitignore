@@ -36,3 +36,4 @@ supabase/.temp/
 
 tools/
 .env.disposable
+.wrangler/
