@@ -1,6 +1,6 @@
 # Production deployment
 
-Production: https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev (Workers Free confirmed by owner). Three deployments kept the hostname. Current Worker version: 3b817e15-1fde-418c-a265-aef06ba0374a, source 4ff8b3b. Public TLS and asset bytes verified; six views at five widths passed, as did the signed-out accessibility checks. Private reads reject anonymous requests (401); invalid production sign-in now returns 401 instead of 503 after the provider redirect fix. Personal account sign-in requires owner confirmation. FastAPI is not deployed.
+Production: https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev (Workers Free confirmed by owner). Three deployments kept the hostname. Current Worker version: 3b817e15-1fde-418c-a265-aef06ba0374a, source 4ff8b3b. Public TLS and asset bytes verified; six views at five widths passed, as did the signed-out accessibility checks. Private reads reject anonymous requests (401); invalid production sign-in now returns 401 instead of 503 after the provider redirect fix. On 19 November 2026 the account owner confirmed successful sign-in on the permanent dashboard using their existing production account. FastAPI is not deployed.
 
 ## What runs where
 
