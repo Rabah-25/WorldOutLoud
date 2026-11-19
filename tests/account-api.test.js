@@ -1,4 +1,4 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../deploy/cloudflare-worker.mjs";
 const env = {
@@ -55,7 +55,7 @@ test("password grant returns only session fields and sanitizes rejection", async
       url,
       "https://example.supabase.co/auth/v1/token?grant_type=password",
     );
-    assert.equal(opts.redirect, "error");
+    assert.equal(opts.redirect, "manual");
     assert.equal(opts.headers.apikey, env.PRODUCTION_PUBLISHABLE_KEY);
     return Response.json({
       access_token: "fixture",

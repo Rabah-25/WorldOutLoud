@@ -27,7 +27,7 @@ export async function accountApi(req, env) {
   const provider = (suffix, init = {}) =>
     fetch(env.PRODUCTION_SUPABASE_URL + suffix, {
       ...init,
-      redirect: "error",
+      redirect: "manual",
       headers: {
         apikey: env.PRODUCTION_PUBLISHABLE_KEY,
         "Content-Type": "application/json",
