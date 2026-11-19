@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
 import { localSpeechTurn } from "./local-speech";
+import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
 
 const strings = {
@@ -61,7 +62,9 @@ const strings = {
 };
 
 function App() {
-  const [lang, setLang] = useState("en"),
+  const [lang, setLang] = useState(
+      localStorage.getItem("wol-language") === "fr" ? "fr" : "en",
+    ),
     [token, setToken] = useState(""),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -85,10 +88,53 @@ function App() {
     [connection, setConnection] = useState("idle"),
     [conversation, setConversation] = useState("idle"),
     [speechConsent, setSpeechConsent] = useState(false),
-    [speechEngine,setSpeechEngine]=useState("browser");
-  const localSpeechAbort=useRef();
-  const speechGeneration=useRef(0);
-  const captureGeneration=useRef(0);
+    [speechEngine, setSpeechEngine] = useState("browser");
+  const [page, setPage] = useState(0),
+    [config, setConfig] = useState(null),
+    [backend, setBackend] = useState(false),
+    [term, setTerm] = useState(""),
+    [object, setObject] = useState(""),
+    [historyTerm, setHistoryTerm] = useState(""),
+    [large, setLarge] = useState(localStorage.getItem("wol-large") === "true"),
+    [contrast, setContrast] = useState(
+      localStorage.getItem("wol-contrast") === "true",
+    ),
+    [waiting, setWaiting] = useState(false);
+  const l = (en, fr) => (lang === "en" ? en : fr);
+  const unknown = l("Unavailable", "Indisponible");
+  const latest = items[0];
+  const [playing, setPlaying] = useState(false),
+    [role, setRole] = useState(null),
+    [devices, setDevices] = useState([]),
+    [device, setDevice] = useState(""),
+    [asked, setAsked] = useState("");
+  const publisher = role === "publish";
+  const intros = [
+    "",
+    l(
+      "Connect a camera or watch a private stream from your Quest.",
+      "Connectez une caméra ou regardez le flux privé de votre Quest.",
+    ),
+    l(
+      "Find a sign, an object or a moment you saved.",
+      "Retrouvez un panneau, un objet ou un moment enregistré.",
+    ),
+    l(
+      "Ask about what is in front of you or something you saw earlier.",
+      "Posez une question sur la scène actuelle ou un souvenir.",
+    ),
+    l(
+      "Revisit questions and the evidence behind each answer.",
+      "Retrouvez vos questions et les observations associées.",
+    ),
+    l(
+      "Manage your account, accessibility and local preferences.",
+      "Gérez votre compte, l’accessibilité et vos préférences locales.",
+    ),
+  ];
+  const localSpeechAbort = useRef();
+  const speechGeneration = useRef(0);
+  const captureGeneration = useRef(0);
   const video = useRef(),
     peer = useRef(),
     media = useRef(),
@@ -100,7 +146,15 @@ function App() {
       setToken(session?.access_token || "");
       if (!session) {
         stop();
+        setAsked("");
+        setDevices([]);
+        setDevice("");
         setItems([]);
+        setTerm("");
+        setSince("");
+        setUntil("");
+        setHistoryTerm("");
+        setObject("");
         setHistory([]);
         setStatus(null);
         setAnswer("");
@@ -111,11 +165,19 @@ function App() {
   useEffect(() => {
     let active = true;
     fetch("/api/config")
-      .then((response) => response.json())
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        return response.json();
+      })
       .then((config) => {
-        if(active)setEnvironment(config.deployment_environment || "unverified");
-        if(active)setReadOnly(config.read_only === true);
-        if(active && config.local_speech_enabled)setSpeechEngine("local");
+        if (active) {
+          setConfig(config);
+          setBackend(config.processing_available !== false);
+        }
+        if (active)
+          setEnvironment(config.deployment_environment || "unverified");
+        if (active) setReadOnly(config.read_only === true);
+        if (active && config.local_speech_enabled) setSpeechEngine("local");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
       })
@@ -138,7 +200,7 @@ function App() {
       },
     });
     if (!response.ok) {
-      const failure=await response.json().catch(()=>({}));
+      const failure = await response.json().catch(() => ({}));
       throw requestError("/api" + path, response.status, failure.detail);
     }
     const data = await response.json();
@@ -151,19 +213,20 @@ function App() {
     try {
       await action();
     } catch (e) {
-      if(e.name==="AbortError")return;
+      if (e.name === "AbortError") return;
       setError(e.message);
       setConversation("idle");
     }
   }
   async function refresh() {
-    setStatus(await api("/status"));
+    if (backend) setStatus(await api("/status"));
     setItems(await api("/observations"));
     setHistory(await api("/questions"));
   }
   function stop() {
     speechGeneration.current++;
     captureGeneration.current++;
+    setPlaying(false);
     setConnection("idle");
     setConversation("idle");
     peer.current?.close();
@@ -181,79 +244,154 @@ function App() {
       throw new Error(
         lang === "en" ? "Confirm consent first." : "Confirmez le consentement.",
       );
+    if (!window.RTCPeerConnection)
+      throw Error(
+        l(
+          "WebRTC is unavailable in this browser.",
+          "WebRTC est indisponible dans ce navigateur.",
+        ),
+      );
     stop();
+    setRole(role);
     setConnection("connecting");
-    const epoch=captureGeneration.current;
+    const epoch = captureGeneration.current;
     let captured;
     try {
       if (role === "publish") {
         captured = await navigator.mediaDevices.getUserMedia({
           video: {
-            facingMode: { ideal: facing },
+            ...(device
+              ? { deviceId: { exact: device } }
+              : { facingMode: { ideal: facing } }),
             width: { ideal: 960 },
             height: { ideal: 540 },
           },
           audio: false,
         });
-        if(epoch!==captureGeneration.current){captured.getTracks().forEach(t=>t.stop());return;}
-        media.current=captured;
+        if (epoch !== captureGeneration.current) {
+          captured.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        media.current = captured;
+        navigator.mediaDevices
+          .enumerateDevices()
+          .then((all) => {
+            if (epoch === captureGeneration.current)
+              setDevices(all.filter((d) => d.kind === "videoinput"));
+          })
+          .catch(() => {});
         video.current.srcObject = captured;
       }
-      const generation=auth.current.generation;
-      const connectedPeer = await connect(api, role, captured, (stream) => {
-        if(epoch===captureGeneration.current)video.current.srcObject = stream;
-      }, {platform: /Android/i.test(navigator.userAgent) ? "android" : "web", rotation, mirrored: sourceMirrored});
-      if(generation!==auth.current.generation || epoch!==captureGeneration.current){ connectedPeer.close();captured?.getTracks().forEach(t=>t.stop()); return; }
-      peer.current=connectedPeer;
-      const pc=connectedPeer;
-      pc.onconnectionstatechange=()=>{
-        if(peer.current!==pc)return;
+      const generation = auth.current.generation;
+      const connectedPeer = await connect(
+        api,
+        role,
+        captured,
+        (stream) => {
+          if (epoch === captureGeneration.current)
+            video.current.srcObject = stream;
+        },
+        {
+          platform: /Android/i.test(navigator.userAgent) ? "android" : "web",
+          rotation,
+          mirrored: sourceMirrored,
+        },
+      );
+      if (
+        generation !== auth.current.generation ||
+        epoch !== captureGeneration.current
+      ) {
+        connectedPeer.close();
+        captured?.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      peer.current = connectedPeer;
+      const pc = connectedPeer;
+      pc.onconnectionstatechange = () => {
+        if (peer.current !== pc) return;
         setConnection(pc.connectionState);
-        if(["failed","closed"].includes(pc.connectionState)){
-          media.current?.getTracks().forEach(track=>track.stop());
-          setError(pc.connectionState==="failed"
-            ? (lang==="en" ? "ICE/media connection failed after HTTPS signaling. A relay may be required." : "Connexion ICE/media echouee apres HTTPS. Un relais peut etre necessaire.")
-            : (lang==="en" ? "Stream disconnected. Start again to reconnect." : "Flux deconnecte. Redemarrez pour reconnecter."));
+        if (["failed", "closed"].includes(pc.connectionState)) {
+          media.current?.getTracks().forEach((track) => track.stop());
+          setError(
+            pc.connectionState === "failed"
+              ? lang === "en"
+                ? "ICE/media connection failed after HTTPS signaling. A relay may be required."
+                : "Connexion ICE/media echouee apres HTTPS. Un relais peut etre necessaire."
+              : lang === "en"
+                ? "Stream disconnected. Start again to reconnect."
+                : "Flux deconnecte. Redemarrez pour reconnecter.",
+          );
         }
       };
       setConnection(pc.connectionState);
     } catch (e) {
-      if(epoch===captureGeneration.current)stop();
+      if (epoch === captureGeneration.current) stop();
+      if (role === "view" && e.message.includes("HTTP 409")) {
+        setConnection("waiting");
+        return;
+      }
+      if (e.name === "NotAllowedError")
+        throw Error(
+          l("Camera access was denied.", "Accès à la caméra refusé."),
+        );
       throw e;
     }
   }
   async function ask(question = query) {
-    const epoch=++speechGeneration.current;
-    localSpeechAbort.current?.abort();recognition.current?.abort();
+    const epoch = ++speechGeneration.current;
+    localSpeechAbort.current?.abort();
+    recognition.current?.abort();
+    setAsked(question);
     setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
       body: JSON.stringify({ question, language: lang, scope }),
     });
-    if(epoch!==speechGeneration.current)return;
+    if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
     setSupporting(result.supporting_observations || []);
     window.speechSynthesis?.cancel();
-    if (!window.speechSynthesis) { setConversation("idle"); return; }
+    if (!window.speechSynthesis) {
+      setConversation("idle");
+      return;
+    }
     const voice = new SpeechSynthesisUtterance(result.answer);
     setConversation("speaking");
-    voice.onend=()=>{if(epoch===speechGeneration.current)setConversation("idle");};
-    voice.onerror=()=>{if(epoch===speechGeneration.current)setConversation("idle");};
+    voice.onend = () => {
+      if (epoch === speechGeneration.current) setConversation("idle");
+    };
+    voice.onerror = () => {
+      if (epoch === speechGeneration.current) setConversation("idle");
+    };
     voice.lang = lang === "fr" ? "fr-FR" : "en-US";
     speechSynthesis.speak(voice);
     setHistory(await api("/questions"));
   }
   async function listen() {
-    const epoch=++speechGeneration.current;
-    if(!speechConsent)throw Error("Microphone consent required / Consentement du microphone requis");
+    const epoch = ++speechGeneration.current;
+    if (!speechConsent)
+      throw Error(
+        "Microphone consent required / Consentement du microphone requis",
+      );
     localSpeechAbort.current?.abort();
-    recognition.current?.abort();window.speechSynthesis?.cancel();
-    if(speechEngine==="local"){
-      const controller=new AbortController();localSpeechAbort.current=controller;
-      await localSpeechTurn(api,lang,controller.signal,setConversation,result=>{
-        setQuery(result.question);setAnswer(result.answer);setSupporting(result.supporting_observations || []);
-        run(async()=>setHistory(await api("/questions")));
-      });
+    recognition.current?.abort();
+    window.speechSynthesis?.cancel();
+    if (speechEngine === "local") {
+      const controller = new AbortController();
+      localSpeechAbort.current = controller;
+      await localSpeechTurn(
+        api,
+        lang,
+        controller.signal,
+        setConversation,
+        (result) => {
+          setAsked(result.question);
+          setQuery(result.question);
+          setAnswer(result.answer);
+          setSupporting(result.supporting_observations || []);
+          run(async () => setHistory(await api("/questions")));
+        },
+      );
       return;
     }
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -263,268 +401,842 @@ function App() {
           ? "Speech recognition unavailable; type your question."
           : "Reconnaissance vocale indisponible ; saisissez votre question.",
       );
-    if(!speechConsent)throw new Error(lang==="en" ? "Consent to browser speech processing first." : "Autorisez le traitement vocal du navigateur.");
+    if (!speechConsent)
+      throw new Error(
+        lang === "en"
+          ? "Consent to browser speech processing first."
+          : "Autorisez le traitement vocal du navigateur.",
+      );
     recognition.current?.abort();
     window.speechSynthesis?.cancel();
     recognition.current = new Speech();
     setConversation("listening");
     recognition.current.lang = lang === "fr" ? "fr-FR" : "en-US";
     recognition.current.onresult = (e) => {
-      if(epoch!==speechGeneration.current)return;
-      const question=e.results[0][0].transcript;
+      if (epoch !== speechGeneration.current) return;
+      const question = e.results[0][0].transcript;
       setQuery(question);
-      run(()=>ask(question));
+      run(() => ask(question));
     };
-    recognition.current.onerror = (e) => {if(epoch===speechGeneration.current){setError(e.error);setConversation("idle");}};
-    recognition.current.onend = () => {if(epoch===speechGeneration.current)setConversation(current=>current==="listening" ? "idle" : current);};
+    recognition.current.onerror = (e) => {
+      if (epoch === speechGeneration.current) {
+        setError(e.error);
+        setConversation("idle");
+      }
+    };
+    recognition.current.onend = () => {
+      if (epoch === speechGeneration.current)
+        setConversation((current) =>
+          current === "listening" ? "idle" : current,
+        );
+    };
     recognition.current.start();
   }
   useEffect(() => {
     document.documentElement.lang = lang;
+    localStorage.setItem("wol-language", lang);
   }, [lang]);
   useEffect(() => () => stop(), []);
-  useEffect(()=>{
-    if(!token || connection!=="connected")return;
-    const timer=setInterval(()=>api("/status").then(setStatus).catch(e=>setError(e.message)),5000);
-    return ()=>clearInterval(timer);
-  },[token,connection]);
+  useEffect(() => {
+    if (!token || !backend) return;
+    let disposed = false,
+      timer;
+    async function poll() {
+      try {
+        if (!document.hidden) {
+          const next = await api("/status");
+          if (!disposed) setStatus(next);
+          if (!disposed && (page === 0 || page === 1)) {
+            const rows = await api("/observations");
+            if (!disposed) setItems(rows);
+          }
+          if (!disposed && page === 4) {
+            const rows = await api("/questions");
+            if (!disposed) setHistory(rows);
+          }
+        }
+      } catch (e) {
+        if (!disposed) {
+          setStatus(null);
+          setError(e.message);
+        }
+      } finally {
+        if (!disposed) timer = setTimeout(poll, 10000);
+      }
+    }
+    timer = setTimeout(poll, 10000);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+    };
+  }, [token, page, backend]);
+  const names = pages[lang];
+  const idle = l("Standby", "En attente");
+  const go = (i) => {
+    setPage(i);
+    requestAnimationFrame(() => document.querySelector("main h1")?.focus());
+  };
   return (
-    <main>
-      <header>
-        <div>
-          <p className="eyebrow">WORLDOUTLOUD</p>
-          <h1>{t.slogan}</h1>
+    <div
+      className={
+        "shell" + (large ? " large" : "") + (contrast ? " contrast" : "")
+      }
+    >
+      <a className="skip" href="#workspace">
+        {l("Skip to workspace", "Aller au contenu")}
+      </a>
+      <aside>
+        <div className="brand">
+          <Icon id="brand" />
+          WorldOutLoud
         </div>
-        <label>
-          Language / Langue{" "}
-          <select value={lang} onChange={(e) => setLang(e.target.value)}>
-            <option value="en">English</option>
-            <option value="fr">Français</option>
-          </select>
-        </label>
-      </header>
-      <p className="notice" role="status">
-        {environment === "disposable"
-          ? (lang === "en" ? "Disposable test environment — use a disposable test account. Your production account is separate." : "Environnement de test jetable — utilisez un compte de test. Votre compte de production est distinct.")
-          : environment === "production"
-            ? (lang === "en" ? "Production environment — use your production WorldOutLoud account." : "Environnement de production — utilisez votre compte WorldOutLoud de production.")
-            : (lang === "en" ? "Account environment unverified — confirm the Supabase project before signing in." : "Environnement du compte non verifie — verifiez le projet Supabase avant la connexion.")}
-      </p>
-      {readOnly && <p role="status">{lang === "en" ? "Read-only preview: sign-in and search are available; uploads and changes are disabled." : "Apercu en lecture seule : connexion et recherche disponibles ; envois et modifications desactives."}</p>}
-      <p className="notice">{t.warning}</p>
-      <p>{lang==="en" ? "Only selected images are stored privately in Supabase. Default retention: 24 hours. Deletion hides an image immediately; physical cleanup is asynchronous." : "Seules les images s\u00e9lectionn\u00e9es sont stock\u00e9es en priv\u00e9 dans Supabase. Conservation : 24 heures. La suppression masque imm\u00e9diatement l\u2019image ; le nettoyage physique est asynchrone."}</p>
-      <section className="connection">
-        {!token ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              run(async () => {
-                try {
-                  await auth.current.signIn(email, password);
-                  await refresh();
-                } finally {
-                  setPassword("");
-                }
-              });
-            }}
-          >
-            <label>
-              {t.email}
-              <input
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              {t.password}
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </label>
-            <button type="submit">{t.signIn}</button>
-          </form>
-        ) : (
-          <>
-            <p>{email}</p>
-            <button onClick={() => run(() => auth.current.signOut())}>
-              {t.signOut}
+        <small>{l("WORKSPACE", "ESPACE DE TRAVAIL")}</small>
+        <nav aria-label={l("Workspace", "Espace de travail")}>
+          {names.map((n, i) => (
+            <button
+              key={i}
+              aria-current={page === i ? "page" : undefined}
+              onClick={() => go(i)}
+            >
+              <Icon id={i} />
+              {n}
             </button>
-            <button onClick={() => run(refresh)}>{t.join}</button>
+          ))}
+        </nav>
+        <div className="railfoot">
+          WorldOutLoud <span> / </span> Studio
+        </div>
+      </aside>
+      <main id="workspace">
+        <header>
+          <span className="crumb">Studio　/　{names[page]}</span>
+          <label className="language">
+            <span className="sr">Language / Langue</span>
+            <select value={lang} onChange={(e) => setLang(e.target.value)}>
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+            </select>
+          </label>
+        </header>
+        <div className="kicker">
+          {l("FIELD CONSOLE", "CONSOLE DE TERRAIN")} <b>/ 0{page + 1}</b>
+        </div>
+        <h1 tabIndex="-1">{names[page]}</h1>
+        {page !== 0 && <p className="intro">{intros[page]}</p>}
+        {error && (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        )}
+        {page === 0 && (
+          <>
+            <div className="hero">
+              <div>
+                <small>WORLDOUTLOUD　/　VISION + AUDIO</small>
+                <h2>
+                  {l("See through AI.", "Voyez grâce à l’IA.")}
+                  <br />
+                  <em>
+                    {l("Understand through sound.", "Comprenez grâce au son.")}
+                  </em>
+                </h2>
+                <p>
+                  {token
+                    ? l("Welcome, ", "Bienvenue, ") + email
+                    : l(
+                        "Your space for live vision, visual memory and spoken answers.",
+                        "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
+                      )}
+                </p>
+                <button onClick={() => go(1)}>{names[1]}　→</button>
+              </div>
+              <Signal />
+            </div>
+            <h2>{l("System overview", "État du système")}</h2>
+            <div className="metrics">
+              {[
+                [
+                  names[1],
+                  status
+                    ? status.stream
+                      ? l("Publisher active", "Caméra active")
+                      : idle
+                    : unknown,
+                  1,
+                ],
+                [
+                  l("Processing server", "Serveur de traitement"),
+                  backend ? l("Reachable", "Accessible") : unknown,
+                  0,
+                ],
+                [
+                  "Supabase",
+                  token
+                    ? l("Signed in", "Connecté")
+                    : config?.supabase_configured
+                      ? l("Configured", "Configuré")
+                      : unknown,
+                  2,
+                ],
+                [
+                  l("AI processing", "Traitement IA"),
+                  status
+                    ? `OCR ${status.ocr ? "✓" : "–"} · YOLO ${status.detector ? "✓" : "–"}`
+                    : unknown,
+                  3,
+                ],
+                [
+                  l("Media session", "Session média"),
+                  playing ? l("Playing", "Lecture") : idle,
+                  4,
+                ],
+              ].map(([name, value, id]) => (
+                <Metric key={name} {...{ name, value, id }} />
+              ))}
+            </div>
+            <div className="summary">
+              <div>
+                <small>{names[2]}</small>
+                <h3>
+                  {latest
+                    ? new Date(latest.timestamp).toLocaleString(lang)
+                    : l("No observation loaded", "Aucune observation chargée")}
+                </h3>
+                <p>
+                  {latest?.objects?.map((o) => o.label).join(" · ") ||
+                    l(
+                      "Saved observations appear here when available.",
+                      "Les observations enregistrées apparaîtront ici.",
+                    )}
+                </p>
+              </div>
+              <button onClick={() => go(2)}>{names[2]}　→</button>
+            </div>
           </>
         )}
-        <div role="status">
-          <p>{token ? (lang==="en" ? "Signed in" : "Connect\u00e9") : t.offline} / {connection}</p>
-          {status && <p>{lang==="en" ? "Received / Saved" : "Re\u00e7ues / Enregistr\u00e9es"}: {status.metrics.received} / {status.metrics.saved} / OCR: {status.ocr ? "ON" : "OFF"} / YOLO: {status.detector ? "ON" : "OFF"}</p>}
-          {status?.metrics.memory_error && <p role="alert">{status.metrics.memory_error}</p>}
-          {status?.cleanup_error && <p>{status.cleanup_error==="SUPABASE_CLEANUP_DISABLED" ? (lang==="en" ? "Read-only diagnostics: scheduled cleanup is disabled." : "Diagnostic en lecture seule : nettoyage automatique d\u00e9sactiv\u00e9.") : status.cleanup_error}</p>}
-          {status && <details><summary>{lang==="en" ? "Developer diagnostics" : "Diagnostic technique"}</summary><pre>{JSON.stringify(status.metrics,null,2)}</pre></details>}
+        <div hidden={page !== 5 && page !== 0}>
+          <p className="notice" role="status">
+            {environment === "disposable"
+              ? lang === "en"
+                ? "Disposable test environment — use a disposable test account. Your production account is separate."
+                : "Environnement de test jetable — utilisez un compte de test. Votre compte de production est distinct."
+              : environment === "production"
+                ? lang === "en"
+                  ? "Production environment — use your production WorldOutLoud account."
+                  : "Environnement de production — utilisez votre compte WorldOutLoud de production."
+                : lang === "en"
+                  ? "Account environment unverified — confirm the Supabase project before signing in."
+                  : "Environnement du compte non verifie — verifiez le projet Supabase avant la connexion."}
+          </p>
+          {readOnly && (
+            <p role="status">
+              {lang === "en"
+                ? "Read-only memory: sign-in and search are available; uploads and changes are disabled."
+                : "Mémoire en lecture seule : connexion et recherche disponibles ; envois et modifications desactives."}
+            </p>
+          )}
+          <p>{t.warning}</p>
+          <p>
+            {lang === "en"
+              ? "Only selected images are stored privately in Supabase. Default retention: 24 hours. Deletion hides an image immediately; physical cleanup is asynchronous."
+              : "Seules les images s\u00e9lectionn\u00e9es sont stock\u00e9es en priv\u00e9 dans Supabase. Conservation : 24 heures. La suppression masque imm\u00e9diatement l\u2019image ; le nettoyage physique est asynchrone."}
+          </p>
+          <section className="connection">
+            <h2>{l("Your account", "Votre compte")}</h2>
+            {!token ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  run(async () => {
+                    try {
+                      await auth.current.signIn(email, password);
+                      await refresh();
+                    } finally {
+                      setPassword("");
+                    }
+                  });
+                }}
+              >
+                <label>
+                  {t.email}
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  {t.password}
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </label>
+                <button type="submit" disabled={!config?.supabase_configured}>
+                  {t.signIn}
+                </button>
+              </form>
+            ) : (
+              <>
+                <p>{email}</p>
+                <button onClick={() => run(() => auth.current.signOut())}>
+                  {t.signOut}
+                </button>
+                <button onClick={() => run(refresh)}>{t.join}</button>
+              </>
+            )}
+            <div role="status">
+              <p>
+                {token
+                  ? lang === "en"
+                    ? "Signed in"
+                    : "Connect\u00e9"
+                  : t.offline}{" "}
+                / {connection}
+              </p>
+              {status && (
+                <p>
+                  {lang === "en"
+                    ? "Received / Saved"
+                    : "Re\u00e7ues / Enregistr\u00e9es"}
+                  : {status.metrics.received} / {status.metrics.saved} / OCR:{" "}
+                  {status.ocr ? "ON" : "OFF"} / YOLO:{" "}
+                  {status.detector ? "ON" : "OFF"}
+                </p>
+              )}
+              {status?.metrics.memory_error && (
+                <p role="alert">{status.metrics.memory_error}</p>
+              )}
+              {status?.cleanup_error && (
+                <p>
+                  {status.cleanup_error === "SUPABASE_CLEANUP_DISABLED"
+                    ? lang === "en"
+                      ? "Read-only diagnostics: scheduled cleanup is disabled."
+                      : "Diagnostic en lecture seule : nettoyage automatique d\u00e9sactiv\u00e9."
+                    : status.cleanup_error}
+                </p>
+              )}
+              {status && (
+                <details>
+                  <summary>
+                    {lang === "en"
+                      ? "Developer diagnostics"
+                      : "Diagnostic technique"}
+                  </summary>
+                  <pre>{JSON.stringify(status.metrics, null, 2)}</pre>
+                </details>
+              )}
+            </div>
+          </section>
         </div>
-      </section>
-      <p role="alert">{error}</p>
-      <section>
-        <h2>
-          {lang === "en" ? "Live surroundings" : "Environnement en direct"}
-        </h2>
-        <label className="consent">
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(e) => {setConsent(e.target.checked);if(!e.target.checked)stop();}}
-          />
-          {t.consent}
-        </label>
-        <label>{lang==="en" ? "Camera" : "Cam\u00e9ra"}
-          <select value={facing} onChange={e=>{stop();setFacing(e.target.value);setPreviewMirrored(e.target.value==="user");}}>
-            <option value="environment">{lang==="en" ? "Rear / environment" : "Arri\u00e8re / environnement"}</option>
-            <option value="user">{lang==="en" ? "Front / webcam" : "Avant / webcam"}</option>
-          </select>
-        </label>
-        <label className="consent"><input type="checkbox" checked={previewMirrored} onChange={e=>setPreviewMirrored(e.target.checked)}/>{lang==="en" ? "Mirror preview only" : "Miroir de l\u2019aper\u00e7u uniquement"}</label>
-        <details><summary>{lang==="en" ? "Source orientation correction" : "Correction de l\u2019orientation source"}</summary>
-          <p>{lang==="en" ? "Usually leave at 0 degrees and unmirrored. Stop and restart after changing. Preview mirroring never changes analysis pixels." : "Normalement 0 degrees et sans miroir. Arr\u00eatez puis red\u00e9marrez apr\u00e8s modification. Le miroir de l\u2019aper\u00e7u ne modifie pas l\u2019analyse."}</p>
-          <label>Rotation<select value={rotation} onChange={e=>setRotation(Number(e.target.value))}>{[0,90,180,270].map(v=><option key={v} value={v}>{v} degrees</option>)}</select></label>
-          <label className="consent"><input type="checkbox" checked={sourceMirrored} onChange={e=>setSourceMirrored(e.target.checked)}/>{lang==="en" ? "Source pixels are mirrored" : "Les pixels source sont invers\u00e9s"}</label>
-        </details>
-        <video
-          className={previewMirrored ? "mirrored-preview" : ""}
-          ref={video}
-          autoPlay
-          playsInline
-          muted
-          aria-label={lang === "en" ? "Live camera" : "Caméra en direct"}
-        />
-        <div className="actions">
-          <button disabled={!token || readOnly} onClick={() => run(() => start("publish"))}>
-            {t.camera}
-          </button>
-          <button disabled={!token || readOnly} onClick={() => run(() => start("view"))}>
-            {t.view}
-          </button>
-          <button onClick={stop}>{t.stop}</button>
-          <button onClick={() => run(refresh)}>
-            {lang === "en" ? "Refresh status" : "Actualiser"}
-          </button>
-        </div>
-      </section>
-      <section>
-        <h2>{t.ask}</h2>
-        <label>
-          {t.query}
-          <input
-            value={query}
-            maxLength={500}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <label>
-          {lang === "en" ? "Evidence" : "Preuves"}
-          <select value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="auto">{lang==="en" ? "Automatic question intent" : "Intention automatique"}</option>
-            <option value="current">{t.current}</option>
-            <option value="memory">{t.memory}</option>
-          </select>
-        </label>
-        <label>{lang==="en" ? "Speech processing" : "Traitement vocal"}<select value={speechEngine} onChange={e=>{speechGeneration.current++;localSpeechAbort.current?.abort();recognition.current?.abort();setSpeechConsent(false);setSpeechEngine(e.target.value);}}>
-          <option value="browser">{lang==="en" ? "Browser recognition (may use vendor service)" : "Reconnaissance navigateur (service externe possible)"}</option>
-          <option value="local">{lang==="en" ? "Local Vosk and Piper on the server" : "Vosk et Piper locaux sur le serveur"}</option>
-        </select></label>
-        <label className="consent"><input type="checkbox" checked={speechConsent} onChange={e=>{setSpeechConsent(e.target.checked);if(!e.target.checked){speechGeneration.current++;recognition.current?.abort();localSpeechAbort.current?.abort();}}}/>{speechEngine==="local" ? (lang==="en" ? "Allow up to six seconds of microphone audio for local server processing." : "Autoriser six secondes d\u2019audio pour le traitement local du serveur.") : (lang==="en" ? "Allow browser speech recognition; it may send audio to the browser vendor." : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur.")}</label>
-        <p role="status">{({en:{idle:"Ready",listening:"Listening",thinking:"Finding evidence",speaking:"Speaking"},fr:{idle:"Pr\u00eat",listening:"\u00c0 l\u2019\u00e9coute",thinking:"Recherche de preuves",speaking:"R\u00e9ponse vocale"}})[lang][conversation] || conversation}</p>
-        <div className="actions">
-          <button disabled={!token || readOnly} onClick={() => run(listen)}>
-            {t.listen}
-          </button>
-          <button disabled={!token || readOnly || !query.trim()} onClick={() => run(()=>ask())}>
-            {t.ask}
-          </button>
-        </div>
-        <p aria-live="polite">{answer}</p>
-        {supporting.length>0 && <ul aria-label={lang==="en" ? "Supporting observations" : "Observations sources"}>{supporting.map(item=><li key={item.id}><a href={"#observation-"+item.id}>{new Date(item.timestamp).toLocaleString(lang)}</a></li>)}</ul>}
-      </section>
-      <section>
-        <h2>{t.timeline}</h2>
-        <div className="actions">
-          <label>
-            {t.since}
+        {page === 5 && (
+          <section>
+            <h2>{l("Display preferences", "Préférences d’affichage")}</h2>
+            <p>
+              {l(
+                "Saved in this browser only.",
+                "Enregistrées dans ce navigateur uniquement.",
+              )}
+            </p>
+            {[
+              [large, setLarge, "wol-large", l("Larger text", "Texte agrandi")],
+              [
+                contrast,
+                setContrast,
+                "wol-contrast",
+                l("High contrast", "Contraste élevé"),
+              ],
+            ].map(([v, set, k, label]) => (
+              <label className="consent" key={k}>
+                <input
+                  type="checkbox"
+                  checked={v}
+                  onChange={(e) => {
+                    set(e.target.checked);
+                    localStorage.setItem(k, String(e.target.checked));
+                  }}
+                />
+                {label}
+              </label>
+            ))}
+            <button onClick={() => go(1)}>
+              {l("Camera preferences", "Préférences caméra")}
+            </button>{" "}
+            <button onClick={() => go(3)}>
+              {l("Speech preferences", "Préférences vocales")}
+            </button>
+          </section>
+        )}
+        {config?.processing_available === false && (
+          <p className="notice">
+            {l(
+              "Production dashboard online. The processing server is offline; live vision, semantic search and AI are unavailable. Private memory supports keyword search.",
+              "Tableau de bord en ligne. Le serveur de traitement est hors ligne ; le direct, la recherche sémantique et l’IA sont indisponibles. La mémoire privée reste consultable par mots-clés.",
+            )}
+          </p>
+        )}
+        <section hidden={page !== 1}>
+          <h2>
+            {lang === "en" ? "Live surroundings" : "Environnement en direct"}
+          </h2>
+          <div className="monitor">
+            {" "}
+            <video
+              onPlaying={() => setPlaying(true)}
+              onWaiting={() => setPlaying(false)}
+              onEmptied={() => setPlaying(false)}
+              className={previewMirrored ? "mirrored-preview" : ""}
+              ref={video}
+              autoPlay
+              playsInline
+              muted
+              aria-label={lang === "en" ? "Live camera" : "Caméra en direct"}
+            />
+            {!playing && (
+              <div className="empty">
+                <Icon id={1} />
+                <strong>
+                  {connection === "waiting"
+                    ? l(
+                        "No live camera for this account",
+                        "Aucune caméra pour ce compte",
+                      )
+                    : connection === "connecting"
+                      ? l("Connecting…", "Connexion…")
+                      : l("Waiting for video", "En attente de vidéo")}
+                </strong>
+                <span>
+                  {l(
+                    "Start a camera or watch your authenticated Quest publisher.",
+                    "Démarrez une caméra ou regardez le flux de votre Quest connecté.",
+                  )}
+                </span>
+              </div>
+            )}
+            {playing && (
+              <b className="live">
+                {publisher && connection !== "connected"
+                  ? l("LOCAL PREVIEW", "APERÇU LOCAL")
+                  : l("LIVE", "DIRECT")}
+              </b>
+            )}
+          </div>
+          <div className="telemetry">
+            <span>WebRTC · {connection}</span>
+            <span>
+              {l("Received frames", "Images reçues")} ·{" "}
+              {status?.metrics?.received ?? "—"}
+            </span>
+            <span>
+              {l("Saved frames", "Images enregistrées")} ·{" "}
+              {status?.metrics?.saved ?? "—"}
+            </span>
+          </div>
+          {devices.length > 0 && (
+            <label>
+              {l("Camera device", "Appareil caméra")}
+              <select
+                value={device}
+                onChange={(e) => setDevice(e.target.value)}
+              >
+                <option value="">{l("Automatic", "Automatique")}</option>
+                {devices.map((d, i) => (
+                  <option key={d.deviceId} value={d.deviceId}>
+                    {d.label || `Camera ${i + 1}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {latest?.text && (
+            <details>
+              <summary>
+                {l("Latest saved OCR", "Dernier texte enregistré")}
+              </summary>
+              <time>{new Date(latest.timestamp).toLocaleString(lang)}</time>
+              <p>{latest.text}</p>
+            </details>
+          )}
+          {status?.quest_observation?.objects?.map((o, i) => (
+            <span className="chip" key={i}>
+              {o.label} · {Math.round(o.confidence * 100)}%{" "}
+              {o.distance_m != null ? `≈ ${o.distance_m} m` : ""}
+            </span>
+          ))}
+          <label className="consent">
             <input
-              type="datetime-local"
-              value={since}
-              onChange={(e) => setSince(e.target.value)}
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (!e.target.checked) stop();
+              }}
+            />
+            {t.consent}
+          </label>
+          <label>
+            {lang === "en" ? "Camera" : "Cam\u00e9ra"}
+            <select
+              value={facing}
+              onChange={(e) => {
+                stop();
+                setFacing(e.target.value);
+                setPreviewMirrored(e.target.value === "user");
+              }}
+            >
+              <option value="environment">
+                {lang === "en"
+                  ? "Rear / environment"
+                  : "Arri\u00e8re / environnement"}
+              </option>
+              <option value="user">
+                {lang === "en" ? "Front / webcam" : "Avant / webcam"}
+              </option>
+            </select>
+          </label>
+          <label className="consent">
+            <input
+              type="checkbox"
+              checked={previewMirrored}
+              onChange={(e) => setPreviewMirrored(e.target.checked)}
+            />
+            {lang === "en"
+              ? "Mirror preview only"
+              : "Miroir de l\u2019aper\u00e7u uniquement"}
+          </label>
+          <details>
+            <summary>
+              {lang === "en"
+                ? "Source orientation correction"
+                : "Correction de l\u2019orientation source"}
+            </summary>
+            <p>
+              {lang === "en"
+                ? "Usually leave at 0 degrees and unmirrored. Stop and restart after changing. Preview mirroring never changes analysis pixels."
+                : "Normalement 0 degrees et sans miroir. Arr\u00eatez puis red\u00e9marrez apr\u00e8s modification. Le miroir de l\u2019aper\u00e7u ne modifie pas l\u2019analyse."}
+            </p>
+            <label>
+              Rotation
+              <select
+                value={rotation}
+                onChange={(e) => setRotation(Number(e.target.value))}
+              >
+                {[0, 90, 180, 270].map((v) => (
+                  <option key={v} value={v}>
+                    {v} degrees
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="consent">
+              <input
+                type="checkbox"
+                checked={sourceMirrored}
+                onChange={(e) => setSourceMirrored(e.target.checked)}
+              />
+              {lang === "en"
+                ? "Source pixels are mirrored"
+                : "Les pixels source sont invers\u00e9s"}
+            </label>
+          </details>
+          <div className="actions">
+            <button
+              disabled={!token || !backend || readOnly}
+              onClick={() => run(() => start("publish"))}
+            >
+              {t.camera}
+            </button>
+            <button
+              disabled={!token || !backend || readOnly}
+              onClick={() => run(() => start("view"))}
+            >
+              {t.view}
+            </button>
+            <button onClick={stop}>{t.stop}</button>
+            <button disabled={!token} onClick={() => run(refresh)}>
+              {lang === "en" ? "Refresh status" : "Actualiser"}
+            </button>
+          </div>
+        </section>
+        <section hidden={page !== 3}>
+          <h2>{l("Ask WorldOutLoud", "Demander à WorldOutLoud")}</h2>
+          <label>
+            {t.query}
+            <input
+              value={query}
+              maxLength={500}
+              onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label>
-            {t.until}
-            <input
-              type="datetime-local"
-              value={until}
-              onChange={(e) => setUntil(e.target.value)}
-            />
+            {lang === "en" ? "Evidence" : "Preuves"}
+            <select value={scope} onChange={(e) => setScope(e.target.value)}>
+              <option value="auto">
+                {lang === "en"
+                  ? "Automatic question intent"
+                  : "Intention automatique"}
+              </option>
+              <option value="current">{t.current}</option>
+              <option value="memory">{t.memory}</option>
+            </select>
           </label>
+          <label>
+            {lang === "en" ? "Speech processing" : "Traitement vocal"}
+            <select
+              value={speechEngine}
+              onChange={(e) => {
+                speechGeneration.current++;
+                localSpeechAbort.current?.abort();
+                recognition.current?.abort();
+                setSpeechConsent(false);
+                setSpeechEngine(e.target.value);
+              }}
+            >
+              <option value="browser">
+                {lang === "en"
+                  ? "Browser recognition (may use vendor service)"
+                  : "Reconnaissance navigateur (service externe possible)"}
+              </option>
+              <option value="local">
+                {lang === "en"
+                  ? "Local Vosk and Piper on the server"
+                  : "Vosk et Piper locaux sur le serveur"}
+              </option>
+            </select>
+          </label>
+          <label className="consent">
+            <input
+              type="checkbox"
+              checked={speechConsent}
+              onChange={(e) => {
+                setSpeechConsent(e.target.checked);
+                if (!e.target.checked) {
+                  speechGeneration.current++;
+                  recognition.current?.abort();
+                  localSpeechAbort.current?.abort();
+                }
+              }}
+            />
+            {speechEngine === "local"
+              ? lang === "en"
+                ? "Allow up to six seconds of microphone audio for local server processing."
+                : "Autoriser six secondes d\u2019audio pour le traitement local du serveur."
+              : lang === "en"
+                ? "Allow browser speech recognition; it may send audio to the browser vendor."
+                : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur."}
+          </label>
+          <p role="status">
+            {{
+              en: {
+                idle: "Ready",
+                listening: "Listening",
+                thinking: "Finding evidence",
+                speaking: "Speaking",
+              },
+              fr: {
+                idle: "Pr\u00eat",
+                listening: "\u00c0 l\u2019\u00e9coute",
+                thinking: "Recherche de preuves",
+                speaking: "R\u00e9ponse vocale",
+              },
+            }[lang][conversation] || conversation}
+          </p>
+          <div className="actions">
+            <button
+              disabled={!token || !backend || readOnly}
+              onClick={() => run(listen)}
+            >
+              {t.listen}
+            </button>
+            <button
+              disabled={!token || !backend || readOnly || !query.trim()}
+              onClick={() => run(() => ask())}
+            >
+              {t.ask}
+            </button>
+          </div>
           <button
-            onClick={() =>
-              run(async () =>
-                setItems(
-                  await api(
-                    "/observations?" +
-                      new URLSearchParams({
-                        q: query,
-                        ...(since
-                          ? { since: new Date(since).toISOString() }
-                          : {}),
-                        ...(until
-                          ? { until: new Date(until).toISOString() }
-                          : {}),
-                      }),
-                  ),
-                ),
-              )
-            }
+            onClick={() => {
+              speechGeneration.current++;
+              recognition.current?.abort();
+              localSpeechAbort.current?.abort();
+              window.speechSynthesis?.cancel();
+              setConversation("idle");
+            }}
           >
-            {t.search}
+            {t.stop}
           </button>
-        </div>
-        <div className="grid">
-          {items.map((item) => (
-            <Observation
-              key={item.id}
-              item={item}
-              lang={lang}
-              token={token}
-              readOnly={readOnly}
-              remove={() =>
+          {asked && <p className="question">{asked}</p>}
+          <p className="reply" aria-live="polite">
+            {answer ||
+              l(
+                "Your evidence-based answer will appear here.",
+                "Votre réponse fondée sur des observations apparaîtra ici.",
+              )}
+          </p>
+          {supporting.length > 0 && (
+            <ul
+              aria-label={
+                lang === "en"
+                  ? "Supporting observations"
+                  : "Observations sources"
+              }
+            >
+              {supporting.map((item) => (
+                <li key={item.id}>
+                  <a onClick={() => go(2)} href={"#observation-" + item.id}>
+                    {new Date(item.timestamp).toLocaleString(lang)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section hidden={page !== 2}>
+          <h2>{t.search}</h2>
+          <label>
+            {l("Text or meaning", "Texte ou sens")}
+            <input
+              type="search"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+            />
+          </label>
+          <label>
+            {l("Object label", "Nom d’objet")}
+            <input value={object} onChange={(e) => setObject(e.target.value)} />
+          </label>
+          <div className="actions">
+            <label>
+              {t.since}
+              <input
+                type="datetime-local"
+                value={since}
+                onChange={(e) => setSince(e.target.value)}
+              />
+            </label>
+            <label>
+              {t.until}
+              <input
+                type="datetime-local"
+                value={until}
+                onChange={(e) => setUntil(e.target.value)}
+              />
+            </label>
+            <button
+              disabled={!token || waiting}
+              onClick={() =>
                 run(async () => {
-                  await api("/observations/" + item.id, { method: "DELETE" });
-                  await refresh();
+                  setWaiting(true);
+                  try {
+                    setItems(
+                      await api(
+                        "/observations?" +
+                          new URLSearchParams({
+                            q: term,
+                            label: object,
+                            ...(since
+                              ? { since: new Date(since).toISOString() }
+                              : {}),
+                            ...(until
+                              ? { until: new Date(until).toISOString() }
+                              : {}),
+                          }),
+                      ),
+                    );
+                  } finally {
+                    setWaiting(false);
+                  }
                 })
               }
-              text={t.remove}
+            >
+              {t.search}
+            </button>
+          </div>
+          <p role="status">
+            {waiting
+              ? l("Searching…", "Recherche…")
+              : l("Loaded observations: ", "Observations chargées : ") +
+                items.length}
+          </p>
+          <div className="grid">
+            {items
+              .filter(
+                (x) =>
+                  !object ||
+                  x.objects?.some((o) =>
+                    o.label.toLowerCase().includes(object.toLowerCase()),
+                  ),
+              )
+              .map((item) => (
+                <Observation
+                  key={item.id}
+                  item={item}
+                  lang={lang}
+                  token={token}
+                  readOnly={readOnly}
+                  remove={() =>
+                    run(async () => {
+                      await api("/observations/" + item.id, {
+                        method: "DELETE",
+                      });
+                      await refresh();
+                    })
+                  }
+                  text={t.remove}
+                />
+              ))}
+          </div>
+        </section>
+        <section hidden={page !== 4}>
+          <h2>{t.questions}</h2>
+          <label>
+            {l("Filter conversations", "Filtrer les conversations")}
+            <input
+              type="search"
+              value={historyTerm}
+              onChange={(e) => setHistoryTerm(e.target.value)}
             />
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>{t.questions}</h2>
-        {history.map((item) => (
-          <article key={item.id}>
-            <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
-            <h3>{item.question}</h3>
-            <p>{item.answer}</p>
-          </article>
-        ))}
-      </section>
-    </main>
+          </label>
+          {!history.length && (
+            <p>
+              {l("No conversations loaded.", "Aucune conversation chargée.")}
+            </p>
+          )}
+          {history
+            .filter((x) =>
+              (x.question + " " + x.answer)
+                .toLowerCase()
+                .includes(historyTerm.toLowerCase()),
+            )
+            .map((item) => (
+              <article key={item.id}>
+                <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
+                <small>{item.language?.toUpperCase()}</small>
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
+                {item.evidence?.length > 0 && (
+                  <small>
+                    {l("Supporting observations", "Observations sources")} ·{" "}
+                    {item.evidence.length}
+                  </small>
+                )}
+              </article>
+            ))}
+        </section>
+      </main>
+    </div>
   );
 }
 function Observation({ item, token, remove, text, lang, readOnly }) {
+  const detail = useRef(null);
   const [url, setUrl] = useState("");
-  const [imageError,setImageError]=useState(false);
+  const [imageError, setImageError] = useState(false);
   useEffect(() => {
     let active = true,
       objectUrl;
@@ -540,32 +1252,92 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
         if (active) setUrl(objectUrl);
         else URL.revokeObjectURL(objectUrl);
       })
-      .catch(() => {if(active)setImageError(true);});
+      .catch(() => {
+        if (active) setImageError(true);
+      });
     return () => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [item.id, token]);
   return (
-    <article id={"observation-"+item.id}>
-      {imageError && <p role="alert">{lang==="en" ? "Private image unavailable. Refresh your session." : "Image priv\u00e9e indisponible. Actualisez votre session."}</p>}
+    <article id={"observation-" + item.id}>
+      {imageError && (
+        <p role="alert">
+          {lang === "en"
+            ? "Private image unavailable. Refresh your session."
+            : "Image priv\u00e9e indisponible. Actualisez votre session."}
+        </p>
+      )}
       {url && (
-        <div className="observation-image"><img
-          src={url}
-          alt={
-            item.text ||
-            item.objects.map((o) => o.label).join(", ") ||
-            "Observation"
-          }
-        />
-        {item.processing?.width && <svg aria-hidden="true" viewBox={`0 0 ${item.processing.width} ${item.processing.height}`}>
-          {item.objects.filter(o=>o.box?.length===4).map((o,i)=><rect key={i} x={o.box[0]} y={o.box[1]} width={o.box[2]-o.box[0]} height={o.box[3]-o.box[1]} fill="none" stroke="#9de9d4" strokeWidth="2"/>)}</svg>}
+        <div className="observation-image">
+          <img
+            src={url}
+            loading="lazy"
+            alt={
+              item.text ||
+              item.objects.map((o) => o.label).join(", ") ||
+              "Observation"
+            }
+          />
+          {item.processing?.width && (
+            <svg
+              aria-hidden="true"
+              viewBox={`0 0 ${item.processing.width} ${item.processing.height}`}
+            >
+              {item.objects
+                .filter((o) => o.box?.length === 4)
+                .map((o, i) => (
+                  <rect
+                    key={i}
+                    x={o.box[0]}
+                    y={o.box[1]}
+                    width={o.box[2] - o.box[0]}
+                    height={o.box[3] - o.box[1]}
+                    fill="none"
+                    stroke="#9de9d4"
+                    strokeWidth="2"
+                  />
+                ))}
+            </svg>
+          )}
         </div>
       )}
-      <time>{new Date(item.timestamp).toLocaleString()}</time>
+      <button onClick={() => detail.current.showModal()}>
+        {lang === "en" ? "View details" : "Voir les détails"}
+      </button>
+      <dialog ref={detail} aria-label="Observation">
+        <h2>Observation</h2>
+        {url && <img src={url} alt={item.text || "Observation"} />}
+        <p>{item.text}</p>
+        <p>{item.objects.map((o) => o.label).join(" · ")}</p>
+        <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
+        <form method="dialog">
+          <button autoFocus>{lang === "en" ? "Close" : "Fermer"}</button>
+        </form>
+      </dialog>
+      <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
       <p>{item.text}</p>
-      <p>{item.objects.map((o) => `${o.label} (${Math.round(o.confidence*100)}%)`).join(", ")}</p>
-      <button disabled={readOnly} onClick={remove}>{text}</button>
+      <p>
+        {item.objects
+          .map((o) => `${o.label} (${Math.round(o.confidence * 100)}%)`)
+          .join(", ")}
+      </p>
+      <button
+        disabled={readOnly}
+        onClick={() => {
+          if (
+            window.confirm(
+              lang === "en"
+                ? "Delete this private observation?"
+                : "Supprimer cette observation privée ?",
+            )
+          )
+            remove();
+        }}
+      >
+        {text}
+      </button>
     </article>
   );
 }
