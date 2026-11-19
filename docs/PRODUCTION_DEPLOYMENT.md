@@ -1,6 +1,6 @@
-﻿# Production deployment
+# Production deployment
 
-**2026-11-19: no public release yet.** The authenticated account has a workers.dev subdomain. `worldoutloud-production-dashboard` did not exist at preflight. A public deployment was not approved by the execution environment because the current Workers plan could not be verified. The billing endpoint returned 403. Workers account settings returned `standard`, which is not evidence of a Free subscription. No public URL or previous version is recorded.
+Production: https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev (Workers Free confirmed by owner). Three deployments kept the hostname. Current Worker version: 3b817e15-1fde-418c-a265-aef06ba0374a, source 4ff8b3b. Public TLS and asset bytes verified; six views at five widths passed, as did the signed-out accessibility checks. Private reads reject anonymous requests (401); invalid production sign-in now returns 401 instead of 503 after the provider redirect fix. Personal account sign-in requires owner confirmation. FastAPI is not deployed.
 
 ## What runs where
 
