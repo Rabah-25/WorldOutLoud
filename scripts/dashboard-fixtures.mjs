@@ -7,7 +7,13 @@ export async function checkPrivateViews(p, origin, assert) {
     const u = new URL(r.request().url()),
       path = u.pathname;
     let body = {};
-    if (path.endsWith("/config"))
+    if (path === "/api/rtc/config") body = { iceServers: [] };
+    else if (path === "/api/rtc")
+      return r.fulfill({
+        status: 409,
+        json: { detail: "No live camera for this user" },
+      });
+    else if (path.endsWith("/config"))
       body = {
         deployment_environment: "disposable",
         supabase_configured: true,
@@ -54,6 +60,18 @@ export async function checkPrivateViews(p, origin, assert) {
   await p.getByLabel("Password", { exact: true }).fill("fixture");
   await p.getByRole("button", { name: "Sign in with Supabase" }).click();
   await p.getByRole("button", { name: "Sign out" }).waitFor();
+  await p.locator("nav button").nth(1).click();
+  await p.getByRole("button", { name: "Watch live" }).click();
+  await p
+    .getByRole("alert")
+    .filter({ hasText: "Confirm consent first" })
+    .waitFor();
+  await p.getByRole("checkbox", { name: "I have consent" }).check();
+  await p.getByRole("button", { name: "Watch live" }).click();
+  await p
+    .getByText("No live camera for this account", { exact: true })
+    .waitFor();
+  assert.equal(await p.locator(".live").count(), 0);
   await p.locator("nav button").nth(2).click();
   await p.getByLabel("Text or meaning").fill("printed");
   await p.getByRole("button", { name: "Search memory" }).click();

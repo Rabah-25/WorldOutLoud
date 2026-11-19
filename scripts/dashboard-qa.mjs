@@ -19,7 +19,10 @@ if (!site) {
       if (req.url.startsWith("/api/")) {
         const r = await worker.fetch(
           new Request("http://localhost" + req.url),
-          {},
+          {
+            PRODUCTION_SUPABASE_URL: process.env.WOL_QA_PUBLIC_URL,
+            PRODUCTION_PUBLISHABLE_KEY: process.env.WOL_QA_PUBLIC_KEY,
+          },
         );
         res.writeHead(r.status, { "Content-Type": "application/json" });
         res.end(await r.text());
@@ -88,6 +91,8 @@ try {
           `axe view ${i}`,
         );
       }
+      if (label === "desktop" && i === 1)
+        await p.screenshot({ path: `${dest}/live-standby.png` });
       if (i === 0 && ["desktop", "mobile", "tablet"].includes(label))
         await p.screenshot({ path: `${dest}/${label}.png` });
     }
@@ -108,6 +113,26 @@ try {
   assert.equal(await p.locator(":focus").getAttribute("class"), "skip");
   assert.deepEqual(errors, []);
   console.log("axe checks, skip link and runtime exceptions: pass");
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200000,
+    uploadThroughput: 100000,
+  });
+  await p.reload();
+  await p.locator("h1").waitFor();
+  const elapsed = await p.evaluate(
+    () => performance.getEntriesByType("navigation")[0].loadEventEnd,
+  );
+  assert.ok(elapsed > 0);
+  console.log(
+    "One throttled loopback/browser page load (ms):",
+    Math.round(elapsed),
+  );
+  await cdp.detach();
   if (!site) await checkPrivateViews(p, origin, assert);
 } finally {
   await browser.close();

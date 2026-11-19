@@ -38,3 +38,63 @@ test("private reads use verified user, bounded RPC and publishable key", async (
   assert.deepEqual(await r.json(), []);
   assert.match(r.headers.get("Cache-Control"), /no-store/);
 });
+test("password grant returns only session fields and sanitizes rejection", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => (globalThis.fetch = original));
+  const login = () =>
+    call("auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "fixture@example.test",
+        password: "authored-test",
+      }),
+    });
+  globalThis.fetch = async (url, opts) => {
+    assert.equal(
+      url,
+      "https://example.supabase.co/auth/v1/token?grant_type=password",
+    );
+    assert.equal(opts.redirect, "error");
+    assert.equal(opts.headers.apikey, env.PRODUCTION_PUBLISHABLE_KEY);
+    return Response.json({
+      access_token: "fixture",
+      refresh_token: "fixture",
+      expires_in: 3600,
+      token_type: "bearer",
+      user: { private: "fixture" },
+    });
+  };
+  assert.deepEqual(Object.keys(await (await login()).json()).sort(), [
+    "access_token",
+    "expires_in",
+    "refresh_token",
+    "token_type",
+  ]);
+  globalThis.fetch = async () =>
+    Response.json({ message: "private provider detail" }, { status: 400 });
+  const denied = await login();
+  assert.equal(denied.status, 401);
+  assert.deepEqual(await denied.json(), {
+    detail: "AUTH_CREDENTIALS_REJECTED",
+  });
+});
+test("image lookup derives its path from the verified identity, never a query parameter", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => (globalThis.fetch = original));
+  const image = "00000000-0000-0000-0000-000000000002";
+  const owner = "00000000-0000-0000-0000-000000000001";
+  globalThis.fetch = async (url) => {
+    if (url.endsWith("/user")) return Response.json({ id: owner });
+    assert.equal(
+      url,
+      `https://example.supabase.co/storage/v1/object/authenticated/observations/${owner}/${image}.jpg`,
+    );
+    return new Response(new Uint8Array([1]));
+  };
+  const r = await call("observations/" + image + "/image?owner=other", {
+    headers: { Authorization: "Bearer fixture" },
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("Content-Type"), "image/jpeg");
+});

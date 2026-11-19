@@ -1,0 +1,19 @@
+# Production verification — 19 November 2026
+
+**Release status: tested locally, not published.** Cloudflare OAuth worked, but subscription lookup returned 403; allowed read-only account settings and entitlements did not identify a Workers plan. The deployment approval gate rejected publication before the release command ran. No claim of a live hostname, valid public certificate, production sign-in on the new site, stable redeployment, or public WebRTC stream.
+
+| Check | Evidence and limit |
+|---|---|
+| React build | Vite built 27 modules. Main JS 221.78 kB / 70.82 kB gzip; CSS 7.10 kB / 2.52 kB gzip. The 0.70 kB PCM worklet is served separately to satisfy the same-origin CSP. |
+| Regression | 23 JavaScript tests passed. 71 Python tests passed; 3 opt-in live tests skipped. Tests were scoped to the repository's `tests/` directory, not historical temporary runs. |
+| Browser | Chromium: all six views at 320×650, 390×844, 820×1180, 1440×960 and 3840×2160. No horizontal overflow. French overview and language persistence checked. No uncaught page exception. These are emulated sizes; no physical iPhone/iPad/Android Safari test. |
+| Accessibility | axe WCAG 2 A/AA and 2.1 AA rule selection on each signed-out desktop view: zero reported violations. Skip link received keyboard focus; native observation dialog closed with Escape. Reduced-motion mode enabled. No human screen-reader test or WCAG conformance claim. |
+| Slow connection | One uncached desktop Chromium loopback load: 1,513 ms on the Node test server and 740 ms on the local Workers runtime under 150 ms latency and 200,000 bytes/s download emulation. Lab measurement, not a production performance score. |
+| Sign-in and memory | The existing production Supabase public Auth settings endpoint returned HTTP 200 with its publishable key; disposable and production URLs differ. Wrangler 4.165.0 served the real compiled assets on loopback; the homepage CSP and production configuration passed, unauthenticated private reads returned 401, and processing endpoints returned 503. Screenshots are from that signed-out runtime. A local authored account/observation fixture exercised camera consent, missing-publisher HTTP 409 without a LIVE badge, login, search, private image failure, detail modal, cancellation of deletion, a typed answer and logout. No real production password was requested; no positive production account session, private rows or semantic matches were claimed. |
+| Security | Compiled assets checked against configured production and disposable key/credential values; none found. Worker tests cover no-store, private-read denial, fixed upstream, redirect denial, derived owner image paths, safe auth responses and read-only fallback. No database changes. |
+| Quest | No headset commands, APK update, settings changes or hardware tests in this release. Prior physical capture and GPU inference are documented in `docs/QUEST_CAMERA_REPAIR_20261117.md`; they do not establish a production publisher, real-time object labels, depth accuracy or cross-network RTP. |
+| Backend | Production fallback has no FastAPI origin. Browser calls requiring capture, AI or semantic embeddings must remain unavailable. Keyword and time-filtered reads are implemented separately. |
+
+## Reproduce
+
+Run `npm test`, `.\.venv\Scripts\python.exe -m pytest tests -q` and `npm run build`. For browser checks install `playwright-core` and `@axe-core/playwright` under `tmp/ui-tools`, set `WOL_CHROME` to an installed Chromium executable and run `node scripts/dashboard-qa.mjs`. With no URL it serves the real compiled application on loopback and runs isolated authored interaction fixtures. With a URL it performs only signed-out checks. Optional `WOL_QA_PUBLIC_URL` and `WOL_QA_PUBLIC_KEY` configure the local public capability response. Do not supply an administrative key or user credentials. Screenshots in `evidence/dashboard/` contain no account, saved observation or live camera image.

@@ -2,6 +2,8 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
+The redesigned dashboard has a [design guide](docs/UI_UX_DESIGN.md), [deployment procedure](docs/PRODUCTION_DEPLOYMENT.md), and [verification report with release status](docs/PRODUCTION_VERIFICATION.md).
+
 **Supabase is the only persistent application data platform:** PostgreSQL metadata,
 Supabase Auth identities and a private Storage image bucket. No local database,
 offline image memory, sync database or storage fallback is implemented.

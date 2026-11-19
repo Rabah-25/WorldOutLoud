@@ -102,7 +102,7 @@ function App() {
     [waiting, setWaiting] = useState(false);
   const l = (en, fr) => (lang === "en" ? en : fr);
   const unknown = l("Unavailable", "Indisponible");
-  const latest = items[0];
+  const [latest, setLatest] = useState(null);
   const [playing, setPlaying] = useState(false),
     [role, setRole] = useState(null),
     [devices, setDevices] = useState([]),
@@ -150,6 +150,7 @@ function App() {
         setDevices([]);
         setDevice("");
         setItems([]);
+        setLatest(null);
         setTerm("");
         setSince("");
         setUntil("");
@@ -220,7 +221,9 @@ function App() {
   }
   async function refresh() {
     if (backend) setStatus(await api("/status"));
-    setItems(await api("/observations"));
+    const rows = await api("/observations");
+    setItems(rows);
+    setLatest(rows[0] ?? null);
     setHistory(await api("/questions"));
   }
   function stop() {
@@ -352,6 +355,7 @@ function App() {
     setSupporting(result.supporting_observations || []);
     window.speechSynthesis?.cancel();
     if (!window.speechSynthesis) {
+      setHistory(await api("/questions"));
       setConversation("idle");
       return;
     }
@@ -446,9 +450,18 @@ function App() {
         if (!document.hidden) {
           const next = await api("/status");
           if (!disposed) setStatus(next);
-          if (!disposed && (page === 0 || page === 1)) {
+          if (
+            !disposed &&
+            (page === 0 ||
+              page === 1 ||
+              (page === 2 && !term && !since && !until && !object))
+          ) {
             const rows = await api("/observations");
-            if (!disposed) setItems(rows);
+            if (!disposed) {
+              setLatest(rows[0] ?? null);
+              if (page === 2 || (!term && !since && !until && !object))
+                setItems(rows);
+            }
           }
           if (!disposed && page === 4) {
             const rows = await api("/questions");
@@ -469,7 +482,7 @@ function App() {
       disposed = true;
       clearTimeout(timer);
     };
-  }, [token, page, backend]);
+  }, [token, page, backend, term, since, until, object]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
   const go = (i) => {
@@ -1165,7 +1178,7 @@ function App() {
                 items.length}
           </p>
           <div className="grid">
-            {items
+            {(page === 2 ? items : [])
               .filter(
                 (x) =>
                   !object ||
