@@ -1,0 +1,11 @@
+# Native Android dependency provenance
+
+WorldOutLoud source is AI-assisted; students must review and explain it. No model weights or third-party source binaries are committed here.
+
+- AndroidX CameraX 1.4.2 and Activity 1.10.1: Google Maven, Apache License 2.0; [official CameraX releases](https://developer.android.com/jetpack/androidx/releases/camera), [AndroidX source/licenses](https://android.googlesource.com/platform/frameworks/support/). CameraX 1.4.2 is a reproducibility pin, not a claim to be the newest release.
+- `io.github.webrtc-sdk:android:144.7559.15`: community precompiled libwebrtc with the upstream `org.webrtc` APIs, **not** an official Google Maven artifact. [Packaging repository/release instructions](https://github.com/webrtc-sdk/android), [WebRTC source BSD license](https://webrtc.googlesource.com/src/+/refs/heads/main/LICENSE), [third-party notices](https://webrtc.googlesource.com/src/+/refs/heads/main/). Retain the AAR's LICENSE/NOTICE and review bundled third-party licenses when redistributing APKs; Maven download is not a transfer of ownership. No hosted relay or paid service is included.
+- Android Gradle Plugin 8.10.0 (Google Maven, Apache2), Gradle 8.13 (Apache2) and JUnit 4.13.2 (Eclipse Public License 1.0) retain their own notices. OpenJDK/Android SDK terms apply to installed tooling.
+
+The native package uses device camera/media APIs only. Server models and speech assets retain the existing project notices in `evidence/references/` and `quest/THIRD_PARTY_NOTICES.md`; their assets stay ignored. Backend YOLO/model and Piper licenses must be preserved for distribution. This university build does not assert an unrestricted commercial redistribution license.
+
+The pinned packaging repository publishes `Licenses/WEBRTC.md`. Its full notices, packaging BSD license and Apache2 license are copied unchanged to `app/src/main/assets/licenses/` and included in the APK. Source URLs, byte sizes and hashes are in `evidence/references/native-android-licenses.json`. The downloaded AAR itself contained no LICENSE/NOTICE entry, which is why these explicit assets are necessary. The release identifies libwebrtc commit `30d5e63ae91da483e06577b5c35ee91cc5e5c3db`.
