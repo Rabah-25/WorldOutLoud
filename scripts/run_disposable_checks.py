@@ -5,7 +5,7 @@ from dotenv import dotenv_values
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--scoped-cleanup',action='store_true',help='Lease and purge only a newly generated fixture, never run project-wide cleanup_claim');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     path=Path(args.environment)
     if not path.is_file():raise SystemExit('Create/configure an explicitly authorized disposable project first; never use production credentials')
@@ -13,7 +13,8 @@ def main():
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')==production.get('SUPABASE_URL') or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co':raise SystemExit('Separate authorized disposable target required')
     env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','GEMINI_MODEL':'','PYTHONIOENCODING':'utf-8'}
-    if not args.cleanup:
+    if args.scoped_cleanup:env.update(RUN_SUPABASE_SCOPED_CLEANUP_INTEGRATION='1',RUN_SUPABASE_CLEANUP_INTEGRATION='0')
+    if not args.cleanup and not args.scoped_cleanup:
         env.update(RUN_SUPABASE_CLEANUP_INTEGRATION='0',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='')
     if args.pipeline:
         for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR'):env[key]=str((assets/production[key]).resolve()) if production.get(key) else ''
@@ -27,7 +28,7 @@ def main():
             response=httpx.post(private['SUPABASE_URL']+'/auth/v1/token',params={'grant_type':'password'},headers={'apikey':private['SUPABASE_PUBLISHABLE_KEY']},json={'email':private['SUPABASE_TEST_EMAIL_'+letter],'password':private['SUPABASE_TEST_PASSWORD_'+letter]},timeout=20)
             if response.status_code!=200:raise SystemExit('Disposable test user login failed')
             env['SUPABASE_TEST_TOKEN_'+letter]=response.json()['access_token']
-        command=[sys.executable,'-m','pytest',*(['tests/test_supabase_semantic_live.py'] if args.semantic_only else ['tests/test_supabase_semantic_live.py','tests/test_supabase_live.py']),'-q','--tb=short','-p','no:cacheprovider','--basetemp=tmp/disposable-'+str(os.getpid())];log='disposable-semantic-tests.txt' if args.semantic_only else 'disposable-cloud-tests-final.txt'
+        command=[sys.executable,'-m','pytest',*(['tests/test_supabase_semantic_live.py'] if args.semantic_only else ['tests/test_supabase_semantic_live.py','tests/test_supabase_live.py','tests/test_chronology_live.py']+(['tests/test_scoped_cleanup_live.py'] if args.scoped_cleanup else [])),'-q','--tb=short','-p','no:cacheprovider','--basetemp=tmp/disposable-'+str(os.getpid())];log='disposable-semantic-tests.txt' if args.semantic_only else 'disposable-cloud-tests-final.txt'
     result=subprocess.run(command,env=env,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300)
     text=result.stdout+result.stderr
     for value in private.values():

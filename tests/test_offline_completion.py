@@ -113,3 +113,21 @@ def test_profile_and_mirrored_masks_are_present_in_encoded_output(monkeypatch):
     assert abs(decoded[8:15,8:15].astype(float)-96).max()<8
     assert abs(decoded[8:15,70:77].astype(float)-96).max()<8
     assert decoded[40:50,40:50].std()>10
+
+
+def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_image(client,cloud,monkeypatch):
+    from unittest.mock import AsyncMock
+    from backend import app as application
+    from conftest import USER_A
+    import cv2,numpy as np
+    sid='44444444-4444-4444-8444-444444444444';key='33333333-3333-4333-8333-333333333333'
+    cloud.sessions[sid]=USER_A;cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:00:00Z','text':'EXIT ROOM 204','objects':[],'info':''}
+    cloud.rows[key]['image_path']=USER_A+'/'+key+'.jpg'
+    cloud.images[USER_A+'/'+key+'.jpg']=cv2.imencode('.jpg',np.zeros((100,100,3),np.uint8))[1].tobytes()
+    for name,value in {'GEMINI_API_KEY':'fake-unit-key','GEMINI_MODEL':'fake-unit-model','ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true'}.items():monkeypatch.setenv(name,value)
+    monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
+    post=AsyncMock();monkeypatch.setattr(application.app.state.http,'post',post)
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
+    assert response.status_code==200 and response.json()['provider']=='evidence-only'
+    assert response.json()['provider_error']=='PRIVACY_PROCESSING_FAILED' and '204' in response.json()['answer']
+    post.assert_not_awaited()

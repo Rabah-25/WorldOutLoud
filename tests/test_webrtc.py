@@ -64,6 +64,9 @@ def test_encoded_video_reaches_server_and_viewer(monkeypatch,cloud):
                     viewer.addTransceiver('video', direction='recvonly')
                     await negotiate(viewer, 'view')
                     assert await asyncio.wait_for(got_frame, 15) == (320, 240)
+                    from scripts.verify_disposable_tunnel import transport_evidence
+                    transport=await transport_evidence(viewer)
+                    assert transport['inbound_rtp_packets']>0 and transport['selected_pairs']
                     assert metrics['received'] > 0
                     assert metrics['saved'] > 0
                     assert impaired.skipped > 0

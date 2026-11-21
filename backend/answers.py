@@ -36,6 +36,19 @@ def requested_label(question, labels):
     return None
 
 
+def observations_before(rows,label):
+    valid=[]
+    for row in rows[:50]:
+        try:
+            stamp=datetime.fromisoformat(row['timestamp'].replace('Z','+00:00'))
+            if stamp.tzinfo is not None:valid.append((stamp,row))
+        except (KeyError,ValueError,TypeError):continue
+    valid.sort(key=lambda item:item[0],reverse=True)
+    anchor=next((stamp for stamp,row in valid if any(o.get('label')==label and o.get('confidence',0)>=.45 for o in row.get('objects',[]))),None)
+    if anchor is None:return []
+    return [row for stamp,row in valid if stamp<anchor][:3][::-1]
+
+
 def evidence_answer(question, language, scope, kind, evidence, native=None):
     fr=language=='fr'
     unknown="Je ne suis pas sûr. Je n'ai pas assez de preuves visuelles." if fr else "I'm not sure. I don't have enough visual evidence."
@@ -52,6 +65,12 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
             if fr:return f"Distance approximative actuelle pour {LABELS_FR.get(label,label)} : {metres:.1f} mètres."
             return f'Approximate current distance to {label}: {metres:.1f} metres.'
         return "La distance ne peut pas être déterminée avec les données actuelles." if fr else 'Distance cannot be determined from the current evidence.'
+    if kind=='chronology':
+        label=requested_label(question,LABELS_FR)
+        facts='; '.join(row.get('text') or ', '.join(LABELS_FR.get(o['label'],o['label']) if fr else o['label'] for o in row.get('objects',[]) if o.get('confidence',0)>=.45) for row in evidence)
+        if not facts.strip('; '):return unknown
+        prefix=("Avant la dernière observation sauvegardée de "+LABELS_FR.get(label,label)+", observations antérieures : ") if fr else ("Before the latest saved "+str(label)+" observation, earlier saved evidence: ")
+        return prefix+facts[:500]
     if kind=='read':
         texts=[row['text'].strip() for row in evidence if row.get('text','').strip()]
         if not texts:return "Je n'ai pas de texte lisible dans les observations sélectionnées." if fr else 'I have no readable text in the selected observations.'

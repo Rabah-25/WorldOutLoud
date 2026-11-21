@@ -5,7 +5,8 @@ $rows=@(Get-NetIPConfiguration -All | ForEach-Object {
  [pscustomobject]@{alias=$_.InterfaceAlias;description=$_.InterfaceDescription;ipv4=@($_.IPv4Address.IPAddress);gateway=@($_.IPv4DefaultGateway.NextHop);profile=[string]$_.NetProfile.NetworkCategory}
 })
 $listeners=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -in 8002,8001,5173 | Select-Object LocalAddress,LocalPort)
-$inputJson=@{adapters=$rows;listeners=$listeners} | ConvertTo-Json -Depth 6 -Compress
+$firewalls=@(Get-NetFirewallProfile -ErrorAction SilentlyContinue | Select-Object Name,Enabled,DefaultInboundAction)
+$inputJson=@{adapters=$rows;listeners=$listeners;firewalls=$firewalls} | ConvertTo-Json -Depth 6 -Compress
 $root=Split-Path $PSScriptRoot -Parent
 $python=Join-Path $root '.venv/Scripts/python.exe'
 $result=$inputJson | & $python -m scripts.network_config
