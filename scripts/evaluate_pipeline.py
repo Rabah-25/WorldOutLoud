@@ -45,7 +45,9 @@ async def main():
     import vosk;vosk.SetLogLevel(-1)
     from dotenv import dotenv_values
     prod=dotenv_values('.env').get('SUPABASE_URL')
-    if os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
+    from pathlib import Path
+    ref=os.getenv('SUPABASE_TEST_PROJECT_REF')
+    if not ref or ref==Path('supabase/.temp/project-ref').read_text().strip() or Config.environment().url!='https://'+ref+'.supabase.co' or os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
     if model_template.model is None or embedder is None:raise RuntimeError('Real YOLO and embedding assets required')
     started=time.perf_counter();cpu_start=time.process_time()
     report={'kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
@@ -83,9 +85,9 @@ async def main():
                 report['semantic_query_ms']=round((time.perf_counter()-query_start)*1000,2)
                 report['retrieved_frame_text']='EXIT ROOM 204';report['retrieved_by_french_query']=True
                 replies=[]
-                for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur la porte ?")]:
+                for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur le panneau ?")]:
                     result=await api.post('/api/ask',json={'question':text,'language':lang,'scope':'auto'})
-                    if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError('Real evidence question/answer failed')
+                    if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError(f'Real sign recall failed ({lang}, HTTP {result.status_code})')
                     data=result.json();replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
                 report['typed_answers']=replies
                 speech=[]

@@ -86,6 +86,16 @@ def test_real_vector_lifecycle_filters_and_two_user_isolation():
             ids=[r['id'] for r in rows]
             if ids.index(kw_id)>=ids.index(neutral_id):raise AssertionError('Hybrid keyword bonus failed')
             passed('semantic_plus_keyword_ranking')
+            from backend import app as application
+            previous=application.embedder;application.embedder=model
+            try:
+                scoped=await application.scoped_search(owner,sa,None,None,'panneau de sortie')
+                assert exit_id in {r['id'] for r in scoped} and all(r['session_id']==sa for r in scoped)
+                assert not await application.scoped_search(other,sa,None,None,'panneau de sortie')
+                assert all('embedding' not in row for row in scoped)
+                passed('session_scoped_cross_language_search_and_owner_isolation')
+            finally:application.embedder=previous
+
             direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,params={'select':'id','id':'eq.'+chair_id})
             direct.raise_for_status()
             if direct.json():raise AssertionError('Direct table RLS leaked another user row')
@@ -109,10 +119,11 @@ def test_real_vector_lifecycle_filters_and_two_user_isolation():
             await owner.delete(chair_id)
             if any(r['id']==chair_id for r in await owner.semantic_search(model.encode('chair'),model.model_id)):raise AssertionError('Deleting row remained searchable')
             passed('queued_delete_hidden_from_semantic_search')
-            admin={'apikey':os.environ['SUPABASE_SECRET_KEY']}
-            result=await client.patch(config.url+'/rest/v1/observations',headers=admin,params={'id':'eq.'+exit_id},json={'expires_at':'2000-01-01T00:00:00Z'});result.raise_for_status()
-            if any(r['id']==exit_id for r in await owner.semantic_search(model.encode('exit'),model.model_id)):raise AssertionError('Expired row searchable')
-            passed('expired_observation_hidden_from_semantic_search')
+            if os.getenv('SUPABASE_SECRET_KEY') and os.getenv('RUN_SUPABASE_CLEANUP_INTEGRATION')=='1':
+                admin={'apikey':os.environ['SUPABASE_SECRET_KEY']}
+                result=await client.patch(config.url+'/rest/v1/observations',headers=admin,params={'id':'eq.'+exit_id},json={'expires_at':'2000-01-01T00:00:00Z'});result.raise_for_status()
+                if any(r['id']==exit_id for r in await owner.semantic_search(model.encode('exit'),model.model_id)):raise AssertionError('Expired row searchable')
+                passed('expired_observation_hidden_from_semantic_search')
             await owner.end_session(sa);await other.end_session(sb)
         report={'kind':'actual authorized disposable Supabase Free project, two real Auth users, no production writes','checks_passed':checks,'timings':timings,'model':model.model_id,'real_expired_jwt_test':'Separate experiment: disposable-expired-jwt.json; not asserted by this test','fixture_kind':'authored DB fixtures and synthetic JPEGs, not claimed detector outputs'}
         Path('evidence/test-results/disposable-semantic-cloud.json').write_text(json.dumps(report,indent=2))

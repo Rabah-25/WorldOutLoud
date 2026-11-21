@@ -6,6 +6,7 @@ import time
 from pathlib import Path
 import cv2
 import numpy as np
+from .privacy import redact
 
 
 def orient_image(image, rotation=0, mirrored=False):
@@ -88,6 +89,7 @@ class Vision:
                                 'confidence': float(box.conf.item()),
                                 'box': box.xyxy[0].tolist(), 'distance_m': None})
         self.timings['detection_ms']=round((time.perf_counter()-detection_start)*1000,2)
+        enhanced=redact(enhanced)
         for quality in (70,50,35):
             ok, jpg = cv2.imencode('.jpg', enhanced, [cv2.IMWRITE_JPEG_QUALITY, quality])
             if ok and len(jpg)<=150000:

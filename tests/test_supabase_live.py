@@ -31,6 +31,13 @@ def test_real_supabase_owner_isolation_and_private_storage():
                 assert await owner.image(key)==jpeg
                 assert any(row['id']==key for row in await owner.search(label))
                 assert not await other.search(label)
+                rows=await owner.session_evidence(session,query=label)
+                assert [r['id'] for r in rows]==[key] and rows[0]['session_id']==session
+                extra=await owner.start_session('web','Second isolated test session')
+                try:assert not await owner.session_evidence(extra,query=label)
+                finally:await owner.end_session(extra)
+                assert not await other.session_evidence(session,query=label)
+                assert not await owner.session_evidence(session,until='2000-01-01T00:00:00Z',query=label)
                 direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,
                                         params={'select':'id','id':'eq.'+key})
                 assert direct.status_code==200 and direct.json()==[]  # Actual PostgreSQL SELECT RLS.
@@ -41,6 +48,7 @@ def test_real_supabase_owner_isolation_and_private_storage():
                 await owner.question('What sign?',label,'en',[key],'integration-test')
                 assert any(row['answer']==label for row in await owner.history())
             finally:
+                await owner.end_session(session)
                 if key:await owner.delete(key)  # Durable deletion; two-minute grace applies.
     asyncio.run(scenario())
 

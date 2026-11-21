@@ -104,18 +104,17 @@ export async function accountApi(req, env) {
       method: "POST",
       headers: h,
     });
-  else if (image)
-    r = await provider(
-      `/storage/v1/object/authenticated/observations/${id}/${image[1]}.jpg`,
-      { headers: h },
-    );
-  else if (path === "/api/questions")
+  else if (image) {
+    // This Worker cannot sanitize legacy images or attest a client-supplied processing marker.
+    return error("PRIVACY_PROCESSOR_REQUIRED", 503);
+  } else if (path === "/api/questions")
     r = await provider(
       "/rest/v1/questions?select=*,evidence:answer_evidence(observation_id)&order=timestamp.desc&limit=50",
       { headers: h },
     );
   else {
     const q = url.searchParams;
+    if (q.has("session_id")) return error("SESSION_PROCESSOR_REQUIRED", 503);
     const args = {
       p_query: q.get("q") || "",
       p_label: q.get("label") || "",
