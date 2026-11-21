@@ -8,6 +8,9 @@ import cv2
 import numpy as np
 from .privacy import redact
 
+# Bound the shared OpenCV pool while inference and privacy viewers run concurrently.
+cv2.setNumThreads(2)
+
 
 def orient_image(image, rotation=0, mirrored=False):
     """Canonical analysis pixels: undo source mirroring, then rotate clockwise."""

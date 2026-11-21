@@ -9,7 +9,7 @@ from pathlib import Path
 import shutil
 import time
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import cv2
 import httpx
@@ -77,8 +77,11 @@ class UserState:
         self.live = None
         self.publisher = None
         self.publisher_session = None
+        self.peer_ids = {}
         self.peers, self.tasks = set(), set()
         self.session = None
+        self.last_session = None
+        self.followup = None
         self.latest_frame = None
         self.latest_received = 0
         self.latest_timestamp = None
@@ -223,7 +226,7 @@ async def logout(repo=Depends(repository)):
 async def status(repo=Depends(repository)):
     state=state_for(repo.principal)
     await repo.search(limit=1)  # Real RLS-scoped connectivity check, no fake saved state.
-    return {'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
+    return {'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
             'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':bool(os.getenv('GEMINI_API_KEY') and os.getenv('GEMINI_MODEL') and os.getenv('ALLOW_CLOUD_IMAGES')=='true' and os.getenv('FREE_TIER_CONFIRMED')=='true'),
             'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
@@ -261,6 +264,7 @@ async def scoped_search(repo, session_id, since, until, query, label='', limit=5
 @app.get('/api/observations')
 async def observations(q: str='',since: datetime|None=None,until: datetime|None=None,label: str='',session_id: UUID|None=None,repo=Depends(repository)):
     if len(q)>500 or len(label)>80:raise HTTPException(422,'Search limit exceeded')
+    if any(value and value.tzinfo is None for value in (since,until)) or (since and until and since>until):raise HTTPException(422,'Use ordered timezone-aware timestamps')
     if session_id:
         return await scoped_search(repo,session_id,since.isoformat() if since else None,until.isoformat() if until else None,q,label)
     return await retrieve(repo,q,since.isoformat() if since else None,until.isoformat() if until else None,label)
@@ -278,7 +282,10 @@ async def questions(repo=Depends(repository)):
 
 @app.get('/api/observations/{key}/image')
 async def image(key: UUID,repo=Depends(repository)):
-    return Response(await asyncio.to_thread(protected_jpeg,await repo.image(key)),media_type='image/jpeg',headers={'Cache-Control':'no-store'})
+    raw=await repo.image(key)
+    try:jpeg=await asyncio.to_thread(protected_jpeg,raw)
+    except (ValueError,cv2.error):raise CloudError('PRIVACY_PROCESSING_FAILED') from None
+    return Response(jpeg,media_type='image/jpeg',headers={'Cache-Control':'no-store'})
 
 
 @app.delete('/api/observations/{key}',status_code=202)
@@ -394,21 +401,40 @@ async def rtc(offer: Offer,repo=Depends(repository)):
     state.peers.add(pc)
     if offer.role=='publish':state.publisher=pc
     session_id=None
+    peer_id=str(uuid4());state.peer_ids[peer_id]=pc
+    closing=False
+    pc.cleanup_done=asyncio.Event()
+    owned_tasks=set()
+    def spawn(coro):
+        task=asyncio.create_task(coro);owned_tasks.add(task);state.tasks.add(task)
+        task.add_done_callback(owned_tasks.discard);task.add_done_callback(state.tasks.discard)
+        return task
 
     @pc.on('connectionstatechange')
     async def changed():
-        if pc.connectionState in ('failed','closed','disconnected'):
+        nonlocal closing
+        if not closing and pc.connectionState in ('failed','closed','disconnected'):
+            closing=True
+            current=asyncio.current_task()
+            jobs=[job for job in owned_tasks if job is not current]
+            for job in jobs:job.cancel()
+            await asyncio.gather(*jobs,return_exceptions=True)
+            state.peer_ids.pop(peer_id,None)
             if state.publisher is pc:
                 state.publisher=None
                 state.publisher_session=None
                 state.live=None
                 state.latest_frame=None
                 state.latest_timestamp=None
+                state.native=NativeContext()
+                viewers=[other for other in state.peers if other is not pc]
+                await asyncio.gather(*(other.close() for other in viewers))
                 if session_id:
                     try:await repo.end_session(session_id)
                     except CloudError:state.metrics['memory_error']='SESSION_END_NOT_CONFIRMED'
             await pc.close()
             state.peers.discard(pc)
+            pc.cleanup_done.set()
 
     @pc.on('track')
     def received(track):
@@ -426,42 +452,60 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                         logging.getLogger('uvicorn.error').info('WOL RTP: first %s frame %dx%d',offer.platform,video_frame.width,video_frame.height)
                         first=False
                     state.metrics['received']+=1
+                    state.last_activity=time.monotonic()
                     state.last_rtp_pts=video_frame.pts
                     state.last_rtp_received=time.monotonic()
                     if pending is None or pending.done():
-                        pending=asyncio.create_task(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id))
-                        state.tasks.add(pending);pending.add_done_callback(state.tasks.discard)
+                        pending=spawn(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id))
+                    else:state.metrics['dropped_processing']=state.metrics.get('dropped_processing',0)+1
             except Exception:
-                pass
+                state.metrics['stream_error']='VIDEO_TRACK_ENDED'
             finally:
                 if state.live is track:state.live=None
                 subscription.stop()
-        task=asyncio.create_task(consume());state.tasks.add(task);task.add_done_callback(state.tasks.discard)
+        spawn(consume())
 
     async def watch_auth():
         try:
+            deadline=time.monotonic()+20
+            while pc.connectionState not in ('connected','closed') and time.monotonic()<deadline:await asyncio.sleep(.2)
+            if pc.connectionState!='connected':
+                await asyncio.shield(pc.close());return
             while pc.connectionState!='closed':
                 await asyncio.sleep(30)
                 await auth_service().verify(repo.principal.token,force=True)
         except CloudError:
-            await pc.close()
+            await asyncio.shield(pc.close())
     try:
         if offer.role=='publish':
             session_id=await repo.start_session(offer.platform,offer.device_name)
             state.publisher_session=session_id
+            state.last_session=session_id
             state.vision.previous=None
         await pc.setRemoteDescription(RTCSessionDescription(sdp=offer.sdp,type=offer.type))
         if not any(t.kind=='video' for t in pc.getTransceivers()):
             raise ValueError('Video transceiver required')
         if offer.role=='view':pc.addTrack(PrivateVideoTrack(state.relay.subscribe(state.live,buffered=False)))
-        await pc.setLocalDescription(await pc.createAnswer())
-        watcher=asyncio.create_task(watch_auth());state.tasks.add(watcher);watcher.add_done_callback(state.tasks.discard)
-        return {'sdp':pc.localDescription.sdp,'type':pc.localDescription.type}
+        await asyncio.wait_for(pc.setLocalDescription(await pc.createAnswer()),15)
+        spawn(watch_auth())
+        return {'sdp':pc.localDescription.sdp,'type':pc.localDescription.type,'peer_id':peer_id,'session_id':session_id}
     except Exception as error:
         await pc.close();state.peers.discard(pc)
         if state.publisher is pc:state.publisher=None
+        if isinstance(error,asyncio.TimeoutError):raise HTTPException(504,'ICE gathering timed out') from None
         if isinstance(error,ValueError):raise HTTPException(422,'Invalid WebRTC video offer') from None
         raise
+
+
+@app.delete('/api/rtc/{peer_id}')
+async def stop_peer(peer_id: UUID,user=Depends(authenticate)):
+    state=state_for(user)
+    pc=state.peer_ids.get(str(peer_id))
+    if pc is None:raise HTTPException(404,'Peer not found for this user')
+    await pc.close()
+    try:await asyncio.wait_for(pc.cleanup_done.wait(),25)
+    except asyncio.TimeoutError:raise HTTPException(503,'PEER_CLEANUP_NOT_CONFIRMED') from None
+    return {'stopped':True}
 
 
 class Question(BaseModel):
@@ -476,13 +520,17 @@ async def answer_question(body,repo):
     scope,kind=intent(body.question,body.scope)
     if body.session_id and body.scope=='auto':scope='memory'
     state=state_for(repo.principal)
-    session_id=body.session_id or state.publisher_session or state.session
+    session_id=body.session_id or state.publisher_session or state.session or state.last_session
+    resolved_question=body.question
+    term=requested_label(body.question,LABELS_FR)
+    if term:state.followup=(str(session_id),term)
+    elif state.followup and state.followup[0]==str(session_id) and __import__('re').search(r'\b(it|that object|lui|cet objet)\b',body.question.casefold()):
+        term=state.followup[1];resolved_question+=' ('+term+')'
     since,until=memory_window(body.question,datetime.now(timezone.utc))
     if scope=='current' and state.publisher_session:
         evidence=await repo.session_evidence(state.publisher_session,limit=3)
     elif scope=='memory' and session_id:
-        term=requested_label(body.question,LABELS_FR) or ''
-        evidence=await repo.session_evidence(session_id,since,until,term,limit=30 if kind=='read' else 3)
+        evidence=await repo.session_evidence(session_id,since,until,term or '',limit=30 if kind=='read' else 3)
         if kind=='read':evidence=[row for row in evidence if row.get('text','').strip()][:3]
     elif scope=='memory' and (since or 'session' in body.question.lower()):
         evidence=[]
@@ -503,7 +551,7 @@ async def answer_question(body,repo):
             evidence=[{'id':None,'timestamp':captured,'text':text,'objects':objects,'info':'Fresh transient camera frame; not archived',
                        'processing':{'width':picture.shape[1],'height':picture.shape[0]},'_jpeg':jpeg}]
             current_frame_timestamp=captured
-    answer=evidence_answer(body.question,body.language,scope,kind,evidence,current)
+    answer=evidence_answer(resolved_question,body.language,scope,kind,evidence,current)
     provider='evidence-only'
     provider_error=None
     if kind not in ('distance','safety','unsupported') and evidence and os.getenv('GEMINI_API_KEY') and os.getenv('ALLOW_CLOUD_IMAGES')=='true' and os.getenv('FREE_TIER_CONFIRMED')=='true' and os.getenv('GEMINI_MODEL'):
@@ -539,6 +587,7 @@ async def ask(body: Question,repo=Depends(repository)):
 
 
 class SpeechTurn(BaseModel):
+    session_id: UUID|None=None
     audio: str=Field(min_length=4,max_length=260000)
     language: Literal['en','fr']
 
@@ -559,7 +608,7 @@ async def speech(body: SpeechTurn,repo=Depends(repository)):
             question=await asyncio.to_thread(transcribe,raw,body.language)
             stt_ms=round((time.perf_counter()-stt_start)*1000,2)
             if not question:raise HTTPException(422,'No speech recognized')
-            result=await answer_question(Question(question=question,language=body.language,scope='auto'),repo)
+            result=await answer_question(Question(question=question,language=body.language,scope='memory' if body.session_id else 'auto',session_id=body.session_id),repo)
             tts_start=time.perf_counter()
             audio=await asyncio.to_thread(synthesize,result['answer'],body.language)
             return {**result,'question':question,'audio':audio,'sample_rate':24000,'stt_ms':stt_ms,'tts_ms':round((time.perf_counter()-tts_start)*1000,2),'speech_response_ms':round((time.perf_counter()-started)*1000,2)}

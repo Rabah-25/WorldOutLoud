@@ -17,6 +17,7 @@ TOOLS = [{'functionDeclarations': [{'name': 'search_memory',
     'parameters': {'type': 'OBJECT', 'properties': {'query': {'type': 'STRING'}}, 'required': ['query']}}]}]
 resumptions = {}
 active = set()
+AUTH_RECHECK_SECONDS = 30
 
 
 def setup(model, language, handle=None):
@@ -95,7 +96,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                         responses = []
                         for call in calls[:4]:
                             query = str(call.get('args', {}).get('query', ''))[:500]
-                            sid = state.publisher_session or state.session
+                            sid = state.publisher_session or state.session or state.last_session
                             rows = await repo.session_evidence(sid, query=query, limit=3) if sid and call.get('name') == 'search_memory' else []
                             transcript['evidence'] = [row['id'] for row in rows]
                             responses.append({'id': call['id'], 'name': call['name'], 'response': {'observations': rows}})
@@ -134,7 +135,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     if current:
                         await provider.send(json.dumps({'realtimeInput': {'text': 'Current timestamped object estimates (not a safety assessment): ' + json.dumps(current)}}))
                     if first.get('allow_images') is True and os.getenv('ALLOW_CLOUD_IMAGES') == 'true':
-                        sid = state.publisher_session or state.session
+                        sid = state.publisher_session or state.session or state.last_session
                         rows = await repo.session_evidence(sid,limit=1) if sid else []
                         if rows and rows[0]['id'] != last_id:
                             row = rows[0]
@@ -147,7 +148,12 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                                 last_id = row['id']
                     await asyncio.sleep(1)
 
-            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, evidence)]
+            async def authorization():
+                while True:
+                    await asyncio.sleep(AUTH_RECHECK_SECONDS)
+                    await get_auth().verify(user.token,force=True)
+
+            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, evidence, authorization)]
             try:
                 # Hard cap, single concurrent session. This does not override provider billing.
                 completed, _ = await asyncio.wait(jobs, timeout=120, return_when=asyncio.FIRST_COMPLETED)

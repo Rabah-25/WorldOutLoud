@@ -137,6 +137,7 @@ function App() {
   const localSpeechAbort = useRef();
   const speechGeneration = useRef(0);
   const captureGeneration = useRef(0);
+  const rtcAbort = useRef();
   const video = useRef(),
     peer = useRef(),
     media = useRef(),
@@ -233,9 +234,11 @@ function App() {
   function stop() {
     speechGeneration.current++;
     captureGeneration.current++;
+    rtcAbort.current?.abort();
     setPlaying(false);
     setConnection("idle");
     setConversation("idle");
+    const stopping=peer.current?.stopRemote?.().catch(() => {});
     peer.current?.close();
     peer.current = null;
     media.current?.getTracks().forEach((t) => t.stop());
@@ -244,6 +247,7 @@ function App() {
     recognition.current?.abort();
     localSpeechAbort.current?.abort();
     window.speechSynthesis?.cancel();
+    return stopping;
   }
   async function start(role) {
     await auth.current.accessToken();
@@ -258,10 +262,11 @@ function App() {
           "WebRTC est indisponible dans ce navigateur.",
         ),
       );
-    stop();
+    await stop();
     setRole(role);
     setConnection("connecting");
     const epoch = captureGeneration.current;
+    const negotiation=new AbortController();rtcAbort.current=negotiation;
     let captured;
     try {
       if (role === "publish") {
@@ -303,6 +308,7 @@ function App() {
           rotation,
           mirrored: sourceMirrored,
         },
+        negotiation.signal,
       );
       if (
         generation !== auth.current.generation ||

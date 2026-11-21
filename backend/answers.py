@@ -10,14 +10,14 @@ def normalized(text):
 
 def intent(question, scope='auto'):
     text=normalized(question)
-    past=bool(re.search(r'\b(last|session|dernier|derniere|dernieres|earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|il y a|what did|what was|ou ai.je vu|etait ecrit|tout a l.heure',text))
+    past=bool(re.search(r'\b(last|session|dernier|derniere|dernieres|earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|il y a|what did|what was|ou ai.je vu|ou as.tu vu|did (?:i|we) see|what happened|quel etait|etait ecrit|tout a l.heure',text))
     resolved=('memory' if past else 'current') if scope=='auto' else scope
     if re.search(r'\b(safe|safety|danger|securite|traverser)\b',text):kind='safety'
     elif re.search(r'how far|distance|combien de metres|a quelle distance',text):kind='distance'
-    elif re.search(r'when i entered|before i reached|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
+    elif re.search(r'when i entered|before i reached|before.*(?:door|room)|avant.*(?:porte|piece)|most recent warning|derniere alerte|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
     elif re.search(r'\b(read|sign|written|text|label|lire|lis|ecrit|texte|panneau|etiquette)\b',text):kind='read'
     elif re.search(r'\b(where|ou)\b',text):kind='position'
-    elif re.search(r'\b(see|objects|front|chair|bottle|cup|laptop|vois|voyez|devant|objets|chaise|bouteille)\b',text):kind='objects'
+    elif re.search(r'\b(see|objects?|front|chair|bottle|cup|laptop|vois|voyez|devant|objets?|chaise|bouteille)\b',text):kind='objects'
     else:kind='general'
     return resolved,kind
 
@@ -31,7 +31,7 @@ LABELS_FR={'person':'personne','chair':'chaise','dining table':'table','table':'
 def requested_label(question, labels):
     text=normalized(question)
     for label in labels:
-        terms=(normalized(label), normalized(LABELS_FR.get(label,label)))
+        terms=(normalized(label), normalized(LABELS_FR.get(label,label))) + (('sac','sac a dos') if label=='backpack' else ())
         if any(re.search(r'\b'+re.escape(term)+r's?\b',text) for term in terms):return label
     return None
 

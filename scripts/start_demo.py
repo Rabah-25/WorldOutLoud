@@ -15,6 +15,9 @@ def main():
         u=urlsplit(endpoint)
         if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path:
             raise SystemExit('Expected an HTTPS origin without credentials or a path')
+    from .check_config import check
+    missing=[row['name'] for row in check(root,True) if row['status']=='FAIL']
+    if missing:raise SystemExit('Missing/invalid local prerequisites: '+', '.join(missing))
     private=dotenv_values(root/'.env.disposable'); production=dotenv_values(root/'.env')
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co' or private['SUPABASE_URL']==production['SUPABASE_URL'] or not private.get('SUPABASE_PUBLISHABLE_KEY'):

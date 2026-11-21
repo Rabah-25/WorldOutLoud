@@ -14,7 +14,7 @@ HEADERS={'Authorization':'Bearer user-a'}
 
 class CloudMock:
     def __init__(self):
-        self.rows={}; self.images={}; self.sessions={}; self.questions=[]; self.jobs={}
+        self.rows={}; self.images={}; self.sessions={}; self.ended_sessions=set(); self.questions=[]; self.jobs={}
         self.requests=[]; self.failures={}
 
     def fail(self,operation,status=503,count=1):self.failures[operation]=[status,count]
@@ -42,6 +42,7 @@ class CloudMock:
         if operation=='start_camera_session':
             key=str(uuid4());self.sessions[key]=owner;return httpx.Response(200,json=key)
         if operation=='end_camera_session':
+            if self.sessions.get(body['p_session'])==owner:self.ended_sessions.add(body['p_session'])
             return httpx.Response(204 if self.sessions.get(body['p_session'])==owner else 403)
         if operation=='reserve_observation':
             if self.sessions.get(body['p_session'])!=owner:return httpx.Response(403,json={})
@@ -49,7 +50,7 @@ class CloudMock:
                 if row['user_id']==owner and row['content_hash']==body['p_hash']:
                     return httpx.Response(200,json={'id':row['id'],'status':row['status'],'created':False})
             key=body['p_id']
-            row={'id':key,'user_id':owner,'status':'pending','content_hash':body['p_hash'],
+            row={'id':key,'user_id':owner,'session_id':body['p_session'],'status':'pending','content_hash':body['p_hash'],
                  'image_path':owner+'/'+key+'.jpg','timestamp':body['p_timestamp'],'sharpness':body['p_sharpness']}
             self.rows[key]=row
             return httpx.Response(200,json={**row,'created':True})
@@ -71,6 +72,17 @@ class CloudMock:
             key=str(uuid4());self.questions.append({'id':key,'user_id':owner,'timestamp':datetime.now(timezone.utc).isoformat(),
                 'question':body['p_question'],'answer':body['p_answer'],'language':body['p_language'],'evidence':body['p_evidence']})
             return httpx.Response(200,json=key)
+        if path=='/rest/v1/observations':
+            q=request.url.params;rows=[r for r in self.rows.values() if r['user_id']==owner and r['status']=='ready' and not r.get('expired')]
+            sid=q.get('session_id','').removeprefix('eq.')
+            if sid:rows=[r for r in rows if r.get('session_id')==sid]
+            for value in q.get_list('timestamp'):
+                rows=[r for r in rows if (r['timestamp']>=value[4:] if value.startswith('gte.') else r['timestamp']<=value[4:])]
+            term=q.get('search_document','').removeprefix('wfts(simple).')
+            if term:rows=[r for r in rows if term.lower() in (r.get('text','')+str(r.get('objects',[]))).lower()]
+            return httpx.Response(200,json=sorted(rows,key=lambda r:r['timestamp'],reverse=True)[:int(q.get('limit','50'))])
+        if path=='/rest/v1/camera_sessions':
+            return httpx.Response(200,json=[{'id':sid,'started_at':datetime.now(timezone.utc).isoformat(),'ended_at':None} for sid,user in self.sessions.items() if user==owner])
         if path=='/rest/v1/questions':return httpx.Response(200,json=[q for q in self.questions if q['user_id']==owner])
         if operation=='queue_observation_delete':
             row=self.rows.get(body['p_id'])
