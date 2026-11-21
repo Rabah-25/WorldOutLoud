@@ -78,6 +78,8 @@ function App() {
     [items, setItems] = useState([]),
     [history, setHistory] = useState([]),
     [answer, setAnswer] = useState(""),
+    [answerProvider, setAnswerProvider] = useState(""),
+    [answerProviderError, setAnswerProviderError] = useState(""),
     [supporting, setSupporting] = useState([]),
     [since, setSince] = useState(""),
     [sessionFilter, setSessionFilter] = useState(""),
@@ -164,6 +166,8 @@ function App() {
         setHistory([]);
         setStatus(null);
         setAnswer("");
+        setAnswerProvider("");
+        setAnswerProviderError("");
         setSupporting([]);
         setQuery("");
       }
@@ -355,6 +359,10 @@ function App() {
     localSpeechAbort.current?.abort();
     recognition.current?.abort();
     setAsked(question);
+    setAnswer("");
+    setSupporting([]);
+    setAnswerProvider("");
+    setAnswerProviderError("");
     setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
@@ -362,6 +370,8 @@ function App() {
     });
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
+    setAnswerProvider(result.provider || "not-reported");
+    setAnswerProviderError(result.provider_error || "");
     setSupporting(result.supporting_observations || []);
     window.speechSynthesis?.cancel();
     if (!window.speechSynthesis) {
@@ -402,6 +412,8 @@ function App() {
           setAsked(result.question);
           setQuery(result.question);
           setAnswer(result.answer);
+          setAnswerProvider(result.provider || "not-reported");
+          setAnswerProviderError(result.provider_error || "");
           setSupporting(result.supporting_observations || []);
           run(async () => setHistory(await api("/questions")));
         },
@@ -1102,6 +1114,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
+          {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul
               aria-label={

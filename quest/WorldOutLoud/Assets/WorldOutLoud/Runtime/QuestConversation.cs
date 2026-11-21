@@ -262,7 +262,7 @@ namespace WorldOutLoud
                     var result = JObject.Parse(request.downloadHandler.text);
                     // Fallback server resamples its output to the same 24kHz playback contract.
                     QueueAudio(Convert.FromBase64String((string)result["audio"]));
-                    session.Status = (string)result["answer"];
+                    session.Status = ((string)result["provider"] ?? "provider not reported") + " / local speech: " + (string)result["answer"];
                 }
                 else
                     session.Status = "Fallback unavailable: " + request.responseCode;

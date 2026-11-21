@@ -18,7 +18,6 @@ namespace WorldOutLoud
         long detectionSequence;
         int detections;
         string error;
-        string errorStack;
         readonly Metrics metrics = new Metrics();
 
         [Serializable] sealed class Metrics
@@ -45,7 +44,6 @@ namespace WorldOutLoud
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
             {
                 error = message.Length > 240 ? message.Substring(0, 240) : message;
-                errorStack = stack.Length > 2000 ? stack.Substring(0, 2000) : stack;
             }
         }
 
@@ -60,7 +58,7 @@ namespace WorldOutLoud
             double now = Time.realtimeSinceStartupAsDouble;
             if (now - last < 1) return;
             metrics.timestamp = DateTime.UtcNow.ToString("O");
-            metrics.status = Session.Status;
+            metrics.status = Session.Active ? "running" : Session.Auth != null && Session.Auth.SignedIn ? "authenticated" : "stopped";
             metrics.language = Session.Config?.language;
             metrics.active = Session.Active;
             metrics.camera_ready = Session.Camera.Ready;
@@ -69,8 +67,8 @@ namespace WorldOutLoud
             metrics.camera_fps = (float)(Math.Max(0, Session.Camera.Sequence - frames) / (now - last));
             metrics.render_fps = Time.smoothDeltaTime > 0 ? 1 / Time.smoothDeltaTime : 0;
             metrics.detections_received = detections;
-            metrics.last_error = error;
-            metrics.error_stack = errorStack;
+            metrics.last_error = string.IsNullOrEmpty(error) ? null : "APPLICATION_ERROR";
+            metrics.error_stack = null;
             metrics.backend_host = Session.HasBackend ? new Uri(Session.Config.server_url).Host : "";
             metrics.backend_status = Session.BackendStatus;
             metrics.online = Session.UseBackend;
