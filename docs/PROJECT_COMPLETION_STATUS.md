@@ -17,3 +17,5 @@
 | Physical demonstration / human feedback | BLOCKED | Requires authorized devices, trusted backend and consenting user. [Presentation](FINAL_PRESENTATION_DEMO.md) distinguishes live media from synthetic evidence. |
 
 Reproduce: start with `README.md` regression commands. Use `scripts/run_disposable_checks.py --environment PATH_TO_DISPOSABLE_ENV` for live, guarded tests; add `--pipeline` for the synthetic chain. Local checkout retains private models and data; [model checksums](../evidence/test-results/recovery-model-hashes.json) identify the tested assets. No production migration, policy change, firmware operation, database export or paid service was used.
+
+Follow-up 21 November: authorized Quest USB and existing app startup now verified. Fresh player build still fails; see [build diagnosis](QUEST_BUILD_FIX.md), [device operations](QUEST_DEVICE_VERIFICATION.md) and [new tests](END_TO_END_TEST_RESULTS.md). Earlier BLOCKED/FAIL rows are historical until explicitly superseded.

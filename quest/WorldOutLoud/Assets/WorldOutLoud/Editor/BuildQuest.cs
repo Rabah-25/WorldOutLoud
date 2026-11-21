@@ -152,8 +152,14 @@ namespace WorldOutLoud.Editor
                 throw new InvalidOperationException("Camera SDK components must be created only by app consent");
             Debug.Log("WOL consent-owned camera scene check PASS");
             EditorUserBuildSettings.buildAppBundle = false;
-            Directory.CreateDirectory("Builds");
-            var report = BuildPipeline.BuildPlayer(new[] { Scene }, "Builds/WorldOutLoud.apk", BuildTarget.Android, BuildOptions.Development);
+            var output = Environment.GetEnvironmentVariable("WORLDOUTLOUD_APK_OUTPUT");
+            if (string.IsNullOrWhiteSpace(output))
+                output = "Builds/Recovery/WorldOutLoud-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".apk";
+            output = Path.GetFullPath(output);
+            if (File.Exists(output)) throw new InvalidOperationException("Refusing to replace an existing APK: " + output);
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            Debug.Log("WOL APK output: " + output);
+            var report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Quest build failed; inspect Unity log");
         }

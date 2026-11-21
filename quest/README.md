@@ -44,7 +44,7 @@ eligible free Unity Personal license only; do not buy a license or cloud build.
    XR rig, binds the real left camera, model/labels, depth raycaster, streamer and
    voice session, and saves Assets/Scenes/WorldOutLoud.unity. Commit the generated
    scene/.meta changes after a successful import. No fabricated serialized scene is supplied.
-5. Choose **WorldOutLoud > Build Quest APK**. Output: Builds/WorldOutLoud.apk.
+5. Choose **WorldOutLoud > Build Quest APK**. Output: a timestamped APK under Builds/Recovery/. Existing APKs are never overwritten. Set WORLDOUTLOUD_APK_OUTPUT to a new .apk path to choose an exact output.
    It configures IL2CPP, ARM64, OpenGLES3, Internet permission and disabled optimized
    frame pacing. Minimum Android API is 32, target/compile API is 35. It selects
    GameActivity and declares required passthrough/scene support. Unused hand-tracking
