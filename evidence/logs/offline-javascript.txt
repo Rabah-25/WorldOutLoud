@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: production config discloses capabilities only and private routes require identity
+ok 1 - production config discloses capabilities only and private routes require identity
+  ---
+  duration_ms: 21.9984
+  type: 'test'
+  ...
+# Subtest: private reads use verified user, bounded RPC and publishable key
+ok 2 - private reads use verified user, bounded RPC and publishable key
+  ---
+  duration_ms: 2.1733
+  type: 'test'
+  ...
+# Subtest: password grant returns only session fields and sanitizes rejection
+ok 3 - password grant returns only session fields and sanitizes rejection
+  ---
+  duration_ms: 2.1312
+  type: 'test'
+  ...
+# Subtest: standalone Worker cannot send raw or unverified historical images
+ok 4 - standalone Worker cannot send raw or unverified historical images
+  ---
+  duration_ms: 0.869
+  type: 'test'
+  ...
+# Subtest: Supabase login, serialized refresh and sign-out clear in-memory tokens
+ok 5 - Supabase login, serialized refresh and sign-out clear in-memory tokens
+  ---
+  duration_ms: 24.3775
+  type: 'test'
+  ...
+# Subtest: failed refresh cannot silently retain an authenticated session
+ok 6 - failed refresh cannot silently retain an authenticated session
+  ---
+  duration_ms: 1.0208
+  type: 'test'
+  ...
+# Subtest: a pending login response cannot restore a signed-out session
+ok 7 - a pending login response cannot restore a signed-out session
+  ---
+  duration_ms: 0.63
+  type: 'test'
+  ...
+# Subtest: a stale refresh network failure cannot clear a newer login
+ok 8 - a stale refresh network failure cannot clear a newer login
+  ---
+  duration_ms: 0.6714
+  type: 'test'
+  ...
+# Subtest: HTTP failures identify the endpoint without exposing query text
+ok 9 - HTTP failures identify the endpoint without exposing query text
+  ---
+  duration_ms: 0.2679
+  type: 'test'
+  ...
+# Subtest: a stopped tunnel HTML response reports its HTTP status without signing in
+ok 10 - a stopped tunnel HTML response reports its HTTP status without signing in
+  ---
+  duration_ms: 0.1894
+  type: 'test'
+  ...
+# Subtest: an HTTP 200 HTML challenge never creates an authenticated session
+ok 11 - an HTTP 200 HTML challenge never creates an authenticated session
+  ---
+  duration_ms: 0.2307
+  type: 'test'
+  ...
+# Subtest: static dashboard uses only compiled assets
+ok 12 - static dashboard uses only compiled assets
+  ---
+  duration_ms: 22.9142
+  type: 'test'
+  ...
+# Subtest: API proxy rejects missing or insecure upstream configuration
+ok 13 - API proxy rejects missing or insecure upstream configuration
+  ---
+  duration_ms: 2.1318
+  type: 'test'
+  ...
+# Subtest: API proxy preserves bearer and body but never follows upstream redirects
+ok 14 - API proxy preserves bearer and body but never follows upstream redirects
+  ---
+  duration_ms: 2.8724
+  type: 'test'
+  ...
+# Subtest: upstream connection failure reveals no URL or credential
+ok 15 - upstream connection failure reveals no URL or credential
+  ---
+  duration_ms: 1.6301
+  type: 'test'
+  ...
+# Subtest: PCM16 encoding is little endian including negative samples
+ok 16 - PCM16 encoding is little endian including negative samples
+  ---
+  duration_ms: 1.1712
+  type: 'test'
+  ...
+# Subtest: worklet preserves fractional rate state and emits bounded 16k chunks
+ok 17 - worklet preserves fractional rate state and emits bounded 16k chunks
+  ---
+  duration_ms: 2.2608
+  type: 'test'
+  ...
+# Subtest: microphone denial closes audio resources and never sends a question
+ok 18 - microphone denial closes audio resources and never sends a question
+  ---
+  duration_ms: 1.092
+  type: 'test'
+  ...
+# Subtest: stop during permission wait releases a late microphone stream
+ok 19 - stop during permission wait releases a late microphone stream
+  ---
+  duration_ms: 0.4657
+  type: 'test'
+  ...
+# Subtest: unsupported local capture fails before requesting microphone permission
+ok 20 - unsupported local capture fails before requesting microphone permission
+  ---
+  duration_ms: 0.2696
+  type: 'test'
+  ...
+# Subtest: mobile manifest has standalone mode and real install icons
+ok 21 - mobile manifest has standalone mode and real install icons
+  ---
+  duration_ms: 1.2477
+  type: 'test'
+  ...
+# Subtest: viewer negotiates a real receive-only video track and closes on rejection
+ok 22 - viewer negotiates a real receive-only video track and closes on rejection
+  ---
+  duration_ms: 2.4754
+  type: 'test'
+  ...
+# Subtest: unauthorized ICE configuration never creates a peer
+ok 23 - unauthorized ICE configuration never creates a peer
+  ---
+  duration_ms: 0.6569
+  type: 'test'
+  ...
+# Subtest: canceling ICE closes the peer and removes gathering listeners
+ok 24 - canceling ICE closes the peer and removes gathering listeners
+  ---
+  duration_ms: 1.4791
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119.3359

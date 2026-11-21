@@ -19,12 +19,12 @@ M05,Auth,Login refresh logout JWT validation and user isolation,IMPLEMENTED,Pyth
 M06,Legacy data,Preserve three Q&A records until migration,UNUSED ARTIFACT,NA,Preserved per prior verification; not reopened,NOT-RUN migration,../supabase/LEGACY_DATA.md,User preservation instruction; no migration executed
 W01,Dashboard,Bilingual mobile browser,IMPLEMENTED,PASS build,PASS JS and mobile renders,NOT-RUN physical phone,screenshots/mobile-en-20261115.png,Physical phone accessibility study pending
 E01,Evidence,Comparisons experiments logs matrix defense,IMPLEMENTED,NA,PASS collector,NOT-RUN hardware,README.md,No invented hardware or participant evidence
-A01,Android,Phone substitution acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor response pending original requirement remains
+A01,Android,Browser-based phone academic acceptance,PENDING,NA,NA,NOT-RUN,../docs/REQUIREMENTS.md,Professor approval pending; no phone APK requirement
 N01,Server YOLO,Actual pinned ONNX on three camera images,IMPLEMENTED,OpenCV PASS,PASS real inference,NOT-RUN accuracy,test-results/real-cloud-read-inference.json,No door stair or activity capability claimed
 N02,OCR,Actual Windows eng fra rendered cards,IMPLEMENTED,Native wheel PASS,PASS 4 of 4,NOT-RUN physical signs,test-results/ocr-rendered-cards.json,Small authored controlled set only
 N03,Semantics,Actual local multilingual cross-language retrieval,IMPLEMENTED,ONNX Runtime PASS,PASS local and actual SQL,PASS disposable cloud vectors,test-results/disposable-semantic-cloud.json,Broad human relevance evaluation pending
 N04,Orientation,Rotation mirroring source regression,IMPLEMENTED,Python PASS,PASS all eight combinations,NOT-RUN physical devices,logs/python-tests.txt,Preview mirroring remains independent
-N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS actual 390px EN FR renders,NOT-RUN physical installation,test-results/mobile-isolated-browser.json,No phone attached; CameraX APK not implemented
+N05,Phone PWA,Manifest icons responsive EN FR,IMPLEMENTED,Build PASS,PASS actual 390px EN FR renders,NOT-RUN physical browser,test-results/mobile-isolated-browser.json,Optional PWA; physical Android browser acceptance pending
 N06,Integrated pipeline,Real RTP local vision cloud save and EN FR Q&A,IMPLEMENTED,Python PASS,PASS actual pipeline,PASS synthetic with real cloud,test-results/disposable-pipeline.json,No physical source or Gemini generation
 N07,Grounded answers,Auto intent current history freshness safety,IMPLEMENTED,Python PASS,PASS regressions and integration,PASS disposable Q&A,logs/python-tests.txt,Human answer accuracy pending
 N08,Local speech,Bounded EN FR PCM Vosk Piper,IMPLEMENTED,Python JS PASS,PASS real model round trips,PASS synthetic audio,test-results/local-speech-roundtrip.json,Physical microphone speaker echo NOT-RUN
@@ -39,5 +39,14 @@ recovery-python,Recovery,75 passed; 3 skipped,IMPLEMENTED,SEE REPORT,PASS,SEE RE
 recovery-disposable-session,Recovery,2 real cloud tests; admin cleanup skipped,IMPLEMENTED,SEE REPORT,PASS,SEE REPORT,test-results/recovery-verification.json,
 recovery-quest-build,Recovery,Unsupported target; missing editor entitlements; no new APK,SEE REPORT,SEE REPORT,FAIL,SEE REPORT,test-results/recovery-verification.json,Unsupported target; missing editor entitlements; no new APK
 recovery-physical-quest,Recovery,USB discovery empty; no device operations,SEE REPORT,SEE REPORT,BLOCKED,NOT-RUN,test-results/recovery-verification.json,USB discovery empty; no device operations
-recovery-phone-build,Recovery,Signed hybrid APK; hardware NOT-RUN,IMPLEMENTED,SEE REPORT,PASS,SEE REPORT,test-results/recovery-verification.json,
 recovery-public-rtp,Recovery,Temporary hostname DNS failed before negotiation,SEE REPORT,SEE REPORT,BLOCKED,SEE REPORT,test-results/recovery-verification.json,Temporary hostname DNS failed before negotiation
+F01,Offline Quest,Fresh Unity ARM64 IL2CPP build and APK verification,IMPLEMENTED,PASS,PASS core25 and syntax11,NOT-RUN new APK,test-results/offline-build-artifacts.json,No device interaction this run
+F03,Synthetic integration,Real HTTP encoded RTP cloud memory local speech browser,IMPLEMENTED,PASS,PASS,SOFTWARE-VERIFIED,test-results/offline-software-demo.json,Generated video/audio not physical
+F04,Regression,Backend dashboard lifecycle security,IMPLEMENTED,PASS Vite and Unity,PASS Python86 JS25 core25,SOFTWARE-VERIFIED,logs/offline-python-contracts.txt,Three opt-in cases skipped
+F05,Session cloud,Identical bytes distinct sessions and user RLS,IMPLEMENTED,PASS,PASS real disposable2 skip1,PASS disposable cloud,logs/offline-disposable-cloud.txt,Administrative purge not run
+F06,Privacy,Frontal profile mirrored missing-model fail closed,IMPLEMENTED,PASS,PASS six decoded fixtures and contracts,NOT-RUN field accuracy,test-results/offline-redaction.json,Profile accuracy and missed faces not guaranteed
+F07,Hotspot HTTPS,Dynamic adapters trusted temporary origin,IMPLEMENTED,PASS,PASS discovery and loopback startup,BLOCKED,logs/offline-https-startup.txt,DNS failed before auth or public RTP
+F08,Cross-network,Direct STUN or authenticated free relay,PARTIAL deployment,PASS clients compile,PASS loopback only,BLOCKED,../docs/REMAINING_HARDWARE_ACCEPTANCE.md,No verified public media path or free TURN provisioned
+F09,Gemini,Actual compatible free Live/provider generation,IMPLEMENTED source,PASS,PASS mocks only,BLOCKED,../docs/PROJECT_COMPLETION_STATUS.md,Model account entitlement not established
+F10,Stock boundary,No autonomous device installation or mutations,IMPLEMENTED policy,NOT-RUN installation,PASS original APK hash preserved,NOT-RUN new device tests,test-results/offline-build-artifacts.json,No device commands executed
+MW01,Mobile browser,Responsive authenticated Quest viewer memory history AI settings EN FR,IMPLEMENTED,PASS Vite build,SEE mobile-web report,NOT-RUN physical phone,../docs/MOBILE_WEB_VERIFICATION.md,Optional PWA; no native phone target

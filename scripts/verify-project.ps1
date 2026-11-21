@@ -1,4 +1,4 @@
-param([switch]$NativeAndroid,[switch]$Unity,[switch]$Demo)
+param([switch]$Unity,[switch]$Demo)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $root=$PWD.Path
@@ -22,7 +22,6 @@ Check 'dashboard-build' 'npm.cmd' @('run','build')
 Check 'quest-core' 'dotnet.exe' @('run','--project','quest/CoreChecks')
 Check 'quest-syntax' 'dotnet.exe' @('run','--project','quest/SourceChecks')
 Check 'secrets' $python @('-m','scripts.check_secrets')
-if($NativeAndroid){Check 'native-android' 'powershell.exe' @('-NoProfile','-ExecutionPolicy','Bypass','-File',($root+'/android/native/build.ps1'))}
 if($Unity){
  $editor='C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'
  $env:WORLDOUTLOUD_APK_OUTPUT=Join-Path $root ('quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-verify-'+(Get-Date -Format yyyyMMdd-HHmmss)+'.apk')
@@ -31,4 +30,4 @@ if($Unity){
 }
 if($Demo){Check 'disposable-demo' 'powershell.exe' @('-NoProfile','-ExecutionPolicy','Bypass','-File',($root+'/scripts/run-end-to-end-demo.ps1'))}
 Write-Output ('Verification report: '+$out+'/results.json')
-Write-Output 'Hardware, real microphones, Gemini provider, cross-network ICE and production deployment: NOT-RUN by this script. Native/Unity/demo only run with their explicit switches.'
+Write-Output 'Hardware, real microphones, Gemini provider, cross-network ICE and production deployment: NOT-RUN by this script. Unity/demo only run with their explicit switches.'

@@ -18,7 +18,7 @@ YOLO/OCR -> private Supabase Storage + PostgreSQL -> evidence retrieval -> short
 answer -> speech. Supabase Auth and owner RLS govern memory access.
 
 Quest adds native camera/YOLO/depth source; its Unity/APK/device gate remains open.
-There is one React frontend for laptop and installable phone PWA.
+There is one React frontend for laptop and phone browser (PWA optional).
 
 ## 3. Choosing informative frames
 
@@ -77,7 +77,7 @@ only with consent and actual credentials. No physical Quest demonstration is cla
 ## 8. Limits, responsibilities and next acceptance tests
 
 Real disposable two-user RLS, vector writes/retrieval, private images and retention
-now pass. Still need physical phone installation/audio, real free Gemini eligibility,
+now pass. Still need physical phone browser/audio, real free Gemini eligibility,
 Unity Editor/APK and Quest depth/audio/thermal trials.
 
 Student1 leads apps/dashboard; Student2 leads AI/multimedia; both review contracts,

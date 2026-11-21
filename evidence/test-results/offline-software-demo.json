@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T16:36:57.624538+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "vision_and_save_metrics": {
+    "received": 217,
+    "saved": 2,
+    "duplicates": 0,
+    "processing_ms": 2203.0,
+    "memory_error": null,
+    "dropped_processing": 166,
+    "save_ms": 1144.02,
+    "upload_ms": 360.39,
+    "embedding_ms": 4.14,
+    "vector_save_ms": 227.09,
+    "embedding_error": null
+  },
+  "local_inference_ms": {
+    "ocr_ms": 91.09,
+    "detection_ms": 229.77
+  },
+  "synthetic_received_fps": 30.17,
+  "loopback_rtp_latency": {
+    "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
+    "samples": 17,
+    "median_ms": 31.0,
+    "p95_ms": 65.4
+  },
+  "semantic_query_ms": 1041.54,
+  "retrieved_frame_text": "EXIT ROOM 204",
+  "retrieved_by_french_query": true,
+  "typed_answers": [
+    {
+      "language": "en",
+      "answer": "Recognized text: EXIT ROOM 204",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 476.53,
+      "provider": "evidence-only"
+    },
+    {
+      "language": "fr",
+      "answer": "Texte reconnu : EXIT ROOM 204",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 288.05,
+      "provider": "evidence-only"
+    }
+  ],
+  "synthesized_speech_roundtrips": [
+    {
+      "language": "en",
+      "transcript": "read the sign",
+      "answer": "Recognized text: EXIT ROOM 204",
+      "stt_ms": 682.13,
+      "tts_ms": 1566.28,
+      "speech_response_ms": 3888.51,
+      "output_seconds": 2.51
+    },
+    {
+      "language": "fr",
+      "transcript": "lit le panneau",
+      "answer": "Texte reconnu : EXIT ROOM 204",
+      "stt_ms": 1118.04,
+      "tts_ms": 1459.95,
+      "speech_response_ms": 3626.52,
+      "output_seconds": 3.17
+    }
+  ],
+  "questions_persisted_in_supabase": true,
+  "session_scoped_recall": true,
+  "detected_labels": [
+    "orange",
+    "sandwich"
+  ],
+  "browser_dashboard": {
+    "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
+    "status": "PASS",
+    "client": "Android Chrome emulation; not a physical phone",
+    "video": {
+      "width": 640,
+      "height": 360,
+      "decoded_frames": 3,
+      "changing_pixels": true
+    },
+    "session_search": true,
+    "evidence_answer": true,
+    "history": true,
+    "settings_and_french": true
+  },
+  "fixture_cleanup": "Only this session observation IDs queued for durable deletion; Q&A retention unchanged; no administrative sweep",
+  "authenticated_logout": true,
+  "wall_seconds": 57.34,
+  "cpu_seconds": 114.3,
+  "process_cpu_percent_single_core_basis": 199.32,
+  "peak_working_set_mib": 1532.68,
+  "limitations": [
+    "synthetic video is not physical camera capture",
+    "synthesized speech is not microphone accuracy or audible-device playback",
+    "no Gemini generation",
+    "no physical Quest/Android execution",
+    "no human accuracy or feedback study"
+  ]
+}

@@ -43,9 +43,4 @@ quest/WorldOutLoud/Assets/_Recovery*/
 quest/WorldOutLoud/Assets/_Recovery*.meta
 quest/WorldOutLoud/Assets/StreamingAssets/RuntimeActionBindings.json*
 
-android/native/.gradle/
-android/native/build/
-android/native/app/build/
-android/native/local.properties
 
-android/native/build-artifacts/

@@ -1,3 +1,13 @@
+# Latest software-only verification - 21 November 2026
+
+This section supersedes the historical counts/build blockers below. **86 Python passed/3 opt-in skips;25 JavaScript passed;25 pure Quest core checks;11 C# source files zero syntax errors; actual Unity ARM64 IL2CPP build PASS; phone browser is the only mobile target (optional PWA).** Backend/dashboard/Quest tests were preserved; tests exclusive to the withdrawn phone target were removed with that application. Initial verifier accidentally collected ignored temporary directories; restricting discovery to `tests/` fixed the collection failure. Final wrapper reports actual exit codes in `tmp/verify-20261121-183251/results.json`.
+
+Real disposable execution:2 cloud tests passed/1 administrative cleanup skipped. Real synthetic RTP over actual uvicorn TCP and Chrome viewer, changing640x360 pixels, ONNX object result, Tesseract, privacy-safe saved observations, embeddings/session memory, EN/FR typed and Vosk/Piper roundtrips all PASS. [Actual results](../evidence/test-results/offline-software-demo.json), [browser](../evidence/test-results/offline-browser.json), [build metadata](../evidence/test-results/offline-build-artifacts.json), [sanitized logs](../evidence/logs/offline-python-contracts.txt), [full report](FINAL_OFFLINE_INTEGRATION_REPORT.md).
+
+Decoded redaction fixture:6 variants passed; profile/mirror box transforms separately tested. Public HTTPS test BLOCKED by DNS before negotiation; owned test processes stopped. Physical Quest/phone input, current native keyboard behavior, measured depth, genuine microphone/speaker, hotspot and cross-network media NOT-RUN. Real Gemini provider access BLOCKED. No installation or headset commands this task. Do not follow older requests below to reactivate licensing or perform physical interaction during this run.
+
+---
+
 # End-to-end follow-up — 21 November 2026
 
 | Check | Actual result |
@@ -6,7 +16,6 @@
 | JavaScript | PASS 23 |
 | Dashboard production build | PASS; initial sandbox file denial resolved by approved host build |
 | Native core / syntax | PASS 20 core checks; C#9 10 files zero errors; Unity APIs validated by actual editor import separately |
-| Android phone | PASS build/signature; hybrid WebView publisher, not native CameraX; no phone physical test |
 | Disposable backend smoke | PASS real startup, dashboard and anonymous private-route denial; child stopped |
 | Synthetic RTP/OCR/YOLO/memory/speech | PASS real encoded generated-sign frames and disposable Supabase; EN/FR typed and Vosk/Piper answers; no Gemini calls |
 | Unity | Superseded by current PASS: licensed player build exit 0; valid ARM64 IL2CPP APK created; see QUEST_BUILD_FIX.md |

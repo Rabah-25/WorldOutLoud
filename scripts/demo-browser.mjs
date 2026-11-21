@@ -2,12 +2,12 @@
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {chromium}=require((process.env.WOL_QA_MODULES||'../tmp/ui-tools/node_modules')+'/playwright-core');
+const {chromium,devices}=require((process.env.WOL_QA_MODULES||'../tmp/ui-tools/node_modules')+'/playwright-core');
 const report={kind:'real dashboard HTTP and encoded synthetic video; no physical camera',status:'FAIL'};
 let browser,stage='launch';
 try {
  browser=await chromium.launch({executablePath:process.env.WOL_CHROME});
- const page=await browser.newPage();const failures=[];page.on('pageerror',e=>failures.push(e.name));
+ const page=await browser.newPage({...devices["Pixel 7"]});report.client="Android Chrome emulation; not a physical phone";const failures=[];page.on('pageerror',e=>failures.push(e.name));
  await page.goto(process.env.WOL_DEMO_URL);
  await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('en');
  stage='real disposable login';
@@ -27,6 +27,7 @@ try {
  await page.getByLabel('Text or meaning').fill('204');await page.getByRole('button',{name:'Search memory'}).click();
  await page.getByRole('button',{name:'View details'}).first().waitFor();report.session_search=true;
  stage='evidence answer';await page.locator('nav button').nth(3).click();await page.getByLabel('Question or search text').fill('What did the sign say?');await page.getByRole('button',{name:'Ask',exact:true}).click();await page.locator('.reply').filter({hasText:'204'}).waitFor();report.evidence_answer=true;
+ stage='history';await page.locator('nav button').nth(4).click();await page.getByRole('heading',{name:'What did the sign say?',exact:true}).first().waitFor();report.history=true;stage='French settings';await page.locator('nav button').nth(5).click();await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('fr');await page.waitForFunction(()=>document.documentElement.lang==='fr');report.settings_and_french=true;
  assert.deepEqual(failures,[]);report.status='PASS';
 } catch {report.stage=stage;process.exitCode=1;}
 finally {await browser?.close();fs.writeFileSync('evidence/test-results/offline-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

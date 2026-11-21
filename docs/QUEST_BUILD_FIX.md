@@ -1,3 +1,9 @@
+# Latest successful offline build - 21 November 2026
+
+Unity6000.3.0f1 legitimately compiled and built the current Quest source (ARM64 IL2CPP); exit0, Build Finished Result Success. Output `Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk`,99,107,616 bytes, signature/package/hash verified in [artifact report](../evidence/test-results/offline-build-artifacts.json). Original preserved; nothing installed. Five added lifecycle checks reject old frames/inference after stop/restart; existing keyboard integration unchanged. [Build summary](../evidence/logs/offline-unity-summary.txt). No license activation/reset or Android tooling repair was repeated. Earlier entitlement/unsupported-target failures below are historical, superseded by actual player builds.
+
+---
+
 # Current diagnosis ? existing Unity Personal entitlement
 
 ## Verified result

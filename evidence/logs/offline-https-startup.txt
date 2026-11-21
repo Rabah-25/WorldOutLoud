@@ -1,0 +1,12 @@
+.\.venv\Scripts\python.exe : INFO:     Started server process [8712]
+At line:26 char:1
++ .\.venv\Scripts\python.exe -m scripts.start_demo . --tunnel --verify- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [8712]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+Laptop dashboard: http://127.0.0.1:8002
+Temporary HTTPS endpoint not verified: ConnectError: [Errno 11001] getaddrinfo failed

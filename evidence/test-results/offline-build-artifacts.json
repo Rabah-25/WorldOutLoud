@@ -1,0 +1,32 @@
+{
+  "recorded": "2026-11-21",
+  "original_quest_sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+  "original_preserved": true,
+  "artifacts": [
+    {
+      "component": "quest",
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk",
+      "package": "org.worldoutloud.quest",
+      "bytes": 99107616,
+      "sha256": "0f0d94d6c053637a9827395b942a6c901c003ac38b58b41be287dfecdf1a613e",
+      "signature": "PASS apksigner, v2",
+      "certificate_sha256": "47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5",
+      "permissions": [
+        "uses-permission: name='android.permission.INTERNET'",
+        "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'",
+        "uses-permission: name='android.permission.RECORD_AUDIO'",
+        "uses-permission: name='horizonos.permission.HEADSET_CAMERA'",
+        "uses-permission: name='com.oculus.permission.USE_SCENE'",
+        "uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'",
+        "uses-permission: name='android.permission.BLUETOOTH'",
+        "uses-permission: name='com.oculus.permission.USE_ANCHOR_API'",
+        "uses-permission: name='org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+      ],
+      "abi": [
+        "native-code: 'arm64-v8a'"
+      ],
+      "device_install": "NOT-RUN"
+    }
+  ],
+  "native_target": "Meta Quest 3S only"
+}

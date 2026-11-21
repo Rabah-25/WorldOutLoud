@@ -2,7 +2,9 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-[Recovery checklist, verification results and demo instructions (21 November 2026)](docs/PROJECT_COMPLETION_STATUS.md).
+[Current requirements matrix](docs/PROJECT_COMPLETION_STATUS.md), [software integration/build results](docs/FINAL_OFFLINE_INTEGRATION_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (21 November 2026).
+
+From this permanent folder, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-project.ps1`. The separate `scripts/run-end-to-end-demo.ps1` exercises real encoded synthetic video, models, disposable Supabase and Chrome; it is not physical camera verification. The Quest is the only native application target. Android phones use this same responsive dashboard directly in Chrome or another supported browser; no phone APK or installation is required. Optional PWA installation is a convenience. See [mobile browser use and verification](docs/MOBILE.md).
 
 The redesigned dashboard has a [design guide](docs/UI_UX_DESIGN.md), [deployment procedure](docs/PRODUCTION_DEPLOYMENT.md), and [verification report with release status](docs/PRODUCTION_VERIFICATION.md).
 
@@ -134,7 +136,7 @@ students must review, explain and record their real contributions. PR #1 stays d
 ## November integration update
 
 See [final integration and verification](docs/FINAL_INTEGRATION.md) for the completion
-matrix, exact local model configuration, phone installation and measured evidence.
+matrix, exact local model configuration, phone browser use and measured evidence.
 The [mobile guide](docs/MOBILE.md) reuses this frontend as a standalone PWA.
 Run `python -m scripts.fetch_local_assets` after installing requirements-ocr.txt to
 obtain the hash-checked free English/French Tesseract language data. The existing

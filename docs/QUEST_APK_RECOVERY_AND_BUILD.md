@@ -1,4 +1,4 @@
-﻿# Quest recovery and reproducible build manifest
+# Quest recovery and reproducible build manifest
 
 Surviving original checkout: `quest/WorldOutLoud/Builds/WorldOutLoud.apk`, 88,864,250 bytes. SHA-256 `34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6`. The Android build tools verified the signature, signer certificate SHA-256 `47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5`, package `org.worldoutloud.quest`, ARM64, target platform 35, version 0.1 (code 1). This was a laptop file, not an extraction from the device. Manifest declares network, recording, headset camera, scene, audio settings, Bluetooth, anchor API and an app-namespaced receiver permission. No permission was granted by ADB.
 
@@ -9,5 +9,3 @@ Recreate using [pinned Quest setup and build](../quest/README.md) and [vendor no
 Use `requirements*.txt`, `npm ci`, `scripts/fetch_local_assets.py`, `scripts/fetch_speech_assets.py`, and the two `.env*.example` templates. Never use a production key in a disposable file. The embedding digest and speech voice/hash sources are pinned in their retrieval scripts; classifier hash is in the privacy guide. Production dashboard prerequisites are in `PRODUCTION_DEPLOYMENT.md`. No deployment or paid license activation performed during recovery.
 
 For a future device recovery, read `quest/STOCK_DEVICE_POLICY.md`; connect the authorized cable and check `adb devices -l`. Only with serial `340YC20G7L00MF` shown as `device`: `adb -s 340YC20G7L00MF shell pm path org.worldoutloud.quest`. Pull each reported base/split file to a new private directory and verify package/signature before any proposed update. Do not uninstall, clear, or install a differently signed APK. No device-derived APK, screenshots, footage or credentials belong in Git.
-
-The **separate phone** artifact is `android/bin/WorldOutLoud-phone.apk` in the recovery worktree. Build with `powershell -NoProfile -ExecutionPolicy RemoteSigned -File android/build.ps1`. This is a debug-signed hybrid Android application and must never be installed on the Quest.

@@ -1,3 +1,5 @@
+Current architecture: Quest Unity is the only native target; phones use the existing browser dashboard/PWA. See MOBILE.md and PROJECT_COMPLETION_STATUS.md; historical results below are not new completion criteria.
+
 # Final integration evidence ? 2026-11-15
 
 This delivery has working local models and genuine disposable Supabase integration.
@@ -17,7 +19,6 @@ The original phone requirement remains until the professor explicitly changes it
 | EN/FR mobile dashboard/PWA | PARTIAL | Production bundle, JS tests, 390px screenshots; physical installation/accessibility study NOT-RUN |
 | Quest PCA/YOLO/depth/WebRTC/audio source | IMPLEMENTED BUT UNVERIFIED | Native core compiled and source syntax checked; Unity API compilation, APK and device BLOCKED |
 | Gemini regular/Live | BLOCKED | Models.list HTTP 200 only; free-tier entitlement/model generation and conversation not tested |
-| Native CameraX APK | NOT IMPLEMENTED | PWA retained; professor acceptance unresolved; no phone attached |
 | Human feedback and broad accuracy | NOT IMPLEMENTED | No recruited participants or independent held-out dataset |
 
 ## Actual new implementation
