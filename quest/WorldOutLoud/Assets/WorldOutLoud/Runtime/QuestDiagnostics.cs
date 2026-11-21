@@ -66,7 +66,7 @@ namespace WorldOutLoud
             metrics.camera_ready = Session.Camera.Ready;
             metrics.tracking = OVRPlugin.GetNodePositionTracked(OVRPlugin.Node.Head);
             metrics.copied_frames = Session.Camera.Sequence;
-            metrics.camera_fps = (float)((Session.Camera.Sequence - frames) / (now - last));
+            metrics.camera_fps = (float)(Math.Max(0, Session.Camera.Sequence - frames) / (now - last));
             metrics.render_fps = Time.smoothDeltaTime > 0 ? 1 / Time.smoothDeltaTime : 0;
             metrics.detections_received = detections;
             metrics.last_error = error;

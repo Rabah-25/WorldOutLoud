@@ -15,10 +15,13 @@ namespace WorldOutLoud
         VideoStreamTrack video;
         Coroutine publishing;
         Coroutine pump;
+        QuestSession owner;
+        string peerId;
         public string Status { get; private set; } = "Stopped";
         public void Begin(QuestSession session)
         {
             StopPublishing();
+            owner = session;
             Status = "Waiting for camera frames";
             pump = StartCoroutine(WebRTC.Update());
             publishing = StartCoroutine(Publish(session));
@@ -112,6 +115,7 @@ namespace WorldOutLoud
                     }
 
                     var answer = JsonConvert.DeserializeObject<Answer>(request.downloadHandler.text);
+                    peerId = answer.peer_id;
                     var remote = new RTCSessionDescription
                     {
                         type = RTCSdpType.Answer,
@@ -148,8 +152,19 @@ namespace WorldOutLoud
         }
 
         WaitForSecondsRealtime Delay(int failures) => new WaitForSecondsRealtime(Mathf.Min(20, Mathf.Pow(2, Mathf.Min(4, failures))));
+        IEnumerator ReleaseRemote(string url, string token)
+        {
+            using var request = UnityWebRequest.Delete(url);
+            request.timeout = 10;
+            request.SetRequestHeader("Authorization", "Bearer " + token);
+            yield return request.SendWebRequest();
+        }
+
         void ClosePeer()
         {
+            if (!string.IsNullOrEmpty(peerId) && owner != null && owner.HasBackend && isActiveAndEnabled && !string.IsNullOrEmpty(owner.Auth.AccessToken))
+                StartCoroutine(ReleaseRemote(owner.Config.server_url.TrimEnd('/') + "/api/rtc/" + peerId, owner.Auth.AccessToken));
+            peerId = null;
             peer?.Close();
             peer?.Dispose();
             peer = null;
@@ -174,6 +189,7 @@ namespace WorldOutLoud
         {
             public string sdp;
             public string type;
+            public string peer_id;
         }
     }
 }

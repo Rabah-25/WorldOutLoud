@@ -11,8 +11,14 @@ namespace WorldOutLoud
         public PassthroughCameraAccess Access;
         public RenderTexture Video { get; private set; }
 
-        public bool Consented;
-        public long Sequence { get; private set; }
+        readonly CaptureLifecycle lifetime = new CaptureLifecycle();
+        public bool Consented
+        {
+            get => lifetime.Active;
+            set { if (value && !lifetime.Active) lifetime.Begin(); else if (!value && lifetime.Active) lifetime.Stop(); }
+        }
+        public int Generation => lifetime.Generation;
+        public long Sequence => lifetime.Frames;
         public DateTime Timestamp { get; private set; }
         public Pose Pose { get; private set; }
         public double CopiedAt { get; private set; }
@@ -35,7 +41,16 @@ namespace WorldOutLoud
 
         public void StopCapture()
         {
-            Consented = false;
+            lifetime.Stop();
+            Timestamp = default;
+            CopiedAt = 0;
+            if (Video != null)
+            {
+                var previous = RenderTexture.active;
+                RenderTexture.active = Video;
+                GL.Clear(true, true, Color.black);
+                RenderTexture.active = previous;
+            }
             if (Access == null) return;
             // A fresh SDK component prevents its automatic pause-resume Play racing app consent.
             Access.gameObject.SetActive(false);
@@ -77,7 +92,7 @@ namespace WorldOutLoud
                 Pose = Access.GetCameraPose();
                 Graphics.Blit(texture, Video);
                 CopiedAt = Time.realtimeSinceStartupAsDouble;
-                Sequence++;
+                lifetime.Copied();
                 FrameCopied?.Invoke();
             }
         }

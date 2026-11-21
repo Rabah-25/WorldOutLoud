@@ -45,6 +45,7 @@ namespace WorldOutLoud
         Worker worker;
         RenderTexture snapshot;
         double publishedAt;
+        int publishedGeneration;
         string[] labels;
         IEnumerator Start()
         {
@@ -74,6 +75,7 @@ namespace WorldOutLoud
 
         IEnumerator Detect()
         {
+            int generation = Camera.Generation;
             long sequence = Camera.Sequence;
             var stamp = Camera.Timestamp;
             var pose = Camera.Pose;
@@ -98,7 +100,7 @@ namespace WorldOutLoud
             using var scores = scoresWait.GetResult();
             Inferences++;
             LastInferenceMs = (Time.realtimeSinceStartupAsDouble - captured) * 1000;
-            if (!Camera.Ready || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
+            if (!Camera.Ready || Camera.Generation != generation || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
             {
                 Latest = null;
                 Status = "Stale result discarded";
@@ -153,6 +155,7 @@ namespace WorldOutLoud
                 observations.Add(new ObjectObservation { label = labels[box.ClassId].Trim(), confidence = box.Confidence, box = new[] { box.X1, box.Y1, box.X2, box.Y2 }, distance_m = distance, distance_status = distance.HasValue ? "approximate_current_depth" : "invalid_or_unaligned" });
             }
 
+            publishedGeneration = generation;
             publishedAt = Time.realtimeSinceStartupAsDouble;
             Latest = new DetectionBatch
             {
@@ -166,7 +169,7 @@ namespace WorldOutLoud
             Status = "GPU result accepted";
         }
 
-        public DetectionBatch FreshObservations => Latest != null && DetectionMath.Fresh(publishedAt, Time.realtimeSinceStartupAsDouble, .5) ? Latest : null;
+        public DetectionBatch FreshObservations => Camera.Ready && Camera.Generation == publishedGeneration && Latest != null && DetectionMath.Fresh(publishedAt, Time.realtimeSinceStartupAsDouble, .5) ? Latest : null;
 
         void OnDisable()
         {
