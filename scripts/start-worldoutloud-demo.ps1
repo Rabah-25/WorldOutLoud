@@ -1,4 +1,4 @@
-param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel, [switch]$SkipDeviceDiscovery)
+param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel, [switch]$SkipDeviceDiscovery,[switch]$LocalVision)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 & "$PSScriptRoot/check-demo-network.ps1"
@@ -9,5 +9,6 @@ if (!(Test-Path $py) -or !(Test-Path dist/index.html)) {throw 'Install the docum
 $extra=@(); if($HttpsEndpoint){$extra=@($HttpsEndpoint.AbsoluteUri)}
 if($TemporaryTunnel){$extra+='--tunnel'}
 if($Check){$extra+='--check'}
-& $py -m scripts.start_demo $asset @extra
+if($LocalVision){& $py -m scripts.local_vlm scripts.start_demo $asset @extra}
+else{& $py -m scripts.start_demo $asset @extra}
 exit $LASTEXITCODE

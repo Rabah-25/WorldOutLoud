@@ -19,6 +19,8 @@ def monitor(local,private,child,once=False):
                     response=client.get(local+'/api/status',headers={'Authorization':'Bearer '+token});response.raise_for_status();state=response.json()
                     age=state.get('frame_age_ms');fresh=bool(state.get('stream') and age is not None and age<3000)
                     message='Streaming state (disposable account A): '+('fresh received media' if fresh else 'waiting or stale')+'; publisher='+str(state.get('publisher_state'))+'; received='+str(state['metrics']['received'])
+                    media=next((item for item in state.get('rtc',[]) if item.get('publisher')),None)
+                    if media:message+='; RTP='+str(media.get('inbound_rtp_packets'))+'; pair='+str(media.get('selected_pairs',[]))
                     if message!=previous:print(message,flush=True);previous=message
                     if once:return
                     time.sleep(5)
@@ -53,6 +55,8 @@ def main():
     env={**os.environ,**{k:'' for k in production},'PYTHON_DOTENV_DISABLED':'1'}
     for k in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR','VOSK_MODEL_EN','VOSK_MODEL_FR','PIPER_MODEL_EN','PIPER_MODEL_FR','PIPER_EXECUTABLE'):
         if production.get(k):env[k]=str((root/production[k]).resolve())
+    for key in ('LOCAL_VLM_URL','LOCAL_VLM_KEY'):
+        if os.environ.get(key):env[key]=os.environ[key]
     marker=secrets.token_hex(12)
     env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ALLOW_CLOUD_IMAGES='false',ALLOW_GEMINI_LIVE='false',GEMINI_API_KEY='',FREE_TIER_CONFIRMED='false',ENABLE_SEMANTIC_SEARCH='true',ALLOW_LOCAL_SPEECH='true',WORLDOUTLOUD_READ_ONLY='false')
     local='http://127.0.0.1:8002'

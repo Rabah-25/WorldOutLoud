@@ -2,10 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {encodePcm,localSpeechTurn} from '../web/local-speech.js';
+import {encodePcm,localSpeechTurn,playPcm} from '../web/local-speech.js';
 
 test('PCM16 encoding is little endian including negative samples',()=>{
  assert.deepEqual([...Buffer.from(encodePcm([new Int16Array([0,32767,-32768,-1])]),'base64')],[0,0,255,127,0,128,255,255]);
+});
+
+test('PCM playback stops and disconnects on interruption',async()=>{
+ let started=0,stopped=0,disconnected=0;
+ const speaker={start(){started++;},stop(){stopped++;},disconnect(){disconnected++;}};
+ const context={destination:{},createBuffer(){return {copyToChannel(){}};},createBufferSource(){return {...speaker,connect(){}};}};
+ const controller=new AbortController();
+ const result=playPcm(context,{audio:Buffer.from([0,0,1,0]).toString('base64')},controller.signal);
+ controller.abort();await assert.rejects(result,{name:'AbortError'});
+ assert.equal(started,1);assert.equal(stopped,1);assert.equal(disconnected,1);
 });
 test('worklet preserves fractional rate state and emits bounded 16k chunks',()=>{
  let Processor;const messages=[];

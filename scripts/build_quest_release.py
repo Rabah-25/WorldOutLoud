@@ -32,12 +32,13 @@ def source_inputs(root):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));parser.add_argument('--integrated',action='store_true');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     stamp=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S');commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     inputs=source_inputs(root);original=root/'quest/WorldOutLoud/Builds/WorldOutLoud.apk'
     original_hash=hashlib.sha256(original.read_bytes()).hexdigest()
-    output=root/('quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-'+stamp+'.apk')
+    prefix='WorldOutLoud-Final-Integrated-' if args.integrated else 'WorldOutLoud-Final-'
+    output=root/('quest/WorldOutLoud/Builds/Release/'+prefix+stamp+'.apk')
     if output.exists():raise ValueError('OUTPUT_ALREADY_EXISTS')
     output.parent.mkdir(parents=True,exist_ok=True);log=root/('tmp/release-unity-'+stamp+'.log')
     env={**os.environ,'WORLDOUTLOUD_APK_OUTPUT':str(output)}
@@ -53,7 +54,7 @@ def main():
     if cert!=signer(original):raise ValueError('UPDATE_SIGNER_MISMATCH')
     secrets=[]
     for file in ('.env','.env.disposable'):
-        secrets += [v for k,v in dotenv_values(file).items() if v and len(v)>12 and any(x in k for x in ('SECRET','PASSWORD','TOKEN','API_KEY','CREDENTIAL')) and 'PUBLISHABLE' not in k]
+        secrets += [v for k,v in dotenv_values(file).items() if v and len(v)>12 and any(x in k for x in ('SECRET','PASSWORD','TOKEN','API_KEY','CREDENTIAL','LOCAL_VLM_KEY')) and 'PUBLISHABLE' not in k]
     check_private_assets(output,secrets)
     if hashlib.sha256(original.read_bytes()).hexdigest()!=original_hash:raise ValueError('ORIGINAL_APK_CHANGED')
     model_root=root/'quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model'

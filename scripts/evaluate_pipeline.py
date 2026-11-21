@@ -75,8 +75,10 @@ async def main():
     if not ref or ref==Path('supabase/.temp/project-ref').read_text().strip() or Config.environment().url!='https://'+ref+'.supabase.co' or os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
     if model_template.model is None or embedder is None:raise RuntimeError('Real YOLO and embedding assets required')
     started=time.perf_counter();cpu_start=time.process_time()
+    expected_provider='local-vlm' if os.getenv('LOCAL_VLM_URL') else 'evidence-only'
+    output_report=Path('evidence/test-results/integrated-vlm-pipeline.json' if os.getenv('LOCAL_VLM_URL') else 'evidence/test-results/offline-software-demo.json')
     report={'status':'RUNNING','kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
-    Path('evidence/test-results/offline-software-demo.json').write_text(json.dumps(report,indent=2))
+    output_report.write_text(json.dumps(report,indent=2))
     async with running_server() as origin:
         async with httpx.AsyncClient(base_url=origin,timeout=40) as api:
             login=await api.post('/api/auth/login',json={'email':os.environ['SUPABASE_TEST_EMAIL_A'],'password':os.environ['SUPABASE_TEST_PASSWORD_A']})
@@ -133,7 +135,9 @@ async def main():
                 for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur le panneau ?")]:
                     result=await api.post('/api/ask',json={'question':text,'language':lang,'scope':'auto'})
                     if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError(f'Real sign recall failed ({lang}, HTTP {result.status_code})')
-                    data=result.json();replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
+                    data=result.json()
+                    if data['provider']!=expected_provider:raise RuntimeError('Expected actual '+expected_provider+' generation; fallback is not a model pass')
+                    replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
                 report['typed_answers']=replies
                 speech=[]
                 for lang,text in [('en','Read the sign.'),('fr','Lis le panneau.')]:
@@ -144,6 +148,7 @@ async def main():
                     result=await api.post('/api/speech',json={'audio':base64.b64encode(samples.tobytes()).decode(),'language':lang})
                     if result.status_code!=200:raise RuntimeError('Real local speech route failed: HTTP '+str(result.status_code))
                     data=result.json();pcm=base64.b64decode(data['audio'])
+                    if data['provider']!=expected_provider:raise RuntimeError('Speech did not use expected '+expected_provider)
                     if '204' not in data['answer'] or len(pcm)<4800:raise RuntimeError('Speech evidence/output missing')
                     speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
                 report['synthesized_speech_roundtrips']=speech
@@ -156,7 +161,7 @@ async def main():
                 report['session_scoped_recall']=True
                 report['detected_labels']=sorted({obj['label'] for row in scoped.json() for obj in row.get('objects',[])})
                 if os.getenv('WOL_DEMO_BROWSER')=='true':
-                    env={**os.environ,'WOL_DEMO_URL':origin,'WOL_DEMO_SESSION':sid}
+                    env={**os.environ,'WOL_DEMO_URL':origin,'WOL_DEMO_SESSION':sid,'WOL_EXPECTED_PROVIDER':expected_provider}
                     browser=await asyncio.create_subprocess_exec('node','scripts/demo-browser.mjs',env=env,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
                     try:stdout,stderr=await asyncio.wait_for(browser.communicate(),90)
                     except asyncio.TimeoutError:
@@ -184,12 +189,12 @@ async def main():
     report['wall_seconds']=round(elapsed,2);report['cpu_seconds']=round(cpu,2);report['process_cpu_percent_single_core_basis']=round(100*cpu/elapsed,2);report['peak_working_set_mib']=memory_mib()
     report['status']='PASS'
     report['limitations']=['synthetic video is not physical camera capture','synthesized speech is not microphone accuracy or audible-device playback','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
-    Path('evidence/test-results/offline-software-demo.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+    output_report.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 if __name__=='__main__':
     try:asyncio.run(main())
     except Exception as error:
-        target=Path('evidence/test-results/offline-software-demo.json')
+        target=Path('evidence/test-results/integrated-vlm-pipeline.json' if os.getenv('LOCAL_VLM_URL') else 'evidence/test-results/offline-software-demo.json')
         previous=json.loads(target.read_text()) if target.exists() else {}
         previous.update(status='FAIL',error=type(error).__name__)
         target.write_text(json.dumps(previous,indent=2))

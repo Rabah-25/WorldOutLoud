@@ -1,0 +1,68 @@
+import asyncio,base64
+import httpx,pytest
+from backend import reasoning
+from backend.supabase_repository import CloudError
+
+
+def test_local_endpoint_cannot_be_remote_or_leak_credentials(monkeypatch):
+    monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
+    for url in ('https://example.test:80','http://127.0.0.1:80/private','http://user@127.0.0.1:80','http://localhost:80','http://127.0.0.1:80?q=private','http://127.0.0.1:invalid'):
+        monkeypatch.setenv('LOCAL_VLM_URL',url)
+        with pytest.raises(CloudError):reasoning.local_config()
+
+
+def test_real_image_protocol_timeout_empty_failure_and_cancel(monkeypatch):
+    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
+    monkeypatch.setenv('FREE_TIER_CONFIRMED','false')
+    original=httpx.AsyncClient;seen=[]
+    async def handler(request):
+        import json
+        json_load=json.loads(request.content);seen.append(json_load)
+        assert request.headers['Authorization']=='Bearer '+'x'*32
+        assert json_load['cache_prompt'] is False
+        uri=json_load['messages'][0]['content'][1]['image_url']['url']
+        assert base64.b64decode(uri.split(',')[1])==b'redacted-fixture'
+        return httpx.Response(200,json={'choices':[{'message':{'content':'Une orange est visible.'}}]})
+    monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(handler),**kw))
+    async def scenario():
+        rows=[{'timestamp':'2026-11-21T12:00:00Z','text':'','objects':[{'label':'orange','confidence':.9}]}]
+        result=await reasoning.generate(None,'Decris cette image','fr',rows,[b'redacted-fixture'])
+        assert result==('Une orange est visible.','local-vlm',None) and len(seen)==1
+        await reasoning.local_lock.acquire()
+        try:assert (await reasoning.generate(None,'q','en',rows,[b'x']))[2]=='LOCAL_VLM_BUSY'
+        finally:reasoning.local_lock.release()
+        async def timeout(_):raise httpx.ReadTimeout('private runtime details')
+        monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(timeout),**kw))
+        assert (await reasoning.generate(None,'q','en',rows,[b'x']))[2]=='LOCAL_VLM_TIMEOUT_OR_UNAVAILABLE'
+        assert not reasoning.local_lock.locked()
+        async def cancelled(_):raise asyncio.CancelledError()
+        monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(cancelled),**kw))
+        with pytest.raises(asyncio.CancelledError):await reasoning.generate(None,'q','en',rows,[b'x'])
+        assert not reasoning.local_lock.locked()
+    asyncio.run(scenario())
+
+
+def test_known_unconfirmed_object_claim_is_rejected():
+    rows=[{'objects':[{'label':'bottle','confidence':.9}]}]
+    assert reasoning.grounded('A bottle is visible.',rows)
+    assert not reasoning.grounded('A chair is visible.',rows)
+    assert not reasoning.grounded('Une chaise est visible.',rows)
+
+
+def test_local_privacy_failure_stops_generation_and_missing_evidence(client,cloud,monkeypatch):
+    from backend import app as application
+    from unittest.mock import AsyncMock
+    from conftest import USER_A
+    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
+    generate=AsyncMock();monkeypatch.setattr(reasoning,'generate',generate)
+    sid='44444444-4444-4444-8444-444444444444'
+    cloud.sessions[sid]=USER_A
+    body={'question':'Describe the last saved image','session_id':sid}
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json=body)
+    assert response.status_code==200 and response.json()['provider']=='evidence-only';generate.assert_not_awaited()
+    key='33333333-3333-4333-8333-333333333333'
+    cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:00:00Z','text':'204','objects':[],'image_path':USER_A+'/'+key+'.jpg'}
+    cloud.images[USER_A+'/'+key+'.jpg']=b'bad-image'
+    monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError()))
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json=body)
+    assert response.json()['provider_error']=='PRIVACY_PROCESSING_FAILED';generate.assert_not_awaited()
