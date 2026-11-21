@@ -35,3 +35,9 @@ N10,Public HTTPS,Disposable auth and synthetic WebRTC,IMPLEMENTED,Python JS PASS
 Q12,Quest sign-in,Native Android editor actions for email Next and password Done,IMPLEMENTED,Unity Android PASS,20 CSharp checks PASS,Installer and launch PASS; final typing pending,../docs/QUEST_SIGNIN_20261118.md,Earlier editor could not show IME on physical device
 N11,Deployment separation,Project pin and read-only production preview,IMPLEMENTED,Python JS PASS,71 Python and 19 JS PASS,PASS user confirmed production sign-in,../docs/DEPLOYMENT_ENVIRONMENTS.md,Production database empty positive retrieval NOT-RUN
 N12,Stable HTTPS,Named Worker static dashboard and API proxy,IMPLEMENTED,Vite PASS,4 proxy tests PASS,NOT-RUN deployment,../docs/DEPLOYMENT_ENVIRONMENTS.md,Wrangler download failed no permanent backend or TURN deployed
+recovery-python,PASS,75 passed; 3 skipped,,,,,,
+recovery-disposable-session,PASS,2 real cloud tests; admin cleanup skipped,,,,,,
+recovery-quest-build,FAIL,Unsupported target; missing editor entitlements; no new APK,,,,,,
+recovery-physical-quest,BLOCKED,USB discovery empty; no device operations,,,,,,
+recovery-phone-build,PASS,Signed hybrid APK; hardware NOT-RUN,,,,,,
+recovery-public-rtp,BLOCKED,Temporary hostname DNS failed before negotiation,,,,,,
