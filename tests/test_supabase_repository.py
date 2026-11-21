@@ -135,3 +135,19 @@ def test_ambiguous_upload_timeout_and_orphan_reconciliation(cloud):
         result=await cleanup_batch(config,client,'sb_secret_test_key')
         assert result['completed']==2 and not cloud.rows and not cloud.images
     run(repository_case(cloud,scenario))
+
+
+def test_identical_image_is_a_new_event_in_a_different_camera_session(cloud):
+    async def scenario():
+        from backend.supabase_repository import Config,Principal,SupabaseRepository
+        from conftest import USER_A
+        async with httpx.AsyncClient(transport=httpx.MockTransport(cloud.handle)) as client:
+            repo=SupabaseRepository(Config('https://mock.supabase.co','public'),client,Principal(USER_A,'user-a'))
+            a=await repo.start_session();b=await repo.start_session()
+            first=await repo.save(b'jpeg','SORTIE',[],100,a)
+            repeat=await repo.save(b'jpeg','SORTIE',[],100,a)
+            other=await repo.save(b'jpeg','SORTIE',[],100,b)
+            assert repeat['duplicate'] and repeat['id']==first['id']
+            assert other['saved'] and other['id']!=first['id']
+            assert [r['id'] for r in await repo.session_evidence(b)]==[other['id']]
+    asyncio.run(scenario())

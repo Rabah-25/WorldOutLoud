@@ -25,7 +25,7 @@ class Config:
         url = os.getenv('SUPABASE_URL', '').rstrip('/')
         key = os.getenv('SUPABASE_PUBLISHABLE_KEY', '')
         parsed = urlparse(url)
-        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or not key:
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment or parsed.path not in ('','/') or not key or key.startswith('sb_secret_'):
             raise CloudError('SUPABASE_NOT_CONFIGURED')
         expected=os.getenv('SUPABASE_EXPECTED_PROJECT_REF','')
         if expected and parsed.hostname!=expected+'.supabase.co':
@@ -129,7 +129,9 @@ class SupabaseRepository:
     async def save(self, image, text, objects, sharpness, session_id, processing=None, captured_at=None):
         if not image or len(image)>150000:
             raise CloudError('SELECTED_IMAGE_SIZE_LIMIT', 413)
-        digest = hashlib.sha256(image).hexdigest()
+        # Equal images in different camera sessions are separate visual events.
+        digest = hashlib.sha256(str(session_id).encode()+b'\0'+image).hexdigest()
+        processing={**(processing or {}),'hash_scope':'camera_session','image_sha256':hashlib.sha256(image).hexdigest()}
         key = str(uuid4())
         intent = await self.rpc('reserve_observation', {'p_id':key,'p_session':session_id,'p_hash':digest,
             'p_size':len(image),'p_timestamp':captured_at or datetime.now(timezone.utc).isoformat(),'p_sharpness':sharpness})

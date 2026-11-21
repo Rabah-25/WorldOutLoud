@@ -294,7 +294,7 @@ async def delete(key: UUID,repo=Depends(repository)):
     return {'id':str(key),'status':'deleting','storage_cleanup':'queued_in_Supabase'}
 
 
-async def process(picture,repo,state,session_id,strict=False):
+async def process(picture,repo,state,session_id,strict=False,capture_info=None):
     height,width=picture.shape[:2]
     if max(height,width)>640:
         picture=cv2.resize(picture,(round(width*640/max(height,width)),round(height*640/max(height,width))))
@@ -318,7 +318,7 @@ async def process(picture,repo,state,session_id,strict=False):
                 saved=await repo.save(jpeg,text,objects,sharpness,session_id,{
                     'width':picture.shape[1],'height':picture.shape[0],'box_space':'image_pixels',
                     'privacy_policy':POLICY,'selector':'lighting_normalized_recent_patches_5s','timings':state.vision.timings,'native_context':native,
-                    'native_association':'concurrent_not_frame_aligned' if native else None,'time_source':'server_receive_utc'},captured_at=received_at)
+                    'native_association':'concurrent_not_frame_aligned' if native else None,'time_source':'server_receive_utc','processed_at_utc':datetime.now(timezone.utc).isoformat(),'capture':capture_info or {}},captured_at=received_at)
                 state.metrics['save_ms']=round((time.perf_counter()-save_start)*1000,2)
                 if saved['saved']:
                     state.metrics['saved']+=1
@@ -456,7 +456,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                     state.last_rtp_pts=video_frame.pts
                     state.last_rtp_received=time.monotonic()
                     if pending is None or pending.done():
-                        pending=spawn(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id))
+                        pending=spawn(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id,capture_info={'rtp_pts':video_frame.pts,'time_base':str(video_frame.time_base),'platform':offer.platform,'rotation':offer.rotation,'mirrored':offer.mirrored}))
                     else:state.metrics['dropped_processing']=state.metrics.get('dropped_processing',0)+1
             except Exception:
                 state.metrics['stream_error']='VIDEO_TRACK_ENDED'

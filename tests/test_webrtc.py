@@ -10,7 +10,16 @@ from conftest import HEADERS,USER_A
 
 
 class SyntheticPattern(VideoStreamTrack):
+    def __init__(self):
+        super().__init__()
+        self.frames = self.skipped = 0
+
     async def recv(self):
+        self.frames += 1
+        if self.frames % 5 == 0:
+            await self.next_timestamp()  # Source-side dropped frame, not simulated UDP packet loss.
+            self.skipped += 1
+            await asyncio.sleep(.04)
         pts, time_base = await self.next_timestamp()
         pixels = np.random.default_rng(pts).integers(0, 255, (240, 320, 3), np.uint8)
         frame = VideoFrame.from_ndarray(pixels, format='bgr24')
@@ -42,7 +51,8 @@ def test_encoded_video_reaches_server_and_viewer(monkeypatch,cloud):
                     await pc.setRemoteDescription(RTCSessionDescription(sdp=response.json()['sdp'],type=response.json()['type']))
                     return response.json()
                 try:
-                    producer.addTrack(SyntheticPattern())
+                    impaired = SyntheticPattern()
+                    producer.addTrack(impaired)
                     published=await negotiate(producer, 'publish')
                     isolated=await client.post('/api/rtc',headers={'Authorization':'Bearer user-b'},
                         json={'sdp':'not-used','type':'offer','role':'view'})
@@ -56,6 +66,7 @@ def test_encoded_video_reaches_server_and_viewer(monkeypatch,cloud):
                     assert await asyncio.wait_for(got_frame, 15) == (320, 240)
                     assert metrics['received'] > 0
                     assert metrics['saved'] > 0
+                    assert impaired.skipped > 0
                     target='/api/rtc/'+published['peer_id']
                     assert (await client.delete(target,headers={'Authorization':'Bearer user-b'})).status_code==404
                     assert (await client.delete(target,headers={'Authorization':''})).status_code==401

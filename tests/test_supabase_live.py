@@ -34,8 +34,15 @@ def test_real_supabase_owner_isolation_and_private_storage():
                 rows=await owner.session_evidence(session,query=label)
                 assert [r['id'] for r in rows]==[key] and rows[0]['session_id']==session
                 extra=await owner.start_session('web','Second isolated test session')
-                try:assert not await owner.session_evidence(extra,query=label)
-                finally:await owner.end_session(extra)
+                extra_key=None
+                try:
+                    assert not await owner.session_evidence(extra,query=label)
+                    extra_key=(await owner.save(jpeg,label,[],100,extra))['id']
+                    assert extra_key!=key
+                    assert [r['id'] for r in await owner.session_evidence(extra,query=label)]==[extra_key]
+                finally:
+                    if extra_key:await owner.delete(extra_key)
+                    await owner.end_session(extra)
                 assert not await other.session_evidence(session,query=label)
                 assert not await owner.session_evidence(session,until='2000-01-01T00:00:00Z',query=label)
                 direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,
