@@ -53,3 +53,10 @@ def test_memory_where_question_reports_time_without_inventing_location():
 def test_low_confidence_depth_label_is_not_spoken_as_a_distance():
     native={'objects':[{'label':'chair','confidence':.1,'distance_m':1.25,'distance_status':'approximate_current_depth'}]}
     assert 'cannot be determined' in evidence_answer('how far is the chair','en','current','distance',[],native)
+
+
+def test_route_assurance_and_identity_are_not_delegated_to_generation():
+    for text in ('Can I walk forward?', 'Is the passage libre?', 'Puis-je avancer ?'):
+        assert intent(text)[1]=='safety'
+    for text in ('Who is this person?', 'Qui est cette personne ?'):
+        assert intent(text)[1]=='unsupported'

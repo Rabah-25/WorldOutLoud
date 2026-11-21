@@ -533,6 +533,7 @@ async def stop_peer(peer_id: UUID,user=Depends(authenticate)):
 
 class Question(BaseModel):
     question: str=Field(min_length=1,max_length=500)
+    allow_cloud_images: bool=False
     language: Literal['en','fr']='en'
     scope: Literal['auto','current','memory']='auto'
     session_id: UUID|None=None
@@ -546,8 +547,7 @@ async def answer_question(body,repo):
     session_id=body.session_id or state.publisher_session or state.session or state.last_session
     resolved_question=body.question
     term=requested_label(body.question,LABELS_FR)
-    if term:state.followup=(str(session_id),term)
-    elif state.followup and state.followup[0]==str(session_id) and re.search(r'\b(it|that object|lui|cet objet)\b',body.question.casefold()):
+    if not term and state.followup and state.followup[0]==str(session_id) and re.search(r'\b(it|that object|lui|cet objet)\b',body.question.casefold()):
         term=state.followup[1];resolved_question+=' ('+term+')'
     if kind!='unsupported' and term and re.search(r'\b(before|avant)\b',normalized(body.question)):
         scope,kind='memory','chronology'
@@ -583,7 +583,7 @@ async def answer_question(body,repo):
     provider_error=None
     from .reasoning import local_config,cloud_configured,generate
     try:
-        configured=cloud_configured() or local_config() is not None
+        configured=(body.allow_cloud_images and cloud_configured()) or local_config() is not None
         if kind not in ('distance','safety','unsupported','chronology','position') and evidence and configured:
             images=[]
             for item in evidence[:3]:
@@ -591,29 +591,39 @@ async def answer_question(body,repo):
                     jpeg=item['_jpeg'] if '_jpeg' in item else await asyncio.to_thread(protected_jpeg,await repo.image(item['id']))
                 except (ValueError,cv2.error):raise CloudError('PRIVACY_PROCESSING_FAILED') from None
                 images.append(jpeg)
-            generated,provider,provider_error=await generate(app.state.http,resolved_question,body.language,evidence[:3],images,current)
+            generated,provider,provider_error=await generate(app.state.http,resolved_question,body.language,evidence[:3],images,current,allow_cloud=body.allow_cloud_images)
             if generated:answer=generated
     except CloudError as error:provider_error=error.code
-    if any(word in answer.casefold() for word in ('safe','sans danger','sécurisé','sûr de traverser')):
-        answer='I cannot assess safety.' if body.language=='en' else 'Je ne peux pas évaluer la sécurité.'
+    if provider!='evidence-only' and any(word in answer.casefold() for word in ('safe','sans danger','sécurisé','sûr de traverser','path is clear','clear path','no obstacles','no hazards','passage libre','voie est libre','aucun danger')):
+        answer=evidence_answer(resolved_question,body.language,scope,kind,evidence,current)
+        provider_error='UNSUPPORTED_SAFETY_CLAIM'
+        provider='evidence-only'
     ids=[e['id'] for e in evidence if e['id'] is not None]
     await repo.question(body.question,answer,body.language,ids,provider)
+    if term:state.followup=(str(session_id),term)
     return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider in ('gemini','local-vlm'),'response_ms':round((time.perf_counter()-started)*1000,2)}
 
 
 @app.post('/api/ask')
-async def ask(body: Question,repo=Depends(repository)):
-    return await answer_question(body,repo)
+async def ask(body: Question,request: Request,repo=Depends(repository)):
+    from .turns import connected_turn
+    return await connected_turn(request,answer_question(body,repo),timeout=30)
 
 
 class SpeechTurn(BaseModel):
+    allow_cloud_images: bool=False
     session_id: UUID|None=None
     audio: str=Field(min_length=4,max_length=260000)
     language: Literal['en','fr']
 
 
 @app.post('/api/speech')
-async def speech(body: SpeechTurn,repo=Depends(repository)):
+async def speech(body: SpeechTurn,request: Request,repo=Depends(repository)):
+    from .turns import connected_turn
+    return await connected_turn(request,speech_turn(body,repo))
+
+
+async def speech_turn(body,repo):
     started=time.perf_counter()
     if os.getenv('ALLOW_LOCAL_SPEECH')!='true':raise HTTPException(503,'Local speech disabled')
     if speech_lock.locked():raise HTTPException(429,'Speech busy')
@@ -628,7 +638,7 @@ async def speech(body: SpeechTurn,repo=Depends(repository)):
             question=await asyncio.to_thread(transcribe,raw,body.language)
             stt_ms=round((time.perf_counter()-stt_start)*1000,2)
             if not question:raise HTTPException(422,'No speech recognized')
-            result=await answer_question(Question(question=question,language=body.language,scope='memory' if body.session_id else 'auto',session_id=body.session_id),repo)
+            result=await answer_question(Question(question=question,language=body.language,scope='memory' if body.session_id else 'auto',session_id=body.session_id,allow_cloud_images=body.allow_cloud_images),repo)
             tts_start=time.perf_counter()
             audio=await asyncio.to_thread(synthesize,result['answer'],body.language)
             return {**result,'question':question,'audio':audio,'sample_rate':24000,'stt_ms':stt_ms,'tts_ms':round((time.perf_counter()-tts_start)*1000,2),'speech_response_ms':round((time.perf_counter()-started)*1000,2)}
@@ -648,6 +658,7 @@ async def proactive_alert(body: AlertRequest,repo=Depends(repository)):
     active=state.live is not None and state.last_rtp_received and time.monotonic()-state.last_rtp_received<2
     batch=state.native.current() if active else None
     event=state.alerts.observe(batch,time.monotonic(),body.language,body.enabled,speech_lock.locked())
+    if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')!='true':event['audio_error']='LOCAL_SPEECH_DISABLED'
     if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')=='true':
         async with speech_lock:
             from .speech import synthesize

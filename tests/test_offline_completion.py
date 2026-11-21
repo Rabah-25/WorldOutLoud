@@ -127,7 +127,7 @@ def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_imag
     for name,value in {'GEMINI_API_KEY':'fake-unit-key','GEMINI_MODEL':'fake-unit-model','ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true'}.items():monkeypatch.setenv(name,value)
     monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
     post=AsyncMock();monkeypatch.setattr(application.app.state.http,'post',post)
-    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid,'allow_cloud_images':True})
     assert response.status_code==200 and response.json()['provider']=='evidence-only'
     assert response.json()['provider_error']=='PRIVACY_PROCESSING_FAILED' and '204' in response.json()['answer']
     post.assert_not_awaited()

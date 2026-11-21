@@ -104,6 +104,7 @@ function App() {
       localStorage.getItem("wol-contrast") === "true",
     ),
     [waiting, setWaiting] = useState(false);
+  const [cloudImages,setCloudImages]=useState(false);
   const [alertsEnabled,setAlertsEnabled]=useState(false), [alertText,setAlertText]=useState('');
   const alertContext=useRef(null), alertAbort=useRef(null);
   const l = (en, fr) => (lang === "en" ? en : fr);
@@ -367,9 +368,11 @@ function App() {
     setAnswerProvider("");
     setAnswerProviderError("");
     setConversation("thinking");
+    const controller = new AbortController();
+    localSpeechAbort.current = controller;
     const result = await api("/ask", {
-      method: "POST",
-      body: JSON.stringify({ question, language: lang, scope, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
+      method: "POST", signal: controller.signal,
+      body: JSON.stringify({ question, language: lang, scope, allow_cloud_images:cloudImages, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
     });
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
@@ -422,6 +425,7 @@ function App() {
           run(async () => setHistory(await api("/questions")));
         },
         sessionFilter || null,
+        cloudImages,
       );
       return;
     }
@@ -519,7 +523,7 @@ function App() {
         if(!document.hidden){
           const data=await api('/alerts',{method:'POST',signal:controller.signal,body:JSON.stringify({enabled:true,language:lang,audio:true})});
           if(!stopped && data.event){
-            setAlertText(data.event.text);
+            setAlertText(data.event.text+(data.event.audio_error ? ` (${data.event.audio_error})` : ''));
             if(data.event.audio && alertContext.current)await playPcm(alertContext.current,data.event,controller.signal);
           }
         }
@@ -529,7 +533,7 @@ function App() {
     poll();return()=>{stopped=true;controller.abort();clearTimeout(timer);};
   },[alertsEnabled,token,backend,readOnly,lang,conversation]);
   useEffect(()=>{
-    if(!alertsEnabled || !token){if(!token)setAlertsEnabled(false);alertAbort.current?.abort();alertContext.current?.close();alertContext.current=null;}
+    if(!alertsEnabled || !token){if(!token){setAlertsEnabled(false);setCloudImages(false);}alertAbort.current?.abort();alertContext.current?.close();alertContext.current=null;}
   },[alertsEnabled,token]);
   useEffect(()=>()=>{alertAbort.current?.abort();alertContext.current?.close();},[]);
   const names = pages[lang];
@@ -571,7 +575,7 @@ function App() {
       </aside>
       <main id="workspace">
         <header>
-          <span className="crumb">Studioã€€/ã€€{names[page]}</span>
+          <span className="crumb">Studio　/　{names[page]}</span>
           <label className="language">
             <span className="sr">Language / Langue</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
@@ -594,7 +598,7 @@ function App() {
           <>
             <div className="hero">
               <div>
-                <small>WORLDOUTLOUDã€€/ã€€VISION + AUDIO</small>
+                <small>WORLDOUTLOUD　/　VISION + AUDIO</small>
                 <h2>
                   {l("See through AI.", "Voyez grâce à l’IA.")}
                   <br />
@@ -610,7 +614,7 @@ function App() {
                         "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
                       )}
                 </p>
-                <button onClick={() => go(1)}>{names[1]}ã€€â†’</button>
+                <button onClick={() => go(1)}>{names[1]}　→</button>
               </div>
               <Signal />
             </div>
@@ -672,7 +676,7 @@ function App() {
                     )}
                 </p>
               </div>
-              <button onClick={() => go(2)}>{names[2]}ã€€â†’</button>
+              <button onClick={() => go(2)}>{names[2]}　→</button>
             </div>
           </>
         )}
@@ -808,9 +812,9 @@ function App() {
                   }
                   setAlertsEnabled(event.target.checked);setAlertText('');
                 })}/>
-              {l('Experimental camera-view object announcements','Annonces experimentales des objets visibles')}
+              {l('Experimental camera-view object announcements','Annonces expérimentales des objets visibles')}
             </label>
-            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','Desactive par defaut ; chaise, bouteille, sac ou ordinateur confirmes uniquement. Aucune indication de securite.')}</p>
+            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','Désactivé par défaut ; chaise, bouteille, sac ou ordinateur confirmés uniquement. Aucune indication de sécurité.')}</p>
             {alertText && <p role="status">{alertText}</p>}
             <h2>{l("Display preferences", "Préférences d’affichage")}</h2>
             <p>
@@ -941,7 +945,7 @@ function App() {
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
               {o.label} · {Math.round(o.confidence * 100)}%{" "}
-              {o.distance_m != null ? `â‰ˆ ${o.distance_m} m` : ""}
+              {o.distance_m != null ? `≈ ${o.distance_m} m` : ""}
             </span>
           ))}
           <label className="consent">
@@ -1061,6 +1065,11 @@ function App() {
               <option value="memory">{t.memory}</option>
             </select>
           </label>
+          <label className="consent">
+            <input type="checkbox" checked={cloudImages} disabled={!token || readOnly || !status?.gemini}
+              onChange={event=>setCloudImages(event.target.checked)}/>
+            {l('Allow redacted images for this configured cloud AI; off by default.','Autoriser les images masquees pour cette IA distante configuree ; desactive par defaut.')}
+          </label>
           <label>
             {lang === "en" ? "Speech processing" : "Traitement vocal"}
             <select
@@ -1155,7 +1164,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
-          {answer && ['local-vlm','gemini'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interpretation du modele ; comparez aux preuves visuelles citees.')}</p>}
+          {answer && ['local-vlm','gemini'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interprétation du modèle ; comparez aux preuves visuelles citées.')}</p>}
           {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul

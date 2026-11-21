@@ -1,7 +1,6 @@
 """Pinned official llama.cpp CPU runtime and Qwen image/text weights; no inference API."""
 import json,zipfile
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
 from .fetch_local_assets import fetch
 from .fetch_speech_assets import ranged_fetch
 
@@ -20,12 +19,11 @@ def main():
     asset={'name':name,'browser_download_url':'https://github.com/ggml-org/llama.cpp/releases/download/'+VERSION+'/'+name,'size':25009019}
     digest=RUNTIME_HASH
     archive=Path('tools/llama/'+asset['name'])
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        Path('models/vlm').mkdir(parents=True,exist_ok=True)
-        sizes={MODEL:1107409952,PROJECTOR:445053216}
-        jobs=[pool.submit(ranged_fetch,'https://huggingface.co/'+REPOSITORY+'/resolve/'+REVISION+'/'+name,Path('models/vlm')/name,sizes[name],sha,256*1024) for name,sha in HASHES.items()]
-        ranged_fetch(asset['browser_download_url'],archive,asset['size'],digest)
-        for job in jobs:job.result()
+    Path('models/vlm').mkdir(parents=True,exist_ok=True)
+    sizes={MODEL:1107409952,PROJECTOR:445053216}
+    ranged_fetch(asset['browser_download_url'],archive,asset['size'],digest)
+    for name in (PROJECTOR,MODEL):
+        ranged_fetch('https://huggingface.co/'+REPOSITORY+'/resolve/'+REVISION+'/'+name,Path('models/vlm')/name,sizes[name],HASHES[name],256*1024,workers=32)
     target=Path('tools/llama')/VERSION
     with zipfile.ZipFile(archive) as source:
         for name in source.namelist():

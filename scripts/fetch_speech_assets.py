@@ -9,7 +9,8 @@ REVISION='6b9cfaacb4fb2e02a9621227e3c1a48bec9710c3'
 VOICES=[('en/en_US/ryan/low/','en_US-ryan-low',63104526,'8d21a085cc4c0010f1f3e91d5008c8691277ccfa744eb0d747becd33a3444baf','b27147e56b0525962609f82f58171f4618cbf17c6fb043d7d724ff28cc4aed60'),('fr/fr_FR/siwis/medium/','fr_FR-siwis-medium',63221984,'b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef','df814aa3dfedd00510a07144442cc0a220ff21e43d03c3b078444fc0be68fc37')]
 
 
-def ranged_fetch(url,path,size,digest,chunk=1024*1024):
+def ranged_fetch(url,path,size,digest,chunk=1024*1024,workers=6):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     def checksum(file):
         with file.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
     if path.exists() and checksum(path)==digest:return
@@ -41,9 +42,9 @@ def ranged_fetch(url,path,size,digest,chunk=1024*1024):
                 target.write_bytes(data);return
             except (httpx.RequestError,RuntimeError):
                 if attempt==2:raise
-    with httpx.Client(transport=httpx.HTTPTransport(local_address='0.0.0.0'),timeout=20,follow_redirects=True,trust_env=False) as client:
+    with httpx.Client(transport=httpx.HTTPTransport(local_address='0.0.0.0'),limits=httpx.Limits(max_connections=workers,max_keepalive_connections=workers),timeout=20,follow_redirects=True,trust_env=False) as client:
         download_url()
-        pool=concurrent.futures.ThreadPoolExecutor(max_workers=16)
+        pool=concurrent.futures.ThreadPoolExecutor(max_workers=workers)
         try:
             futures=[pool.submit(part,index) for index in range(math.ceil(size/chunk))]
             for future in concurrent.futures.as_completed(futures):future.result()

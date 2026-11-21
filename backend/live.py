@@ -3,6 +3,7 @@ from .privacy import protected_jpeg
 import asyncio
 import base64
 import json
+import hashlib
 import os
 import time
 from uuid import uuid4
@@ -18,6 +19,23 @@ TOOLS = [{'functionDeclarations': [{'name': 'search_memory',
 resumptions = {}
 active = set()
 AUTH_RECHECK_SECONDS = 30
+
+
+def current_image(state):
+    """Selected transient frame; never store it merely to provide Live visual context."""
+    frame=getattr(state,'latest_frame',None);received=getattr(state,'latest_received',0)
+    if getattr(state,'live',None) is None or frame is None or time.monotonic()-received>2:return None
+    import cv2
+    try:
+        if cv2.Laplacian(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY),cv2.CV_64F).var()<40:return None
+        height,width=frame.shape[:2]
+        if max(height,width)>384:frame=cv2.resize(frame,(round(width*384/max(height,width)),round(height*384/max(height,width))))
+        ok,jpeg=cv2.imencode('.jpg',frame,[cv2.IMWRITE_JPEG_QUALITY,70])
+        if not ok:raise ValueError()
+        image=protected_jpeg(jpeg.tobytes())
+    except (ValueError,cv2.error):raise CloudError('PRIVACY_PROCESSING_FAILED') from None
+    if time.monotonic()-received>2:return None
+    return image,getattr(state,'latest_timestamp',None)
 
 
 def setup(model, language, handle=None):
@@ -50,7 +68,6 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         user = await get_auth().verify(str(first.get('token', '')))
         repo = get_repository(user)
         state = get_state(user)
-        native = state.native
         if first.get('language') not in ('en', 'fr'):
             await socket.close(code=4400)
             return
@@ -130,11 +147,22 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             async def evidence():
                 await asyncio.wait_for(ready.wait(), 20)
                 last_id = None
+                last_current_sent,last_hash=-3,None
                 while True:
-                    current = native.current()
+                    current = state.native.current()
                     if current:
                         await provider.send(json.dumps({'realtimeInput': {'text': 'Current timestamped object estimates (not a safety assessment): ' + json.dumps(current)}}))
                     if first.get('allow_images') is True and os.getenv('ALLOW_CLOUD_IMAGES') == 'true':
+                        if getattr(state,'live',None) is not None and time.monotonic()-getattr(state,'latest_received',0)<2:
+                            if time.monotonic()-last_current_sent>=3:
+                                selected=await asyncio.to_thread(current_image,state)
+                                if selected:
+                                    image,_=selected;digest=hashlib.sha256(image).digest();last_current_sent=time.monotonic()
+                                    if digest!=last_hash:
+                                        await provider.send(json.dumps({'realtimeInput':{'video':{'mimeType':'image/jpeg','data':base64.b64encode(image).decode()}}}))
+                                        last_hash=digest;last_current_sent=time.monotonic()
+                            await asyncio.sleep(1)
+                            continue
                         sid = state.publisher_session or state.session or state.last_session
                         rows = await repo.session_evidence(sid,limit=1) if sid else []
                         if rows and rows[0]['id'] != last_id:

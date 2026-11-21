@@ -134,6 +134,25 @@ namespace WorldOutLoud.Editor
             if (!new SessionConfig { server_url = "https://example.test" }.HasBackend || new SessionConfig().allow_cloud_images)
                 throw new InvalidOperationException("Session defaults invalid");
             Debug.Log("WOL local session defaults and HTTPS URL validation PASS");
+            var audioObject = new GameObject("WOL simulated PCM contract");
+            audioObject.SetActive(false);
+            var conversation = audioObject.AddComponent<QuestConversation>();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var pcm = new byte[960100]; pcm[1] = 64;
+            typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { pcm });
+            var queue = (System.Collections.Concurrent.ConcurrentQueue<float>)typeof(QuestConversation).GetField("playback", flags).GetValue(conversation);
+            if (queue.Count != 480000) throw new InvalidOperationException("20 second PCM playback bound invalid");
+            var samples = new float[3];
+            typeof(QuestConversation).GetMethod("FillAudio", flags).Invoke(conversation, new object[] { samples });
+            if (samples[0] != .5f || samples[1] != 0 || queue.Count != 479997) throw new InvalidOperationException("PCM16 decode/drain invalid");
+            int generation = (int)typeof(QuestConversation).GetField("voiceGeneration", flags).GetValue(conversation);
+            var notes = (System.Collections.Concurrent.ConcurrentQueue<string>)typeof(QuestConversation).GetField("notifications", flags).GetValue(conversation);
+            notes.Enqueue("previous fixture session");
+            conversation.StopConversation();
+            if (!queue.IsEmpty || !notes.IsEmpty || (int)typeof(QuestConversation).GetField("voiceGeneration", flags).GetValue(conversation) <= generation)
+                throw new InvalidOperationException("Stop did not invalidate audio generation");
+            UnityEngine.Object.DestroyImmediate(audioObject);
+            Debug.Log("WOL simulated PCM bounds, decode, drain and stop generation PASS (no microphone/speaker execution)");
             var ice = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]}");
             if (ice.iceServers.Length != 1 || ice.iceServers[0].urls[0] != "stun:stun.cloudflare.com:3478")
                 throw new InvalidOperationException("Authenticated ICE configuration contract invalid");

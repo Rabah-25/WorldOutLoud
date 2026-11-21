@@ -38,7 +38,7 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
             monkeypatch.setattr(application.app.state,'http',http)
             from backend.supabase_repository import Config,Principal,SupabaseRepository
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
-            result=await application.answer_question(application.Question(question='read',language='fr'),repo)
+            result=await application.answer_question(application.Question(question='read',language='fr',allow_cloud_images=True),repo)
             assert result['answer']=='Texte reconnu : SORTIE'
             assert result['provider']=='evidence-only' and result['provider_error']=='GEMINI_RATE_OR_QUOTA'
             assert result['supporting_observations'][0]['id']==key

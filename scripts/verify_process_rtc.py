@@ -28,7 +28,7 @@ async def exercise(origin):
             image=np.zeros((120,160,3),np.uint8);x=(pts//3000)%120;image[:,x:x+30]=255
             frame=VideoFrame.from_ndarray(image,format='bgr24');frame.pts=pts;frame.time_base=base;return frame
     report={'scope':'separate client/backend processes on one Windows host; encoded synthetic pixels','auth_storage':'contract fixtures only, not live Supabase/RLS','physical_quest':'NOT-RUN','cross_network':'NOT-RUN','turn':False,'rounds':[]}
-    async with httpx.AsyncClient(base_url=origin,headers={'Authorization':'Bearer user-a'},timeout=20,trust_env=False) as api:
+    async with httpx.AsyncClient(base_url=origin,headers={'Authorization':'Bearer user-a'},timeout=40,trust_env=False) as api:
         for _ in range(100):
             try:
                 if (await api.get('/api/config')).status_code==200:break
@@ -36,6 +36,9 @@ async def exercise(origin):
             await asyncio.sleep(.1)
         else:raise RuntimeError('FIXTURE_BACKEND_NOT_READY')
         assert (await api.get('/api/status',headers={'Authorization':'Bearer invalid'})).status_code==401
+        bad=await api.post('/api/rtc',json={'role':'publish','sdp':'invalid fixture SDP','type':'offer'})
+        assert bad.status_code==422
+        report['invalid_negotiation_rejected']=True
         async def negotiate(pc,role):
             await pc.setLocalDescription(await pc.createOffer())
             result=await api.post('/api/rtc',json={'role':role,'sdp':pc.localDescription.sdp,'type':'offer'})
@@ -59,8 +62,29 @@ async def exercise(origin):
                 viewer.addTransceiver('video',direction='recvonly');viewed=await negotiate(viewer,'view')
                 await asyncio.wait_for(ready.wait(),20)
                 before=(await api.get('/api/status')).json();assert before['metrics']['received']>0 and before['frame_age_ms']<2000
+                from datetime import datetime,timezone
+                language='en' if number==0 else 'fr'
+                metadata={'sequence':1,'camera_timestamp':datetime.now(timezone.utc).isoformat(),'age_ms':20,'inference_ms':20,'eye':'left','objects':[{'label':'chair','confidence':.9,'box':[.2,.2,.6,.6],'distance_m':None,'distance_status':'invalid_or_unaligned'}]}
+                assert (await api.post('/api/quest/observations',json=metadata)).status_code==200
+                assert (await api.post('/api/alerts',json={'enabled':True,'language':language})).json()['event'] is None
+                metadata['sequence']=2;metadata['camera_timestamp']=datetime.now(timezone.utc).isoformat()
+                assert (await api.post('/api/quest/observations',json=metadata)).status_code==200
+                event=(await api.post('/api/alerts',json={'enabled':True,'language':language})).json()['event']
+                assert event['label']=='chair' and event['language']==language and 'distance' not in event
+                assert (await api.post('/api/quest/observations',json=metadata)).status_code==409
+                report.setdefault('simulated_native_alerts',[]).append({'language':language,'text':event['text'],'metadata':'synthetic fixture, not real YOLO detection'})
+                if number==0 and os.getenv('LOCAL_VLM_URL'):
+                    control_start=time.perf_counter();control_count=before['metrics']['received'];await asyncio.sleep(2)
+                    control=(await api.get('/api/status')).json()
+                    control_fps=(control['metrics']['received']-control_count)/(time.perf_counter()-control_start)
+                    started=time.perf_counter();result=await api.post('/api/ask',json={'question':'Describe only the visible pattern.','scope':'current','language':'en'})
+                    result.raise_for_status();data=result.json();elapsed=time.perf_counter()-started
+                    after_model=(await api.get('/api/status')).json()
+                    report['model_media_overlap']={'provider':data['provider'],'provider_error':data['provider_error'],'answer':data['answer'],'request_ms':round(elapsed*1000,2),'control_received_fps':round(control_fps,2),'during_model_received_fps':round((after_model['metrics']['received']-control['metrics']['received'])/elapsed,2),'freshness_ms':after_model['frame_age_ms'],'scope':'one synthetic pattern request; not a controlled field benchmark'}
+                    assert data['provider']=='local-vlm' and after_model['frame_age_ms']<2000
                 source.paused=True;await asyncio.sleep(2.4)
                 paused=(await api.get('/api/status')).json();assert paused['frame_age_ms']>=2000
+                assert (await api.post('/api/alerts',json={'enabled':True})).json()['event'] is None
                 source.paused=False
                 for _ in range(60):
                     after=(await api.get('/api/status')).json()
@@ -77,6 +101,7 @@ async def exercise(origin):
                 for job in reading:job.cancel()
                 await asyncio.gather(*reading,return_exceptions=True)
             state=(await api.get('/api/status')).json();assert not state['stream'] and state['publisher_state']=='none'
+            assert (await api.post('/api/alerts',json={'enabled':True})).json()['event'] is None
         report.update(status='PASS',pause_resume=True,viewer_shutdown=True,publisher_shutdown=True,republish=True,unauthorized_denied=True)
     return report
 

@@ -17,6 +17,11 @@ def process_metrics(pid):
 
 async def measure(report):
     from datetime import datetime,timezone
+    import httpx
+    async with httpx.AsyncClient(timeout=10,trust_env=False) as client:
+        denied=await client.post(os.environ['LOCAL_VLM_URL']+'/v1/chat/completions',json={'model':'local-vision','messages':[{'role':'user','content':'Public authentication probe'}]})
+        assert denied.status_code==401
+        report['unauthenticated_model_api_denied']=True
     values=dotenv_values('.env')
     detector=OnnxDetector(values['YOLO_MODEL'],values['YOLO_LABELS'])
     os.environ['YOLO_LABELS']=values['YOLO_LABELS']
@@ -48,8 +53,11 @@ def main():
     try:
         with running() as runtime:
             os.environ.update({k:v for k,v in runtime.items() if k.startswith('LOCAL_')});os.environ.update(ALLOW_CLOUD_IMAGES='false',FREE_TIER_CONFIRMED='false')
-            report['load_ms']=runtime['load_ms'];report['loaded_process']=process_metrics(runtime['pid'])
-            asyncio.run(measure(report));report['after_inference_process']=process_metrics(runtime['pid'])
+            report['load_ms']=runtime['load_ms'];report['asset_verification_ms']=runtime['asset_verification_ms'];report['loaded_process']=process_metrics(runtime['pid'])
+            started=time.perf_counter();asyncio.run(measure(report));duration=time.perf_counter()-started;report['after_inference_process']=process_metrics(runtime['pid'])
+            report['inference_cpu_percent_single_core_basis']=round(100*(report['after_inference_process']['CPU']-report['loaded_process']['CPU'])/duration,2)
+            report['peak_model_working_set_mib']=round(report['after_inference_process']['PeakWorkingSet64']/2**20,2)
+            report['first_whole_answer_ms']=report['results'][0]['latency_ms'];report['first_token_latency']='NOT-RUN: non-streaming provider'
         report.update(status='PASS',owned_model_shutdown=True,elapsed_seconds=round(time.perf_counter()-start,2))
     except RuntimeError as error:
         report.update(status='BLOCKED' if str(error).startswith('LOCAL_VLM_ASSETS_MISSING') else 'FAIL',error=str(error).split(':')[0])

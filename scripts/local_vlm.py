@@ -1,9 +1,9 @@
 """One owned, authenticated loopback-only llama.cpp process; never a public model API."""
-import os,secrets,socket,subprocess,time
+import os,secrets,socket,subprocess,time,hashlib
 from contextlib import contextmanager
 from pathlib import Path
 import httpx
-from .fetch_vlm import VERSION,MODEL,PROJECTOR
+from .fetch_vlm import VERSION,MODEL,PROJECTOR,HASHES
 
 
 @contextmanager
@@ -13,6 +13,11 @@ def running():
     weights=root/'models/vlm'
     if not all(p.is_file() for p in (executable,weights/MODEL,weights/PROJECTOR)):
         raise RuntimeError('LOCAL_VLM_ASSETS_MISSING: run python -m scripts.fetch_vlm')
+    verifying=time.monotonic()
+    for name,digest in HASHES.items():
+        with (weights/name).open('rb') as stream:
+            if hashlib.file_digest(stream,'sha256').hexdigest()!=digest:raise RuntimeError('LOCAL_VLM_ASSET_INTEGRITY_FAILED')
+    verified_ms=round((time.monotonic()-verifying)*1000,2)
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     key=secrets.token_urlsafe(32);url='http://127.0.0.1:'+str(port)
     log=root/'tmp/local-vlm-runtime.log';log.parent.mkdir(exist_ok=True)
@@ -29,7 +34,7 @@ def running():
                     except httpx.RequestError:pass
                     time.sleep(.25)
                 else:raise RuntimeError('LOCAL_VLM_LOAD_TIMEOUT')
-            yield {'LOCAL_VLM_URL':url,'LOCAL_VLM_KEY':key,'load_ms':round((time.monotonic()-start)*1000,2),'pid':child.pid}
+            yield {'LOCAL_VLM_URL':url,'LOCAL_VLM_KEY':key,'load_ms':round((time.monotonic()-start)*1000,2),'asset_verification_ms':verified_ms,'pid':child.pid}
         finally:
             if child.poll() is None:
                 child.terminate()

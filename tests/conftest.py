@@ -140,6 +140,8 @@ def client(cloud):
 def isolate_optional_local_assets(monkeypatch):
     # Provider/model execution has separate explicit experiments. Unit tests stay reproducible.
     monkeypatch.delenv('YOLO_MODEL',raising=False)
+    monkeypatch.delenv('LOCAL_VLM_URL',raising=False)
+    monkeypatch.delenv('LOCAL_VLM_KEY',raising=False)
     monkeypatch.delenv('TESSDATA_DIR',raising=False)
     monkeypatch.setenv('WEBRTC_STUN_URL','')
     monkeypatch.setattr(application.model_template,'model',None)

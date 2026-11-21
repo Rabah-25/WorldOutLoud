@@ -5,7 +5,7 @@ export function encodePcm(chunks){
   for(const samples of chunks)for(const value of samples){text+=String.fromCharCode(value&255,(value>>8)&255);}
   return btoa(text);
 }
-export async function localSpeechTurn(api,language,signal,onState=()=>{},onResult=()=>{},sessionId=null){
+export async function localSpeechTurn(api,language,signal,onState=()=>{},onResult=()=>{},sessionId=null,allowCloudImages=false){
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio)throw Error('Local microphone capture unavailable');
   const context=new Audio();
@@ -41,7 +41,7 @@ export async function localSpeechTurn(api,language,signal,onState=()=>{},onResul
     stopCapture();cancelled();
     if(!chunks.some(part=>part.some(value=>Math.abs(value)>100)))throw Error('No speech detected / Aucune parole dÃ©tectÃ©e');
     onState('thinking');
-    const result=await api('/speech',{method:'POST',signal,body:JSON.stringify({audio:encodePcm(chunks),language,...(sessionId ? {session_id:sessionId} : {})})});cancelled();
+    const result=await api('/speech',{method:'POST',signal,body:JSON.stringify({audio:encodePcm(chunks),language,allow_cloud_images:allowCloudImages===true,...(sessionId ? {session_id:sessionId} : {})})});cancelled();
     onResult(result);onState('speaking');
     await playPcm(context,result,signal);
     onState('idle');return result;

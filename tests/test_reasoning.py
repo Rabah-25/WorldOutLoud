@@ -4,6 +4,18 @@ from backend import reasoning
 from backend.supabase_repository import CloudError
 
 
+def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from backend.app import Question,SpeechTurn
+    for key,value in {'GEMINI_API_KEY':'contract-key','GEMINI_MODEL':'contract-model','FREE_TIER_CONFIRMED':'true','ALLOW_CLOUD_IMAGES':'true'}.items():monkeypatch.setenv(key,value)
+    assert not Question(question='Read').allow_cloud_images
+    assert not SpeechTurn(language='en',audio='AAAA').allow_cloud_images
+    post=AsyncMock()
+    result=asyncio.run(reasoning.generate(SimpleNamespace(post=post),'Read','en',[{'text':'204','objects':[]}],[b'redacted']))
+    assert result==(None,'evidence-only',None);post.assert_not_awaited()
+
+
 def test_local_endpoint_cannot_be_remote_or_leak_credentials(monkeypatch):
     monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
     for url in ('https://example.test:80','http://127.0.0.1:80/private','http://user@127.0.0.1:80','http://localhost:80','http://127.0.0.1:80?q=private','http://127.0.0.1:invalid'):
@@ -66,3 +78,13 @@ def test_local_privacy_failure_stops_generation_and_missing_evidence(client,clou
     monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError()))
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json=body)
     assert response.json()['provider_error']=='PRIVACY_PROCESSING_FAILED';generate.assert_not_awaited()
+
+
+def test_ocr_safety_word_is_evidence_not_a_route_assurance(client,cloud):
+    from conftest import USER_A
+    sid='44444444-4444-4444-8444-444444444444';key='33333333-3333-4333-8333-333333333333'
+    cloud.sessions[sid]=USER_A
+    cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:00:00Z','text':'SAFE ROOM 204','objects':[],'info':''}
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
+    assert response.status_code==200 and response.json()['answer']=='Recognized text: SAFE ROOM 204'
+    assert response.json()['provider']=='evidence-only'

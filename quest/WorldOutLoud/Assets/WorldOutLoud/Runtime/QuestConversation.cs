@@ -105,7 +105,10 @@ namespace WorldOutLoud
                 catch (OperationCanceledException) { break; }
             }
             if (!token.IsCancellationRequested && !fallback)
-                notifications.Enqueue("Live recovery exhausted; stop/start required");
+            {
+                fallback = session.Config.enable_fallback_voice;
+                notifications.Enqueue("Live recovery exhausted; local turn-based fallback " + (fallback ? "enabled" : "disabled"));
+            }
         }
 
         async Task Send(ClientWebSocket connection, object message, CancellationToken token)
@@ -264,7 +267,7 @@ namespace WorldOutLoud
         {
             fallbackBusy = true;
             int turn = ++voiceGeneration;
-            var json = JsonConvert.SerializeObject(new { audio = Convert.ToBase64String(pcm), language = session.Config.language });
+            var json = JsonConvert.SerializeObject(new { audio = Convert.ToBase64String(pcm), language = session.Config.language, allow_cloud_images = session.Config.allow_cloud_images });
             using (var request = Post("/api/speech", json))
             {
                 voiceRequest = request;
@@ -302,7 +305,7 @@ namespace WorldOutLoud
                         {
                             var item = JObject.Parse(request.downloadHandler.text)["event"] as JObject;
                             if (item?["audio"] != null) QueueAudio(Convert.FromBase64String((string)item["audio"]));
-                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"];
+                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"] + (item["audio_error"] != null ? " / " + (string)item["audio_error"] : "");
                         }
                     }
                 }
@@ -332,7 +335,7 @@ namespace WorldOutLoud
             var request = new UnityWebRequest(session.Config.server_url.TrimEnd('/') + path, "POST");
             request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
             request.downloadHandler = new DownloadHandlerBuffer();
-            request.timeout = 30;
+            request.timeout = path == "/api/speech" ? 50 : 30;
             request.SetRequestHeader("Content-Type", "application/json");
             request.SetRequestHeader("Authorization", "Bearer " + session.Auth.AccessToken);
             requests.Add(request);
@@ -347,8 +350,12 @@ namespace WorldOutLoud
 
         void QueueAudio(byte[] bytes)
         {
-            for (int i = 0; i + 1 < bytes.Length && playback.Count < 240000; i += 2)
+            int count = Math.Min(bytes.Length / 2, Math.Max(0, 480000 - playback.Count));
+            for (int sample = 0; sample < count; sample++)
+            {
+                int i = sample * 2;
                 playback.Enqueue((short)(bytes[i] | bytes[i + 1] << 8) / 32768f);
+            }
         }
 
         void ClearPlayback()
@@ -382,10 +389,12 @@ namespace WorldOutLoud
             if (capture != null)
                 StopCoroutine(capture);
             capture = null;
-            Microphone.End(null);
+            if (microphoneClip != null) Microphone.End(null);
             while (microphoneChunks.TryDequeue(out _))
             {
             }
+
+            while (notifications.TryDequeue(out _)) { }
 
             ClearPlayback();
             utterance.Clear();
