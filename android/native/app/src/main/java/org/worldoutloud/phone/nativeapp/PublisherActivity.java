@@ -456,16 +456,17 @@ public final class PublisherActivity extends ComponentActivity {
   }
 
   abstract class Sdp implements SdpObserver {
+    final int operation = generation;
     public void onCreateSuccess(SessionDescription d) {}
 
     public void onSetSuccess() {}
 
     public void onCreateFailure(String s) {
-      error(new java.io.IOException("SDP_CREATE_FAILED"));
+      recover(operation);
     }
 
     public void onSetFailure(String s) {
-      error(new java.io.IOException("SDP_SET_FAILED"));
+      recover(operation);
     }
   }
 

@@ -1,4 +1,4 @@
-﻿param([switch]$Json)
+param([switch]$Json)
 # Read-only discovery; virtual adapters are not assumed to be a Quest route.
 $ErrorActionPreference='Stop'
 $rows=@(Get-NetIPConfiguration -All | ForEach-Object {
@@ -8,7 +8,7 @@ $listeners=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | 
 $inputJson=@{adapters=$rows;listeners=$listeners} | ConvertTo-Json -Depth 6 -Compress
 $root=Split-Path $PSScriptRoot -Parent
 $python=Join-Path $root '.venv/Scripts/python.exe'
-$result=$inputJson | & $python -c 'import json,sys;from scripts.network_config import report;d=json.load(sys.stdin);print(json.dumps(report(d["adapters"],d["listeners"])))'
+$result=$inputJson | & $python -m scripts.network_config
 if($LASTEXITCODE -ne 0){throw 'Network discovery failed'}
 if($Json){$result}else{
  $r=$result | ConvertFrom-Json

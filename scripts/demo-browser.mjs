@@ -1,0 +1,32 @@
+﻿import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {chromium}=require((process.env.WOL_QA_MODULES||'../tmp/ui-tools/node_modules')+'/playwright-core');
+const report={kind:'real dashboard HTTP and encoded synthetic video; no physical camera',status:'FAIL'};
+let browser,stage='launch';
+try {
+ browser=await chromium.launch({executablePath:process.env.WOL_CHROME});
+ const page=await browser.newPage();const failures=[];page.on('pageerror',e=>failures.push(e.name));
+ await page.goto(process.env.WOL_DEMO_URL);
+ await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('en');
+ stage='real disposable login';
+ await page.getByLabel('Email',{exact:true}).fill(process.env.SUPABASE_TEST_EMAIL_A);
+ await page.getByLabel('Password',{exact:true}).fill(process.env.SUPABASE_TEST_PASSWORD_A);
+ await page.getByRole('button',{name:'Sign in with Supabase'}).click();
+ await page.getByRole('button',{name:'Sign out'}).waitFor();
+ stage='real video';await page.locator('nav button').nth(1).click();
+ await page.getByRole('checkbox',{name:'I have consent'}).check();
+ await page.getByRole('button',{name:'Watch live'}).click();
+ await page.waitForFunction(()=>{const v=document.querySelector('video');return v&&v.videoWidth>0&&v.currentTime>0},{},{timeout:25000});
+ const sample=()=>page.locator('video').evaluate(v=>{const c=document.createElement('canvas');c.width=160;c.height=90;const ctx=c.getContext('2d');ctx.drawImage(v,0,0,160,90);const pixels=ctx.getImageData(0,0,160,90).data;let hash=0;for(let i=0;i<pixels.length;i+=4)hash=(Math.imul(hash,31)+pixels[i])|0;return {hash,time:v.currentTime,width:v.videoWidth,height:v.videoHeight,frames:v.getVideoPlaybackQuality().totalVideoFrames};});
+ const a=await sample();await page.waitForTimeout(700);const b=await sample();assert.ok(b.time>a.time&&b.frames>a.frames);assert.notEqual(a.hash,b.hash);
+ report.video={width:b.width,height:b.height,decoded_frames:b.frames,changing_pixels:true};
+ stage='session search';await page.locator('nav button').nth(2).click();
+ const sessions=page.getByLabel('Camera session');await sessions.focus();await sessions.locator(`option[value="${process.env.WOL_DEMO_SESSION}"]`).waitFor({state:'attached'});await sessions.selectOption(process.env.WOL_DEMO_SESSION);
+ await page.getByLabel('Text or meaning').fill('204');await page.getByRole('button',{name:'Search memory'}).click();
+ await page.getByRole('button',{name:'View details'}).first().waitFor();report.session_search=true;
+ stage='evidence answer';await page.locator('nav button').nth(3).click();await page.getByLabel('Question or search text').fill('What did the sign say?');await page.getByRole('button',{name:'Ask',exact:true}).click();await page.locator('.reply').filter({hasText:'204'}).waitFor();report.evidence_answer=true;
+ assert.deepEqual(failures,[]);report.status='PASS';
+} catch {report.stage=stage;process.exitCode=1;}
+finally {await browser?.close();fs.writeFileSync('evidence/test-results/offline-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

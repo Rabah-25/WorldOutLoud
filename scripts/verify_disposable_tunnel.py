@@ -52,7 +52,7 @@ async def main():
         async def negotiate(pc,role):
             await pc.setLocalDescription(await pc.createOffer())
             r=await api.post('/api/rtc',json={'sdp':pc.localDescription.sdp,'type':'offer','role':role,'platform':'web','device_name':'Consented synthetic tunnel test'});r.raise_for_status()
-            await pc.setRemoteDescription(RTCSessionDescription(**r.json()))
+            await pc.setRemoteDescription(RTCSessionDescription(sdp=r.json()['sdp'],type=r.json()['type']))
         try:
             viewer.addTransceiver('video',direction='recvonly');publisher.addTrack(ConsentedSynthetic());await negotiate(publisher,'publish');await asyncio.sleep(2);await negotiate(viewer,'view')
             report['viewer_frame_dimensions']=await asyncio.wait_for(frame,20)
