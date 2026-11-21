@@ -29,3 +29,33 @@ def test_completed_and_timed_out_turns_clean_the_monitor():
         with pytest.raises(HTTPException) as error:await connected_turn(Request(),pending(),timeout=.01)
         assert error.value.status_code==504
     asyncio.run(scenario())
+
+
+def test_actual_http_abort_releases_speech_turn(monkeypatch,cloud):
+    import httpx
+    import backend.app as application
+    from scripts.evaluate_pipeline import running_server
+    async def scenario():
+        entered=asyncio.Event();cancelled=asyncio.Event();workers=[]
+        async def controlled_turn(body,repo):
+            async with application.speech_lock:
+                if body.audio=='AQABAA==':return {'accepted_next_turn':True}
+                workers.append(asyncio.current_task());entered.set()
+                try:await asyncio.Event().wait()
+                finally:cancelled.set()
+        monkeypatch.setattr(application,'speech_turn',controlled_turn)
+        async with running_server() as origin:
+            async with httpx.AsyncClient(base_url=origin,headers={'Authorization':'Bearer user-a'},trust_env=False) as client:
+                request=asyncio.create_task(client.post('/api/speech',json={'audio':'AAAA','language':'en'}))
+                try:
+                    await asyncio.wait_for(entered.wait(),3)
+                    request.cancel();await asyncio.gather(request,return_exceptions=True)
+                    await asyncio.wait_for(cancelled.wait(),2)
+                    assert not application.speech_lock.locked()
+                    next_turn=await client.post('/api/speech',json={'audio':'AQABAA==','language':'en'})
+                    assert next_turn.status_code==200 and next_turn.json()['accepted_next_turn']
+                finally:
+                    request.cancel()
+                    for task in workers:task.cancel()
+                    await asyncio.gather(request,*workers,return_exceptions=True)
+    asyncio.run(scenario())

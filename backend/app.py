@@ -143,16 +143,8 @@ async def lifespan(application):
 app=FastAPI(title='WorldOutLoud',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 
 
-@app.middleware('http')
-async def private_api_responses(request,call_next):
-    auth_paths=('/api/auth/login','/api/auth/refresh','/api/auth/logout')
-    if os.getenv('WORLDOUTLOUD_READ_ONLY')=='true' and request.url.path.startswith('/api/') and request.method not in ('GET','HEAD','OPTIONS') and request.url.path not in auth_paths:
-        return JSONResponse(status_code=403,content={'detail':'READ_ONLY_ENVIRONMENT'},headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
-    response=await call_next(request)
-    if request.url.path.startswith('/api/'):
-        response.headers['Cache-Control']='no-store'
-        response.headers['X-Content-Type-Options']='nosniff'
-    return response
+from .http_policy import PrivateApiPolicy
+app.add_middleware(PrivateApiPolicy)
 
 
 @app.exception_handler(CloudError)
