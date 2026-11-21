@@ -1,8 +1,8 @@
-param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel)
+param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel, [switch]$SkipDeviceDiscovery)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 & "$PSScriptRoot/check-demo-network.ps1"
-& "$PSScriptRoot/check-quest-connection.ps1"
+if(!$SkipDeviceDiscovery){& "$PSScriptRoot/check-quest-connection.ps1"}
 $asset=(Resolve-Path -LiteralPath $AssetsRoot).Path
 $py=Join-Path $asset '.venv/Scripts/python.exe'
 if (!(Test-Path $py) -or !(Test-Path dist/index.html)) {throw 'Install the documented Python dependencies and run npm ci and npm run build first.'}

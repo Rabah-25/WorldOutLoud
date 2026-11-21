@@ -1,0 +1,28 @@
+
+alias                         kind    IPv4          Gateway     profile
+-----                         ----    ----          -------     -------
+VMware Network Adapter VMnet8 virtual 192.168.6.1                      
+VMware Network Adapter VMnet1 virtual 192.168.15.1                     
+vEthernet (Default Switch)    virtual 192.168.224.1                    
+Wi-Fi                         uplink  192.168.1.4   192.168.1.1 Public 
+Local Area Connection* 10     hotspot                                  
+Local Area Connection* 9      hotspot                                  
+Ethernet                      lan                                      
+Bluetooth Network Connection  lan                                      
+
+
+Hotspot: no usable hotspot IPv4 detected
+
+powershell : INFO:     Started server process [27448]
+At line:2 char:1
++ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-wor ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [27448]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+Laptop dashboard: http://127.0.0.1:8002
+Quest HTTPS endpoint: unavailable until an authorized trusted HTTPS proxy forwards to this instance.
+PASS: dashboard, disposable config, anonymous denial.

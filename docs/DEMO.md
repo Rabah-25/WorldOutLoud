@@ -1,3 +1,5 @@
+Current targets: native Quest Unity plus the same laptop/phone browser dashboard; no phone APK. Use MOBILE.md and FINAL_PRESENTATION_DEMO.md for current instructions.
+
 # Demonstration and startup
 
 Use the existing ignored .env. Do not overwrite credentials or enable production

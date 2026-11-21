@@ -1,3 +1,5 @@
+Latest run: see [current software integration report](../docs/FINAL_OFFLINE_INTEGRATION_REPORT.md), `test-results/offline-*`, `logs/offline-*` and the explicit [hardware gates](../docs/REMAINING_HARDWARE_ACCEPTANCE.md). These supersede older recovery build/count claims without replacing historical evidence. New APK binaries and private logs remain local/ignored.
+
 # WorldOutLoud technical evidence
 
 Evidence is classified as executed local checks, reproducible experiments, or

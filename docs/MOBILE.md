@@ -1,51 +1,13 @@
-# Phone installation and use
+# Android phone browser workflow
 
-The React application has a standalone web app manifest and real 192/512 PNG icons.
-It reuses the same Supabase Auth, WebRTC, observations, Q&A and EN/FR controls.
-The recovery branch also builds `org.worldoutloud.phone` using `powershell -NoProfile -ExecutionPolicy RemoteSigned -File android/build.ps1`. On a phone, open the app, enter the trusted demo HTTPS origin, sign in, give consent and select the rear camera. This hybrid APK runs the actual WebRTC publisher in Android System WebView and handles foreground lifecycle/OS permission prompts. It is not a CameraX implementation. No physical phone publish has been verified. Android tools are now installed;
-the separately built Quest APK does not replace the phone deliverable.
-The original professor mobile/phone requirement remains in force. A PWA must be
-accepted by the professor; a manifest is not proof of physical Android execution.
+Open the WorldOutLoud dashboard directly in Chrome or another supported Android browser. No APK, Android development tools, USB forwarding, custom certificates or PWA installation are needed. The same React application supplies Overview, Live Vision, Visual Memory, AI Assistant, History and Settings in English/French. Optional Add to Home screen uses the existing manifest/icons; it does not install a separate native application. No service worker caches private observations or authentication tokens.
 
-## USB development, no paid hosting
+1. Use the laptop demo's currently verified trusted HTTPS origin. The permanent Workers dashboard is available for its supported production account functions but cannot replace the local FastAPI processor. Never point a disposable stream to production or bypass TLS.
+2. Sign in with the same disposable Supabase user as the Quest publisher. Authentication and image/API/stream reads require the owner JWT; credentials remain transient. Supabase is the only persistent memory/storage system.
+3. Open Live Vision, give session consent and choose Watch live. A moving image and fresh received-frame counter are required; HTTP409 means no camera for that account. Signaling HTTPS does not carry WebRTC RTP or guarantee different-network media.
+4. Open Visual Memory to select a session, search by time/text/meaning, inspect selected privacy-safe frames and recall EN/FR evidence. History shows earlier Q&A; AI Assistant uses supported local speech or typed questions; Settings shows account/configuration. Log out releases active media and transient credentials.
+5. If phone capture is needed for the original assignment, use the existing Start camera browser action, select the rear camera and accept normal browser camera/microphone dialogs on HTTPS. Stop releases local tracks. Browser-origin permission, OS background suspension and hardware interoperability require physical acceptance. Do not introduce a phone APK to resolve an approval gap.
 
-1. Start the backend on 127.0.0.1:8001 and Vite on 127.0.0.1:5173.
-2. Install free Android platform-tools if needed. Enable USB debugging on your own
-   phone, connect it, and authorize only your development computer.
-3. On the independently authorized Android phone only, run `adb devices`, then
-   `adb reverse tcp:5173 tcp:5173`. This forwarding instruction does not authorize
-   networking changes on the Quest; follow quest/STOCK_DEVICE_POLICY.md there.
-4. Open http://localhost:5173 in Android Chrome. This localhost origin is used for
-   camera access. For Wi-Fi instead, supply trusted HTTPS; HTTP LAN camera access
-   normally fails. Do not bypass certificate validation.
-5. Choose Chrome menu > Install app / Add to Home screen, as offered by that browser.
-   Verify standalone launch, sign in, select rear camera, confirm consent, and start.
-6. Give camera/microphone permissions only when requested. Select English/French,
-   choose local speech or explicitly authorize browser vendor speech, then start speech. A recognized utterance
-   is submitted and the result is spoken; typed questions remain available.
-7. Stop ends capture and speech. Revoking session consent also stops capture.
-   Failed connections stop capture; Start camera performs a fresh authenticated
-   negotiation. Automatic reconnect is not claimed. Check the displayed connection.
+The owner must still obtain the professor's acceptance of browser-based phone functionality. Browser capture is implemented, but neither a web manifest nor desktop emulation proves physical Android camera/audio behavior. The native Quest application and its SDK/build dependencies are separate and remain intact.
 
-Browser recognition may use the vendor's external service; TTS locality depends on
-installed voices. Local Vosk/Piper is configured and tested with synthesized EN/FR input; select
-Local Vosk/Piper for the bounded backend speech path (see SPEECH.md). Neither browser service has been verified with a physical phone.
-
-## Orientation
-
-Front/webcam previews can be mirrored for comfort; analysis pixels stay unchanged.
-Rear and Quest sources are unmirrored by default. Only use source corrections for
-an actually mirrored/rotated input. Stop/restart after editing. The server unmirrors
-source pixels first, then rotates clockwise. Synthetic regression checks cover all
-four rotations with and without mirroring. Live relayed video stays the original
-media track; source corrections apply to stored analysis, not a re-encoded relay.
-
-No service worker or offline memory cache is installed. Images, tokens and observations
-are never deliberately cached by a PWA worker. Closing the app requires signing in
-again. No new frontend, paid relay, hosting, Play Store account or TURN server is used.
-No cross-NAT reliability or physical Android installation has been established.
-
-Reference: https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable
-
-Official ADB 37.0.1 is installed in ignored tools/android/platform-tools. No phone
-was attached during final verification. No native CameraX APK was built or tested.
+See [verification](MOBILE_WEB_VERIFICATION.md), [secure laptop/hotspot demo](LAPTOP_HOTSPOT_DEMO.md) and [remaining physical gates](REMAINING_HARDWARE_ACCEPTANCE.md). Browser/vendor speech can invoke an external service; choose the existing local Vosk/Piper mode for the configured laptop fallback. Gemini account/model access remains a separate explicit gate.

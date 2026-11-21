@@ -1,11 +1,13 @@
 """Local OpenCV-DNN inference for the pinned official Meta YOLOv9t ONNX."""
 from pathlib import Path
+from threading import Lock
 import cv2
 import numpy as np
 
 
 class OnnxDetector:
     def __init__(self, path, labels):
+        self.lock=Lock()
         self.net=cv2.dnn.readNetFromONNX(str(path))
         self.names=Path(labels).read_text().splitlines()
         if len(self.names)!=80:raise ValueError('Expected the matching 80 COCO labels')
@@ -16,8 +18,10 @@ class OnnxDetector:
         left,top=(640-nw)//2,(640-nh)//2
         canvas=np.full((640,640,3),114,np.uint8)
         canvas[top:top+nh,left:left+nw]=cv2.resize(image,(nw,nh))
-        self.net.setInput(cv2.dnn.blobFromImage(canvas,1/255.,(640,640),swapRB=True))
-        predictions=self.net.forward()
+        # Cancellation cannot stop a native OpenCV call already running in a worker.
+        with self.lock:
+            self.net.setInput(cv2.dnn.blobFromImage(canvas,1/255.,(640,640),swapRB=True))
+            predictions=self.net.forward().copy()
         if predictions.shape!=(1,84,8400):raise ValueError('Unsupported YOLO output schema')
         return self.decode(predictions[0].T,w,h,scale,left,top,confidence)
 

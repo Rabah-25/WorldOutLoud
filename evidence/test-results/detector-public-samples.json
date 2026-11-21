@@ -20,9 +20,9 @@
           ],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 359.71,
-          "cpu_ms": 2156.25,
-          "cpu_percent_single_core_basis": 599.45
+          "inference_ms": 140.34,
+          "cpu_ms": 796.88,
+          "cpu_percent_single_core_basis": 567.8
         },
         {
           "sample": "sudoku.png",
@@ -31,9 +31,9 @@
           "predicted_classes": [],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 423.0,
-          "cpu_ms": 1390.62,
-          "cpu_percent_single_core_basis": 328.76
+          "inference_ms": 91.65,
+          "cpu_ms": 843.75,
+          "cpu_percent_single_core_basis": 920.65
         },
         {
           "sample": "left01.jpg",
@@ -53,9 +53,9 @@
             "laptop"
           ],
           "missed_classes": [],
-          "inference_ms": 237.51,
-          "cpu_ms": 1828.12,
-          "cpu_percent_single_core_basis": 769.71
+          "inference_ms": 91.24,
+          "cpu_ms": 828.12,
+          "cpu_percent_single_core_basis": 907.62
         }
       ]
     },
@@ -75,9 +75,9 @@
           ],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 245.8,
-          "cpu_ms": 1765.62,
-          "cpu_percent_single_core_basis": 718.33
+          "inference_ms": 90.62,
+          "cpu_ms": 875.0,
+          "cpu_percent_single_core_basis": 965.54
         },
         {
           "sample": "sudoku.png",
@@ -86,9 +86,9 @@
           "predicted_classes": [],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 234.67,
-          "cpu_ms": 1812.5,
-          "cpu_percent_single_core_basis": 772.37
+          "inference_ms": 92.11,
+          "cpu_ms": 875.0,
+          "cpu_percent_single_core_basis": 949.95
         },
         {
           "sample": "left01.jpg",
@@ -108,9 +108,9 @@
             "laptop"
           ],
           "missed_classes": [],
-          "inference_ms": 262.81,
-          "cpu_ms": 1859.38,
-          "cpu_percent_single_core_basis": 707.49
+          "inference_ms": 93.22,
+          "cpu_ms": 984.38,
+          "cpu_percent_single_core_basis": 1055.95
         }
       ]
     },
@@ -130,9 +130,9 @@
           ],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 275.65,
-          "cpu_ms": 1156.25,
-          "cpu_percent_single_core_basis": 419.47
+          "inference_ms": 99.3,
+          "cpu_ms": 1203.12,
+          "cpu_percent_single_core_basis": 1211.65
         },
         {
           "sample": "sudoku.png",
@@ -141,9 +141,9 @@
           "predicted_classes": [],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 353.81,
-          "cpu_ms": 1609.38,
-          "cpu_percent_single_core_basis": 454.87
+          "inference_ms": 97.78,
+          "cpu_ms": 968.75,
+          "cpu_percent_single_core_basis": 990.77
         },
         {
           "sample": "left01.jpg",
@@ -161,9 +161,9 @@
             "keyboard",
             "tvmonitor"
           ],
-          "inference_ms": 278.02,
-          "cpu_ms": 1734.38,
-          "cpu_percent_single_core_basis": 623.84
+          "inference_ms": 86.93,
+          "cpu_ms": 625.0,
+          "cpu_percent_single_core_basis": 718.99
         }
       ]
     },
@@ -183,9 +183,9 @@
           ],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 250.62,
-          "cpu_ms": 1656.25,
-          "cpu_percent_single_core_basis": 660.87
+          "inference_ms": 94.7,
+          "cpu_ms": 921.88,
+          "cpu_percent_single_core_basis": 973.42
         },
         {
           "sample": "sudoku.png",
@@ -194,9 +194,9 @@
           "predicted_classes": [],
           "false_positive_classes": [],
           "missed_classes": [],
-          "inference_ms": 261.85,
-          "cpu_ms": 1906.25,
-          "cpu_percent_single_core_basis": 727.99
+          "inference_ms": 94.84,
+          "cpu_ms": 1015.62,
+          "cpu_percent_single_core_basis": 1070.85
         },
         {
           "sample": "left01.jpg",
@@ -214,9 +214,9 @@
             "keyboard",
             "tvmonitor"
           ],
-          "inference_ms": 286.79,
-          "cpu_ms": 1609.38,
-          "cpu_percent_single_core_basis": 561.17
+          "inference_ms": 93.68,
+          "cpu_ms": 859.38,
+          "cpu_percent_single_core_basis": 917.38
         }
       ]
     }

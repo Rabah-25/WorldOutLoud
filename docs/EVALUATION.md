@@ -45,3 +45,5 @@ speech with real EN/FR microphone input, accents, noise, speaker echo and Stop.
 
 Run keyboard/screen-reader/large-text and consenting-user tasks. Record anonymized
 feedback only with permission. Those trials and comparisons remain NOT-RUN.
+
+Final paired low-light experiment: `.venv\Scripts\python.exe -m scripts.evaluate_lowlight`; final measurements and limits in evidence/test-results/release-lowlight-ocr.json and FINAL_RELEASE_REPORT.md. Both raw/enhanced inputs scored4/4; no demonstrated accuracy gain. `scripts.audit_dependencies` records the separate security advisory audit, not a quality benchmark.

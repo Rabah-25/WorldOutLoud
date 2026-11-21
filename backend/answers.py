@@ -10,14 +10,14 @@ def normalized(text):
 
 def intent(question, scope='auto'):
     text=normalized(question)
-    past=bool(re.search(r'\b(last|session|dernier|derniere|dernieres|earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|il y a|what did|what was|ou ai.je vu|etait ecrit|tout a l.heure',text))
+    past=bool(re.search(r'\b(last|session|dernier|derniere|dernieres|earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|il y a|what did|what was|ou ai.je vu|ou as.tu vu|did (?:i|we) see|what happened|quel etait|etait ecrit|tout a l.heure',text))
     resolved=('memory' if past else 'current') if scope=='auto' else scope
     if re.search(r'\b(safe|safety|danger|securite|traverser)\b',text):kind='safety'
     elif re.search(r'how far|distance|combien de metres|a quelle distance',text):kind='distance'
-    elif re.search(r'when i entered|before i reached|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
+    elif re.search(r'when i entered|before i reached|before.*(?:door|room)|avant.*(?:porte|piece)|most recent warning|derniere alerte|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
     elif re.search(r'\b(read|sign|written|text|label|lire|lis|ecrit|texte|panneau|etiquette)\b',text):kind='read'
     elif re.search(r'\b(where|ou)\b',text):kind='position'
-    elif re.search(r'\b(see|objects|front|chair|bottle|cup|laptop|vois|voyez|devant|objets|chaise|bouteille)\b',text):kind='objects'
+    elif re.search(r'\b(see|objects?|front|chair|bottle|cup|laptop|vois|voyez|devant|objets?|chaise|bouteille)\b',text):kind='objects'
     else:kind='general'
     return resolved,kind
 
@@ -31,9 +31,22 @@ LABELS_FR={'person':'personne','chair':'chaise','dining table':'table','table':'
 def requested_label(question, labels):
     text=normalized(question)
     for label in labels:
-        terms=(normalized(label), normalized(LABELS_FR.get(label,label)))
+        terms=(normalized(label), normalized(LABELS_FR.get(label,label))) + (('sac','sac a dos') if label=='backpack' else ())
         if any(re.search(r'\b'+re.escape(term)+r's?\b',text) for term in terms):return label
     return None
+
+
+def observations_before(rows,label):
+    valid=[]
+    for row in rows[:50]:
+        try:
+            stamp=datetime.fromisoformat(row['timestamp'].replace('Z','+00:00'))
+            if stamp.tzinfo is not None:valid.append((stamp,row))
+        except (KeyError,ValueError,TypeError):continue
+    valid.sort(key=lambda item:item[0],reverse=True)
+    anchor=next((stamp for stamp,row in valid if any(o.get('label')==label and o.get('confidence',0)>=.45 for o in row.get('objects',[]))),None)
+    if anchor is None:return []
+    return [row for stamp,row in valid if stamp<anchor][:3][::-1]
 
 
 def evidence_answer(question, language, scope, kind, evidence, native=None):
@@ -52,6 +65,12 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
             if fr:return f"Distance approximative actuelle pour {LABELS_FR.get(label,label)} : {metres:.1f} mètres."
             return f'Approximate current distance to {label}: {metres:.1f} metres.'
         return "La distance ne peut pas être déterminée avec les données actuelles." if fr else 'Distance cannot be determined from the current evidence.'
+    if kind=='chronology':
+        label=requested_label(question,LABELS_FR)
+        facts='; '.join(row.get('text') or ', '.join(LABELS_FR.get(o['label'],o['label']) if fr else o['label'] for o in row.get('objects',[]) if o.get('confidence',0)>=.45) for row in evidence)
+        if not facts.strip('; '):return unknown
+        prefix=("Avant la dernière observation sauvegardée de "+LABELS_FR.get(label,label)+", observations antérieures : ") if fr else ("Before the latest saved "+str(label)+" observation, earlier saved evidence: ")
+        return prefix+facts[:500]
     if kind=='read':
         texts=[row['text'].strip() for row in evidence if row.get('text','').strip()]
         if not texts:return "Je n'ai pas de texte lisible dans les observations sélectionnées." if fr else 'I have no readable text in the selected observations.'

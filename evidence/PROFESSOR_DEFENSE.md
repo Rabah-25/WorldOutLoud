@@ -1,3 +1,5 @@
+Current run: see [software/hardware matrix](../docs/PROJECT_COMPLETION_STATUS.md) and [presentation script](../docs/FINAL_PRESENTATION_DEMO.md). Explain that source compilation, generated encoded video, real disposable cloud and physical sensor validation are separate evidence categories. Android phones use the browser dashboard; physical browser acceptance remains pending. No real Gemini generation, physical hotspot or cross-network RTP success is claimed.
+
 # Professor defense guide
 
 ## What the project does and what is unverified
@@ -44,8 +46,8 @@ models passed. Source creation is not a successful end-to-end device demonstrati
     reproducible synthetic checks provide limited measurements. No invented alternative
     benchmark, participant feedback, Quest timing or OCR accuracy is presented.
 11. **Why keep Android?** The written phone requirement remains until explicit professor
-    approval changes it. CameraX is the planned native option; browser support alone
-    does not prove acceptance of the mobile deliverable.
+    approval changes it. Phones use the existing responsive browser dashboard and
+    browser camera/WebRTC; academic acceptance remains pending. No phone APK is required.
 12. **Who wrote this?** Initial and continued code is AI-assisted. Students must review,
     run, explain and record their real commits; no invented contribution attribution.
 

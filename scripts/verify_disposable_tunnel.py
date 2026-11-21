@@ -1,5 +1,6 @@
 """Explicit disposable-only HTTPS and real synthetic WebRTC experiment; not Quest evidence."""
-import asyncio,base64,json,time,sys
+import asyncio,base64,json,time,sys,hashlib
+import websockets
 from urllib.parse import urlparse
 from datetime import datetime,timezone
 from pathlib import Path
@@ -12,6 +13,18 @@ class ConsentedSynthetic(VideoStreamTrack):
         pts,base=await self.next_timestamp()
         image=np.zeros((240,320,3),np.uint8); image[:,(pts//3000)%250:(pts//3000)%250+40]=255
         f=VideoFrame.from_ndarray(image,format='bgr24');f.pts=pts;f.time_base=base;return f
+async def transport_evidence(pc):
+    stats=await pc.getStats()
+    trans=[{'dtls_state':x.dtlsState,'bytes_received':x.bytesReceived,'bytes_sent':x.bytesSent} for x in stats.values() if x.type=='transport']
+    pairs=[]
+    for t in pc.getTransceivers():
+        # aiortc 1.14 has no public selected-pair stats; this is read-only diagnostic introspection.
+        nominated=getattr(t.receiver.transport.transport._connection,'_nominated',{})
+        for pair in nominated.values():
+            value={'local_type':pair.local_candidate.type,'remote_type':pair.remote_candidate.type,'protocol':pair.local_candidate.transport}
+            if value not in pairs:pairs.append(value)
+    return {'transport':trans,'selected_pairs':pairs,'inbound_rtp_packets':sum(x.packetsReceived for x in stats.values() if x.type=='inbound-rtp')}
+
 async def main():
     root=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path.cwd()
     p=dotenv_values(root/'.env.disposable');url=sys.argv[1];start=time.monotonic()
@@ -42,20 +55,36 @@ async def main():
         settings=await api.get('/api/rtc/config');settings.raise_for_status()
         ice=RTCConfiguration(iceServers=[RTCIceServer(**entry) for entry in settings.json()['iceServers']])
         report['stun_configured']=bool(ice.iceServers)
-        publisher=RTCPeerConnection(ice);viewer=RTCPeerConnection(ice);frame=asyncio.Future()
+        publisher=RTCPeerConnection(ice);viewer=RTCPeerConnection(ice);frame=asyncio.Future();published=None
         @viewer.on('track')
         def receive(track):
             async def read():
-                f=await track.recv()
-                if not frame.done(): frame.set_result([f.width,f.height])
+                hashes=set();dimensions=None
+                for _ in range(5):
+                    f=await track.recv();dimensions=[f.width,f.height];hashes.add(hashlib.sha256(f.to_ndarray(format='bgr24').tobytes()).hexdigest())
+                if not frame.done():frame.set_result({'dimensions':dimensions,'distinct_decoded_frames':len(hashes)})
             asyncio.create_task(read())
         async def negotiate(pc,role):
             await pc.setLocalDescription(await pc.createOffer())
             r=await api.post('/api/rtc',json={'sdp':pc.localDescription.sdp,'type':'offer','role':role,'platform':'web','device_name':'Consented synthetic tunnel test'});r.raise_for_status()
-            await pc.setRemoteDescription(RTCSessionDescription(**r.json()))
+            await pc.setRemoteDescription(RTCSessionDescription(sdp=r.json()['sdp'],type=r.json()['type']))
+            return r.json()
         try:
-            viewer.addTransceiver('video',direction='recvonly');publisher.addTrack(ConsentedSynthetic());await negotiate(publisher,'publish');await asyncio.sleep(2);await negotiate(viewer,'view')
-            report['viewer_frame_dimensions']=await asyncio.wait_for(frame,20)
+            viewer.addTransceiver('video',direction='recvonly');publisher.addTrack(ConsentedSynthetic());published=await negotiate(publisher,'publish');await asyncio.sleep(2);await negotiate(viewer,'view')
+            decoded=await asyncio.wait_for(frame,20);assert decoded['distinct_decoded_frames']>1
+            report['viewer_frame_dimensions']=decoded['dimensions'];report['distinct_decoded_frames']=decoded['distinct_decoded_frames']
+            report['viewer_transport']=await transport_evidence(viewer)
+            assert report['viewer_transport']['inbound_rtp_packets']>0 and report['viewer_transport']['selected_pairs']
+            assert any(t['dtls_state']=='connected' for t in report['viewer_transport']['transport'])
+            try:
+                async with websockets.connect(url.replace('https://','wss://',1)+'/api/live',open_timeout=15) as ws:
+                    await ws.send(json.dumps({'token':token,'language':'en'}))
+                    event=json.loads(await asyncio.wait_for(ws.recv(),10));assert event.get('error')=='LIVE_DISABLED' and not event.get('ready')
+                    report['websocket_disabled_fallback']='PASS actual authenticated WSS, no provider call'
+                    await ws.recv()
+            except websockets.ConnectionClosed as close:
+                report['websocket_policy_close']=close.rcvd.code if close.rcvd else None
+                assert report['websocket_policy_close']==4403  # This test backend deliberately keeps Gemini Live disabled.
             report['publisher_connection']=publisher.connectionState;report['viewer_connection']=viewer.connectionState
             status=(await api.get('/api/status')).json()
             report['server_received']=status['metrics']['received'];report['result']='PASS'
@@ -63,7 +92,15 @@ async def main():
             report.update(result='FAIL',error=type(error).__name__)
             if isinstance(error,httpx.HTTPStatusError): report.update(http_status=error.response.status_code,endpoint=error.request.url.path)
         finally:
-            await publisher.close();await viewer.close()
+            try:
+                if published:
+                    stopped=await api.delete('/api/rtc/'+published['peer_id']);stopped.raise_for_status()
+                    report['authenticated_publisher_stop']='PASS'
+                    rows=await api.get('/api/observations',params={'session_id':published['session_id']});rows.raise_for_status()
+                    for row in rows.json():(await api.delete('/api/observations/'+row['id'])).raise_for_status()
+                    report['fixture_deletion']='Only this generated session queued for normal deletion'
+            except Exception as error:report.update(result="FAIL",cleanup_error=type(error).__name__)
+            await asyncio.gather(publisher.close(),viewer.close(),return_exceptions=True)
             try:
                 signed_out=await api.post('/api/auth/logout',timeout=10)
                 report['logout_http_status']=signed_out.status_code

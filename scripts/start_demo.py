@@ -1,13 +1,41 @@
 """Foreground disposable demo; Ctrl+C stops only the child this launcher owns."""
-import argparse, os, re, secrets, tempfile, subprocess, sys, time
+import argparse, os, secrets, subprocess, sys, time, json
 from pathlib import Path
 from urllib.parse import urlsplit
 import httpx
 from dotenv import dotenv_values
 
 
+def monitor(local,private,child,once=False):
+    """Report only the isolated disposable account A's authenticated media counters."""
+    token=None;expires=0;previous=None
+    with httpx.Client(timeout=15,trust_env=False) as client:
+        try:
+            while child.poll() is None:
+                try:
+                    if not token or time.monotonic()>=expires:
+                        response=client.post(local+'/api/auth/login',json={'email':private['SUPABASE_TEST_EMAIL_A'],'password':private['SUPABASE_TEST_PASSWORD_A']})
+                        response.raise_for_status();session=response.json();token=session['access_token'];expires=time.monotonic()+max(1,session.get('expires_in',60)-30)
+                    response=client.get(local+'/api/status',headers={'Authorization':'Bearer '+token});response.raise_for_status();state=response.json()
+                    age=state.get('frame_age_ms');fresh=bool(state.get('stream') and age is not None and age<3000)
+                    message='Streaming state (disposable account A): '+('fresh received media' if fresh else 'waiting or stale')+'; publisher='+str(state.get('publisher_state'))+'; received='+str(state['metrics']['received'])
+                    if message!=previous:print(message,flush=True);previous=message
+                    if once:return
+                    time.sleep(5)
+                except (httpx.RequestError,httpx.HTTPStatusError,ValueError,KeyError) as error:
+                    token=None
+                    code='HTTP '+str(error.response.status_code) if isinstance(error,httpx.HTTPStatusError) else type(error).__name__
+                    print('Status monitor unavailable: '+code+'; check stored disposable authentication/backend.',flush=True)
+                    if once:raise SystemExit('AUTHENTICATED_STATUS_NOT_VERIFIED') from None
+                    time.sleep(30)
+        finally:
+            if token:
+                try:client.post(local+'/api/auth/logout',headers={'Authorization':'Bearer '+token})
+                except httpx.RequestError:pass
+
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('assets',type=Path);parser.add_argument('endpoint',nargs='?');parser.add_argument('--check',action='store_true');parser.add_argument('--tunnel',action='store_true');parser.add_argument('--verify-rtc',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('assets',type=Path);parser.add_argument('endpoint',nargs='?');parser.add_argument('--check',action='store_true');parser.add_argument('--tunnel',action='store_true');parser.add_argument('--verify-rtc',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);args=parser.parse_args()
     root=args.assets.resolve();endpoint=args.endpoint.rstrip('/') if args.endpoint else None
     if args.verify_rtc and not args.tunnel:raise SystemExit('Synthetic HTTPS test requires the owned disposable tunnel')
     if args.tunnel and endpoint:raise SystemExit('Choose either a managed test tunnel or an existing HTTPS origin')
@@ -15,6 +43,9 @@ def main():
         u=urlsplit(endpoint)
         if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path:
             raise SystemExit('Expected an HTTPS origin without credentials or a path')
+    from .check_config import check
+    missing=[row['name'] for row in check(root,True) if row['status']=='FAIL']
+    if missing:raise SystemExit('Missing/invalid local prerequisites: '+', '.join(missing))
     private=dotenv_values(root/'.env.disposable'); production=dotenv_values(root/'.env')
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co' or private['SUPABASE_URL']==production['SUPABASE_URL'] or not private.get('SUPABASE_PUBLISHABLE_KEY'):
@@ -39,45 +70,46 @@ def main():
         print('Laptop dashboard:',local,flush=True)
         if args.tunnel:
             exe=root/'tools/cloudflared/cloudflared.exe'
-            with tempfile.TemporaryDirectory() as folder:
-                path=Path(folder)/'tunnel.txt'
-                log=path.open('wb')
+            folder=root/'tmp'/('demo-tunnel-'+marker)
+            folder.mkdir(parents=True)
+            # Keep private diagnostic logs after failure; never publish an unverified hostname.
+            path=Path(folder)/'tunnel.txt'
+            log=path.open('wb')
+            try:
+                tunnel=subprocess.Popen([str(exe),'tunnel','--no-autoupdate','--protocol','http2','--url',local],stdout=log,stderr=log)
+                for _ in range(60):
+                    from .https_readiness import registered_endpoint
+                    ready_endpoint=registered_endpoint(path.read_bytes())
+                    if ready_endpoint:endpoint=ready_endpoint;break
+                    if tunnel.poll() is not None:break
+                    time.sleep(.5)
+                if not endpoint:raise SystemExit('Tunnel not registered; inspect private log: '+str(path))
+                from .https_readiness import wait_ready
+                events=[];result={'status':'FAIL','stage':'READINESS_INTERRUPTED'}
                 try:
-                    tunnel=subprocess.Popen([str(exe),'tunnel','--no-autoupdate','--protocol','http2','--url',local],stdout=log,stderr=log)
-                    for _ in range(60):
-                        found=re.search(rb'https://[a-z0-9-]+\.trycloudflare\.com',path.read_bytes())
-                        if found: endpoint=found[0].decode();break
-                        if tunnel.poll() is not None:break
-                        time.sleep(.5)
-                    if not endpoint:raise SystemExit('No temporary tunnel address issued')
-                    reason="not ready"
-                    for _ in range(45):
-                        try:
-                            with httpx.Client(timeout=3) as http:
-                                res=http.get(endpoint+'/api/config');reason=f'public config HTTP {res.status_code}'
-                                if res.status_code==200 and res.json().get('demo_instance')==marker:
-                                    status=http.get(endpoint+'/api/status').status_code;reason=f'private gate HTTP {status}'
-                                    if status==401:break
-                        except httpx.RequestError as error:reason=type(error).__name__+": "+str(error.__cause__ or "network failure")[:140]
-                        except ValueError:reason+=" (not JSON)"
-                        time.sleep(1)
-                    else:raise SystemExit('Temporary HTTPS endpoint not verified: '+reason)
-                    print('Verified temporary Quest/dashboard HTTPS endpoint:',endpoint,flush=True)
-                    if args.verify_rtc:subprocess.run([sys.executable,'-m','scripts.verify_disposable_tunnel',endpoint,str(root)],check=True,timeout=160)
-                    elif not args.check:child.wait()
+                    result=wait_ready(endpoint,marker,args.ready_timeout,events=events)
+                except RuntimeError as error:
+                    result={'status':'FAIL','stage':str(error)}
+                    raise SystemExit('Temporary HTTPS endpoint not verified: '+str(error)+'; private trace: '+str(folder)) from None
                 finally:
-                    if tunnel and tunnel.poll() is None:tunnel.terminate();tunnel.wait(timeout=10)
-                    log.close()
-                return
+                    (folder/'readiness.json').write_text(json.dumps({'result':result,'events':events},indent=2))
+                print('Verified temporary Quest/dashboard HTTPS endpoint:',endpoint,flush=True)
+                if args.verify_rtc:subprocess.run([sys.executable,'-m','scripts.verify_disposable_tunnel',endpoint,str(root)],check=True,timeout=160)
+                else:monitor(local,private,child,once=args.check)
+            finally:
+                if tunnel and tunnel.poll() is None:tunnel.terminate();tunnel.wait(timeout=10)
+                log.close()
+            return
         if endpoint:
-            cfg=httpx.get(endpoint+'/api/config',timeout=10).json()
-            if cfg.get('demo_instance')!=marker:raise SystemExit('HTTPS origin does not forward to this instance')
+            from .https_readiness import wait_ready
+            wait_ready(endpoint,marker,args.ready_timeout)
             print('Quest HTTPS endpoint:',endpoint,flush=True)
         else:print('Quest HTTPS endpoint: unavailable until an authorized trusted HTTPS proxy forwards to this instance.',flush=True)
         if args.check:
             if httpx.get(local+'/api/observations').status_code!=401 or httpx.get(local+'/').status_code!=200:raise SystemExit('Private gate or dashboard unavailable')
-            print('PASS: dashboard, disposable config, anonymous denial.',flush=True)
-        else:child.wait()
+            monitor(local,private,child,once=True)
+            print('PASS: dashboard, disposable config, anonymous denial, authenticated status.',flush=True)
+        else:monitor(local,private,child)
     except KeyboardInterrupt:pass
     finally:
         if child.poll() is None:child.terminate()

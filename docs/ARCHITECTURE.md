@@ -1,13 +1,22 @@
+# Application targets
+
+Meta Quest 3S is the **only native application**. Android phones and desktop browsers use the existing React dashboard; PWA installation is optional. No phone APK, CameraX, Kotlin or phone Gradle build is required. The Windows laptop runs FastAPI, vision, speech and WebRTC; Mobile Hotspot is configured by the owner separately. Shared Android SDK/NDK/JDK/ADB remain installed exclusively as required by Unity/Quest. Browser phone-camera acceptance under the professor's original assignment remains to be confirmed, without introducing another native app.
+
 # Supabase-only architecture
 
 ```mermaid
 flowchart LR
-  Q[Quest PCA / phone camera] -->|continuous WebRTC| R[Per-user aiortc relay]
+  Q[Quest 3S native Unity / PCA] -->|continuous WebRTC| R[Windows laptop FastAPI / aiortc]
+  B[Android browser / optional PWA] -->|optional browser camera WebRTC| R
+  L[Laptop React dashboard] -->|authenticated HTTPS| R
+  B -->|authenticated HTTPS| R
+  R -->|authorized redacted WebRTC| B
   A[Supabase Auth] -->|validated user JWT| R
   R --> V[Same-user authorized viewer]
   R --> F[Bounded OpenCV sharpness / novelty / enhancement]
   F --> O[EN-FR Tesseract / YOLO]
-  O --> I[PostgreSQL pending upload intent]
+  O --> X[Local face redaction / fail closed]
+  X --> I[PostgreSQL pending upload intent]
   I --> S[Private Supabase Storage JPEG]
   S --> D[Finalize metadata / objects in PostgreSQL]
   D --> H[Owner-scoped FTS / label / time search]
@@ -59,7 +68,7 @@ image nulls its live evidence reference; Q&A itself expires separately after 24 
 ## Upload/failure protocol
 
 1. Reserve a pending observation in PostgreSQL under a project quota lock. Per-user
-   content hash uniqueness suppresses duplicate processing/uploads.
+   session-scoped content hash uniqueness suppresses duplicate processing/uploads.
 2. Upload only the chosen JPEG to the private bucket, without overwrite permission.
 3. Finalize OCR/objects/processing metadata and ready state in one database transaction.
 

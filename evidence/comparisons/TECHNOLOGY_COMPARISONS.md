@@ -2,7 +2,6 @@
 
 | Choice | Realistic alternative | Why chosen for WorldOutLoud | Cost / limitation / comparison gate |
 |---|---|---|---|
-| CameraX for eventual native Android | Camera2, browser getUserMedia | Lifecycle-aware Android camera use cases and simpler native integration; preserves original phone requirement | Proposed, not implemented here. Compare permission/reconnect/latency on the same phone; professor's Quest substitution approval pending. |
 | Meta XR / MRUK camera + depth | Unity screen capture, generic WebCamTexture, ARCore | Official raw headset camera source, calibration/pose and Quest spatial APIs | Requires supported headset/OS and permissions. Screen casting cannot stand in for sensor capture. Compare original samples with integrated app. |
 | YOLOv9t + Inference Engine | Cloud detector, SSD/MobileNet, training a custom model | Official compatible sample and small pretrained everyday-object model; avoids training burden | Actual Quest compilation/FPS/accuracy pending. Run same scenes/resolution before claiming speed or superiority. |
 | Gemini Live | Regular Gemini + STT/TTS, local VLM | Planned continuous multimodal audio and interruptions with historical-memory tool | Actual compatible model/free-account access BLOCKED. Regular model with local Vosk/Piper is explicit turn-based fallback. Free eligibility changes; no paid fallback. |
@@ -30,3 +29,8 @@ noise, accents and echo remain limitations. This does not replace Gemini Live.
 See ../test-results/disposable-pipeline.json for measured stages, and ../references/
 for exact upstreams. No competing speech engine, detector or cloud provider was
 benchmarked under identical conditions, so no performance superiority is claimed.
+
+
+## Phone browser decision
+
+Android phones reuse the responsive React dashboard with getUserMedia/WebRTC where camera publishing is required. Compared with a separate Camera2/CameraX app this avoids another install, build toolchain and UI, while preserving one backend/auth/media contract. Standard trusted HTTPS and browser permissions are required; physical browser behavior and professor acceptance remain pending. The Quest remains the only native target.

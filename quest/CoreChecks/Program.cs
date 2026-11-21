@@ -38,3 +38,15 @@ login.Set(false, "edited@example.invalid");
 Check(login.Email == "edited@example.invalid" && login.Password == symbolPassword, "reopened email updates independently");
 login.Set(true, "");
 Check(!login.Ready, "clearing password by backspace prevents sign-in");
+
+var camera = new CaptureLifecycle();
+camera.Copied();
+Check(camera.Frames == 0 && !camera.Active, "inactive camera ignores frames");
+camera.Begin(); var originalGeneration = camera.Generation; camera.Copied();
+Check(camera.Frames == 1 && camera.Current(originalGeneration), "consented camera records current frames");
+camera.Stop();
+Check(!camera.Current(originalGeneration) && camera.Frames == 0, "stop invalidates pending inference and frames");
+camera.Begin();
+Check(!camera.Current(originalGeneration) && camera.Frames == 0, "restart cannot publish previous-session frame");
+camera.Copied();
+Check(camera.Frames == 1, "restarted camera accepts fresh frames");

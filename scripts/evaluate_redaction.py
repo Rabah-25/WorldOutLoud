@@ -10,7 +10,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('fixture',type=Path);args=ap.parse_args()
     data=args.fixture.read_bytes(); image=cv2.imdecode(np.frombuffer(data,np.uint8),1)
     if image.shape[:2]!=(512,512):raise ValueError('Expected the documented 512x512 astronaut fixture')
-    small=cv2.resize(image,(160,160));cases=[('frontal',image,[(205,85)]),('two',np.hstack([image,image]),[(205,85),(717,85)]),('sideways',cv2.rotate(image,cv2.ROTATE_90_CLOCKWISE),[(426,205)]),('small',small,[(64,27)]),('cropped',image[:,205:],[(12,85)])]
+    small=cv2.resize(image,(160,160));cases=[('frontal',image,[(205,85)]),('two',np.hstack([image,image]),[(205,85),(717,85)]),('sideways',cv2.rotate(image,cv2.ROTATE_90_CLOCKWISE),[(426,205)]),('small',small,[(64,27)]),('cropped',image[:,205:],[(12,85)]),('dimmed',cv2.convertScaleAbs(image,alpha=.45),[(205,85)])]
     results={}
     for name,picture,points in cases:
         raw=cv2.imencode('.jpg',picture)[1].tobytes();start=time.perf_counter();out=protected_jpeg(raw);elapsed=(time.perf_counter()-start)*1000

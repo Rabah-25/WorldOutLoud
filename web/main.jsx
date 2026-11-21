@@ -78,6 +78,8 @@ function App() {
     [items, setItems] = useState([]),
     [history, setHistory] = useState([]),
     [answer, setAnswer] = useState(""),
+    [answerProvider, setAnswerProvider] = useState(""),
+    [answerProviderError, setAnswerProviderError] = useState(""),
     [supporting, setSupporting] = useState([]),
     [since, setSince] = useState(""),
     [sessionFilter, setSessionFilter] = useState(""),
@@ -137,6 +139,7 @@ function App() {
   const localSpeechAbort = useRef();
   const speechGeneration = useRef(0);
   const captureGeneration = useRef(0);
+  const rtcAbort = useRef();
   const video = useRef(),
     peer = useRef(),
     media = useRef(),
@@ -163,6 +166,8 @@ function App() {
         setHistory([]);
         setStatus(null);
         setAnswer("");
+        setAnswerProvider("");
+        setAnswerProviderError("");
         setSupporting([]);
         setQuery("");
       }
@@ -233,9 +238,11 @@ function App() {
   function stop() {
     speechGeneration.current++;
     captureGeneration.current++;
+    rtcAbort.current?.abort();
     setPlaying(false);
     setConnection("idle");
     setConversation("idle");
+    const stopping=peer.current?.stopRemote?.().catch(() => {});
     peer.current?.close();
     peer.current = null;
     media.current?.getTracks().forEach((t) => t.stop());
@@ -244,6 +251,7 @@ function App() {
     recognition.current?.abort();
     localSpeechAbort.current?.abort();
     window.speechSynthesis?.cancel();
+    return stopping;
   }
   async function start(role) {
     await auth.current.accessToken();
@@ -258,10 +266,11 @@ function App() {
           "WebRTC est indisponible dans ce navigateur.",
         ),
       );
-    stop();
+    await stop();
     setRole(role);
     setConnection("connecting");
     const epoch = captureGeneration.current;
+    const negotiation=new AbortController();rtcAbort.current=negotiation;
     let captured;
     try {
       if (role === "publish") {
@@ -303,6 +312,7 @@ function App() {
           rotation,
           mirrored: sourceMirrored,
         },
+        negotiation.signal,
       );
       if (
         generation !== auth.current.generation ||
@@ -349,6 +359,10 @@ function App() {
     localSpeechAbort.current?.abort();
     recognition.current?.abort();
     setAsked(question);
+    setAnswer("");
+    setSupporting([]);
+    setAnswerProvider("");
+    setAnswerProviderError("");
     setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
@@ -356,6 +370,8 @@ function App() {
     });
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
+    setAnswerProvider(result.provider || "not-reported");
+    setAnswerProviderError(result.provider_error || "");
     setSupporting(result.supporting_observations || []);
     window.speechSynthesis?.cancel();
     if (!window.speechSynthesis) {
@@ -396,6 +412,8 @@ function App() {
           setAsked(result.question);
           setQuery(result.question);
           setAnswer(result.answer);
+          setAnswerProvider(result.provider || "not-reported");
+          setAnswerProviderError(result.provider_error || "");
           setSupporting(result.supporting_observations || []);
           run(async () => setHistory(await api("/questions")));
         },
@@ -1096,6 +1114,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
+          {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul
               aria-label={

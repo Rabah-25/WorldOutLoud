@@ -2,7 +2,9 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-[Recovery checklist, verification results and demo instructions (21 November 2026)](docs/PROJECT_COMPLETION_STATUS.md).
+[Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (21 November 2026).
+
+From this permanent folder, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-project.ps1`. The separate `scripts/run-end-to-end-demo.ps1` exercises real encoded synthetic video, models, disposable Supabase and Chrome; it is not physical camera verification. The Quest is the only native application target. Android phones use this same responsive dashboard directly in Chrome or another supported browser; no phone APK or installation is required. Optional PWA installation is a convenience. See [mobile browser use and verification](docs/MOBILE.md).
 
 The redesigned dashboard has a [design guide](docs/UI_UX_DESIGN.md), [deployment procedure](docs/PRODUCTION_DEPLOYMENT.md), and [verification report with release status](docs/PRODUCTION_VERIFICATION.md).
 
@@ -10,10 +12,12 @@ The redesigned dashboard has a [design guide](docs/UI_UX_DESIGN.md), [deployment
 Supabase Auth identities and a private Storage image bucket. No local database,
 offline image memory, sync database or storage fallback is implemented.
 
-Camera → actual WebRTC → FastAPI/OpenCV → useful-frame selection → OCR/YOLO →
-Supabase Storage + PostgreSQL. Questions → owner-scoped Supabase full-text/time/label
-search → evidence/images → Gemini/evidence response → spoken output; Q&A is saved
+Camera â†’ actual WebRTC â†’ FastAPI/OpenCV â†’ useful-frame selection â†’ OCR/YOLO â†’
+Supabase Storage + PostgreSQL. Questions â†’ owner-scoped Supabase full-text/time/label
+search â†’ evidence/images â†’ Gemini/evidence response â†’ spoken output; Q&A is saved
 in Supabase with supporting observation references. Keyword search is complemented by optional normalized multilingual embeddings and Supabase pgvector; both paths have real disposable-project tests.
+
+Final candidate: Unity6000.3.0f1 compilation and ARM64 IL2CPP build passed on21 November2026; the separate Release APK is signature/package/hash verified and not installed. Current HTTPS/software media tests passed; final hardware acceptance remains pending. See [release details and exact local APK path](docs/FINAL_RELEASE_REPORT.md).
 
 The native Unity Quest project is in [quest/WorldOutLoud](quest/WorldOutLoud), with
 [exact build instructions](quest/README.md). Native camera, YOLOv9t, approximate
@@ -134,7 +138,7 @@ students must review, explain and record their real contributions. PR #1 stays d
 ## November integration update
 
 See [final integration and verification](docs/FINAL_INTEGRATION.md) for the completion
-matrix, exact local model configuration, phone installation and measured evidence.
+matrix, exact local model configuration, phone browser use and measured evidence.
 The [mobile guide](docs/MOBILE.md) reuses this frontend as a standalone PWA.
 Run `python -m scripts.fetch_local_assets` after installing requirements-ocr.txt to
 obtain the hash-checked free English/French Tesseract language data. The existing

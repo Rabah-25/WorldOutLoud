@@ -1,3 +1,5 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
 # Privacy
 
 Supabase is the only persistent application platform. Selected images, OCR/objects,

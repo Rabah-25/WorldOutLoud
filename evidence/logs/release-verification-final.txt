@@ -1,0 +1,30 @@
+python-contracts: exit 0
+  <WORKSPACE>\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+101 passed, 5 skipped, 1 warning in 5.95s
+javascript: exit 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.0188
+dashboard-build: exit 0
+dist/index.html                        0.56 kB │ gzip:  0.33 kB
+dist/assets/pcm-worklet-BbEI7r7T.js    0.72 kB
+dist/assets/index-BLHMJMfg.css         7.10 kB │ gzip:  2.52 kB
+dist/assets/index-BwvVDwWK.js        223.41 kB │ gzip: 71.37 kB
+✓ built in 612ms
+quest-core: exit 0
+PASS inactive camera ignores frames
+PASS consented camera records current frames
+PASS stop invalidates pending inference and frames
+PASS restart cannot publish previous-session frame
+PASS restarted camera accepts fresh frames
+quest-syntax: exit 0
+C#9 syntax checked: 11 files; errors: 0. Unity API type checking NOT-RUN.
+secrets: exit 0
+Private credential scan: PASS files: 382
+Verification report: <WORKSPACE>\tmp\verify-20261121-195605/results.json
+Hardware, real microphones, Gemini provider, cross-network ICE and production deployment: NOT-RUN by this script. Unity/demo only run with their explicit switches.

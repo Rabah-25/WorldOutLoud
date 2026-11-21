@@ -1,0 +1,158 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.0f1 (d1870ce95baf) revision 13731596'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Lenovo" at "2026-11-21T15:30:23.7714669Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 41376, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.1.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Lenovo" (connect: 0.00s, validation: 0.01s, handshake: 0.11s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Lenovo-notifications" at "2026-11-21T15:30:23.8888122Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.14s
+<WORKSPACE>\quest\WorldOutLoud
+WorldOutLoud.Editor.BuildQuest.Build
+<WORKSPACE>\tmp\final-offline-unity.log
+Successfully changed project path to: <WORKSPACE>\quest\WorldOutLoud
+C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Subsystems] Discovering subsystems at path C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Assets
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+    com.meta.xr.mrutilitykit@85.0.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.meta.xr.mrutilitykit@64c17ebb9394)
+    com.unity.mobile.android-logcat@1.4.7 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.mobile.android-logcat@a8a404f035b3)
+    com.unity.ai.inference@2.2.1 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ai.inference@803814f81708)
+    com.unity.xr.management@4.5.4 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.management@e3a3882b360a)
+    com.unity.xr.openxr@1.15.1 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.openxr@05fb1a7d75d1)
+    com.unity.webrtc@3.0.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.webrtc@9605a106619b)
+    com.unity.nuget.newtonsoft-json@3.2.1 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.nuget.newtonsoft-json@74deb55db2a0)
+    com.unity.editorcoroutines@1.0.1 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.editorcoroutines@54394ed3283c)
+    com.unity.inputsystem@1.16.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.inputsystem@552acc76aabe)
+    com.unity.xr.core-utils@2.5.3 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.core-utils@f0450cbac8d6)
+    com.unity.xr.legacyinputhelpers@2.1.13 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.legacyinputhelpers@9535ff2c27ac)
+    com.unity.burst@1.8.25 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.burst@1df634d836b8)
+    com.unity.collections@2.6.2 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.collections@aea9d3bd5e19)
+    com.unity.ide.visualstudio@2.0.29 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ide.visualstudio@42af3a235209)
+    com.unity.ide.rider@3.0.40 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ide.rider@e4950c6d131b)
+    com.unity.performance.profile-analyzer@1.2.4 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.performance.profile-analyzer@0516b3a47353)
+    com.unity.testtools.codecoverage@1.2.7 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0)
+    com.unity.ai.navigation@2.0.9 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ai.navigation@5218e4bf7edc)
+    com.meta.xr.sdk.core@85.0.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.meta.xr.sdk.core@f8b4cfb2789f)
+    com.unity.mathematics@1.3.3 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.nuget.mono-cecil@1.11.6 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.2.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.test-framework.performance@0840f58e4562)
+    com.unity.settings-manager@2.1.1 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.feature.development@1.0.2 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.feature.development@767aadbc6eb7)
+    com.unity.ugui@2.0.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ugui@4ee0fac0c6e4)
+    com.unity.test-framework@1.6.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.test-framework@0b7a23ab2e1d)
+    com.unity.ext.nunit@2.0.5 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.textmeshpro@5.0.0 (location: <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.textmeshpro@53f43edfd2e0)
+[Subsystems] Looking for new subsystems at path <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.openxr@05fb1a7d75d1
+[Subsystems] Discovering subsystems at path C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Assets
+[Subsystems] Discovering subsystems at path <WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.xr.openxr@05fb1a7d75d1
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+Assets\WorldOutLoud\Runtime\QuestDetector.cs(87,56): warning CS0618: 'TextureTransform.SetDimensions(int, int, int)' is obsolete: '`TextureTransform SetDimensions(int width = -1, int height = -1, int channels = -1)` is deprecated, dimensions of the target tensor or texture are used.'
+Assets\WorldOutLoud\Runtime\QuestDetector.cs(87,56): warning CS0618: 'TextureTransform.SetDimensions(int, int, int)' is obsolete: '`TextureTransform SetDimensions(int width = -1, int height = -1, int channels = -1)` is deprecated, dimensions of the target tensor or texture are used.'
+[Licensing::Client] Successfully resolved entitlement details
+[MODES] Loading mode Default (0) for mode-current-id-WorldOutLoud
+[Licensing::Client] Successfully resolved entitlement details
+WorldOutLoud.Editor.BuildQuest:ValidateLocalModel () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:37)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:131)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 37)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:136)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 136)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:140)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 140)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:148)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 148)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:148)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 148)
+Start importing Assets/Scenes/WorldOutLoud.unity using Guid(8c54870a68e92f74b9a76b7630be0f23) (DefaultImporter) -> (artifact id: '1183f35bb34c1c4231c51f32438aa7c4') in 0.0127397 seconds
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:153)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 153)
+WOL APK output: <WORKSPACE>\quest\WorldOutLoud\Builds\Recovery\WorldOutLoud-offline-20261121-173023.apk
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:161)
+(Filename: Assets/WorldOutLoud/Editor/BuildQuest.cs Line: 161)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+Field 'System.Numerics.Vector2 SixLabors.Fonts.GlyphInstance/ControlPointCollection::SecondControlPoint' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector2
+Field 'System.Numerics.Vector2 SixLabors.Fonts.GlyphInstance/ControlPointCollection::ThirdControlPoint' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector2
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.ComplexVector4::Real' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.ComplexVector4::Imaginary' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V0L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V0R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V1L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V1R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V2L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V2R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V3L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V3R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V4L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V4R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V5L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V5R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V6L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V6R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V7L' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Block8x8F::V7R' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V0' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V1' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V2' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V3' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V4' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V5' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V6' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Formats.Jpeg.Components.Decoder.ColorConverters.JpegColorConverter/Vector4Octet::V7' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Tuples.Vector4Pair::A' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+Field 'System.Numerics.Vector4 SixLabors.ImageSharp.Tuples.Vector4Pair::B' from '<WORKSPACE>\quest\WorldOutLoud\Library\PackageCache\com.unity.testtools.codecoverage@e4e5058206c0\lib\ReportGenerator\ReportGeneratorMerged.dll', exception Failed to resolve System.Numerics.Vector4
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+Assets\WorldOutLoud\Runtime\QuestDetector.cs(87,56): warning CS0618: 'TextureTransform.SetDimensions(int, int, int)' is obsolete: '`TextureTransform SetDimensions(int width = -1, int height = -1, int channels = -1)` is deprecated, dimensions of the target tensor or texture are used.'
+Assets\WorldOutLoud\Runtime\QuestDetector.cs(87,56): warning CS0618: 'TextureTransform.SetDimensions(int, int, int)' is obsolete: '`TextureTransform SetDimensions(int width = -1, int height = -1, int channels = -1)` is deprecated, dimensions of the target tensor or texture are used.'
+Rebuilding Data files because Assets/Scenes/WorldOutLoud.unity is dirty (hash)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Opening scene 'Assets/Scenes/WorldOutLoud.unity'
+Loaded scene 'Assets/Scenes/WorldOutLoud.unity'
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Library/PackageCache/com.unity.burst@1df634d836b8/.Runtime\bcl.exe exited after 6390 ms.
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud
+Calling IPostGenerateGradleAndroidProject callbacks on '<WORKSPACE>\quest\WorldOutLoud\Library\Bee\Android\Prj\IL2CPP\Gradle\unityLibrary':
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorldOutLoud.Editor.BuildQuest:Build () (at Assets/WorldOutLoud/Editor/BuildQuest.cs:162)
+WorkingDir: C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Library/Bee/Android/Prj/IL2CPP/Gradle\launcher
+Copy 'C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Library/Bee/Android/Prj/IL2CPP/Gradle\launcher\build\outputs\apk\debug\launcher-debug.apk' -> 
+ 'C:/Users/Lenovo/Documents/VrProject/WorldOutLoud/quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk'
+ 0.1 kb	 0.0% Packages/com.unity.inputsystem/InputSystem/Utilities/ExceptionHelpers.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestConversation.cs
+ 0.1 kb	 0.0% Packages/com.unity.webrtc/Runtime/Scripts/RTCErrorException.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestStreamer.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestDiagnostics.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestDetector.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Core/DetectionMath.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Core/CaptureLifecycle.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestSession.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestCamera.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Runtime/QuestAuth.cs
+ 0.1 kb	 0.0% Assets/WorldOutLoud/Core/LoginDraft.cs
+Build Finished, Result: Success.
+[Licensing::IpcConnector] LicenseClient-Lenovo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Lenovo channel disconnected successfully.
+Exiting without the bug reporter. Application will terminate with return code 0

@@ -1,4 +1,16 @@
-﻿# Physical Quest verification — 21 November 2026
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Final run: targeted read-only USB diagnostics and installed WorldOutLoud APK pull verified original package/signature. The app diagnostic file was Nov18 and stale; no final camera/GPU/depth/audio result was inferred. No launch, installation, permission grant, settings or firmware change performed. See evidence/hardware/release-quest-readonly.json and release-installed-package.json.
+
+# Latest offline build boundary - 21 November 2026
+
+No headset commands, launch, update, permission grants or settings changes were performed in the autonomous completion task. The existing installed app and original APK are preserved. New actual signed Quest build PASS: `Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk`,org.worldoutloud.quest,ARM64 IL2CPP. [Identity/hash/manifest](../evidence/test-results/offline-build-artifacts.json). **The new APK was not installed.** Physical capture/GPU labels/depth/audio/login/Quest RTP are NOT-RUN for this build. Historical observations below do not verify the new source.
+
+[Required later hardware acceptance](REMAINING_HARDWARE_ACCEPTANCE.md) is explicit and requires no interaction now. No firmware, bootloader, system partition, Meta app, security or deliberate settings modification was performed. Preserved original APK SHA256: `34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6`.
+
+---
+
+# Physical Quest verification — 21 November 2026
 
 Authorized USB discovery: PASS, Quest 3S, Android 14, incremental build 4183210015200610. Existing app `org.worldoutloud.quest` code 1/version 0.1, minSdk32/target35. Camera/scene/microphone permissions were already granted; no ADB grants. App was initially not running, then normal `am start -n org.worldoutloud.quest/com.unity3d.player.UnityPlayerGameActivity` succeeded and app process/diagnostics were present.
 

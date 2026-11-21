@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "root": "C:\\Users\\Lenovo\\Documents\\VrProject\\WorldOutLoud",
+  "accessible_file_count": 46111,
+  "phone_directory_present": false,
+  "apks": [
+    {
+      "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+      "bytes": 88864250,
+      "sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-20261121-163047.apk",
+      "bytes": 74351924,
+      "sha256": "30be28a2ce9ccb2ef8ef7c0788aaac110b8635e81aba081589560f5d2ce96f2f",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk",
+      "bytes": 99107616,
+      "sha256": "0f0d94d6c053637a9827395b942a6c901c003ac38b58b41be287dfecdf1a613e",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-20261121-180038.apk",
+      "bytes": 99114896,
+      "sha256": "3aebd609479cf9e945fd1ccd31e8b119f3fcf572fc88f04721264b78835c9e73",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "quest/WorldOutLoud/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/outputs/apk/debug/launcher-debug.apk",
+      "bytes": 99114896,
+      "sha256": "3aebd609479cf9e945fd1ccd31e8b119f3fcf572fc88f04721264b78835c9e73",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "tmp/quest-verification/installed-original.apk",
+      "bytes": 88864250,
+      "sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    },
+    {
+      "path": "tmp/release-device/installed-WorldOutLoud.apk",
+      "bytes": 88864250,
+      "sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+      "package": "package: name='org.worldoutloud.quest' versionCode='1' versionName='0.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'"
+    }
+  ],
+  "unreadable_directories": [
+    "tmp\\final-offline-01",
+    "tmp\\final-offline-02",
+    "tmp\\final-offline-04",
+    "tmp\\final-offline-05",
+    "tmp\\final-offline-06",
+    "tmp\\final-rtc-check",
+    "tmp\\final-rtc-check-02",
+    "tmp\\quest-followup-tests",
+    "tmp\\release-privacy-final-fixed",
+    "tmp\\release-privacy-final-unit"
+  ],
+  "scan_limit": "Unreadable ignored test directories not searched; permissions unchanged. All readable APKs identified by actual Android badging."
+}

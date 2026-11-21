@@ -16,6 +16,13 @@ def detector():
         _models.face = model
     return _models.face
 
+def profile_detector():
+    if not hasattr(_models,'profile'):
+        model=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_profileface.xml')
+        if model.empty():raise ValueError('FACE_MODEL_UNAVAILABLE')
+        _models.profile=model
+    return _models.profile
+
 def redact(image):
     gray = cv2.equalizeHist(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY))
     safe = image.copy()
@@ -34,6 +41,14 @@ def redact(image):
             if x+w<=0 or y+h<=0 or x>=width or y>=height:continue
             dx, dy = max(3,w//3), max(3,h//3)
             rotated_mask[max(0,y-dy):min(height,y+h+dy), max(0,x-dx):min(width,x+w+dx)] = 255
+    profile=profile_detector()
+    for mirrored in (False,True):
+        view=cv2.flip(gray,1) if mirrored else gray
+        view_mask=np.fliplr(mask) if mirrored else mask
+        height,width=view.shape
+        for x,y,w,h in profile.detectMultiScale(view,scaleFactor=1.1,minNeighbors=4,minSize=(20,20)):
+            dx,dy=max(3,w//3),max(3,h//3)
+            view_mask[max(0,y-dy):min(height,y+h+dy),max(0,x-dx):min(width,x+w+dx)]=255
     safe[mask != 0] = 96  # Solid blocks remove detail from every detected face and its margin.
     return safe
 

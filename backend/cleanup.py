@@ -36,6 +36,17 @@ async def cleanup_batch(config, client, service_key):
         result=await checked(client,'POST',config.url+'/rest/v1/rpc/'+name,headers=headers,json=payload)
         return result.json() if result.content else None
     jobs=await rpc('cleanup_claim',{'p_limit':50})
+    return await cleanup_jobs(config,client,service_key,jobs)
+
+
+async def cleanup_jobs(config,client,service_key,jobs):
+    """Process at most 50 already leased database jobs; caller owns their acquisition."""
+    validate_secret_key(service_key)
+    if len(jobs)>50:raise CloudError('SUPABASE_CLEANUP_BATCH_TOO_LARGE')
+    headers={'apikey':service_key}
+    async def rpc(name,payload):
+        result=await checked(client,'POST',config.url+'/rest/v1/rpc/'+name,headers=headers,json=payload)
+        return result.json() if result.content else None
     completed=0
     for job in jobs:
         try:

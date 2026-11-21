@@ -133,3 +133,16 @@ def test_authenticated_memory_and_errors_are_not_browser_cached(client):
         result=client.get(path,headers=headers)
         assert result.headers['cache-control']=='no-store'
         assert result.headers['x-content-type-options']=='nosniff'
+
+
+def test_optional_turn_is_authenticated_and_requires_verified_free_access(client,monkeypatch):
+    monkeypatch.setenv('WEBRTC_TURN_URL','turns:relay.example.test:443?transport=tcp')
+    monkeypatch.setenv('WEBRTC_TURN_USERNAME','fixture-user');monkeypatch.setenv('WEBRTC_TURN_CREDENTIAL','fixture-secret')
+    monkeypatch.delenv('WEBRTC_TURN_FREE_CONFIRMED',raising=False)
+    assert client.get('/api/rtc/config',headers=HEADERS).status_code==503
+    monkeypatch.setenv('WEBRTC_TURN_FREE_CONFIRMED','true')
+    assert client.get('/api/rtc/config').status_code==401
+    relay=client.get('/api/rtc/config',headers=HEADERS).json()['iceServers'][-1]
+    assert relay=={'urls':['turns:relay.example.test:443?transport=tcp'],'username':'fixture-user','credential':'fixture-secret'}
+    monkeypatch.setenv('WEBRTC_TURN_URL','turns:user:password@relay.example.test:443/path')
+    assert client.get('/api/rtc/config',headers=HEADERS).status_code==503

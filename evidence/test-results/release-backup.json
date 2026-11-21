@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "source_documentation_commit": "a68930f72cecef10807572e1945d7fbe24524d08",
+  "remote_matches": true,
+  "git_bundle": "C:\\Users\\Lenovo\\Documents\\VrProject\\WorldOutLoud-Backups\\WorldOutLoud-release-20261121-201028.bundle",
+  "bundle_bytes": 2860370,
+  "bundle_sha256": "7d91a1cbe197e40572f2a13efccd22aac4d6db192a7e1439823a2aa455b250ee",
+  "bundle_verify": "PASS complete history, 14 refs",
+  "private_backup": "C:\\Users\\Lenovo\\Documents\\VrProject\\WorldOutLoud-Backups\\WorldOutLoud-private-20261121-200054.dpapi",
+  "private_backup_bytes": 6118,
+  "private_backup_sha256": "82e59fc6b6dedac5c39caf87dc6d8aafb546a8ba0c5033006c4824810d451811",
+  "private_backup_verified": "DPAPI encrypt/decrypt equality for 4 files, same account/machine required",
+  "source_apk_commit": "009418280ac75acea53db0f709a879a292d7e2cf",
+  "excluded": "APKs, models, signing key/private env, caches are not in Git bundle",
+  "final_snapshot": "After this receipt is committed, a second final bundle and external WorldOutLoud-final-backup.json receipt capture the published HEAD including this receipt. Consult that external receipt for exact final hash/path."
+}

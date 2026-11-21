@@ -5,25 +5,25 @@
       "expected": "EXIT ROOM 204",
       "recognized": "EXIT ROOM 204",
       "exact_words": true,
-      "ms": 446.75
+      "ms": 73.47
     },
     {
       "expected": "SORTIE SALLE 204",
       "recognized": "SORTIE SALLE 204",
       "exact_words": true,
-      "ms": 59.65
+      "ms": 50.0
     },
     {
       "expected": "ENTREE PRINCIPALE",
       "recognized": "ENTREE PRINCIPALE",
       "exact_words": true,
-      "ms": 57.83
+      "ms": 52.35
     },
     {
       "expected": "PLEASE CLOSE THE DOOR",
       "recognized": "PLEASE CLOSE THE DOOR",
       "exact_words": true,
-      "ms": 59.12
+      "ms": 54.52
     }
   ],
   "exact_card_accuracy": 1.0

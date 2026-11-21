@@ -1,0 +1,9 @@
+{
+  "tls_verified": true,
+  "config_http": 200,
+  "dashboard_http": 200,
+  "anonymous_status_http": 503,
+  "mode": "production",
+  "read_only": true,
+  "processing_backend": null
+}

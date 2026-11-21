@@ -2,7 +2,6 @@
 
 | Technology | Official reference | Project use |
 |---|---|---|
-| CameraX | https://developer.android.com/media/camera/camerax | Proposed native Android camera path; not a Quest PCA substitute |
 | Pinned Unity release | https://unity.com/releases/editor/whats-new/6000.3.0f1 | Actual available editor release; compilation here remains NOT-RUN |
 | Meta camera sample | https://github.com/oculus-samples/Unity-PassthroughCameraApiSamples/tree/3baac1a1a53aa00af3f639425914f14238a97f84 | CameraViewer scene, XR settings, model and coordinate conventions |
 | PCA | https://developers.meta.com/vr/documentation/unity/unity-pca-documentation/ | Real camera texture, frame timestamp and pose |

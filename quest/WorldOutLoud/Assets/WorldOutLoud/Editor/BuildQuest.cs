@@ -137,6 +137,9 @@ namespace WorldOutLoud.Editor
             var ice = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]}");
             if (ice.iceServers.Length != 1 || ice.iceServers[0].urls[0] != "stun:stun.cloudflare.com:3478")
                 throw new InvalidOperationException("Authenticated ICE configuration contract invalid");
+            var relay = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"turns:example.test:443?transport=tcp\"],\"username\":\"fixture\",\"credential\":\"fixture-password\"}]}");
+            if (relay.iceServers[0].username != "fixture" || relay.iceServers[0].credential != "fixture-password")
+                throw new InvalidOperationException("Authenticated TURN deserialization contract invalid");
             Debug.Log("WOL shared ICE configuration contract PASS");
             foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
             {

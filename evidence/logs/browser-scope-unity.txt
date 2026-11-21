@@ -1,0 +1,3 @@
+		CompileScripts: 1714.266ms
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

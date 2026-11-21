@@ -1,0 +1,85 @@
+{
+  "recorded_date": "2026-11-21",
+  "architecture": "Quest Unity sole native target; phone browser/PWA optional",
+  "phone_directory_absent": true,
+  "phone_formatter_removed": true,
+  "native_phone_history_preserved_in_commit": "9605aa2",
+  "tracked_quest_files_unchanged": 89,
+  "quest_apks_preserved": [
+    {
+      "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+      "sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+      "bytes": 88864250
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-20261121-163047.apk",
+      "sha256": "30be28a2ce9ccb2ef8ef7c0788aaac110b8635e81aba081589560f5d2ce96f2f",
+      "bytes": 74351924
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk",
+      "sha256": "0f0d94d6c053637a9827395b942a6c901c003ac38b58b41be287dfecdf1a613e",
+      "bytes": 99107616
+    }
+  ],
+  "readable_apk_scan": [
+    {
+      "path": "tmp/quest-verification/installed-original.apk",
+      "package": "org.worldoutloud.quest"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/WorldOutLoud.apk",
+      "package": "org.worldoutloud.quest"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-20261121-163047.apk",
+      "package": "org.worldoutloud.quest"
+    },
+    {
+      "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk",
+      "package": "org.worldoutloud.quest"
+    },
+    {
+      "path": "quest/WorldOutLoud/Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/outputs/apk/debug/launcher-debug.apk",
+      "package": "org.worldoutloud.quest"
+    }
+  ],
+  "ignored_test_temp_scan_errors": [
+    "rg: ./tmp\\final-rtc-check: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-offline-06: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-offline-05: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-offline-04: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-offline-02: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-offline-01: Access is denied. (os error 5)",
+    "rg: ./tmp\\quest-followup-tests: Access is denied. (os error 5)",
+    "rg: ./tmp\\final-rtc-check-02: Access is denied. (os error 5)"
+  ],
+  "shared_quest_tools": {
+    "SDK": true,
+    "NDK": true,
+    "OpenJDK": true,
+    "SDK/platform-tools/adb.exe": true
+  },
+  "unity_import_and_compile": "PASS exit0; no Quest source regenerated",
+  "python": "86 passed, 3 opt-in skipped",
+  "javascript": "25 passed",
+  "core": "25 passed",
+  "mobile_browser": {
+    "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
+    "status": "PASS",
+    "client": "Android Chrome emulation; not a physical phone",
+    "video": {
+      "width": 640,
+      "height": 360,
+      "decoded_frames": 3,
+      "changing_pixels": true
+    },
+    "session_search": true,
+    "evidence_answer": true,
+    "history": true,
+    "settings_and_french": true
+  },
+  "physical_tests": "NOT-RUN; no user interaction requested",
+  "production_or_headset_changes": "none",
+  "new_android_backup_created": false
+}

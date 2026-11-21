@@ -1,0 +1,30 @@
+{
+  "input_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+  "opencv": "4.11.0",
+  "results": {
+    "frontal": {
+      "all_face_centres_masked": true,
+      "ms": 587.9
+    },
+    "two": {
+      "all_face_centres_masked": true,
+      "ms": 483.9
+    },
+    "sideways": {
+      "all_face_centres_masked": true,
+      "ms": 235.4
+    },
+    "small": {
+      "all_face_centres_masked": true,
+      "ms": 51.1
+    },
+    "cropped": {
+      "all_face_centres_masked": true,
+      "ms": 160.6
+    },
+    "dimmed": {
+      "all_face_centres_masked": true,
+      "ms": 239.1
+    }
+  }
+}

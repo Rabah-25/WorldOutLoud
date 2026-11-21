@@ -14,6 +14,6 @@
   },
   "unity_player_build": "FAIL: unsupported target; licensing entitlement errors",
   "quest_devices": [],
-  "phone_apk": "BUILT; NOT-RUN on device",
-  "tunnel": "One HTTPS gate PASS; later authenticated RTP checks blocked by DNS; owned processes stopped"
+  "tunnel": "One HTTPS gate PASS; later authenticated RTP checks blocked by DNS; owned processes stopped",
+  "current_mobile_architecture": "Phone browser/PWA only; Quest is the sole native target. Earlier withdrawn phone build remains in Git history."
 }

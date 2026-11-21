@@ -1,9 +1,10 @@
-fastapi==0.115.12
+fastapi==0.165.0
+starlette==1.10.0
 uvicorn==0.34.2
 httpx==0.28.1
 numpy==2.2.5
 opencv-python-headless==4.11.0.86
 aiortc==1.14.0
-pytest==8.3.5
-python-dotenv==1.1.0
+pytest==9.2.0
+python-dotenv==1.2.4
 websockets==15.0.1

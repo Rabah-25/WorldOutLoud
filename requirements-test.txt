@@ -1,3 +1,6 @@
 # Test tooling only, does not create a local database.
 pglast==8.8
-onnx==1.18.0
+onnx==1.23.2
+
+# Rendered-fixture tooling; patched image decoders.
+Pillow==13.0.0

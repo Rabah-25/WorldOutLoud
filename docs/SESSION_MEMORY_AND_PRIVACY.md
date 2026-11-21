@@ -1,4 +1,18 @@
-﻿# Session memory and image privacy
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Final real disposable EN/FR chronology tests passed (before-chair, prior sign, last backpack with unknown physical location, session/time isolation and deletion). Generated metadata is not detector accuracy. A scoped row+Storage purge passed after the actual grace interval, without claiming or sweeping other jobs. Production cleanup stays disabled. Cloud-image privacy failures now fail closed to evidence-only answers; no provider POST occurs. App diagnostics persist no answers/passwords/raw stacks.
+
+# Current additional checks - 21 November 2026
+
+Session identity is now part of observation deduplication. Identical bytes in a second session create a distinct event; within-session duplicates still deduplicate. Original image SHA256 is recorded separately. A real two-session disposable test passed, with user B unable to retrieve user A's rows/images. Stop clears transient raw frames/native context, ends the camera session and closes viewers. Object follow-up context is owner/session-bound; invalid or timezone-naive windows are rejected. Selected evidence stores receiveUTC, processedUTC and RTP pts/timebase where present. RTP time is not a synchronized deviceUTC sensor clock; native labels/depth remain explicitly concurrent rather than pixel-exact historical annotations.
+
+Privacy adds OpenCV's bundled profile Haar model with mirrored detection to rotated/padded frontal detection. Model hashes: `evidence/references/offline-face-models.json`. Six actual decoded JPEG variants (frontal, two, rotated, small, crop, dimmed) pass annotated centres. Profile/mirror transformations use injected bounding boxes in one contract test: this is not actual profile detection accuracy. A missing/failed detector blocks persistence, private image display and provider image handling; no fallback original. Both required cascades are checked by the name-only first-run checker.
+
+Delete requests hide selected test observations immediately and queue durable purge. The demo stops its publisher before deleting only its own session IDs; no project-wide cleanup or production change. Actual expiration/storage purge remains NOT-RUN; Q&A retention unchanged. Haar detection cannot guarantee detection of every face; missed/occluded/tiny faces and OCR text remain privacy risks. Record consented test objects only; never promise perfect anonymity.
+
+---
+
+# Session memory and image privacy
 
 The capture client sends live raw video only with consent to its chosen trusted processing laptop. This is an explicit local-processing exception: neither Quest nor phone redacts on-device before that hop. Use a known private laptop/network and consented objects; do not aim at bystanders. Do not use a remote processing host where raw input cannot leave the device. Public HTTPS carries signaling, not evidence that the RTP path or privacy boundary is appropriate.
 
