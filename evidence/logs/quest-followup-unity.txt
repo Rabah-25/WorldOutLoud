@@ -1,0 +1,10 @@
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+WOL CPU model contract PASS; synthetic zero input; raw_candidates=8400; elapsed_ms=154.82. Not a headset or accuracy test.
+WOL local session defaults and HTTPS URL validation PASS
+WOL shared ICE configuration contract PASS
+WOL official scene scripts verified: CameraViewer/CameraViewer.unity
+WOL official scene scripts verified: MultiObjectDetection/MultiObjectDetection.unity
+WOL consent-owned camera scene check PASS
+WOL APK output: <PROJECT>\quest\WorldOutLoud\Builds\Recovery\WorldOutLoud-new.apk
+Error building player because build target was unsupported
+Build Finished, Result: Failure.

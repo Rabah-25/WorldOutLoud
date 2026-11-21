@@ -1,0 +1,30 @@
+{
+  "kind": "actual authorized disposable Supabase Free project, two real Auth users, no production writes",
+  "checks_passed": [
+    "two_real_authenticated_users",
+    "invalid_jwt_rejected",
+    "duplicate_image_reuses_owned_observation_without_overwrite",
+    "authenticated_384d_normalized_model_vector_writes",
+    "real_postgres_cross_language_semantic_retrieval",
+    "both_users_read_own_vectors_only",
+    "timestamp_and_object_label_filters",
+    "observations_without_embeddings_still_keyword_searchable",
+    "semantic_plus_keyword_ranking",
+    "session_scoped_cross_language_search_and_owner_isolation",
+    "cross_user_direct_table_private_storage_vector_update_and_delete_denied",
+    "anonymous_semantic_rpc_table_and_private_storage_denied",
+    "wrong_dimensions_normalization_model_and_malformed_request_rejected",
+    "queued_delete_hidden_from_semantic_search"
+  ],
+  "timings": {
+    "vector_write_ms": [
+      237.27,
+      979.02,
+      560.36
+    ],
+    "semantic_search_ms": 816.48
+  },
+  "model": "multilingual-minilm-e8f8c211-quint8-v1",
+  "real_expired_jwt_test": "Separate experiment: disposable-expired-jwt.json; not asserted by this test",
+  "fixture_kind": "authored DB fixtures and synthetic JPEGs, not claimed detector outputs"
+}

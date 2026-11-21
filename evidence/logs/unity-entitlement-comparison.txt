@@ -1,0 +1,20 @@
+unity-build.log: Version:                 1.17.4+4293ba1
+unity-build.log: [Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+unity-build.log: [Licensing::Client] Successfully resolved entitlement details
+unity-build.log: Error building player because build target was unsupported
+unity-build.log: Build Finished, Result: Failure.
+unity-build.log: Exiting without the bug reporter. Application will terminate with return code 1
+interactive-entitlement.log: Version:                 1.19.0+4cc3dda
+interactive-entitlement.log: [Licensing::Client] Successfully resolved entitlement details
+interactive-entitlement.log: Product: Unity Personal
+interactive-entitlement.log: Type: Assigned
+interactive-entitlement.log: Expiration: Unlimited
+interactive-entitlement.log: Exiting without the bug reporter. Application will terminate with return code 0
+licensed-build.log: Version:                 1.19.0+4cc3dda
+licensed-build.log: [Licensing::Client] Successfully resolved entitlement details
+licensed-build.log: Product: Unity Personal
+licensed-build.log: Type: Assigned
+licensed-build.log: Expiration: Unlimited
+
+Build Finished, Result: Success.
+Exiting without the bug reporter. Application will terminate with return code 0

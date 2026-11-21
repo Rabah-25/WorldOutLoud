@@ -1,0 +1,24 @@
+{
+  "owner_confirmed_license": "Unity Personal visible in Hub; activation October 1 2023",
+  "hub_version": "4.0.1",
+  "hub_doctor": "Signed-in resolvable unexpired session; Editor IPC listener; one detected 6000.3.0f1",
+  "process_user": "Hub, Hub-owned licensing client and batch Editor same Windows user",
+  "previous_failure": "Editor-launched Licensing Client 1.17.4; no existing pipe; zero matching free entitlements; unsupported player target",
+  "interactive_current": "Direct interactive Editor resolved Personal Assigned Unlimited via Hub client 1.19.0",
+  "hub_project_launch": "Refused: restored project not in Projects list; not equivalent to failure of direct interactive entitlement",
+  "batch_current": "PASS full ARM64 IL2CPP build; Unity BuildReport Success; process exit 0",
+  "internal_cache_cause": "Not determined; no cache modification or license return/reset performed",
+  "quest_diagnostics": "Retrieved file stale; no fresh physical camera results",
+  "original_apk_preserved": true,
+  "android_target": "PASS with existing installed modules; prior unsupported-target failure no longer reproduces",
+  "apk": {
+    "path": "quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-20261121-163047.apk",
+    "bytes": 74351924,
+    "sha256": "30be28a2ce9ccb2ef8ef7c0788aaac110b8635e81aba081589560f5d2ce96f2f",
+    "package": "org.worldoutloud.quest",
+    "version": "0.1",
+    "version_code": 1,
+    "signer_matches_original": true,
+    "installed": false
+  }
+}

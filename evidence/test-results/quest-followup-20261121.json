@@ -1,0 +1,15 @@
+{
+  "unity": "Editor code compiled; model and sample contracts passed; player build FAIL unsupported target and missing entitlement; exit 1",
+  "preserved_apk_sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+  "installed_apk_matches_preserved": true,
+  "device": "Quest 3S; Android 14; authorized USB",
+  "device_app": "0.1 code 1 installed and launched; camera/scene/microphone already granted",
+  "runtime_snapshot": "Idle; stopped camera; GPUCompute ready; no last error; no fresh capture test yet",
+  "network": "Laptop 192.168.1.11; Quest 192.168.1.9; Wi-Fi Direct link-local only; hotspot not established",
+  "python": "75 passed, 3 skipped",
+  "javascript": "23 passed",
+  "frontend": "PASS Vite production build",
+  "phone": "PASS debug APK rebuilt, no phone connected or tested",
+  "gemini": "NOT-RUN: no free entitlement/model verification",
+  "device_changes": "No install, OS/settings changes, privilege or permission grants; only read-only diagnostics, installed APK pull and normal existing app launch"
+}

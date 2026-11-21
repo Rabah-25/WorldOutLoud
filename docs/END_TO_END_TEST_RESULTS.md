@@ -1,0 +1,28 @@
+# End-to-end follow-up — 21 November 2026
+
+| Check | Actual result |
+|---|---|
+| Python | PASS 75; 3 explicit opt-in cases skipped |
+| JavaScript | PASS 23 |
+| Dashboard production build | PASS; initial sandbox file denial resolved by approved host build |
+| Native core / syntax | PASS 20 core checks; C#9 10 files zero errors; Unity APIs validated by actual editor import separately |
+| Android phone | PASS build/signature; hybrid WebView publisher, not native CameraX; no phone physical test |
+| Disposable backend smoke | PASS real startup, dashboard and anonymous private-route denial; child stopped |
+| Synthetic RTP/OCR/YOLO/memory/speech | PASS real encoded generated-sign frames and disposable Supabase; EN/FR typed and Vosk/Piper answers; no Gemini calls |
+| Unity | Superseded by current PASS: licensed player build exit 0; valid ARM64 IL2CPP APK created; see QUEST_BUILD_FIX.md |
+| Quest | PASS authorized USB, existing signed package and startup; fresh camera/inference/depth/audio pending user action |
+| Hotspot / real RTP viewer | BLOCKED: hotspot not established, no current verified backend URL configured on device; no public media test |
+| Gemini Live | NOT-RUN; legitimate zero-cost compatible model entitlement not confirmed |
+
+Fresh synthetic metrics in `evidence/test-results/quest-followup-synthetic-pipeline.json`: received 29.61 FPS; EN/FR synthesized speech roundtrip about 4.08/4.28 seconds. The six loopback latency samples have coarse timing (reported median zero); do not use them as physical camera or network latency benchmarks. Source is a rendered sign, speech input is synthesized. No human microphone, room, object, distance or navigation accuracy claim.
+
+Remaining user actions: verify active Unity Personal in Hub; press A in the already launched Quest's local mode and report real FPS/labels. Keep the app open. Do not change headset settings. After a trusted disposable HTTPS endpoint and consented real publisher exist, check changing viewer frames and counters before marking WebRTC PASS.
+
+
+## Entitlement follow-up
+
+Owner-confirmed Personal remains present. Hub doctor verified session and IPC; direct interactive and batch Editor now resolve Personal using Hub's 1.19.0 client, compared with the failed earlier 1.17.4 client. No license/account reset. See QUEST_BUILD_FIX.md for the distinction between a direct interactive launch and the Hub UI launch that refused an unregistered project.
+
+Latest retrieved Quest operational file is stale: timestamp November 18, filesystem modification November 19, whereas read-only device date is November 21. App process exists, but zero camera/inference counters from that file cannot prove a fresh test or current failure. No application replacement, settings change or fabricated new camera measurement. Actual local capture remains awaiting normal in-app interaction and changing counters.
+
+Current entitlement follow-up result: full Quest build PASS, valid signed APK `quest/WorldOutLoud/Builds/Recovery/WorldOutLoud-20261121-163047.apk` (74,351,924 bytes). Same signing certificate as the original. No app installed; physical camera, depth, actual Quest RTP and viewer tests remain unverified. Original APK preserved.
