@@ -13,12 +13,13 @@ class ConsentedSynthetic(VideoStreamTrack):
         image=np.zeros((240,320,3),np.uint8); image[:,(pts//3000)%250:(pts//3000)%250+40]=255
         f=VideoFrame.from_ndarray(image,format='bgr24');f.pts=pts;f.time_base=base;return f
 async def main():
-    p=dotenv_values('.env.disposable');url=sys.argv[1];start=time.monotonic()
-    production=dotenv_values('.env')
+    root=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path.cwd()
+    p=dotenv_values(root/'.env.disposable');url=sys.argv[1];start=time.monotonic()
+    production=dotenv_values(root/'.env')
     parsed=urlparse(url)
     if not (parsed.scheme=='https' and (parsed.hostname or '').endswith('.trycloudflare.com') and not parsed.username and not parsed.query and not parsed.fragment):
         raise SystemExit('Verified temporary HTTPS tunnel URL required')
-    if not (p.get('DISPOSABLE_AUTHORIZED')=='true' and p.get('SUPABASE_URL')!=production.get('SUPABASE_URL') and p.get('SUPABASE_URL')=='https://'+p.get('SUPABASE_TEST_PROJECT_REF','')+'.supabase.co'):
+    if not (production.get('SUPABASE_URL') and p.get('DISPOSABLE_AUTHORIZED')=='true' and p.get('SUPABASE_URL')!=production.get('SUPABASE_URL') and p.get('SUPABASE_URL')=='https://'+p.get('SUPABASE_TEST_PROJECT_REF','')+'.supabase.co'):
         raise SystemExit('Separate authorized disposable project required')
     report={'source':'authored synthetic moving bar; no physical camera','signaling':'public HTTPS tunnel','media':'same-computer RTP; not a separate-network test','separate_network_test':'NOT-RUN','turn_configured':False,'recorded_utc':datetime.now(timezone.utc).isoformat()}
     async with httpx.AsyncClient(base_url=url,timeout=30) as api:
