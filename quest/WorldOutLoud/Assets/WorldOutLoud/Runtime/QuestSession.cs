@@ -17,6 +17,7 @@ namespace WorldOutLoud
         public bool enable_live_voice;
         public bool enable_fallback_voice;
         public bool allow_cloud_images;
+        public bool enable_proactive_alerts;
         public bool HasBackend => Uri.TryCreate(server_url, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0;
     }
 
@@ -107,6 +108,11 @@ namespace WorldOutLoud
 
         void Update()
         {
+            if (Active && !Auth.Editing && OVRInput.GetDown(OVRInput.Button.PrimaryHandTrigger))
+            {
+                Config.enable_proactive_alerts = !Config.enable_proactive_alerts;
+                Status = Config.enable_proactive_alerts ? "Experimental camera-view alerts ON (left grip toggles)" : "Camera-view alerts OFF";
+            }
             if (!Auth.Editing && OVRInput.GetDown(OVRInput.Button.Two))
                 StopSession();
             if (!starting && Config != null && OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick))

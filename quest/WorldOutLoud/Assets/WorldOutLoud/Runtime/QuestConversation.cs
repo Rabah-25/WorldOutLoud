@@ -34,20 +34,22 @@ namespace WorldOutLoud
         readonly List<byte> utterance = new List<byte>();
         double lastVoice;
         bool fallbackBusy;
+        int voiceGeneration;
+        UnityWebRequest voiceRequest;
         readonly HashSet<UnityWebRequest> requests = new HashSet<UnityWebRequest>();
         public void Begin(QuestSession owner)
         {
             StopConversation();
             session = owner;
             Detector.Observed += SendTelemetry;
-            if (!session.Config.enable_live_voice && !session.Config.enable_fallback_voice)
-                return;
             cancellation = new CancellationTokenSource();
             fallback = !session.Config.enable_live_voice;
             outputClip = AudioClip.Create("WOL output", 24000, 1, 24000, true, FillAudio);
             Speaker.clip = outputClip;
             Speaker.loop = true;
             Speaker.Play();
+            StartCoroutine(AlertLoop());
+            if (!session.Config.enable_live_voice && !session.Config.enable_fallback_voice) return;
             capture = StartCoroutine(Capture());
             if (!fallback)
                 _ = ConnectLoop(cancellation.Token);
@@ -225,6 +227,14 @@ namespace WorldOutLoud
                     {
                         lastVoice = Time.realtimeSinceStartupAsDouble;
                         ClearPlayback();
+                        if (fallback && fallbackBusy && voiceRequest != null)
+                        {
+                            voiceGeneration++;
+                            voiceRequest.Abort();
+                            voiceRequest = null;
+                            fallbackBusy = false;
+                            utterance.Clear();
+                        }
                     }
 
                     if (!fallback)
@@ -253,10 +263,15 @@ namespace WorldOutLoud
         IEnumerator Fallback(byte[] pcm)
         {
             fallbackBusy = true;
+            int turn = ++voiceGeneration;
             var json = JsonConvert.SerializeObject(new { audio = Convert.ToBase64String(pcm), language = session.Config.language });
             using (var request = Post("/api/speech", json))
             {
+                voiceRequest = request;
                 yield return request.SendWebRequest();
+                requests.Remove(request);
+                if (turn != voiceGeneration || !session.Active) yield break;
+                voiceRequest = null;
                 if (request.result == UnityWebRequest.Result.Success)
                 {
                     var result = JObject.Parse(request.downloadHandler.text);
@@ -269,7 +284,30 @@ namespace WorldOutLoud
                 requests.Remove(request);
             }
 
-            fallbackBusy = false;
+            if (turn == voiceGeneration) fallbackBusy = false;
+        }
+
+        IEnumerator AlertLoop()
+        {
+            while (session.Active)
+            {
+                if (session.Config.enable_proactive_alerts && (fallback || socket == null) && !fallbackBusy && utterance.Count == 0 && playback.IsEmpty)
+                {
+                    using (var request = Post("/api/alerts", JsonConvert.SerializeObject(new { enabled = true, language = session.Config.language, audio = true })))
+                    {
+                        request.timeout = 10;
+                        yield return request.SendWebRequest();
+                        requests.Remove(request);
+                        if (request.result == UnityWebRequest.Result.Success && session.Active && session.Config.enable_proactive_alerts && !fallbackBusy && utterance.Count == 0 && Time.realtimeSinceStartupAsDouble - lastVoice > 1)
+                        {
+                            var item = JObject.Parse(request.downloadHandler.text)["event"] as JObject;
+                            if (item?["audio"] != null) QueueAudio(Convert.FromBase64String((string)item["audio"]));
+                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"];
+                        }
+                    }
+                }
+                yield return new WaitForSeconds(.5f);
+            }
         }
 
         void SendTelemetry(DetectionBatch batch)
@@ -331,7 +369,9 @@ namespace WorldOutLoud
 
         public void StopConversation()
         {
-            Detector.Observed -= SendTelemetry;
+            if (Detector != null) Detector.Observed -= SendTelemetry;
+            voiceGeneration++;
+            voiceRequest = null;
             cancellation?.Cancel();
             socket?.Abort();
             StopAllCoroutines();

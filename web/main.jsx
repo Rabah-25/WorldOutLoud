@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
-import { localSpeechTurn } from "./local-speech";
+import { localSpeechTurn, playPcm } from "./local-speech";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
 
@@ -104,6 +104,8 @@ function App() {
       localStorage.getItem("wol-contrast") === "true",
     ),
     [waiting, setWaiting] = useState(false);
+  const [alertsEnabled,setAlertsEnabled]=useState(false), [alertText,setAlertText]=useState('');
+  const alertContext=useRef(null), alertAbort=useRef(null);
   const l = (en, fr) => (lang === "en" ? en : fr);
   const unknown = l("Unavailable", "Indisponible");
   const [latest, setLatest] = useState(null);
@@ -356,6 +358,7 @@ function App() {
   }
   async function ask(question = query) {
     const epoch = ++speechGeneration.current;
+    alertAbort.current?.abort();
     localSpeechAbort.current?.abort();
     recognition.current?.abort();
     setAsked(question);
@@ -393,6 +396,7 @@ function App() {
   }
   async function listen() {
     const epoch = ++speechGeneration.current;
+    alertAbort.current?.abort();
     if (!speechConsent)
       throw Error(
         "Microphone consent required / Consentement du microphone requis",
@@ -417,6 +421,7 @@ function App() {
           setSupporting(result.supporting_observations || []);
           run(async () => setHistory(await api("/questions")));
         },
+        sessionFilter || null,
       );
       return;
     }
@@ -505,6 +510,28 @@ function App() {
       clearTimeout(timer);
     };
   }, [token, page, backend, term, since, until, object, sessionFilter]);
+  useEffect(()=>{
+    if(!alertsEnabled || !token || !backend || readOnly || (conversation!=='idle' && conversation!==''))return;
+    let stopped=false,timer;
+    const controller=new AbortController();alertAbort.current=controller;
+    async function poll(){
+      try{
+        if(!document.hidden){
+          const data=await api('/alerts',{method:'POST',signal:controller.signal,body:JSON.stringify({enabled:true,language:lang,audio:true})});
+          if(!stopped && data.event){
+            setAlertText(data.event.text);
+            if(data.event.audio && alertContext.current)await playPcm(alertContext.current,data.event,controller.signal);
+          }
+        }
+      }catch(error){if(!stopped && error.name!=='AbortError')setAlertText(error.message);}
+      finally{if(!stopped)timer=setTimeout(poll,500);}
+    }
+    poll();return()=>{stopped=true;controller.abort();clearTimeout(timer);};
+  },[alertsEnabled,token,backend,readOnly,lang,conversation]);
+  useEffect(()=>{
+    if(!alertsEnabled || !token){if(!token)setAlertsEnabled(false);alertAbort.current?.abort();alertContext.current?.close();alertContext.current=null;}
+  },[alertsEnabled,token]);
+  useEffect(()=>()=>{alertAbort.current?.abort();alertContext.current?.close();},[]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
   const go = (i) => {
@@ -544,7 +571,7 @@ function App() {
       </aside>
       <main id="workspace">
         <header>
-          <span className="crumb">Studio　/　{names[page]}</span>
+          <span className="crumb">Studioã€€/ã€€{names[page]}</span>
           <label className="language">
             <span className="sr">Language / Langue</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
@@ -567,7 +594,7 @@ function App() {
           <>
             <div className="hero">
               <div>
-                <small>WORLDOUTLOUD　/　VISION + AUDIO</small>
+                <small>WORLDOUTLOUDã€€/ã€€VISION + AUDIO</small>
                 <h2>
                   {l("See through AI.", "Voyez grâce à l’IA.")}
                   <br />
@@ -583,7 +610,7 @@ function App() {
                         "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
                       )}
                 </p>
-                <button onClick={() => go(1)}>{names[1]}　→</button>
+                <button onClick={() => go(1)}>{names[1]}ã€€â†’</button>
               </div>
               <Signal />
             </div>
@@ -645,7 +672,7 @@ function App() {
                     )}
                 </p>
               </div>
-              <button onClick={() => go(2)}>{names[2]}　→</button>
+              <button onClick={() => go(2)}>{names[2]}ã€€â†’</button>
             </div>
           </>
         )}
@@ -771,6 +798,20 @@ function App() {
         </div>
         {page === 5 && (
           <section>
+            <label className="consent">
+              <input type="checkbox" checked={alertsEnabled} disabled={!token || !backend || readOnly}
+                onChange={event=>run(async()=>{
+                  if(event.target.checked){
+                    const Audio=window.AudioContext||window.webkitAudioContext;
+                    if(!Audio)throw Error('Audio playback unavailable');
+                    alertContext.current ??= new Audio();await alertContext.current.resume();
+                  }
+                  setAlertsEnabled(event.target.checked);setAlertText('');
+                })}/>
+              {l('Experimental camera-view object announcements','Annonces experimentales des objets visibles')}
+            </label>
+            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','Desactive par defaut ; chaise, bouteille, sac ou ordinateur confirmes uniquement. Aucune indication de securite.')}</p>
+            {alertText && <p role="status">{alertText}</p>}
             <h2>{l("Display preferences", "Préférences d’affichage")}</h2>
             <p>
               {l(
@@ -900,7 +941,7 @@ function App() {
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
               {o.label} · {Math.round(o.confidence * 100)}%{" "}
-              {o.distance_m != null ? `≈ ${o.distance_m} m` : ""}
+              {o.distance_m != null ? `â‰ˆ ${o.distance_m} m` : ""}
             </span>
           ))}
           <label className="consent">
@@ -1114,6 +1155,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
+          {answer && ['local-vlm','gemini'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interpretation du modele ; comparez aux preuves visuelles citees.')}</p>}
           {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul
