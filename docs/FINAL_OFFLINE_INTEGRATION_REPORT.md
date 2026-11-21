@@ -1,3 +1,5 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
 # Final software integration and browser-only mobile scope
 
 The permanent project is `C:\Users\Lenovo\Documents\VrProject\WorldOutLoud`, branch `feature/final-offline-completion`, based on PR3 commit `11626c6`. Quest3S Unity is the only native application. Android phones use the same responsive React dashboard directly in Chrome or another supported browser; optional PWA only. The withdrawn standalone phone source remains in existing Git history. Its active directories, generated APKs, project caches, exclusive dependencies/tests/build scripts and install instructions were removed; no extra backup was created.

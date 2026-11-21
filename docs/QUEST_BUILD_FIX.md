@@ -1,3 +1,7 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Final build PASS: Unity6000.3.0f1, actual player exit0, unique Release APK, signer matched installed original. See release-quest-apk.json and FINAL_RELEASE_REPORT.md. No license reset/upgrade was needed; existing Hub client1.19 licensing works. Deprecated Inference Engine dimensions warnings remain nonfatal.
+
 # Latest successful offline build - 21 November 2026
 
 Unity6000.3.0f1 legitimately compiled and built the current Quest source (ARM64 IL2CPP); exit0, Build Finished Result Success. Output `Builds/Recovery/WorldOutLoud-offline-20261121-173023.apk`,99,107,616 bytes, signature/package/hash verified in [artifact report](../evidence/test-results/offline-build-artifacts.json). Original preserved; nothing installed. Five added lifecycle checks reject old frames/inference after stop/restart; existing keyboard integration unchanged. [Build summary](../evidence/logs/offline-unity-summary.txt). No license activation/reset or Android tooling repair was repeated. Earlier entitlement/unsupported-target failures below are historical, superseded by actual player builds.

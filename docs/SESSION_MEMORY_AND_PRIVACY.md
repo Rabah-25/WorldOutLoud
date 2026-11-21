@@ -1,3 +1,7 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Final real disposable EN/FR chronology tests passed (before-chair, prior sign, last backpack with unknown physical location, session/time isolation and deletion). Generated metadata is not detector accuracy. A scoped row+Storage purge passed after the actual grace interval, without claiming or sweeping other jobs. Production cleanup stays disabled. Cloud-image privacy failures now fail closed to evidence-only answers; no provider POST occurs. App diagnostics persist no answers/passwords/raw stacks.
+
 # Current additional checks - 21 November 2026
 
 Session identity is now part of observation deduplication. Identical bytes in a second session create a distinct event; within-session duplicates still deduplicate. Original image SHA256 is recorded separately. A real two-session disposable test passed, with user B unable to retrieve user A's rows/images. Stop clears transient raw frames/native context, ends the camera session and closes viewers. Object follow-up context is owner/session-bound; invalid or timezone-naive windows are rejected. Selected evidence stores receiveUTC, processedUTC and RTP pts/timebase where present. RTP time is not a synchronized deviceUTC sensor clock; native labels/depth remain explicitly concurrent rather than pixel-exact historical annotations.

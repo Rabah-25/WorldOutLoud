@@ -1,0 +1,46 @@
+{
+  "source": "authored synthetic moving bar; no physical camera",
+  "signaling": "public HTTPS tunnel",
+  "media": "same-computer RTP; not a separate-network test",
+  "separate_network_test": "NOT-RUN",
+  "turn_configured": false,
+  "recorded_utc": "2026-11-21T17:35:34.351637+00:00",
+  "anonymous_private_routes_denied": true,
+  "debug_and_source_routes_absent": true,
+  "disposable_issuer_verified": true,
+  "tls_verification": true,
+  "authenticated_private_reads": "PASS",
+  "stun_configured": true,
+  "viewer_frame_dimensions": [
+    320,
+    240
+  ],
+  "distinct_decoded_frames": 5,
+  "viewer_transport": {
+    "transport": [
+      {
+        "dtls_state": "connected",
+        "bytes_received": 1591,
+        "bytes_sent": 1395
+      }
+    ],
+    "selected_pairs": [
+      {
+        "local_type": "host",
+        "remote_type": "host",
+        "protocol": "udp"
+      }
+    ],
+    "inbound_rtp_packets": 6
+  },
+  "websocket_disabled_fallback": "PASS actual authenticated WSS, no provider call",
+  "websocket_policy_close": 4403,
+  "publisher_connection": "connected",
+  "viewer_connection": "connected",
+  "server_received": 427,
+  "result": "PASS",
+  "authenticated_publisher_stop": "PASS",
+  "fixture_deletion": "Only this generated session queued for normal deletion",
+  "logout_http_status": 200,
+  "elapsed_seconds": 32.75
+}

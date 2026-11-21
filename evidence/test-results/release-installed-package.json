@@ -1,0 +1,14 @@
+{
+  "package": "org.worldoutloud.quest",
+  "installed_apk_sha256": "34e6d234e33095b5a2c053289ddc5ccc5e54be45524de466dd5537bf6e7d13b6",
+  "certificate_sha256": "47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5",
+  "matches_latest_build_signer": true,
+  "signature_verification": "PASS",
+  "operations": [
+    "targeted pm path",
+    "targeted adb pull of installed WorldOutLoud APK",
+    "host apksigner verification"
+  ],
+  "device_writes": false,
+  "update_installation": "APPROVAL-PENDING"
+}

@@ -1,0 +1,71 @@
+{
+  "kind": "paired identical authored low-light inputs; actual Tesseract; no field accuracy",
+  "opencv": "4.11.0",
+  "results": [
+    {
+      "authored_text": "EXIT ROOM 204",
+      "brightness_scale": 0.15,
+      "input_sha256": "63a23b93d0afcde17cb6a5190524bc18153c7f3974c0fac83dc593b967b8e436",
+      "raw": {
+        "recognized": "EXIT ROOM 204",
+        "exact": true,
+        "ms": 183.59
+      },
+      "enhanced": {
+        "recognized": "EXIT ROOM 204",
+        "exact": true,
+        "ms": 63.53
+      }
+    },
+    {
+      "authored_text": "EXIT ROOM 204",
+      "brightness_scale": 0.25,
+      "input_sha256": "a7ea31639450addbe94a124a21638b6a959f4a1897f44699001bbccf7acf0873",
+      "raw": {
+        "recognized": "EXIT ROOM 204",
+        "exact": true,
+        "ms": 60.15
+      },
+      "enhanced": {
+        "recognized": "EXIT ROOM 204",
+        "exact": true,
+        "ms": 56.53
+      }
+    },
+    {
+      "authored_text": "SORTIE SALLE 204",
+      "brightness_scale": 0.15,
+      "input_sha256": "4a6a67c8faf893426e020273ab5c1c05b0721c5a3130132f2ff456854330b49d",
+      "raw": {
+        "recognized": "SORTIE SALLE 204",
+        "exact": true,
+        "ms": 57.26
+      },
+      "enhanced": {
+        "recognized": "SORTIE SALLE 204",
+        "exact": true,
+        "ms": 56.34
+      }
+    },
+    {
+      "authored_text": "SORTIE SALLE 204",
+      "brightness_scale": 0.25,
+      "input_sha256": "1b14dd2e05b327899ba258112f062ba5c5b0109e933c95a3cd4ff0463f563926",
+      "raw": {
+        "recognized": "SORTIE SALLE 204",
+        "exact": true,
+        "ms": 57.01
+      },
+      "enhanced": {
+        "recognized": "SORTIE SALLE 204",
+        "exact": true,
+        "ms": 58.54
+      }
+    }
+  ],
+  "limitations": [
+    "two short authored signs",
+    "no blur recovery or physical camera noise",
+    "no universal enhancement advantage inferred"
+  ]
+}

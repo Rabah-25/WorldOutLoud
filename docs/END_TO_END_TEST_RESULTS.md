@@ -1,3 +1,7 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Final contracts:101 passed/5 opt-in skipped;25 JavaScript tests;25 native core checks;11 C# syntax files; actual Unity Android build and React build PASS. Separate disposable runs3 passed/1 skipped, including real scoped purge in its opt-in run. Public HTTPS authenticated host/host RTP and actual Chrome changing-video playback PASS. Provider generation and physical headset/phone/cross-network media remain untested. Full measurements and skip explanations are in FINAL_RELEASE_REPORT.md.
+
 # Latest software-only verification - 21 November 2026
 
 This section supersedes the historical counts/build blockers below. **86 Python passed/3 opt-in skips;25 JavaScript passed;25 pure Quest core checks;11 C# source files zero syntax errors; actual Unity ARM64 IL2CPP build PASS; phone browser is the only mobile target (optional PWA).** Backend/dashboard/Quest tests were preserved; tests exclusive to the withdrawn phone target were removed with that application. Initial verifier accidentally collected ignored temporary directories; restricting discovery to `tests/` fixed the collection failure. Final wrapper reports actual exit codes in `tmp/verify-20261121-183251/results.json`.

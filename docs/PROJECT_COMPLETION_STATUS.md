@@ -1,38 +1,18 @@
-# Current completion matrix - 21 November 2026
+# Current completion status - 21 November 2026
 
-This matrix supersedes older recovery failure summaries; historical logs remain intact. Baseline `11626c6` on PR3; work is isolated on `feature/final-offline-completion`. PASS means the listed execution happened, SOFTWARE-VERIFIED does not mean hardware passed, BLOCKED identifies an external prerequisite, NOT-RUN means no execution. No physical interaction or installation occurred in this task.
+SOFTWARE-VERIFIED release candidate. This replaces earlier intermediate status tables; historical dated evidence remains available. [Final release report](FINAL_RELEASE_REPORT.md) and [complete requirement/source/test matrix](FINAL_REQUIREMENTS_MATRIX.md) are authoritative.
 
-| Feature / implementation | State and actual test | Source / evidence | Remaining limit |
-|---|---|---|---|
-| Quest scene, Android ARM64/IL2CPP, pinned SDKs - implemented | PASS real Unity6000.3.0f1 player build, exit0; valid APK | `quest/README.md`, `evidence/test-results/offline-build-artifacts.json`, `evidence/logs/offline-unity-summary.txt` | No update installed |
-| Camera permissions, PCA capture/pose/orientation - implemented | SOFTWARE-VERIFIED Unity type compilation; lifecycle core checks | `QuestCamera.cs`, `Core/CaptureLifecycle.cs` | New APK sensor/permission/focus behavior NOT-RUN |
-| YOLOv9t tensors/NMS/stale scheduling - implemented | SOFTWARE-VERIFIED compiled; official model contract + pure core checks | `QuestDetector.cs`, `quest/CoreChecks`, existing model inspection evidence | Real GPU labels, performance and calibration NOT-RUN for this APK |
-| Depth alignment and invalid readings - implemented | SOFTWARE-VERIFIED compiled camera-ray/depth path; core math checks | `QuestDetector.cs`, `DetectionMath.cs` | Approximate measurement accuracy requires real headset |
-| Restart cleanup - repaired | PASS generation rejects previous-session inference/frame; texture cleared on stop | five added core lifecycle checks | GPU resource/runtime regression needs device |
-| Quest native login/controls - existing implementation preserved | SOFTWARE-VERIFIED actual Unity compilation | `QuestAuth.cs`, `QuestSession.cs` | Native !123/ABC and automatic email/password flow NOT-RUN physically here; do not declare fixed from compilation |
-| Native Quest WebRTC - implemented, shutdown repaired | SOFTWARE-VERIFIED compiled authenticated offer/answer + owner peer stop | `QuestStreamer.cs` | Real Quest RTP and reconnect NOT-RUN |
-| Backend signaling, auth, ownership - repaired | PASS actual encoded synthetic RTP; anonymous401, cross-user409/404, owner stop | `tests/test_webrtc.py`, `backend/app.py` | Different-network ICE not established |
-| Track/video lifecycle/backpressure - repaired | PASS frame counts, viewer dimensions, source delay/drop, stop/drain/end-session, republish | Python regression + software demo | Source impairment is not an Internet packet-loss benchmark |
-| Token expiry, Live reauth - implemented | PASS deterministic provider/auth mocks, periodic validation | `tests/test_offline_completion.py`, `backend/live.py` | Real provider Live handshake BLOCKED |
-| Real software HTTP/browser pipeline - implemented | PASS real uvicorn TCP + actual Chrome login/watch/search/answer, moving decoded pixels | `offline-software-demo.json`, `offline-browser.json` | Source video and speech are generated, not hardware |
-| Useful-frame selection, novelty, blur/lighting - implemented | PASS regression and real local processing | `backend/vision.py`, frame/OCR tests, demo | No representative scene accuracy study |
-| Server YOLO/OCR - implemented | PASS actual ONNX orange recognition and Tesseract EXIT ROOM 204 | `local_inference_ms` in demo report | Synthetic card + public sample, no physical object accuracy claim |
-| Privacy before storage/provider/viewer - strengthened | PASS decoded JPEG six-image variants; profile/mirror mask contract; missing model blocks output/storage/read | `backend/privacy.py`, `tests/test_offline_completion.py`, `offline-redaction.json` | Haar detectors can miss faces; consent/private testing mandatory |
-| Session memory/time/object/followups - repaired | PASS deterministic user/session/time queries; per-session same-byte dedup test | `backend/answers.py`, `supabase_repository.py` | Selected events only; cannot infer room-entry/order/safe routes |
-| Real Supabase RLS/storage/semantic - implemented | PASS two live disposable-account tests + real pipeline; wrong-user denial, same image separate sessions | `offline-disposable-cloud.txt`, `offline-software-demo.json` | Administrative expiration purge intentionally skipped |
-| Deletion/retention - implemented | PASS queue hides owned test observations; cleanup contract tests | repository/cleanup tests | Actual project-wide retention purge NOT-RUN; Q&A retention unchanged, queued storage bytes remain until cleanup |
-| Local EN/FR speech fallback - implemented | PASS actual Vosk/Piper roundtrips using synthesized test utterances | software demo speech report | Not human STT accuracy or audible device playback |
-| Gemini regular/Live - implemented but external test blocked | BLOCKED model/account free entitlement and real provider access unverified | `backend/live.py`, Quest conversation source, provider mocks | No generation, billing activation or claimed successful handshake |
-| Memory events/unsupported warnings - intentionally conservative | PASS EN/FR intent/followup tests return uncertainty for unsupported event order | answer tests | No verified obstacle avoidance; no invented distance |
-| Dashboard six views/EN/FR/accessibility - implemented | PASS Chromium five widths, axe, fixture auth/search/logout/focus + real browser media | `offline-dashboard-qa.txt`, software browser report | Human accessibility feedback NOT-RUN |
-| Dashboard remote stop/cancel - repaired | PASS Node cancellation and real owner shutdown contracts | `web/rtc.js`, `web/main.jsx`, JS25 tests | Physical publisher UI timing NOT-RUN |
-| Dynamic adapters/config - repaired | PASS discovery on real host + synthetic changed-IP/hotspot/null-gateway cases | `scripts/network_config.py`, `check-demo-network.ps1` | Physical Mobile Hotspot not active |
-| Demo startup and safe checks - implemented | PASS real isolated loopback startup, auth gate, shutdown; name-only config report | `start_demo.py`, `check_config.py`, `verify-project.ps1` | Separate disposable configuration/models required |
-| Trusted HTTPS route - configured, external test failed | BLOCKED current Quick Tunnel hostname failed DNS before authentication/media | `offline-https-startup.txt` | No certificates/settings/TLS bypass attempted; tunnel stopped |
-| Cross-network media - partial deployment | BLOCKED reachable UDP or authorized free authenticated TURN required | hotspot guide; STUN configured, no TURN provisioning | HTTPS does not relay media; no false PASS |
-| Permanent production dashboard - existing deployment preserved | NOT-RUN new deployment in this task; local Worker tests PASS | `docs/PRODUCTION_DEPLOYMENT.md`, `deploy/` | Worker cannot execute Python vision/aiortc/speech; no production writes |
-| Student deliverables - updated | PASS reproducible source, evidence, demo instructions and presentation | integration report, hardware checklist, existing comparisons/defense | Human feedback/live demo remain pending, AI assistance disclosed |
+| Area | Current evidence / status |
+|---|---|
+| Quest build | PASS actual Unity6000.3.0f1 ARM64 IL2CPP build, signer/package/hash verified; separate Release APK from0094182 |
+| Installation / hardware | APPROVAL-PENDING update; final camera/YOLO/depth/keyboard/audio/media NOT-RUN. Read-only installed original signer verified; stale Nov18 diagnostics rejected |
+| Networking | PASS genuine DNS/TLS/auth/WSS and synthetic host/host UDP RTP through public HTTPS signaling; no tunnel remains running |
+| Hotspot / different networks | BLOCKED physical topology/UDP route or verified free authenticated relay; no settings changes or cross-network success claim |
+| Regression / dashboard | PASS101 Python tests (5 opt-in skipped),25 JS,25 Quest core checks,11 C# syntax files; Vite build and actual mobile Chrome touch/browser video QA |
+| Persistence / memory / privacy | PASS real disposable RLS/vector/session/EN-FR chronology and scoped row+Storage purge; fail-closed privacy and6 public face variants; field sensitivity NOT-RUN |
+| AI | PASS actual local generated-speech EN/FR fallback and provider badge; real Gemini/Live BLOCKED free account/model verification |
+| Phone | Same responsive browser/PWA; no native phone application. Physical phone permissions and professor confirmation pending |
+| Production | Existing Worker public HTTPS/config/root PASS; read-only production with no processing origin. No deployment/data/migration change |
+| Release | PRs1-4 draft, no reviews/checks/merge; encrypted backup and Git bundle verified. Owner/teammate acceptance pending |
 
-Use [integration report](FINAL_OFFLINE_INTEGRATION_REPORT.md) for exact builds/results and [remaining acceptance](REMAINING_HARDWARE_ACCEPTANCE.md) for every hardware/provider gate. This project is not claimed fully field-validated or an independently hosted always-on AI service.
-
-Android phones use only the responsive browser/PWA dashboard: secure account, live Quest viewer, memory/session history, AI, EN/FR and settings. No phone APK is required. Physical browser camera/audio and professor acceptance remain NOT-RUN/pending. See [mobile verification](MOBILE_WEB_VERIFICATION.md).
+Use [the one-command hotspot guide](LAPTOP_HOTSPOT_DEMO.md), [software/hardware presentation](FINAL_PRESENTATION_DEMO.md), [backup procedure](BACKUP_AND_RECOVERY.md) and [remaining acceptance](REMAINING_HARDWARE_ACCEPTANCE.md). Do not equate synthetic encoded media, old camera evidence or successful compilation with final physical acceptance.

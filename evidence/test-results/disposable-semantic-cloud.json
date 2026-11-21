@@ -10,19 +10,19 @@
     "timestamp_and_object_label_filters",
     "observations_without_embeddings_still_keyword_searchable",
     "semantic_plus_keyword_ranking",
+    "session_scoped_cross_language_search_and_owner_isolation",
     "cross_user_direct_table_private_storage_vector_update_and_delete_denied",
     "anonymous_semantic_rpc_table_and_private_storage_denied",
     "wrong_dimensions_normalization_model_and_malformed_request_rejected",
-    "queued_delete_hidden_from_semantic_search",
-    "expired_observation_hidden_from_semantic_search"
+    "queued_delete_hidden_from_semantic_search"
   ],
   "timings": {
     "vector_write_ms": [
-      217.92,
-      206.19,
-      453.83
+      214.08,
+      208.54,
+      210.16
     ],
-    "semantic_search_ms": 721.34
+    "semantic_search_ms": 228.66
   },
   "model": "multilingual-minilm-e8f8c211-quint8-v1",
   "real_expired_jwt_test": "Separate experiment: disposable-expired-jwt.json; not asserted by this test",

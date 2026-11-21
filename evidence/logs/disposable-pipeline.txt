@@ -1,34 +1,41 @@
 {
+  "status": "PASS",
   "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
-  "recorded_utc": "2026-11-15T17:49:22.584571+00:00",
+  "recorded_utc": "2026-11-21T17:50:55.116375+00:00",
   "platform": "Windows",
-  "python": "3.12.16",
+  "python": "3.12.10",
   "cleanup_enabled": false,
   "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
   "vision_and_save_metrics": {
-    "received": 78,
-    "saved": 1,
+    "received": 646,
+    "saved": 2,
     "duplicates": 0,
     "processing_ms": 0.0,
     "memory_error": null,
-    "save_ms": 1672.98,
-    "upload_ms": 908.14,
-    "embedding_ms": 32.59,
-    "vector_save_ms": 378.19,
+    "dropped_processing": 567,
+    "save_ms": 15470.1,
+    "upload_ms": 15154.43,
+    "embedding_ms": 3.67,
+    "vector_save_ms": 219.62,
     "embedding_error": null
   },
   "local_inference_ms": {
-    "ocr_ms": 209.49,
-    "detection_ms": 158.66
+    "ocr_ms": 82.17,
+    "detection_ms": 187.66
   },
-  "synthetic_received_fps": 29.94,
+  "synthetic_received_fps": 29.8,
   "loopback_rtp_latency": {
     "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
-    "samples": 29,
-    "median_ms": 16.0,
-    "p95_ms": 63.0
+    "samples": 14,
+    "median_ms": 31.0,
+    "p95_ms": 52.6
   },
-  "semantic_query_ms": 3654.66,
+  "semantic_query_ms": 740.61,
   "retrieved_frame_text": "EXIT ROOM 204",
   "retrieved_by_french_query": true,
   "typed_answers": [
@@ -37,7 +44,7 @@
       "answer": "Recognized text: EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 2695.27,
+      "response_ms": 327.72,
       "provider": "evidence-only"
     },
     {
@@ -45,7 +52,7 @@
       "answer": "Texte reconnu : EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 2132.46,
+      "response_ms": 305.27,
       "provider": "evidence-only"
     }
   ],
@@ -54,26 +61,51 @@
       "language": "en",
       "transcript": "read the sign",
       "answer": "Recognized text: EXIT ROOM 204",
-      "stt_ms": 1636.98,
-      "tts_ms": 2023.16,
-      "speech_response_ms": 5161.09,
-      "output_seconds": 2.62
+      "stt_ms": 971.85,
+      "tts_ms": 1556.23,
+      "speech_response_ms": 3642.81,
+      "output_seconds": 2.35
     },
     {
       "language": "fr",
-      "transcript": "lit le panneau",
+      "transcript": "ii le panneau",
       "answer": "Texte reconnu : EXIT ROOM 204",
-      "stt_ms": 1240.45,
-      "tts_ms": 1472.64,
-      "speech_response_ms": 3171.2,
-      "output_seconds": 3.09
+      "stt_ms": 1433.86,
+      "tts_ms": 1433.57,
+      "speech_response_ms": 4219.92,
+      "output_seconds": 3.16
     }
   ],
   "questions_persisted_in_supabase": true,
-  "wall_seconds": 30.35,
-  "cpu_seconds": 16.25,
-  "process_cpu_percent_single_core_basis": 53.54,
-  "peak_working_set_mib": 902.39,
+  "session_scoped_recall": true,
+  "detected_labels": [
+    "bowl",
+    "orange",
+    "sandwich"
+  ],
+  "browser_dashboard": {
+    "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
+    "status": "PASS",
+    "client": "Android Chrome emulation; not a physical phone",
+    "video": {
+      "width": 640,
+      "height": 360,
+      "decoded_frames": 3,
+      "changing_pixels": true
+    },
+    "session_search": true,
+    "evidence_answer": true,
+    "active_provider": "evidence-only",
+    "history": true,
+    "settings_and_french": true,
+    "touch_navigation": true
+  },
+  "fixture_cleanup": "Only this session observation IDs queued for durable deletion; Q&A retention unchanged; no administrative sweep",
+  "authenticated_logout": true,
+  "wall_seconds": 66.24,
+  "cpu_seconds": 130.67,
+  "process_cpu_percent_single_core_basis": 197.26,
+  "peak_working_set_mib": 1590.92,
   "limitations": [
     "synthetic video is not physical camera capture",
     "synthesized speech is not microphone accuracy or audible-device playback",

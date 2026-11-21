@@ -10,6 +10,8 @@
   },
   "session_search": true,
   "evidence_answer": true,
+  "active_provider": "evidence-only",
   "history": true,
-  "settings_and_french": true
+  "settings_and_french": true,
+  "touch_navigation": true
 }

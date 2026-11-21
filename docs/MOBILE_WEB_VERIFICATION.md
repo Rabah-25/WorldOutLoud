@@ -1,3 +1,7 @@
+> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+
+Latest actual Android Chrome emulation passed touch navigation, authenticated640x360 changing video, search, provider visibility, history/settings/EN-FR and logout. Six-view five-width accessibility QA also passed. Physical phone camera/mic/PWA/OS suspension tests remain NOT-RUN. No readable standalone phone APK exists; all7 readable APKs in the permanent tree identify as Quest. Ten ignored test directories remain unreadable without ACL changes.
+
 # Phone browser verification
 
 The sole native target is Quest3S. The existing React dashboard is the Android phone application experience, accessed directly through the browser; PWA installation is optional. No source APK, native phone dependencies or phone build task remains in the active project. Existing Git history preserves withdrawn work without a new backup.

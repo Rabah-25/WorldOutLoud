@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
-  "recorded_utc": "2026-11-21T16:36:57.624538+00:00",
+  "recorded_utc": "2026-11-21T17:50:55.116375+00:00",
   "platform": "Windows",
   "python": "3.12.10",
   "cleanup_enabled": false,
@@ -12,30 +12,30 @@
   ],
   "anonymous_and_cross_user_stream_denial": true,
   "vision_and_save_metrics": {
-    "received": 217,
+    "received": 646,
     "saved": 2,
     "duplicates": 0,
-    "processing_ms": 2203.0,
+    "processing_ms": 0.0,
     "memory_error": null,
-    "dropped_processing": 166,
-    "save_ms": 1144.02,
-    "upload_ms": 360.39,
-    "embedding_ms": 4.14,
-    "vector_save_ms": 227.09,
+    "dropped_processing": 567,
+    "save_ms": 15470.1,
+    "upload_ms": 15154.43,
+    "embedding_ms": 3.67,
+    "vector_save_ms": 219.62,
     "embedding_error": null
   },
   "local_inference_ms": {
-    "ocr_ms": 91.09,
-    "detection_ms": 229.77
+    "ocr_ms": 82.17,
+    "detection_ms": 187.66
   },
-  "synthetic_received_fps": 30.17,
+  "synthetic_received_fps": 29.8,
   "loopback_rtp_latency": {
     "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
-    "samples": 17,
+    "samples": 14,
     "median_ms": 31.0,
-    "p95_ms": 65.4
+    "p95_ms": 52.6
   },
-  "semantic_query_ms": 1041.54,
+  "semantic_query_ms": 740.61,
   "retrieved_frame_text": "EXIT ROOM 204",
   "retrieved_by_french_query": true,
   "typed_answers": [
@@ -44,7 +44,7 @@
       "answer": "Recognized text: EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 476.53,
+      "response_ms": 327.72,
       "provider": "evidence-only"
     },
     {
@@ -52,7 +52,7 @@
       "answer": "Texte reconnu : EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 288.05,
+      "response_ms": 305.27,
       "provider": "evidence-only"
     }
   ],
@@ -61,24 +61,25 @@
       "language": "en",
       "transcript": "read the sign",
       "answer": "Recognized text: EXIT ROOM 204",
-      "stt_ms": 682.13,
-      "tts_ms": 1566.28,
-      "speech_response_ms": 3888.51,
-      "output_seconds": 2.51
+      "stt_ms": 971.85,
+      "tts_ms": 1556.23,
+      "speech_response_ms": 3642.81,
+      "output_seconds": 2.35
     },
     {
       "language": "fr",
-      "transcript": "lit le panneau",
+      "transcript": "ii le panneau",
       "answer": "Texte reconnu : EXIT ROOM 204",
-      "stt_ms": 1118.04,
-      "tts_ms": 1459.95,
-      "speech_response_ms": 3626.52,
-      "output_seconds": 3.17
+      "stt_ms": 1433.86,
+      "tts_ms": 1433.57,
+      "speech_response_ms": 4219.92,
+      "output_seconds": 3.16
     }
   ],
   "questions_persisted_in_supabase": true,
   "session_scoped_recall": true,
   "detected_labels": [
+    "bowl",
     "orange",
     "sandwich"
   ],
@@ -94,15 +95,17 @@
     },
     "session_search": true,
     "evidence_answer": true,
+    "active_provider": "evidence-only",
     "history": true,
-    "settings_and_french": true
+    "settings_and_french": true,
+    "touch_navigation": true
   },
   "fixture_cleanup": "Only this session observation IDs queued for durable deletion; Q&A retention unchanged; no administrative sweep",
   "authenticated_logout": true,
-  "wall_seconds": 57.34,
-  "cpu_seconds": 114.3,
-  "process_cpu_percent_single_core_basis": 199.32,
-  "peak_working_set_mib": 1532.68,
+  "wall_seconds": 66.24,
+  "cpu_seconds": 130.67,
+  "process_cpu_percent_single_core_basis": 197.26,
+  "peak_working_set_mib": 1590.92,
   "limitations": [
     "synthetic video is not physical camera capture",
     "synthesized speech is not microphone accuracy or audible-device playback",
