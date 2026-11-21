@@ -2,7 +2,7 @@
 
 The React application has a standalone web app manifest and real 192/512 PNG icons.
 It reuses the same Supabase Auth, WebRTC, observations, Q&A and EN/FR controls.
-A native CameraX phone APK is not implemented. Android tools are now installed;
+The recovery branch also builds `org.worldoutloud.phone` using `powershell -NoProfile -ExecutionPolicy RemoteSigned -File android/build.ps1`. On a phone, open the app, enter the trusted demo HTTPS origin, sign in, give consent and select the rear camera. This hybrid APK runs the actual WebRTC publisher in Android System WebView and handles foreground lifecycle/OS permission prompts. It is not a CameraX implementation. No physical phone publish has been verified. Android tools are now installed;
 the separately built Quest APK does not replace the phone deliverable.
 The original professor mobile/phone requirement remains in force. A PWA must be
 accepted by the professor; a manifest is not proof of physical Android execution.

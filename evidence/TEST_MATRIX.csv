@@ -35,3 +35,9 @@ N10,Public HTTPS,Disposable auth and synthetic WebRTC,IMPLEMENTED,Python JS PASS
 Q12,Quest sign-in,Native Android editor actions for email Next and password Done,IMPLEMENTED,Unity Android PASS,20 CSharp checks PASS,Installer and launch PASS; final typing pending,../docs/QUEST_SIGNIN_20261118.md,Earlier editor could not show IME on physical device
 N11,Deployment separation,Project pin and read-only production preview,IMPLEMENTED,Python JS PASS,71 Python and 19 JS PASS,PASS user confirmed production sign-in,../docs/DEPLOYMENT_ENVIRONMENTS.md,Production database empty positive retrieval NOT-RUN
 N12,Stable HTTPS,Named Worker static dashboard and API proxy,IMPLEMENTED,Vite PASS,4 proxy tests PASS,NOT-RUN deployment,../docs/DEPLOYMENT_ENVIRONMENTS.md,Wrangler download failed no permanent backend or TURN deployed
+recovery-python,Recovery,75 passed; 3 skipped,IMPLEMENTED,SEE REPORT,PASS,SEE REPORT,test-results/recovery-verification.json,
+recovery-disposable-session,Recovery,2 real cloud tests; admin cleanup skipped,IMPLEMENTED,SEE REPORT,PASS,SEE REPORT,test-results/recovery-verification.json,
+recovery-quest-build,Recovery,Unsupported target; missing editor entitlements; no new APK,SEE REPORT,SEE REPORT,FAIL,SEE REPORT,test-results/recovery-verification.json,Unsupported target; missing editor entitlements; no new APK
+recovery-physical-quest,Recovery,USB discovery empty; no device operations,SEE REPORT,SEE REPORT,BLOCKED,NOT-RUN,test-results/recovery-verification.json,USB discovery empty; no device operations
+recovery-phone-build,Recovery,Signed hybrid APK; hardware NOT-RUN,IMPLEMENTED,SEE REPORT,PASS,SEE REPORT,test-results/recovery-verification.json,
+recovery-public-rtp,Recovery,Temporary hostname DNS failed before negotiation,SEE REPORT,SEE REPORT,BLOCKED,SEE REPORT,test-results/recovery-verification.json,Temporary hostname DNS failed before negotiation

@@ -1,0 +1,19 @@
+{
+  "python_tests": {
+    "passed": 75,
+    "skipped": 3
+  },
+  "javascript_tests": {
+    "passed": 23
+  },
+  "dotnet_core_checks": 20,
+  "syntax_checked_cs_files": 10,
+  "disposable_cloud": {
+    "passed": 2,
+    "admin_cleanup": "SKIPPED"
+  },
+  "unity_player_build": "FAIL: unsupported target; licensing entitlement errors",
+  "quest_devices": [],
+  "phone_apk": "BUILT; NOT-RUN on device",
+  "tunnel": "One HTTPS gate PASS; later authenticated RTP checks blocked by DNS; owned processes stopped"
+}

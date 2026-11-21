@@ -154,6 +154,23 @@ class SupabaseRepository:
         return await self.rpc('search_observations', {'p_query':query,'p_since':since,'p_until':until,
                                                      'p_label':label,'p_limit':min(limit,50)})
 
+    async def sessions(self):
+        response=await checked(self.client,'GET',self.config.url+'/rest/v1/camera_sessions',headers=self.headers,
+                               params={'user_id':'eq.'+self.principal.user_id,'select':'id,started_at,ended_at','order':'started_at.desc','limit':50})
+        return response.json()
+
+    async def session_evidence(self, session_id, since=None, until=None, query='', limit=3, vectors=False):
+        select='id,session_id,timestamp,text,info,processing,objects:detected_objects(label,box,confidence,distance_m,distance_status)'
+        if vectors:select+=',embedding,embedding_model'
+        params = [('session_id','eq.'+str(UUID(str(session_id)))), ('user_id','eq.'+self.principal.user_id),
+                  ('status','eq.ready'), ('select',select),
+                  ('order','timestamp.desc'), ('limit',min(50,limit))]
+        if since: params.append(('timestamp','gte.'+since))
+        if until: params.append(('timestamp','lte.'+until))
+        if query: params.append(('search_document','wfts(simple).'+query))
+        result=await checked(self.client,'GET',self.config.url+'/rest/v1/observations',headers=self.headers,params=params)
+        return result.json()
+
     async def embed_observation(self, key, vector, model):
         return await self.rpc('set_observation_embedding',{'p_id':key,'p_embedding':vector,'p_model':model})
 

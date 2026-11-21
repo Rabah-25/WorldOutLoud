@@ -2,6 +2,8 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
+[Recovery checklist, verification results and demo instructions (21 November 2026)](docs/PROJECT_COMPLETION_STATUS.md).
+
 The redesigned dashboard has a [design guide](docs/UI_UX_DESIGN.md), [deployment procedure](docs/PRODUCTION_DEPLOYMENT.md), and [verification report with release status](docs/PRODUCTION_VERIFICATION.md).
 
 **Supabase is the only persistent application data platform:** PostgreSQL metadata,

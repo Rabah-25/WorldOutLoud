@@ -80,6 +80,8 @@ function App() {
     [answer, setAnswer] = useState(""),
     [supporting, setSupporting] = useState([]),
     [since, setSince] = useState(""),
+    [sessionFilter, setSessionFilter] = useState(""),
+    [sessions, setSessions] = useState([]),
     [until, setUntil] = useState(""),
     [facing, setFacing] = useState("environment"),
     [rotation, setRotation] = useState(0),
@@ -156,6 +158,8 @@ function App() {
         setUntil("");
         setHistoryTerm("");
         setObject("");
+        setSessionFilter("");
+        setSessions([]);
         setHistory([]);
         setStatus(null);
         setAnswer("");
@@ -348,7 +352,7 @@ function App() {
     setConversation("thinking");
     const result = await api("/ask", {
       method: "POST",
-      body: JSON.stringify({ question, language: lang, scope }),
+      body: JSON.stringify({ question, language: lang, scope, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
     });
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
@@ -454,12 +458,12 @@ function App() {
             !disposed &&
             (page === 0 ||
               page === 1 ||
-              (page === 2 && !term && !since && !until && !object))
+              (page === 2 && !term && !since && !until && !object && !sessionFilter))
           ) {
             const rows = await api("/observations");
             if (!disposed) {
               setLatest(rows[0] ?? null);
-              if (page === 2 || (!term && !since && !until && !object))
+              if (page === 2 || (!term && !since && !until && !object && !sessionFilter))
                 setItems(rows);
             }
           }
@@ -482,7 +486,7 @@ function App() {
       disposed = true;
       clearTimeout(timer);
     };
-  }, [token, page, backend, term, since, until, object]);
+  }, [token, page, backend, term, since, until, object, sessionFilter]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
   const go = (i) => {
@@ -1112,6 +1116,11 @@ function App() {
         </section>
         <section hidden={page !== 2}>
           <h2>{t.search}</h2>
+          {backend && <label>{l("Camera session", "Session caméra")}
+            <select value={sessionFilter} onFocus={() => run(async () => setSessions(await api("/sessions")))} onChange={e => {setSessionFilter(e.target.value); setItems([]);}}>
+              <option value="">{l("All sessions", "Toutes les sessions")}</option>
+              {sessions.map(s => <option key={s.id} value={s.id}>{new Date(s.started_at).toLocaleString(lang)}</option>)}
+            </select></label>}
           <label>
             {l("Text or meaning", "Texte ou sens")}
             <input
@@ -1151,6 +1160,7 @@ function App() {
                       await api(
                         "/observations?" +
                           new URLSearchParams({
+                            ...(sessionFilter ? {session_id: sessionFilter} : {}),
                             q: term,
                             label: object,
                             ...(since

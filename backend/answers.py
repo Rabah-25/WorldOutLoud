@@ -1,7 +1,7 @@
 """Small explainable EN/FR intent rules and honest evidence-only answers."""
 import re
 import unicodedata
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 
 
 def normalized(text):
@@ -10,11 +10,11 @@ def normalized(text):
 
 def intent(question, scope='auto'):
     text=normalized(question)
-    past=bool(re.search(r'\b(earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|what did|what was|ou ai.je vu|etait ecrit|tout a l.heure',text))
+    past=bool(re.search(r'\b(last|session|dernier|derniere|dernieres|earlier|before|previous|passed|ago|yesterday|avant|passe|precedent|hier)\b|il y a|what did|what was|ou ai.je vu|etait ecrit|tout a l.heure',text))
     resolved=('memory' if past else 'current') if scope=='auto' else scope
     if re.search(r'\b(safe|safety|danger|securite|traverser)\b',text):kind='safety'
     elif re.search(r'how far|distance|combien de metres|a quelle distance',text):kind='distance'
-    elif re.search(r'open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
+    elif re.search(r'when i entered|before i reached|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
     elif re.search(r'\b(read|sign|written|text|label|lire|lis|ecrit|texte|panneau|etiquette)\b',text):kind='read'
     elif re.search(r'\b(where|ou)\b',text):kind='position'
     elif re.search(r'\b(see|objects|front|chair|bottle|cup|laptop|vois|voyez|devant|objets|chaise|bouteille)\b',text):kind='objects'
@@ -80,3 +80,15 @@ def evidence_answer(question, language, scope, kind, evidence, native=None):
         return unknown
     facts='; '.join(row.get('text') or ', '.join(LABELS_FR.get(o['label'],o['label']) if fr else o['label'] for o in row.get('objects',[])) for row in evidence)
     return ('Observations : ' if fr else 'Observed: ')+facts[:500] if facts.strip('; ') else unknown
+
+
+def memory_window(question, now):
+    text=normalized(question)
+    words={'one':1,'une':1,'un':1,'two':2,'deux':2,'three':3,'trois':3,'five':5,'cinq':5,'ten':10,'dix':10}
+    match=re.search(r"\b(\d{1,4}|"+'|'.join(words)+r")\s+(?:dernieres?\s+)?minutes?\b",text)
+    if not match:return None,None
+    term=match[1];minutes=int(term) if term.isdigit() else words[term]
+    target=now-timedelta(minutes=minutes)
+    if 'ago' in text or 'il y a' in text:
+        return (target-timedelta(seconds=30)).isoformat(),min(now,target+timedelta(seconds=30)).isoformat()
+    return target.isoformat(),now.isoformat()

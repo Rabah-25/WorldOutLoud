@@ -5,19 +5,21 @@ from dotenv import dotenv_values
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     path=Path(args.environment)
     if not path.is_file():raise SystemExit('Create/configure an explicitly authorized disposable project first; never use production credentials')
-    private={k:v for k,v in dotenv_values(path).items() if v is not None};production=dotenv_values('.env')
+    private={k:v for k,v in dotenv_values(path).items() if v is not None};assets=path.resolve().parent;production=dotenv_values(assets/'.env')
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
-    if private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')==production.get('SUPABASE_URL') or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co':raise SystemExit('Separate authorized disposable target required')
+    if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')==production.get('SUPABASE_URL') or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co':raise SystemExit('Separate authorized disposable target required')
     env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','GEMINI_MODEL':'','PYTHONIOENCODING':'utf-8'}
+    if not args.cleanup:
+        env.update(RUN_SUPABASE_CLEANUP_INTEGRATION='0',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='')
     if args.pipeline:
-        for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR'):env[key]=production.get(key,'')
-        env.update(ENABLE_SEMANTIC_SEARCH='true',EMBEDDING_MODEL_DIR=str(root/'models/multilingual-minilm'),ALLOW_LOCAL_SPEECH='true',PIPER_EXECUTABLE=str(root/'.venv/Scripts/piper.exe'))
+        for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR'):env[key]=str((assets/production[key]).resolve()) if production.get(key) else ''
+        env.update(ENABLE_SEMANTIC_SEARCH='true',EMBEDDING_MODEL_DIR=str(assets/'models/multilingual-minilm'),ALLOW_LOCAL_SPEECH='true',PIPER_EXECUTABLE=str(assets/'.venv/Scripts/piper.exe'))
         for lang,voice,model in [('EN','en_US-ryan-low','vosk-model-small-en-us-0.15'),('FR','fr_FR-siwis-medium','vosk-model-small-fr-0.22')]:
-            env['PIPER_MODEL_'+lang]=str(root/'models/speech'/(voice+'.onnx'));env['VOSK_MODEL_'+lang]=str(root/'models/speech'/model)
+            env['PIPER_MODEL_'+lang]=str(assets/'models/speech'/(voice+'.onnx'));env['VOSK_MODEL_'+lang]=str(assets/'models/speech'/model)
         command=[sys.executable,'-m','scripts.evaluate_pipeline'];log='disposable-pipeline.txt'
     else:
         import httpx

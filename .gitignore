@@ -37,3 +37,8 @@ supabase/.temp/
 tools/
 .env.disposable
 .wrangler/
+
+# Unity local crash and generated Android input artifacts
+quest/WorldOutLoud/Assets/_Recovery*/
+quest/WorldOutLoud/Assets/_Recovery*.meta
+quest/WorldOutLoud/Assets/StreamingAssets/RuntimeActionBindings.json*

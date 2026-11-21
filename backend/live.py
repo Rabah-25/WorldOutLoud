@@ -1,4 +1,5 @@
 """Authenticated bounded Gemini Live proxy. Provider key never reaches Quest."""
+from .privacy import protected_jpeg
 import asyncio
 import base64
 import json
@@ -47,7 +48,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         first = await asyncio.wait_for(socket.receive_json(), 5)
         user = await get_auth().verify(str(first.get('token', '')))
         repo = get_repository(user)
-        native = get_state(user).native
+        state = get_state(user)
+        native = state.native
         if first.get('language') not in ('en', 'fr'):
             await socket.close(code=4400)
             return
@@ -93,7 +95,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                         responses = []
                         for call in calls[:4]:
                             query = str(call.get('args', {}).get('query', ''))[:500]
-                            rows = await repo.search(query,limit=3) if call.get('name') == 'search_memory' else []
+                            sid = state.publisher_session or state.session
+                            rows = await repo.session_evidence(sid, query=query, limit=3) if sid and call.get('name') == 'search_memory' else []
                             transcript['evidence'] = [row['id'] for row in rows]
                             responses.append({'id': call['id'], 'name': call['name'], 'response': {'observations': rows}})
                         await provider.send(json.dumps({'toolResponse': {'functionResponses': responses}}))
@@ -131,12 +134,13 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     if current:
                         await provider.send(json.dumps({'realtimeInput': {'text': 'Current timestamped object estimates (not a safety assessment): ' + json.dumps(current)}}))
                     if first.get('allow_images') is True and os.getenv('ALLOW_CLOUD_IMAGES') == 'true':
-                        rows = await repo.search(limit=1)
+                        sid = state.publisher_session or state.session
+                        rows = await repo.session_evidence(sid,limit=1) if sid else []
                         if rows and rows[0]['id'] != last_id:
                             row = rows[0]
                             from datetime import datetime, timezone
                             if (datetime.now(timezone.utc)-datetime.fromisoformat(row['timestamp'].replace('Z','+00:00'))).total_seconds() < 10:
-                                image = await repo.image(row['id'])
+                                image = await asyncio.to_thread(protected_jpeg,await repo.image(row['id']))
                                 await provider.send(json.dumps({'realtimeInput': {'video': {
                                     'mimeType': 'image/jpeg', 'data': base64.b64encode(image).decode()}}}))
                                 transcript['evidence'] = [row['id']]

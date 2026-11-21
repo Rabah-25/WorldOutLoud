@@ -1,0 +1,6 @@
+recovery-build.log: [Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+recovery-build.log: Error building player because build target was unsupported
+recovery-build.log: Build Finished, Result: Failure.
+recovery-editor.log: [Licensing::Module] Error: 'com.unity.editor.ui' was not found.
+recovery-editor.log: Error building player because build target was unsupported
+recovery-editor.log: Build Finished, Result: Failure.

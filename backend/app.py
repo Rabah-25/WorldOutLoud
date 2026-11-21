@@ -26,7 +26,8 @@ from .supabase_repository import Config, AuthService, Principal, SupabaseReposit
 from .cleanup import cleanup_secret_key, cleanup_configured
 from .quest import NativeBatch, NativeContext
 from .vision import Vision, orient_image
-from .answers import intent, evidence_answer
+from .privacy import protected_jpeg, PrivateVideoTrack, POLICY
+from .answers import intent, evidence_answer, memory_window, requested_label, LABELS_FR
 
 load_dotenv()
 model_template = Vision()
@@ -75,6 +76,7 @@ class UserState:
         self.relay = MediaRelay()
         self.live = None
         self.publisher = None
+        self.publisher_session = None
         self.peers, self.tasks = set(), set()
         self.session = None
         self.latest_frame = None
@@ -174,7 +176,7 @@ def configuration():
     environment=os.getenv('WORLDOUTLOUD_ENVIRONMENT','unverified')
     if environment not in ('disposable','production','development'):environment='unverified'
     return {'supabase_configured':getattr(app.state,'auth',None) is not None,
-            'deployment_environment':environment,
+            'deployment_environment':environment, **({'demo_instance':os.environ['WOL_DEMO_INSTANCE']} if environment=='disposable' and os.getenv('WOL_DEMO_INSTANCE') else {}),
             'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
             'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true'}
@@ -238,10 +240,35 @@ async def current_native(user=Depends(authenticate)):
     return {'observation':state_for(user).native.current()}
 
 
+async def scoped_search(repo, session_id, since, until, query, label='', limit=50):
+    term=' '.join(filter(None,(query,label)))
+    exact=await repo.session_evidence(session_id,since,until,term,limit=limit)
+    if not query or embedder is None or len(exact)>=limit:return exact
+    # Bound vector comparison to the latest 50 eligible observations of this session.
+    candidates=await repo.session_evidence(session_id,since,until,label,limit=50,vectors=True)
+    vector=await asyncio.to_thread(embedder.encode,query)
+    ranked=[];seen={row['id'] for row in exact}
+    for item in candidates:
+        row=dict(item);stored=row.pop('embedding',None);model=row.pop('embedding_model',None)
+        if not stored or row['id'] in seen or model!=embedder.model_id:continue
+        nums=json.loads(stored) if isinstance(stored,str) else stored
+        if len(nums)!=len(vector):continue
+        score=float(np.dot(nums,vector))
+        if score>=0.4:ranked.append((score,row))
+    return (exact+[row for _,row in sorted(ranked,key=lambda pair:pair[0],reverse=True)])[:limit]
+
+
 @app.get('/api/observations')
-async def observations(q: str='',since: datetime|None=None,until: datetime|None=None,label: str='',repo=Depends(repository)):
+async def observations(q: str='',since: datetime|None=None,until: datetime|None=None,label: str='',session_id: UUID|None=None,repo=Depends(repository)):
     if len(q)>500 or len(label)>80:raise HTTPException(422,'Search limit exceeded')
+    if session_id:
+        return await scoped_search(repo,session_id,since.isoformat() if since else None,until.isoformat() if until else None,q,label)
     return await retrieve(repo,q,since.isoformat() if since else None,until.isoformat() if until else None,label)
+
+
+@app.get('/api/sessions')
+async def sessions(repo=Depends(repository)):
+    return await repo.sessions()
 
 
 @app.get('/api/questions')
@@ -251,7 +278,7 @@ async def questions(repo=Depends(repository)):
 
 @app.get('/api/observations/{key}/image')
 async def image(key: UUID,repo=Depends(repository)):
-    return Response(await repo.image(key),media_type='image/jpeg',headers={'Cache-Control':'no-store'})
+    return Response(await asyncio.to_thread(protected_jpeg,await repo.image(key)),media_type='image/jpeg',headers={'Cache-Control':'no-store'})
 
 
 @app.delete('/api/observations/{key}',status_code=202)
@@ -266,7 +293,8 @@ async def process(picture,repo,state,session_id,strict=False):
         picture=cv2.resize(picture,(round(width*640/max(height,width)),round(height*640/max(height,width))))
     state.latest_frame=picture
     state.latest_received=time.monotonic()
-    state.latest_timestamp=datetime.now(timezone.utc).isoformat()
+    received_at=datetime.now(timezone.utc).isoformat()
+    state.latest_timestamp=received_at
     if time.monotonic()<state.retry_at:
         if strict:raise CloudError('MEMORY_RETRY_LATER')
         return
@@ -282,8 +310,8 @@ async def process(picture,repo,state,session_id,strict=False):
                 save_start=time.perf_counter()
                 saved=await repo.save(jpeg,text,objects,sharpness,session_id,{
                     'width':picture.shape[1],'height':picture.shape[0],'box_space':'image_pixels',
-                    'selector':'lighting_normalized_recent_patches_5s','timings':state.vision.timings,'native_context':native,
-                    'native_association':'concurrent_not_frame_aligned' if native else None})
+                    'privacy_policy':POLICY,'selector':'lighting_normalized_recent_patches_5s','timings':state.vision.timings,'native_context':native,
+                    'native_association':'concurrent_not_frame_aligned' if native else None,'time_source':'server_receive_utc'},captured_at=received_at)
                 state.metrics['save_ms']=round((time.perf_counter()-save_start)*1000,2)
                 if saved['saved']:
                     state.metrics['saved']+=1
@@ -372,6 +400,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
         if pc.connectionState in ('failed','closed','disconnected'):
             if state.publisher is pc:
                 state.publisher=None
+                state.publisher_session=None
                 state.live=None
                 state.latest_frame=None
                 state.latest_timestamp=None
@@ -387,7 +416,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
         logging.getLogger('uvicorn.error').info('WOL RTC: %s video track registered',offer.platform)
         state.live=track
         async def consume():
-            subscription=state.relay.subscribe(track)
+            subscription=state.relay.subscribe(track,buffered=False)
             pending=None
             first=True
             try:
@@ -419,10 +448,12 @@ async def rtc(offer: Offer,repo=Depends(repository)):
     try:
         if offer.role=='publish':
             session_id=await repo.start_session(offer.platform,offer.device_name)
+            state.publisher_session=session_id
+            state.vision.previous=None
         await pc.setRemoteDescription(RTCSessionDescription(sdp=offer.sdp,type=offer.type))
         if not any(t.kind=='video' for t in pc.getTransceivers()):
             raise ValueError('Video transceiver required')
-        if offer.role=='view':pc.addTrack(state.relay.subscribe(state.live))
+        if offer.role=='view':pc.addTrack(PrivateVideoTrack(state.relay.subscribe(state.live,buffered=False)))
         await pc.setLocalDescription(await pc.createAnswer())
         watcher=asyncio.create_task(watch_auth());state.tasks.add(watcher);watcher.add_done_callback(state.tasks.discard)
         return {'sdp':pc.localDescription.sdp,'type':pc.localDescription.type}
@@ -437,17 +468,28 @@ class Question(BaseModel):
     question: str=Field(min_length=1,max_length=500)
     language: Literal['en','fr']='en'
     scope: Literal['auto','current','memory']='auto'
+    session_id: UUID|None=None
 
 
 async def answer_question(body,repo):
     started=time.perf_counter()
     scope,kind=intent(body.question,body.scope)
-    evidence=await retrieve(repo,body.question if scope=='memory' else '',limit=3)
-    if scope=='memory' and not evidence:
-        evidence=await repo.search(limit=3)
+    if body.session_id and body.scope=='auto':scope='memory'
+    state=state_for(repo.principal)
+    session_id=body.session_id or state.publisher_session or state.session
+    since,until=memory_window(body.question,datetime.now(timezone.utc))
+    if scope=='current' and state.publisher_session:
+        evidence=await repo.session_evidence(state.publisher_session,limit=3)
+    elif scope=='memory' and session_id:
+        term=requested_label(body.question,LABELS_FR) or ''
+        evidence=await repo.session_evidence(session_id,since,until,term,limit=30 if kind=='read' else 3)
+        if kind=='read':evidence=[row for row in evidence if row.get('text','').strip()][:3]
+    elif scope=='memory' and (since or 'session' in body.question.lower()):
+        evidence=[]
+    else:
+        evidence=await retrieve(repo,body.question if scope=='memory' else '',limit=3)
     if scope=='current':
         evidence=[e for e in evidence if 0 <= (datetime.now(timezone.utc)-datetime.fromisoformat(e['timestamp'].replace('Z','+00:00'))).total_seconds()<30]
-    state=state_for(repo.principal)
     current=state.native.current() if scope=='current' else None
     current_frame_timestamp=None
     if scope=='current' and kind not in ('distance','safety','unsupported') and state.live is not None and state.latest_frame is not None and time.monotonic()-state.latest_received<2:
@@ -470,7 +512,7 @@ async def answer_question(body,repo):
         if scope=='current' and current:parts.append({'text':'Approximate current native context: '+json.dumps(current)})
         for item in evidence:
             parts.extend([{'text':item['timestamp']+' OCR: '+item['text']+' Objects: '+json.dumps(item['objects'])+' Related info: '+item.get('info','')},{'inline_data':{
-                'mime_type':'image/jpeg','data':base64.b64encode(item['_jpeg'] if '_jpeg' in item else await repo.image(item['id'])).decode()}}])
+                'mime_type':'image/jpeg','data':base64.b64encode(item['_jpeg'] if '_jpeg' in item else await asyncio.to_thread(protected_jpeg,await repo.image(item['id']))).decode()}}])
         try:
             response=await app.state.http.post('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
                 headers={'x-goog-api-key':os.environ['GEMINI_API_KEY']},json={'contents':[{'parts':parts}],'generationConfig':{'maxOutputTokens':180}})

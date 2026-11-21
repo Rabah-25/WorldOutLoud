@@ -26,7 +26,8 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
     key='33333333-3333-4333-8333-333333333333'
     cloud.rows[key]={'id':key,'user_id':USER_A,'status':'ready','text':'SORTIE','info':'','objects':[],
                      'timestamp':datetime.now(timezone.utc).isoformat(),'image_path':USER_A+'/'+key+'.jpg'}
-    cloud.images[USER_A+'/'+key+'.jpg']=b'jpeg'
+    import cv2,numpy as np
+    cloud.images[USER_A+'/'+key+'.jpg']=cv2.imencode('.jpg',np.zeros((40,40,3),np.uint8))[1].tobytes()
     original=cloud.handle
     def transport(request):
         if request.url.host=='generativelanguage.googleapis.com':return httpx.Response(429,json={})

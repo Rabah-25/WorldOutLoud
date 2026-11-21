@@ -79,22 +79,14 @@ test("password grant returns only session fields and sanitizes rejection", async
     detail: "AUTH_CREDENTIALS_REJECTED",
   });
 });
-test("image lookup derives its path from the verified identity, never a query parameter", async (t) => {
+test("standalone Worker cannot send raw or unverified historical images", async (t) => {
   const original = globalThis.fetch;
   t.after(() => (globalThis.fetch = original));
-  const image = "00000000-0000-0000-0000-000000000002";
-  const owner = "00000000-0000-0000-0000-000000000001";
   globalThis.fetch = async (url) => {
-    if (url.endsWith("/user")) return Response.json({ id: owner });
-    assert.equal(
-      url,
-      `https://example.supabase.co/storage/v1/object/authenticated/observations/${owner}/${image}.jpg`,
-    );
-    return new Response(new Uint8Array([1]));
+    assert.ok(url.endsWith("/auth/v1/user"), "must never fetch raw storage bytes");
+    return Response.json({id:"00000000-0000-0000-0000-000000000001"});
   };
-  const r = await call("observations/" + image + "/image?owner=other", {
-    headers: { Authorization: "Bearer fixture" },
-  });
-  assert.equal(r.status, 200);
-  assert.equal(r.headers.get("Content-Type"), "image/jpeg");
+  const r = await call("observations/00000000-0000-0000-0000-000000000002/image", {headers:{Authorization:"Bearer fixture"}});
+  assert.equal(r.status,503);
+  assert.equal((await r.json()).detail,"PRIVACY_PROCESSOR_REQUIRED");
 });
