@@ -2,7 +2,9 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-[Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (21 November 2026).
+[Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (22 November 2026).
+
+Current integration: [real generative vision, conversation, transport and build results](docs/FINAL_FUNCTIONAL_COMPLETION.md). Local model setup and test commands are in [GENERATIVE_VISION_AI.md](docs/GENERATIVE_VISION_AI.md); use `-LocalVision` on the existing demo launcher after verified assets are present. Gemini Live and physical acceptance remain separate gates.
 
 From this permanent folder, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-project.ps1`. The separate `scripts/run-end-to-end-demo.ps1` exercises real encoded synthetic video, models, disposable Supabase and Chrome; it is not physical camera verification. The Quest is the only native application target. Android phones use this same responsive dashboard directly in Chrome or another supported browser; no phone APK or installation is required. Optional PWA installation is a convenience. See [mobile browser use and verification](docs/MOBILE.md).
 

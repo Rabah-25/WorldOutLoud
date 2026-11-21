@@ -1,0 +1,9 @@
+WOL CPU model contract PASS; synthetic zero input; raw_candidates=8400; elapsed_ms=266.85. Not a headset or accuracy test.
+WOL local session defaults and HTTPS URL validation PASS
+WOL simulated PCM bounds, decode, drain and stop generation PASS (no microphone/speaker execution)
+WOL shared ICE configuration contract PASS
+WOL official scene scripts verified: CameraViewer/CameraViewer.unity
+WOL official scene scripts verified: MultiObjectDetection/MultiObjectDetection.unity
+WOL consent-owned camera scene check PASS
+WOL APK output: C:\Users\Lenovo\Documents\VrProject\WorldOutLoud\quest\WorldOutLoud\Builds\Release\WorldOutLoud-Final-Integrated-20261121-230622.apk
+Build Finished, Result: Success.

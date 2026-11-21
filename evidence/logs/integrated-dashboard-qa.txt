@@ -1,0 +1,8 @@
+desktop EN/FR and six views pass
+tablet EN/FR and six views pass
+mobile EN/FR and six views pass
+small EN/FR and six views pass
+4k EN/FR and six views pass
+axe checks, skip link and runtime exceptions: pass
+One throttled loopback/browser page load (ms): 1522
+Local fixture: account, memory search, detail focus, cancel deletion, typed answer, logout passed

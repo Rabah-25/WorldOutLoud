@@ -1,3 +1,5 @@
+> Current integration (22 November 2026): [functional completion](FINAL_FUNCTIONAL_COMPLETION.md) supersedes the dated release snapshot below. PASS121 Python/26 JavaScript/25 Quest core checks, actual Unity ARM64 build, signed Integrated APK; physical acceptance remains pending. Real model results are tracked separately from evidence-only and mocked-provider tests.
+
 > Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
 
 Final contracts:101 passed/5 opt-in skipped;25 JavaScript tests;25 native core checks;11 C# syntax files; actual Unity Android build and React build PASS. Separate disposable runs3 passed/1 skipped, including real scoped purge in its opt-in run. Public HTTPS authenticated host/host RTP and actual Chrome changing-video playback PASS. Provider generation and physical headset/phone/cross-network media remain untested. Full measurements and skip explanations are in FINAL_RELEASE_REPORT.md.

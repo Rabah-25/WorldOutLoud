@@ -1,3 +1,5 @@
+> Current integration (22 November 2026): [functional completion](FINAL_FUNCTIONAL_COMPLETION.md) supersedes the dated release snapshot below. PASS121 Python/26 JavaScript/25 Quest core checks, actual Unity ARM64 build, signed Integrated APK; physical acceptance remains pending. Real model results are tracked separately from evidence-only and mocked-provider tests.
+
 # Final requirements matrix - 21 November 2026
 
 PASS means executed against the stated real component; SOFTWARE-VERIFIED means executed software with physical acceptance pending. BLOCKED identifies a prerequisite; NOT-RUN is unexecuted; APPROVAL-PENDING needs authorization. No completion percentage is implied. Final report links the actual build/hash and test evidence.
