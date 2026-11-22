@@ -23,7 +23,7 @@ def running():
     log=root/'tmp/local-vlm-runtime.log';log.parent.mkdir(exist_ok=True)
     # Official image chat API/flags: github.com/ggml-org/llama.cpp/tools/server/README.md.
     with log.open('wb') as output:
-        child=subprocess.Popen([str(executable),'-m',str(weights/MODEL),'--mmproj',str(weights/PROJECTOR),'--alias','local-vision','--host','127.0.0.1','--port',str(port),'--parallel','1','--ctx-size','4096','--threads','4','--threads-batch','4','--n-gpu-layers','0','--image-max-tokens','512','--no-webui','--no-warmup','--log-verbosity','1'],stdout=output,stderr=subprocess.STDOUT,env={**os.environ,'LLAMA_API_KEY':key},creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        child=subprocess.Popen([str(executable),'-m',str(weights/MODEL),'--mmproj',str(weights/PROJECTOR),'--alias','local-vision','--host','127.0.0.1','--port',str(port),'--parallel','1','--ctx-size','4096','--threads','4','--threads-batch','4','--n-gpu-layers','0','--image-max-tokens','256','--no-webui','--no-warmup','--log-verbosity','1'],stdout=output,stderr=subprocess.STDOUT,env={**os.environ,'LLAMA_API_KEY':key},creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
         start=time.monotonic()
         try:
             with httpx.Client(timeout=2,trust_env=False) as client:

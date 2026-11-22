@@ -30,7 +30,7 @@ class SignSource(VideoStreamTrack):
         pts,base=await self.next_timestamp()
         self.captured[pts]=time.monotonic()
         if len(self.captured)>512:self.captured.pop(next(iter(self.captured)))
-        picture=self.image.copy();x=(pts//3000*9)%560;picture[310:335,x:x+30]=0
+        picture=self.image.copy();x=(pts//3000*9)%560;picture[0:12,x:x+30]=0
         frame=VideoFrame.from_ndarray(picture,format='bgr24');frame.pts=pts;frame.time_base=base
         return frame
 
@@ -89,13 +89,14 @@ async def main():
             other_token=other.json()['access_token']
             producer=RTCPeerConnection(RTCConfiguration(iceServers=[]))
             published=None
-            viewer=RTCPeerConnection(RTCConfiguration(iceServers=[]));seen_frame=asyncio.Future()
+            viewer=RTCPeerConnection(RTCConfiguration(iceServers=[]));seen_frame=asyncio.Future();reader_tasks=[]
             @viewer.on('track')
             def got_track(track):
                 async def receive():
-                    frame=await track.recv()
-                    if not seen_frame.done():seen_frame.set_result((frame.width,frame.height))
-                asyncio.create_task(receive())
+                    while True:
+                        frame=await track.recv()
+                        if not seen_frame.done():seen_frame.set_result((frame.width,frame.height))
+                reader_tasks.append(asyncio.create_task(receive()))
             try:
                 source=SignSource();producer.addTrack(source);await producer.setLocalDescription(await producer.createOffer())
                 response=await api.post('/api/rtc',json={'sdp':producer.localDescription.sdp,'type':'offer','role':'publish','platform':'web','device_name':'Explicit synthetic end-to-end test'})
@@ -113,9 +114,13 @@ async def main():
                 state=None
                 while time.monotonic()<deadline:
                     state=next(iter(states.values()),None)
-                    if state and state.metrics['saved'] and not state.lock.locked():break
+                    # Continuous analysis need not become idle after a successful durable vector write.
+                    if state and state.metrics['saved'] and state.metrics.get('vector_save_ms',0)>0:break
                     await asyncio.sleep(.15)
-                if not state or not state.metrics['saved'] or state.lock.locked():raise RuntimeError('Real stream processing/save did not complete')
+                if not state or not state.metrics['saved'] or not state.metrics.get('vector_save_ms',0):
+                    report['failed_save_metrics']=dict(state.metrics) if state else None
+                    output_report.write_text(json.dumps(report,indent=2))
+                    raise RuntimeError('Real stream processing/save did not complete')
                 if state.metrics.get('embedding_error'):raise RuntimeError('Actual selected-frame embedding save failed')
                 report['vision_and_save_metrics']=dict(state.metrics);report['local_inference_ms']=dict(state.vision.timings)
                 before=state.metrics['received'];sample_start=time.perf_counter();latencies=[];seen=set()
@@ -132,14 +137,21 @@ async def main():
                 report['semantic_query_ms']=round((time.perf_counter()-query_start)*1000,2)
                 report['retrieved_frame_text']='EXIT ROOM 204';report['retrieved_by_french_query']=True
                 replies=[]
+                report['typed_answers']=replies
                 for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur le panneau ?")]:
                     result=await api.post('/api/ask',json={'question':text,'language':lang,'scope':'auto'})
                     if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError(f'Real sign recall failed ({lang}, HTTP {result.status_code})')
                     data=result.json()
-                    if data['provider']!=expected_provider:raise RuntimeError('Expected actual '+expected_provider+' generation; fallback is not a model pass')
+                    if data['provider']!=expected_provider:
+                        report['failed_generation']={'stage':'typed','language':lang,'provider':data['provider'],'provider_error':data.get('provider_error')}
+                        output_report.write_text(json.dumps(report,indent=2))
+                        raise RuntimeError('Expected actual '+expected_provider+' generation; fallback is not a model pass')
                     replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
+                    output_report.write_text(json.dumps(report,indent=2))
                 report['typed_answers']=replies
                 speech=[]
+                report['synthesized_speech_roundtrips']=speech
+                failed_speech_provider=False
                 for lang,text in [('en','Read the sign.'),('fr','Lis le panneau.')]:
                     generated=await asyncio.to_thread(synthesize,text,lang)
                     values=np.frombuffer(base64.b64decode(generated),dtype='<i2')
@@ -148,9 +160,13 @@ async def main():
                     result=await api.post('/api/speech',json={'audio':base64.b64encode(samples.tobytes()).decode(),'language':lang})
                     if result.status_code!=200:raise RuntimeError('Real local speech route failed: HTTP '+str(result.status_code))
                     data=result.json();pcm=base64.b64decode(data['audio'])
-                    if data['provider']!=expected_provider:raise RuntimeError('Speech did not use expected '+expected_provider)
+                    speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'provider':data['provider'],'provider_error':data.get('provider_error'),'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
+                    output_report.write_text(json.dumps(report,indent=2))
+                    if data['provider']!=expected_provider:
+                        report['failed_generation']={'stage':'speech','language':lang,'provider':data['provider'],'provider_error':data.get('provider_error')}
+                        output_report.write_text(json.dumps(report,indent=2))
+                        failed_speech_provider=True
                     if '204' not in data['answer'] or len(pcm)<4800:raise RuntimeError('Speech evidence/output missing')
-                    speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
                 report['synthesized_speech_roundtrips']=speech
                 history=await api.get('/api/questions')
                 if history.status_code!=200 or len(history.json())<4:raise RuntimeError('Actual Supabase Q&A history missing')
@@ -169,6 +185,7 @@ async def main():
                     if browser.returncode:raise RuntimeError('Real dashboard demo failed; inspect the local sanitized browser report')
                     report['browser_dashboard']=json.loads(stdout.decode())
                 else:report['browser_dashboard']='NOT-RUN: set WOL_DEMO_BROWSER=true'
+                if failed_speech_provider:raise RuntimeError('Speech did not use expected '+expected_provider+'; browser verification still attempted')
 
             finally:
                 try:
@@ -184,6 +201,8 @@ async def main():
                         report['authenticated_logout']=True
                 finally:
                     await asyncio.gather(viewer.close(),producer.close(),return_exceptions=True)
+                    for task in reader_tasks:task.cancel()
+                    await asyncio.gather(*reader_tasks,return_exceptions=True)
 
     elapsed=time.perf_counter()-started;cpu=time.process_time()-cpu_start
     report['wall_seconds']=round(elapsed,2);report['cpu_seconds']=round(cpu,2);report['process_cpu_percent_single_core_basis']=round(100*cpu/elapsed,2);report['peak_working_set_mib']=memory_mib()

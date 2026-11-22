@@ -575,10 +575,11 @@ async def answer_question(body,repo):
     provider_error=None
     from .reasoning import local_config,cloud_configured,generate
     try:
-        configured=(body.allow_cloud_images and cloud_configured()) or local_config() is not None
+        use_cloud=body.allow_cloud_images and cloud_configured()
+        configured=use_cloud or local_config() is not None
         if kind not in ('distance','safety','unsupported','chronology','position') and evidence and configured:
             images=[]
-            for item in evidence[:3]:
+            for item in evidence[:3 if use_cloud else 1]:
                 try:
                     jpeg=item['_jpeg'] if '_jpeg' in item else await asyncio.to_thread(protected_jpeg,await repo.image(item['id']))
                 except (ValueError,cv2.error):raise CloudError('PRIVACY_PROCESSING_FAILED') from None

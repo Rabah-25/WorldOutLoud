@@ -32,13 +32,14 @@ def test_real_image_protocol_timeout_empty_failure_and_cancel(monkeypatch):
         json_load=json.loads(request.content);seen.append(json_load)
         assert request.headers['Authorization']=='Bearer '+'x'*32
         assert json_load['cache_prompt'] is False
+        assert len(json_load['messages'][0]['content'])==2
         uri=json_load['messages'][0]['content'][1]['image_url']['url']
         assert base64.b64decode(uri.split(',')[1])==b'redacted-fixture'
         return httpx.Response(200,json={'choices':[{'message':{'content':'Une orange est visible.'}}]})
     monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(handler),**kw))
     async def scenario():
         rows=[{'timestamp':'2026-11-21T12:00:00Z','text':'','objects':[{'label':'orange','confidence':.9}]}]
-        result=await reasoning.generate(None,'Decris cette image','fr',rows,[b'redacted-fixture'])
+        result=await reasoning.generate(None,'Decris cette image','fr',rows,[b'redacted-fixture',b'older-safe-image',b'oldest-safe-image'])
         assert result==('Une orange est visible.','local-vlm',None) and len(seen)==1
         await reasoning.local_lock.acquire()
         try:assert (await reasoning.generate(None,'q','en',rows,[b'x']))[2]=='LOCAL_VLM_BUSY'
@@ -88,3 +89,19 @@ def test_ocr_safety_word_is_evidence_not_a_route_assurance(client,cloud):
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
     assert response.status_code==200 and response.json()['answer']=='Recognized text: SAFE ROOM 204'
     assert response.json()['provider']=='evidence-only'
+
+
+def test_local_answer_does_not_fetch_unselected_older_image(client,cloud,monkeypatch):
+    from unittest.mock import AsyncMock
+    import cv2,numpy as np
+    from conftest import USER_A
+    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
+    sid='44444444-4444-4444-8444-444444444444';cloud.sessions[sid]=USER_A
+    for key,minute in [('33333333-3333-4333-8333-333333333333','01'),('55555555-5555-4555-8555-555555555555','00')]:
+        path=USER_A+'/'+key+'.jpg'
+        cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:'+minute+':00Z','text':'EXIT ROOM 204','objects':[],'image_path':path}
+        cloud.images[path]=cv2.imencode('.jpg',np.zeros((64,64,3),np.uint8))[1].tobytes() if minute=='01' else b'invalid older image'
+    generate=AsyncMock(return_value=('EXIT ROOM 204','local-vlm',None));monkeypatch.setattr(reasoning,'generate',generate)
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
+    assert response.status_code==200 and response.json()['provider']=='local-vlm'
+    assert len(generate.await_args.args[4])==1

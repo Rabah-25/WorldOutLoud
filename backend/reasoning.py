@@ -3,7 +3,7 @@ import asyncio,base64,json,os
 from urllib.parse import urlsplit
 import httpx
 from .supabase_repository import CloudError
-from .answers import LABELS_FR,normalized
+from .answers import LABELS_FR,normalized,intent
 from pathlib import Path
 import re
 
@@ -51,6 +51,8 @@ async def generate(client,question,language,evidence,images,native=None,allow_cl
             'For text questions quote readable writing; use readable OCR exactly when supplied. '
             'If asked about an absent object say you cannot confirm it. Historical context contains only selected saved observations. '
             'Question: '+question+'\nEvidence: '+json.dumps(context,ensure_ascii=False))
+    if intent(question)[1]=='read':
+        prompt+='\nFor this reading question, output only '+('Texte reconnu : "<exact writing>".' if language=='fr' else 'Recognized text: "<exact writing>".')+' Do not add introductory clauses or object descriptions.'
     error=None
     if allow_cloud and cloud_configured():
         parts=[{'text':prompt}]
@@ -71,7 +73,8 @@ async def generate(client,question,language,evidence,images,native=None,allow_cl
     if not config:return None,'evidence-only',error
     if local_lock.locked():return None,'evidence-only','LOCAL_VLM_BUSY'
     url,key=config
-    content=[{'type':'text','text':prompt}]+[{'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(image).decode()}} for image in images[:3]]
+    # shortcut: one CPU image fits the20second budget; revisit multi-image after a faster-runtime benchmark.
+    content=[{'type':'text','text':prompt}]+[{'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(image).decode()}} for image in images[:1]]
     try:
         async with local_lock, httpx.AsyncClient(timeout=20,trust_env=False) as local:
             async with asyncio.timeout(20):

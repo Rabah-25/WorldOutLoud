@@ -5,13 +5,17 @@ from dotenv import dotenv_values
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--scoped-cleanup',action='store_true',help='Lease and purge only a newly generated fixture, never run project-wide cleanup_claim');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--scoped-cleanup',action='store_true',help='Lease and purge only a newly generated fixture, never run project-wide cleanup_claim');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');parser.add_argument('--account',choices=('A','B'),default='A',help='Existing disposable account used as the primary test user; no account/config mutation');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     path=Path(args.environment)
     if not path.is_file():raise SystemExit('Create/configure an explicitly authorized disposable project first; never use production credentials')
     private={k:v for k,v in dotenv_values(path).items() if v is not None};assets=path.resolve().parent;production=dotenv_values(assets/'.env')
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')==production.get('SUPABASE_URL') or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co':raise SystemExit('Separate authorized disposable target required')
+    if args.account=='B':
+        for field in ('EMAIL','PASSWORD'):
+            a,b='SUPABASE_TEST_'+field+'_A','SUPABASE_TEST_'+field+'_B'
+            private[a],private[b]=private[b],private[a]
     env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','GEMINI_MODEL':'','PYTHONIOENCODING':'utf-8'}
     if args.scoped_cleanup:env.update(RUN_SUPABASE_SCOPED_CLEANUP_INTEGRATION='1',RUN_SUPABASE_CLEANUP_INTEGRATION='0')
     if not args.cleanup and not args.scoped_cleanup:

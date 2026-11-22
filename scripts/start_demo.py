@@ -6,7 +6,7 @@ import httpx
 from dotenv import dotenv_values
 
 
-def monitor(local,private,child,once=False):
+def monitor(local,private,child,once=False,account='A'):
     """Report only the isolated disposable account A's authenticated media counters."""
     token=None;expires=0;previous=None
     with httpx.Client(timeout=15,trust_env=False) as client:
@@ -18,7 +18,7 @@ def monitor(local,private,child,once=False):
                         response.raise_for_status();session=response.json();token=session['access_token'];expires=time.monotonic()+max(1,session.get('expires_in',60)-30)
                     response=client.get(local+'/api/status',headers={'Authorization':'Bearer '+token});response.raise_for_status();state=response.json()
                     age=state.get('frame_age_ms');fresh=bool(state.get('stream') and age is not None and age<3000)
-                    message='Streaming state (disposable account A): '+('fresh received media' if fresh else 'waiting or stale')+'; publisher='+str(state.get('publisher_state'))+'; received='+str(state['metrics']['received'])
+                    message='Streaming state (disposable account '+account+'): '+('fresh received media' if fresh else 'waiting or stale')+'; publisher='+str(state.get('publisher_state'))+'; received='+str(state['metrics']['received'])
                     media=next((item for item in state.get('rtc',[]) if item.get('publisher')),None)
                     if media:message+='; RTP='+str(media.get('inbound_rtp_packets'))+'; pair='+str(media.get('selected_pairs',[]))
                     if message!=previous:print(message,flush=True);previous=message
@@ -37,7 +37,7 @@ def monitor(local,private,child,once=False):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('assets',type=Path);parser.add_argument('endpoint',nargs='?');parser.add_argument('--check',action='store_true');parser.add_argument('--tunnel',action='store_true');parser.add_argument('--verify-rtc',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('assets',type=Path);parser.add_argument('endpoint',nargs='?');parser.add_argument('--check',action='store_true');parser.add_argument('--tunnel',action='store_true');parser.add_argument('--verify-rtc',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);parser.add_argument('--account',choices=('A','B'),default='A');args=parser.parse_args()
     root=args.assets.resolve();endpoint=args.endpoint.rstrip('/') if args.endpoint else None
     if args.verify_rtc and not args.tunnel:raise SystemExit('Synthetic HTTPS test requires the owned disposable tunnel')
     if args.tunnel and endpoint:raise SystemExit('Choose either a managed test tunnel or an existing HTTPS origin')
@@ -49,6 +49,10 @@ def main():
     missing=[row['name'] for row in check(root,True) if row['status']=='FAIL']
     if missing:raise SystemExit('Missing/invalid local prerequisites: '+', '.join(missing))
     private=dotenv_values(root/'.env.disposable'); production=dotenv_values(root/'.env')
+    if args.account=='B':
+        for field in ('EMAIL','PASSWORD'):
+            a,b='SUPABASE_TEST_'+field+'_A','SUPABASE_TEST_'+field+'_B'
+            private[a],private[b]=private[b],private[a]
     ref=private.get('SUPABASE_TEST_PROJECT_REF')
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co' or private['SUPABASE_URL']==production['SUPABASE_URL'] or not private.get('SUPABASE_PUBLISHABLE_KEY'):
         raise SystemExit('Separate authorized disposable configuration required')
@@ -99,7 +103,7 @@ def main():
                     (folder/'readiness.json').write_text(json.dumps({'result':result,'events':events},indent=2))
                 print('Verified temporary Quest/dashboard HTTPS endpoint:',endpoint,flush=True)
                 if args.verify_rtc:subprocess.run([sys.executable,'-m','scripts.verify_disposable_tunnel',endpoint,str(root)],check=True,timeout=160)
-                else:monitor(local,private,child,once=args.check)
+                else:monitor(local,private,child,once=args.check,account=args.account)
             finally:
                 if tunnel and tunnel.poll() is None:tunnel.terminate();tunnel.wait(timeout=10)
                 log.close()
@@ -111,9 +115,9 @@ def main():
         else:print('Quest HTTPS endpoint: unavailable until an authorized trusted HTTPS proxy forwards to this instance.',flush=True)
         if args.check:
             if httpx.get(local+'/api/observations').status_code!=401 or httpx.get(local+'/').status_code!=200:raise SystemExit('Private gate or dashboard unavailable')
-            monitor(local,private,child,once=True)
+            monitor(local,private,child,once=True,account=args.account)
             print('PASS: dashboard, disposable config, anonymous denial, authenticated status.',flush=True)
-        else:monitor(local,private,child)
+        else:monitor(local,private,child,account=args.account)
     except KeyboardInterrupt:pass
     finally:
         if child.poll() is None:child.terminate()
