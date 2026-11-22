@@ -58,7 +58,8 @@ def apk_check(root):
     report=json.loads((root/'evidence/test-results/release-quest-apk.json').read_text())
     apk=root/report['apk']
     with apk.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
-    if digest!=report['sha256'] or source_inputs(root)!=report['source_inputs_sha256_lf']:raise RuntimeError('APK_OR_AUTHORED_SOURCE_CHANGED')
+    if digest!=report['sha256']:raise RuntimeError('QUEST_APK_HASH_CHANGED')
+    if source_inputs(root)!=report['source_inputs_sha256_lf']:raise RuntimeError('QUEST_APK_REBUILD_REQUIRED')
     android=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Data/PlaybackEngines/AndroidPlayer')
     env={**os.environ,'JAVA_HOME':str(android/'OpenJDK')};tools=android/'SDK/build-tools/36.0.0'
     badging=subprocess.check_output([str(tools/'aapt.exe'),'dump','badging',str(apk)],env=env,text=True,timeout=30);validate_package(badging)
@@ -94,6 +95,8 @@ def main():
             code='HTTP_'+str(error.response.status_code) if isinstance(error,httpx.HTTPStatusError) else str(error) if isinstance(error,RuntimeError) else type(error).__name__
             row={'name':name,'status':'BLOCKED','error':error.code if isinstance(error,CloudError) else code}
         rows.append(row);print(json.dumps(row,ensure_ascii=True),flush=True)
+    from .env_audit import audit
+    check('environment_file_consistency',lambda:audit(root))
     from .check_config import check as config_check
     check('configuration',lambda:{'ok':all(row['status']=='PASS' for row in config_check(root,True)),'checks':config_check(root,True)})
     production=dotenv_values(root/'.env');private=dotenv_values(root/'.env.disposable')

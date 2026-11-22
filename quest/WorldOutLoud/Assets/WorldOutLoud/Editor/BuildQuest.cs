@@ -125,9 +125,37 @@ namespace WorldOutLoud.Editor
             AssetDatabase.SaveAssets();
         }
 
+        [Serializable]
+        sealed class BuildEnvironment
+        {
+            public string editorVersion, activeTarget, scriptingBackend, playbackEngine;
+            public bool batchMode, androidSupported, windowsSupported, customKeystore;
+            public int androidArchitectures;
+        }
+
+        public static void DiagnoseEnvironment()
+        {
+            var report = new BuildEnvironment {
+                editorVersion = Application.unityVersion,
+                batchMode = Application.isBatchMode,
+                activeTarget = EditorUserBuildSettings.activeBuildTarget.ToString(),
+                androidSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android),
+                windowsSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64),
+                scriptingBackend = PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android).ToString(),
+                androidArchitectures = (int)PlayerSettings.Android.targetArchitectures,
+                customKeystore = PlayerSettings.Android.useCustomKeystore,
+                playbackEngine = BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.Android, BuildOptions.None)
+            };
+            var path = Environment.GetEnvironmentVariable("WORLDOUTLOUD_BUILD_DIAGNOSTICS");
+            if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("Diagnostic output path required");
+            File.WriteAllText(path, JsonUtility.ToJson(report, true));
+            Debug.Log("WOL build environment diagnostic written; no account or device settings changed");
+        }
+
         [MenuItem("WorldOutLoud/Build Quest APK")]
         public static void Build()
         {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WORLDOUTLOUD_BUILD_DIAGNOSTICS"))) DiagnoseEnvironment();
             ValidateLocalModel();
             foreach (var url in new[] { null, "", "http://example.test", "https://user:password@example.test", "https://example.test?token=secret", "https://example.test#fragment" })
                 if (new SessionConfig { server_url = url }.HasBackend) throw new InvalidOperationException("Unsafe backend URL accepted");

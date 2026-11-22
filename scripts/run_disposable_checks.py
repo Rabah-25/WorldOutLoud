@@ -5,7 +5,7 @@ from dotenv import dotenv_values
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--scoped-cleanup',action='store_true',help='Lease and purge only a newly generated fixture, never run project-wide cleanup_claim');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');parser.add_argument('--account',choices=('A','B'),default='A',help='Existing disposable account used as the primary test user; no account/config mutation');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true',help='Explicitly permit project-wide disposable expiration cleanup');parser.add_argument('--scoped-cleanup',action='store_true',help='Lease and purge only a newly generated fixture, never run project-wide cleanup_claim');parser.add_argument('--pipeline',action='store_true');parser.add_argument('--read-only',action='store_true',help='Read existing two-user fixtures only; no multimedia writes');parser.add_argument('--semantic-only',action='store_true');parser.add_argument('--environment',default='.env.disposable');parser.add_argument('--account',choices=('A','B'),default='A',help='Existing disposable account used as the primary test user; no account/config mutation');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     path=Path(args.environment)
     if not path.is_file():raise SystemExit('Create/configure an explicitly authorized disposable project first; never use production credentials')
@@ -30,7 +30,8 @@ def main():
             response=httpx.post(private['SUPABASE_URL']+'/auth/v1/token',params={'grant_type':'password'},headers={'apikey':private['SUPABASE_PUBLISHABLE_KEY']},json={'email':private['SUPABASE_TEST_EMAIL_'+letter],'password':private['SUPABASE_TEST_PASSWORD_'+letter]},timeout=20)
             if response.status_code!=200:raise SystemExit('Disposable test user login failed')
             env['SUPABASE_TEST_TOKEN_'+letter]=response.json()['access_token']
-        command=[sys.executable,'-m','pytest',*(['tests/test_supabase_semantic_live.py'] if args.semantic_only else ['tests/test_supabase_semantic_live.py','tests/test_supabase_live.py','tests/test_chronology_live.py']+(['tests/test_scoped_cleanup_live.py'] if args.scoped_cleanup else [])),'-q','--tb=short','-p','no:cacheprovider','--basetemp=tmp/disposable-'+str(os.getpid())];log='disposable-semantic-tests.txt' if args.semantic_only else 'disposable-cloud-tests-final.txt'
+        if args.read_only:env['RUN_SUPABASE_READONLY_INTEGRATION']='1'
+        command=[sys.executable,'-m','pytest',*(['tests/test_supabase_readonly_live.py'] if args.read_only else ['tests/test_supabase_semantic_live.py'] if args.semantic_only else ['tests/test_supabase_semantic_live.py','tests/test_supabase_live.py','tests/test_chronology_live.py']+(['tests/test_scoped_cleanup_live.py'] if args.scoped_cleanup else [])),'-q','--tb=short','-p','no:cacheprovider','--basetemp=tmp/disposable-'+str(os.getpid())];log='disposable-readonly-tests.txt' if args.read_only else 'disposable-semantic-tests.txt' if args.semantic_only else 'disposable-cloud-tests-final.txt'
     result=subprocess.run(command,env=env,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=300)
     text=result.stdout+result.stderr
     for value in private.values():

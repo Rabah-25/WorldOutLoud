@@ -32,18 +32,22 @@ def source_inputs(root):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));parser.add_argument('--integrated',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));parser.add_argument('--integrated',action='store_true');parser.add_argument('--gemini-only',action='store_true',help='Build the fixed final Gemini-only filename without replacing an existing APK');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     stamp=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S');commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     inputs=source_inputs(root);original=root/'quest/WorldOutLoud/Builds/WorldOutLoud.apk'
     original_hash=hashlib.sha256(original.read_bytes()).hexdigest()
     prefix='WorldOutLoud-Final-Integrated-' if args.integrated else 'WorldOutLoud-Final-'
-    output=root/('quest/WorldOutLoud/Builds/Release/'+prefix+stamp+'.apk')
+    output=root/('quest/WorldOutLoud/Builds/Release/'+('WorldOutLoud-Final-Gemini-Only.apk' if args.gemini_only else prefix+stamp+'.apk'))
     if output.exists():raise ValueError('OUTPUT_ALREADY_EXISTS')
     output.parent.mkdir(parents=True,exist_ok=True);log=root/('tmp/release-unity-'+stamp+'.log')
-    env={**os.environ,'WORLDOUTLOUD_APK_OUTPUT':str(output)}
+    diagnostic=root/('tmp/release-environment-'+stamp+'.json')
+    env={**os.environ,'WORLDOUTLOUD_APK_OUTPUT':str(output),'WORLDOUTLOUD_BUILD_DIAGNOSTICS':str(diagnostic)}
     result=subprocess.run([str(args.editor),'-batchmode','-quit','-buildTarget','Android','-projectPath',str(root/'quest/WorldOutLoud'),'-executeMethod','WorldOutLoud.Editor.BuildQuest.Build','-logFile',str(log)],env=env,timeout=1200)
-    if result.returncode or not output.exists() or 'Build Finished, Result: Success' not in log.read_text(encoding='utf-8',errors='replace'):raise RuntimeError('UNITY_PLAYER_BUILD_FAILED')
+    if result.returncode or not output.exists() or 'Build Finished, Result: Success' not in log.read_text(encoding='utf-8',errors='replace'):
+        failure={'status':'BLOCKED','source_commit':commit,'requested_apk':output.relative_to(root).as_posix(),'apk_created':output.exists(),'unity_exit_code':result.returncode,'log':log.relative_to(root).as_posix(),'environment':json.loads(diagnostic.read_text(encoding='utf-8')) if diagnostic.exists() else None,'installed':False}
+        Path('evidence/test-results/final-quest-build-attempt.json').write_text(json.dumps(failure,indent=2),encoding='utf-8')
+        raise RuntimeError('UNITY_PLAYER_BUILD_FAILED; inspect recorded target availability and licensing diagnostics')
     if source_inputs(root)!=inputs:raise ValueError('QUEST_SOURCE_CHANGED_DURING_BUILD')
     tools=args.editor.parent/'Data/PlaybackEngines/AndroidPlayer';env['JAVA_HOME']=str(tools/'OpenJDK');bt=tools/'SDK/build-tools/36.0.0'
     badging=subprocess.check_output([str(bt/'aapt.exe'),'dump','badging',str(output)],env=env,text=True,encoding='utf-8');validate_package(badging)
