@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "owner": "selected_user_1",
+      "private_image_read": true,
+      "other_owner_image_denied": true,
+      "semantic_scope": "existing stored-vector self-query, not language quality",
+      "semantic_rpc_reachable": true,
+      "positive_results": true,
+      "positive_recall_status": "PASS",
+      "result_owner_rls_verified": true
+    },
+    {
+      "owner": "selected_user_2",
+      "private_image_read": true,
+      "other_owner_image_denied": true,
+      "semantic_scope": "existing stored-vector self-query, not language quality",
+      "semantic_rpc_reachable": true,
+      "positive_results": true,
+      "positive_recall_status": "PASS",
+      "result_owner_rls_verified": true
+    }
+  ],
+  "database_storage_writes": 0,
+  "production_operations": 0,
+  "fixture_text_or_images_reported": false
+}

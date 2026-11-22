@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "actual_private_env_inspected": true,
+  "files": [
+    {
+      "file": ".env",
+      "inspected": true,
+      "obsolete_fields": [],
+      "model_fields_not_matching": [],
+      "model_declarations_required": true
+    },
+    {
+      "file": ".env.disposable",
+      "inspected": true,
+      "obsolete_fields": [],
+      "model_fields_not_matching": [],
+      "model_declarations_required": false
+    },
+    {
+      "file": ".env.disposable.example",
+      "inspected": true,
+      "obsolete_fields": [],
+      "model_fields_not_matching": [],
+      "model_declarations_required": false
+    },
+    {
+      "file": ".env.example",
+      "inspected": true,
+      "obsolete_fields": [],
+      "model_fields_not_matching": [],
+      "model_declarations_required": true
+    }
+  ],
+  "optional_or_required_absent": [
+    ".env.local",
+    ".env.development",
+    ".env.production",
+    ".env.gemini"
+  ],
+  "retired_environment_overrides": [],
+  "values_reported": false,
+  "persistent_environment_modified": false
+}

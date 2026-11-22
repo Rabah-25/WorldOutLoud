@@ -1,7 +1,52 @@
 {
-  "recorded_utc": "2026-11-22T15:16:41.590258+00:00",
+  "recorded_utc": "2026-11-22T15:57:01.574817+00:00",
   "verdict": "NOT READY \u2014 SOFTWARE BLOCKERS REMAIN",
   "checks": [
+    {
+      "name": "environment_file_consistency",
+      "status": "PASS",
+      "ok": true,
+      "actual_private_env_inspected": true,
+      "files": [
+        {
+          "file": ".env",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        },
+        {
+          "file": ".env.disposable",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.disposable.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        }
+      ],
+      "optional_or_required_absent": [
+        ".env.local",
+        ".env.development",
+        ".env.production",
+        ".env.gemini"
+      ],
+      "retired_environment_overrides": [],
+      "values_reported": false,
+      "persistent_environment_modified": false
+    },
     {
       "name": "configuration",
       "status": "PASS",
@@ -93,23 +138,23 @@
       "name": "free_memory",
       "status": "PASS",
       "ok": true,
-      "available_gib": 3.18,
+      "available_gib": 3.14,
       "minimum_gib": 3,
       "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
     },
     {
       "name": "disposable_auth_capacity",
-      "status": "PASS",
-      "ok": true,
+      "status": "BLOCKED",
+      "ok": false,
       "account": "B",
       "capacity": {
         "observations": {
-          "used": 138,
-          "remaining": 62
+          "used": 146,
+          "remaining": 54
         },
         "questions": {
-          "used": 31,
-          "remaining": 469
+          "used": 39,
+          "remaining": 461
         }
       },
       "minimum_free": {
@@ -121,7 +166,7 @@
     {
       "name": "quest_apk",
       "status": "BLOCKED",
-      "error": "APK_OR_AUTHORED_SOURCE_CHANGED"
+      "error": "QUEST_APK_REBUILD_REQUIRED"
     },
     {
       "name": "network_and_port",

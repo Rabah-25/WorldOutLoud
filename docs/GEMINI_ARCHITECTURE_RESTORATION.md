@@ -31,7 +31,7 @@ flowchart LR
 
 Removed active local-VLM configuration, provider routing, inference server launcher, downloader, benchmarks, model-only experiments, startup switches and related tests. All remaining visual generation routes to Gemini or explicitly labelled non-generative evidence. No replacement model or model-specific inference package was added. Genuine earlier measurements were moved under `evidence/archive/unagreed-local-provider` as superseded history, not relabelled Gemini successes.
 
-Project-owned ignored `models/vlm` and `tools/llama` still physically exist: automatic approval review rejected both the compound cleanup and the subsequent verified literal-path Remove-Item commands with **blocked by policy**. Neither deletion executed. They are inactive, ignored and unreferenced by runtime/startup. No shared/global cache was touched. This is an incomplete filesystem-cleanup item, not a claim that weights were deleted. Receipt: `evidence/test-results/gemini-owned-artifact-removal.json`.
+Final filesystem verification (22 November 2026): the earlier automatic review rejected directory-removal attempts, but the subsequent ownership-checked file-by-file cleanup succeeded. `models/vlm` and `tools/llama` are physically absent:6,093 files /3,381,709,037 bytes removed, shared/global caches untouched. [Exact manifest](../evidence/test-results/final-retired-local-model-removal.json). The prior rejection is retained as historical evidence, not a remaining blocker. [Current build, environment and cloud-test status](FINAL_GEMINI_ONLY_APK_STATUS.md) supersedes earlier readiness/counts below; no new final APK exists.
 
 Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 

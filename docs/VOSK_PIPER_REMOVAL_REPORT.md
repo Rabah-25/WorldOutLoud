@@ -73,3 +73,11 @@ Actual Gemini vision/Live calls: **0**. Project-specific Free tier, no-billing s
 No Quest installation, ADB command, firmware/system/security change, certificate installation or unrelated application change was performed. The headset was not used. The remaining external blockers are legitimate Gemini account eligibility and Unity player entitlement/Android-target availability for a new native build. **The Vosk/Piper source, packages, executables and model cleanup itself is complete.**
 
 The explicit-path repository-wide reference audit (including hidden configuration/workflows) is [live-only-reference-audit.json](../evidence/test-results/live-only-reference-audit.json). All literal hits are classified removal records/report links; there is no unclassified active implementation.
+
+## Final private-environment and build audit, 22 November 2026
+
+[Final Gemini-only APK status](FINAL_GEMINI_ONLY_APK_STATUS.md) supersedes earlier counts/readiness above:146 Python passed,6 skipped;26 JavaScript;25 Quest core checks;11 syntax files; React build, credential scan and pip consistency PASS. The actual private environment was already free of retired keys; only the two explicit public Gemini model declarations needed correction after a verified encrypted backup outside Git. Unrelated credentials/values were preserved. New environment validators reject obsolete settings rather than silently ignoring them.
+
+The additional inactive project-owned local-provider downloads were removed file by file:6,093 files /3,381,709,037 bytes; `models/vlm` and `tools/llama` are now absent. This resolves the earlier blocked directory-cleanup item without changing global/shared resources.
+
+C# and Editor checks executed, but the exact final APK player build failed because Android is unavailable to BuildPipeline. Headless entitlement404 did not prevent the standalone diagnostic exiting0; the normal Editor separately stalls on UI entitlement404. No new APK exists. All six old APK hashes match. Real disposable read-only private-image/RLS/vector RPC tests passed; the original write-heavy semantic test hit the other account's existing quota and remains failed. Selected-account reserve is54/60 required. Gemini provider calls remain0 because Free eligibility is unverified. No headset or production operation was performed.

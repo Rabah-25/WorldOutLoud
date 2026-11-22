@@ -1,0 +1,42 @@
+{
+  "editor": "6000.3.0f1",
+  "components": [
+    {
+      "component": "openjdk",
+      "exit_code": 0,
+      "version": "openjdk version \"17.0.9\" 2023-10-17"
+    },
+    {
+      "component": "android_build_tools",
+      "exit_code": 0,
+      "version": "Android Asset Packaging Tool, v0.2-13193326"
+    },
+    {
+      "component": "ndk_compiler",
+      "exit_code": 0,
+      "version": "Android (12470979, based on r522817c) clang version 18.0.3 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)"
+    }
+  ],
+  "sdk_platforms": [
+    "android-34",
+    "android-35",
+    "android-36"
+  ],
+  "ndk_revision": "27.2.12479018 r27c",
+  "hub_metadata_version": "4.0.1",
+  "hub_executable_present": true,
+  "hub_recorded_cli_executable_present": false,
+  "batch_diagnostic": {
+    "editorVersion": "6000.3.0f1",
+    "activeTarget": "StandaloneWindows64",
+    "scriptingBackend": "IL2CPP",
+    "playbackEngine": "C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Data/PlaybackEngines/AndroidPlayer",
+    "batchMode": true,
+    "androidSupported": false,
+    "windowsSupported": true,
+    "customKeystore": false,
+    "androidArchitectures": 2
+  },
+  "normal_editor_diagnostic": "Timed out180s before executeMethod; com.unity.editor.ui entitlement404",
+  "licensing_or_account_reset": false
+}

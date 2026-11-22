@@ -98,7 +98,7 @@ def test_real_vector_lifecycle_filters_and_two_user_isolation():
                     assert all('embedding' not in row for row in scoped)
                     passed('session_scoped_cross_language_search_and_owner_isolation')
                 finally:application.embedder=previous
-    
+
                 direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,params={'select':'id','id':'eq.'+chair_id})
                 direct.raise_for_status()
                 if direct.json():raise AssertionError('Direct table RLS leaked another user row')

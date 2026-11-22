@@ -1,0 +1,36 @@
+{
+  "status": "CLEANUP_PASS_RELEASE_BLOCKED",
+  "source_commit": "9efe33a29f1f455d886625bbc8224e7aa243163a",
+  "private_environment": "inspected; obsolete keys absent; public model declarations corrected after verified encrypted backup",
+  "python": {
+    "passed": 146,
+    "skipped": 6
+  },
+  "javascript_passed": 26,
+  "quest_core_checks": 25,
+  "csharp_syntax_files": 11,
+  "react_build": "PASS",
+  "pip_check": "PASS",
+  "secret_scan": "PASS",
+  "unity_csharp_editor_checks": "PASS",
+  "android_player": "BLOCKED unsupported target; normal Editor UI entitlement404",
+  "final_apk_created": false,
+  "old_apks_hashes_preserved": 6,
+  "gemini_provider_requests": 0,
+  "gemini_provider_blocker": "Free eligibility unverified",
+  "disposable_write_suite": {
+    "passed": 2,
+    "failed": 1,
+    "skipped": 1,
+    "reason": "existing other-user observation cap"
+  },
+  "disposable_readonly": "PASS; existing-vector self-query and owner isolation, no language quality claim",
+  "selected_account_observations": 146,
+  "remaining": 54,
+  "required_demo_reserve": 60,
+  "device_operations": 0,
+  "production_operations": 0,
+  "temporary_tunnel_running": false,
+  "pr": 5,
+  "draft": true
+}

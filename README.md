@@ -1,3 +1,5 @@
+> Latest verification: [Gemini-only cleanup and final APK status](docs/FINAL_GEMINI_ONLY_APK_STATUS.md). Player build remains blocked; no new final APK. Disposable demo reserve and provider eligibility also block acceptance.
+
 > Voice cleanup: Gemini Live is the only speech system. [Physical removal, tests and remaining build/provider blockers](docs/VOSK_PIPER_REMOVAL_REPORT.md). No headset installation was performed; all six existing APKs are preserved.
 
 > Current AI architecture: Gemini3.5Flash-Lite vision and Gemini3.1FlashLivePreview voice. [Restoration report](docs/GEMINI_ARCHITECTURE_RESTORATION.md). Account-specific Free eligibility is BLOCKED; earlier local-provider readiness is superseded.

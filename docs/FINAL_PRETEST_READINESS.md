@@ -1,3 +1,5 @@
+> Latest verification: [Gemini-only cleanup and final APK status](FINAL_GEMINI_ONLY_APK_STATUS.md). Player build remains blocked; no new final APK. Disposable demo reserve and provider eligibility also block acceptance.
+
 > Current native source also requires a new player build. The cleanup build compiled and passed Editor model/PCM checks, then failed with headless-entitlement404 and unsupported Android build target. All six older APKs remain unchanged and are not claimed to contain this cleanup. See [voice-removal report](VOSK_PIPER_REMOVAL_REPORT.md).
 
 # Current pre-test readiness - Gemini restoration
