@@ -10,4 +10,4 @@ Open the WorldOutLoud dashboard directly in Chrome or another supported Android 
 
 The owner must still obtain the professor's acceptance of browser-based phone functionality. Browser capture is implemented, but neither a web manifest nor desktop emulation proves physical Android camera/audio behavior. The native Quest application and its SDK/build dependencies are separate and remain intact.
 
-See [verification](MOBILE_WEB_VERIFICATION.md), [secure laptop/hotspot demo](LAPTOP_HOTSPOT_DEMO.md) and [remaining physical gates](REMAINING_HARDWARE_ACCEPTANCE.md). Browser/vendor speech can invoke an external service; choose the existing local Vosk/Piper mode for the configured laptop fallback. Gemini account/model access remains a separate explicit gate.
+See [verification](MOBILE_WEB_VERIFICATION.md), [secure laptop/hotspot demo](LAPTOP_HOTSPOT_DEMO.md) and [remaining physical gates](REMAINING_HARDWARE_ACCEPTANCE.md). Browser/vendor speech can invoke an external service; Gemini Live is primary; choose local Vosk/Piper only as an explicit configured fallback. Gemini account/model access remains a separate explicit gate.

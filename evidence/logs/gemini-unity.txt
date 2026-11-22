@@ -1,0 +1,6 @@
+Actual Unity compile/load check exit0; no player build requested.
+Nonfatal headless warning lines: 84
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+[Licensing::Module] Error: 'com.unity.editor.headless' was not found.
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

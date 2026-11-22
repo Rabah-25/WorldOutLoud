@@ -1,12 +1,12 @@
+> Current AI architecture: Gemini3.5Flash-Lite vision and Gemini3.1FlashLivePreview voice. [Restoration report](docs/GEMINI_ARCHITECTURE_RESTORATION.md). Account-specific Free eligibility is BLOCKED; earlier local-provider readiness is superseded.
+
 # WorldOutLoud
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-**Pre-test handoff:** [READY FOR PHYSICAL QUEST TESTING](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1` from this root. The latter automatically starts the verified local model, backend/dashboard and trusted HTTPS; Ctrl+C stops owned resources. No headset installation or settings changes are automated.
+**Pre-test handoff:** [Gemini eligibility is blocked](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1`. Startup owns the backend/dashboard and temporary HTTPS tunnel; Ctrl+C stops them. It visibly reports blocked AI while non-generative evidence remains usable. No local vision-language server, headset installation or system changes are automated.
 
 [Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (22 November 2026).
-
-Current integration: [real generative vision, conversation, transport and build results](docs/FINAL_FUNCTIONAL_COMPLETION.md). Local model setup and test commands are in [GENERATIVE_VISION_AI.md](docs/GENERATIVE_VISION_AI.md); use `-LocalVision` on the existing demo launcher after verified assets are present. Gemini Live and physical acceptance remain separate gates.
 
 From this permanent folder, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-project.ps1`. The separate `scripts/run-end-to-end-demo.ps1` exercises real encoded synthetic video, models, disposable Supabase and Chrome; it is not physical camera verification. The Quest is the only native application target. Android phones use this same responsive dashboard directly in Chrome or another supported browser; no phone APK or installation is required. Optional PWA installation is a convenience. See [mobile browser use and verification](docs/MOBILE.md).
 
@@ -18,7 +18,7 @@ offline image memory, sync database or storage fallback is implemented.
 
 Camera â†’ actual WebRTC â†’ FastAPI/OpenCV â†’ useful-frame selection â†’ OCR/YOLO â†’
 Supabase Storage + PostgreSQL. Questions â†’ owner-scoped Supabase full-text/time/label
-search â†’ evidence/images â†’ Gemini/local-VLM/evidence response â†’ spoken output; Q&A is saved
+search â†’ evidence/images â†’ Gemini/evidence-only response â†’ spoken output; Q&A is saved
 in Supabase with supporting observation references. Keyword search is complemented by optional normalized multilingual embeddings and Supabase pgvector; both paths have real disposable-project tests.
 
 Final candidate: Unity6000.3.0f1 compilation and ARM64 IL2CPP build passed on21 November2026; the separate Release APK is signature/package/hash verified and not installed. Current HTTPS/software media tests passed; final hardware acceptance remains pending. See [release details and exact local APK path](docs/FINAL_RELEASE_REPORT.md).
@@ -142,7 +142,7 @@ students must review, explain and record their real contributions. PR #1 stays d
 ## November integration update
 
 See [final integration and verification](docs/FINAL_INTEGRATION.md) for the completion
-matrix, exact local model configuration, phone browser use and measured evidence.
+matrix, exact Gemini configuration, phone browser use and measured evidence.
 The [mobile guide](docs/MOBILE.md) reuses this frontend as a standalone PWA.
 Run `python -m scripts.fetch_local_assets` after installing requirements-ocr.txt to
 obtain the hash-checked free English/French Tesseract language data. The existing

@@ -1,0 +1,15 @@
+{
+  "steps": [
+    {
+      "command": "graphify update . --no-cluster --force",
+      "exit_code": 0
+    },
+    {
+      "command": "graphify cluster-only . --no-label",
+      "exit_code": 0
+    }
+  ],
+  "provider_calls": 0,
+  "partial": "Structural code only; SQL and symbol-free wrappers are not full dependency extraction",
+  "html": "graphify-out/graph.html"
+}

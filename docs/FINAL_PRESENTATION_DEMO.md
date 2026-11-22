@@ -1,4 +1,4 @@
-> Current integrated demonstration: add `-LocalVision -Account B` only after the pinned assets are verified. Show `integrated-generative-vlm.json` and `integrated-vlm-pipeline.json` for actual local model execution; a fallback/mock is not generation. Current build and test counts are in [FINAL_FUNCTIONAL_COMPLETION.md](FINAL_FUNCTIONAL_COMPLETION.md). The following earlier measurements are dated snapshots, not a controlled comparison.
+> Current AI architecture and provider gates supersede earlier readiness/provider claims: [Gemini restoration](GEMINI_ARCHITECTURE_RESTORATION.md). Preserved measurements below are historical unless explicitly rerun.
 
 # Five-minute professor demonstration
 

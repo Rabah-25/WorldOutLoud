@@ -7,40 +7,16 @@
   "rounds": [
     {
       "round": 1,
-      "changing_decoded_frames": 30,
-      "received": 208,
-      "pause_age_ms": 2407.0,
-      "resumed_age_ms": 16.0,
-      "viewer_transport": {
-        "transport": [
-          {
-            "dtls_state": "connected",
-            "bytes_received": 15008,
-            "bytes_sent": 1883
-          }
-        ],
-        "selected_pairs": [
-          {
-            "local_type": "host",
-            "remote_type": "host",
-            "protocol": "udp"
-          }
-        ],
-        "inbound_rtp_packets": 137
-      }
-    },
-    {
-      "round": 2,
-      "changing_decoded_frames": 9,
-      "received": 253,
+      "changing_decoded_frames": 12,
+      "received": 85,
       "pause_age_ms": 2344.0,
       "resumed_age_ms": 0.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2049,
-            "bytes_sent": 1552
+            "bytes_received": 2617,
+            "bytes_sent": 1500
           }
         ],
         "selected_pairs": [
@@ -50,7 +26,31 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 10
+        "inbound_rtp_packets": 13
+      }
+    },
+    {
+      "round": 2,
+      "changing_decoded_frames": 13,
+      "received": 166,
+      "pause_age_ms": 2360.0,
+      "resumed_age_ms": 16.0,
+      "viewer_transport": {
+        "transport": [
+          {
+            "dtls_state": "connected",
+            "bytes_received": 2688,
+            "bytes_sent": 1551
+          }
+        ],
+        "selected_pairs": [
+          {
+            "local_type": "host",
+            "remote_type": "host",
+            "protocol": "udp"
+          }
+        ],
+        "inbound_rtp_packets": 14
       }
     }
   ],
@@ -67,24 +67,12 @@
       "metadata": "synthetic fixture, not real YOLO detection"
     }
   ],
-  "model_media_overlap": {
-    "provider": "local-vlm",
-    "provider_error": null,
-    "answer": "From the captured image: The image shows two black vertical bars with a white vertical bar in the center.",
-    "request_ms": 2244.17,
-    "control_received_fps": 30.1,
-    "during_model_received_fps": 28.96,
-    "control_decoded_viewer_fps": 29.61,
-    "during_model_decoded_viewer_fps": 28.52,
-    "freshness_ms": 32.0,
-    "scope": "one160x120 synthetic pattern request; includes per-viewer face-redaction cost; not a controlled field benchmark"
-  },
   "status": "PASS",
   "pause_resume": true,
   "viewer_shutdown": true,
   "publisher_shutdown": true,
   "republish": true,
   "unauthorized_denied": true,
-  "elapsed_seconds": 11.0,
+  "elapsed_seconds": 6.84,
   "separate_processes": true
 }

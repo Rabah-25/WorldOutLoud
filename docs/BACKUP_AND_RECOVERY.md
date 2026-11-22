@@ -1,4 +1,4 @@
-> Current integration branch: `feature/final-ai-network-integration`. Six local Quest APKs are inventoried in `evidence/test-results/integrated-preserved-apks.json`. The new pinned local VLM weights/runtime are ignored assets reproduced with `python -m scripts.fetch_vlm`; provenance/hashes are committed in `evidence/references/LOCAL_VLM_PROVENANCE.json`. Existing encrypted private backups remain unchanged. A final integration Git bundle and receipt are kept outside the repo alongside prior backups.
+> Current AI architecture and provider gates supersede earlier readiness/provider claims: [Gemini restoration](GEMINI_ARCHITECTURE_RESTORATION.md). Preserved measurements below are historical unless explicitly rerun.
 
 # Backup and recovery
 

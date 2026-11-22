@@ -1,6 +1,6 @@
 {
-  "recorded_utc": "2026-11-22T10:14:00.901877+00:00",
-  "verdict": "READY FOR PHYSICAL QUEST TESTING",
+  "recorded_utc": "2026-11-22T10:49:52.438097+00:00",
+  "verdict": "NOT READY \u00e2\u20ac\u201d SOFTWARE BLOCKERS REMAIN",
   "checks": [
     {
       "name": "configuration",
@@ -40,26 +40,6 @@
           "status": "PASS"
         },
         {
-          "name": "VOSK_MODEL_EN",
-          "status": "PASS"
-        },
-        {
-          "name": "VOSK_MODEL_FR",
-          "status": "PASS"
-        },
-        {
-          "name": "PIPER_MODEL_EN",
-          "status": "PASS"
-        },
-        {
-          "name": "PIPER_MODEL_FR",
-          "status": "PASS"
-        },
-        {
-          "name": "PIPER_EXECUTABLE",
-          "status": "PASS"
-        },
-        {
           "name": "OCR_eng",
           "status": "PASS"
         },
@@ -96,6 +76,14 @@
           "status": "PASS"
         },
         {
+          "name": "GEMINI_VISION_MODEL_SELECTION",
+          "status": "PASS"
+        },
+        {
+          "name": "GEMINI_LIVE_MODEL_SELECTION",
+          "status": "PASS"
+        },
+        {
           "name": "dashboard_build",
           "status": "PASS"
         }
@@ -105,9 +93,9 @@
       "name": "free_memory",
       "status": "PASS",
       "ok": true,
-      "available_gib": 4.46,
+      "available_gib": 3.64,
       "minimum_gib": 3,
-      "note": "Measured model peak2.72GiB; actual engine/model probes must also pass; paging and full pipeline measured separately"
+      "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
     },
     {
       "name": "disposable_auth_capacity",
@@ -155,37 +143,42 @@
       "endpoint": "created and TLS/auth checked by startup; no OS certificate changes"
     },
     {
-      "name": "local_model_assets",
-      "status": "PASS",
-      "ok": true
-    },
-    {
-      "name": "vision_memory_speech_engines",
+      "name": "vision_memory_engines",
       "status": "PASS",
       "ok": true,
       "yolo_ocr_embeddings": "actual engines",
-      "speech": [
-        {
-          "language": "en",
-          "transcript": "read the sign",
-          "response_ms": 1931.76
-        },
-        {
-          "language": "fr",
-          "transcript": "lit le panneau",
-          "response_ms": 1877.57
-        }
-      ],
+      "voice": "Gemini Live primary; real provider test requires verified project evidence",
       "microphone": "NOT TESTED"
     },
     {
-      "name": "actual_local_image_inference",
-      "status": "PASS",
-      "ok": true,
-      "provider": "local-vlm",
-      "error": null,
-      "response_ms": 2811.32,
-      "input": "authored image with empty OCR context"
+      "name": "gemini_vision",
+      "status": "BLOCKED",
+      "ok": false,
+      "provider_status": {
+        "model": "gemini-3.5-flash-lite",
+        "available": false,
+        "status": "BLOCKED",
+        "account_tier": "unverified",
+        "billing_attached": "unverified",
+        "quotas": null,
+        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+      },
+      "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
+    },
+    {
+      "name": "gemini_live",
+      "status": "BLOCKED",
+      "ok": false,
+      "provider_status": {
+        "model": "gemini-3.1-flash-live-preview",
+        "available": false,
+        "status": "BLOCKED",
+        "account_tier": "unverified",
+        "billing_attached": "unverified",
+        "quotas": null,
+        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+      },
+      "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
     },
     {
       "name": "physical_quest_camera_depth_keyboard_audio_hotspot",

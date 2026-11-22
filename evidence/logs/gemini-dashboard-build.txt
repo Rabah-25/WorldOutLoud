@@ -1,0 +1,14 @@
+
+> worldoutloud@0.1.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                        0.56 kB │ gzip:  0.33 kB
+dist/assets/pcm-worklet-BbEI7r7T.js    0.72 kB
+dist/assets/index-BLHMJMfg.css         7.10 kB │ gzip:  2.52 kB
+dist/assets/index-BizwhO_w.js        230.74 kB │ gzip: 73.54 kB
+✓ built in 542ms

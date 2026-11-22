@@ -20,8 +20,11 @@ flowchart LR
   I --> S[Private Supabase Storage JPEG]
   S --> D[Finalize metadata / objects in PostgreSQL]
   D --> H[Owner-scoped FTS / label / time search]
-  H --> G[Gemini / Live memory tool]
-  G --> T[EN-FR voice output]
+  H --> G[Gemini 3.5 Flash-Lite vision]
+  R <-->|authenticated microphone / generated audio| GL[Gemini 3.1 Flash Live Preview]
+  GL -->|owner-scoped memory / selected current-context tools| R
+  G --> T[EN-FR text answers]
+  GL --> AU[EN-FR generated voice]
   G --> P[Supabase Q-and-A + evidence references]
   D --> J[PostgreSQL cleanup jobs / leases]
   J --> C[Storage API delete then metadata finalize]
@@ -123,5 +126,6 @@ inference results and the production migration verification. Default semantic mo
 
 Current scene reasoning uses the latest bounded RAM frame only while fresh and
 streaming, independently of the archive selector. Historical evidence and Q&A live
-only in Supabase. Local speech sends bounded PCM16 to Vosk and returns Piper PCM;
-cloud generation is optional and was disabled in the recorded integration trial.
+only in Supabase. Gemini is the primary visual and conversational provider, gated by verified no-billing account eligibility. The independent local speech fallback sends bounded PCM16 to Vosk and returns Piper PCM only when explicitly selected.
+
+Primary voice is Gemini Live, gated by verified account-specific Free eligibility and normal microphone consent. Original local speech remains opt-in fallback only. Selected images are redacted and requested on demand, never continuously uploaded to Gemini. See [restoration and quota controls](GEMINI_ARCHITECTURE_RESTORATION.md).

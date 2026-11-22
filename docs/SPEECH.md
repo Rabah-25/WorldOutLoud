@@ -1,3 +1,7 @@
+# Primary voice: Gemini Live
+
+The default conversation is authenticated Gemini Live audio-to-audio. See [current provider architecture](GEMINI_LIVE_AND_LOCAL_FALLBACK.md). The instructions below concern only the pre-existing opt-in fallback; it is not normal Gemini operation.
+
 # English and French speech
 
 The zero-cost local path is microphone PCM -> Vosk -> evidence/optional regular
