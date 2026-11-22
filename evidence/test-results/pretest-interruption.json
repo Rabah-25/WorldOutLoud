@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "test": "real owned model/backend/tunnel; injected Python KeyboardInterrupt after authenticated READY",
+  "owned_processes": 3,
+  "all_owned_exited": true,
+  "backend_port_closed": true,
+  "device_operations": 0,
+  "unrelated_process_operations": 0
+}

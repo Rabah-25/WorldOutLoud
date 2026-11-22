@@ -4,57 +4,43 @@
   "client": "Android Chrome emulation; not a physical phone",
   "video_samples": [
     {
-      "hash": 1341001154,
-      "time": 0.077245,
+      "hash": 459359122,
+      "time": 0.08199,
       "width": 640,
       "height": 360,
       "frames": 1
     },
     {
-      "hash": 1341001154,
-      "time": 0.354334,
+      "hash": 459359122,
+      "time": 0.361216,
       "width": 640,
       "height": 360,
       "frames": 1
     },
     {
-      "hash": 1341001154,
-      "time": 0.618729,
+      "hash": 459359122,
+      "time": 0.622822,
       "width": 640,
       "height": 360,
       "frames": 1
     },
     {
-      "hash": 1341001154,
-      "time": 0.88264,
-      "width": 640,
-      "height": 360,
-      "frames": 1
-    },
-    {
-      "hash": -1396999377,
-      "time": 1.148819,
+      "hash": -818989172,
+      "time": 0.892169,
       "width": 640,
       "height": 360,
       "frames": 2
     },
     {
-      "hash": -1396999377,
-      "time": 1.416904,
+      "hash": -818989172,
+      "time": 1.158466,
       "width": 640,
       "height": 360,
       "frames": 2
     },
     {
-      "hash": -1396999377,
-      "time": 1.680288,
-      "width": 640,
-      "height": 360,
-      "frames": 2
-    },
-    {
-      "hash": -88400878,
-      "time": 1.943547,
+      "hash": 182740239,
+      "time": 1.424034,
       "width": 640,
       "height": 360,
       "frames": 3
@@ -66,7 +52,7 @@
     "decoded_frames": 3,
     "changing_pixels": true,
     "distinct_rendered_samples": 3,
-    "motion_sample_ms": 1865
+    "motion_sample_ms": 1342
   },
   "session_search": true,
   "generated_answer": {

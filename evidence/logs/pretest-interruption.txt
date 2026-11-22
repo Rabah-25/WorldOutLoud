@@ -1,0 +1,20 @@
+Verified local Qwen3-VL runtime ready; loopback only
+PASS local image inference; speech/vision prerequisites verified by canonical launcher
+.venv\Scripts\python.exe : INFO:     Started server process [23128]
+At line:24 char:6
++ '@ | .venv\Scripts\python.exe - > tmp/pretest-interruption-final.log  ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [23128]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+Laptop dashboard: http://127.0.0.1:8002
+READY: verified Quest/dashboard HTTPS endpoint: https://TEMPORARY-EXPIRED.trycloudflare.com
+Quest stopped/online: Y sets this HTTPS origin; X starts native email/password login. Use the same selected disposable account in the dashboard. No headset settings changes.
+Streaming state (disposable account B): waiting or stale; publisher=none; received=0
+INFO:     WOL signout: closing user peers
+INFO:     WOL signout: provider request after 0.00s
+INFO:     WOL signout: complete after 0.14s
+{"status": "PASS", "test": "real owned model/backend/tunnel; injected Python KeyboardInterrupt after authenticated READY", "owned_processes": 3, "all_owned_exited": true, "backend_port_closed": true, "device_operations": 0, "unrelated_process_operations": 0}

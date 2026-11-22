@@ -1,0 +1,12 @@
+{
+  "status": "PASS partial structural map",
+  "nodes": 1578,
+  "communities": 131,
+  "provider_calls": 0,
+  "local_ignored_html": "graphify-out/graph.html",
+  "limits": [
+    "SQL extraction unavailable",
+    "PowerShell wrappers yielded no symbols",
+    "Not runtime verification"
+  ]
+}

@@ -2,6 +2,8 @@
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
+**Pre-test handoff:** [READY FOR PHYSICAL QUEST TESTING](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1` from this root. The latter automatically starts the verified local model, backend/dashboard and trusted HTTPS; Ctrl+C stops owned resources. No headset installation or settings changes are automated.
+
 [Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (22 November 2026).
 
 Current integration: [real generative vision, conversation, transport and build results](docs/FINAL_FUNCTIONAL_COMPLETION.md). Local model setup and test commands are in [GENERATIVE_VISION_AI.md](docs/GENERATIVE_VISION_AI.md); use `-LocalVision` on the existing demo launcher after verified assets are present. Gemini Live and physical acceptance remain separate gates.

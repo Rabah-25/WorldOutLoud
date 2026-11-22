@@ -8,15 +8,15 @@
     {
       "round": 1,
       "changing_decoded_frames": 30,
-      "received": 215,
-      "pause_age_ms": 2344.0,
-      "resumed_age_ms": 0.0,
+      "received": 208,
+      "pause_age_ms": 2407.0,
+      "resumed_age_ms": 16.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 14559,
-            "bytes_sent": 2033
+            "bytes_received": 15008,
+            "bytes_sent": 1883
           }
         ],
         "selected_pairs": [
@@ -26,20 +26,20 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 138
+        "inbound_rtp_packets": 137
       }
     },
     {
       "round": 2,
-      "changing_decoded_frames": 12,
-      "received": 296,
+      "changing_decoded_frames": 9,
+      "received": 253,
       "pause_age_ms": 2344.0,
       "resumed_age_ms": 0.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2745,
+            "bytes_received": 2049,
             "bytes_sent": 1552
           }
         ],
@@ -50,7 +50,7 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 13
+        "inbound_rtp_packets": 10
       }
     }
   ],
@@ -70,13 +70,13 @@
   "model_media_overlap": {
     "provider": "local-vlm",
     "provider_error": null,
-    "answer": "The image shows two black vertical bars with a white vertical bar in the center.",
-    "request_ms": 2402.74,
-    "control_received_fps": 29.41,
-    "during_model_received_fps": 30.8,
-    "control_decoded_viewer_fps": 29.41,
-    "during_model_decoded_viewer_fps": 27.88,
-    "freshness_ms": 0.0,
+    "answer": "From the captured image: The image shows two black vertical bars with a white vertical bar in the center.",
+    "request_ms": 2244.17,
+    "control_received_fps": 30.1,
+    "during_model_received_fps": 28.96,
+    "control_decoded_viewer_fps": 29.61,
+    "during_model_decoded_viewer_fps": 28.52,
+    "freshness_ms": 32.0,
     "scope": "one160x120 synthetic pattern request; includes per-viewer face-redaction cost; not a controlled field benchmark"
   },
   "status": "PASS",
@@ -85,6 +85,6 @@
   "publisher_shutdown": true,
   "republish": true,
   "unauthorized_denied": true,
-  "elapsed_seconds": 11.36,
+  "elapsed_seconds": 11.0,
   "separate_processes": true
 }

@@ -1,0 +1,34 @@
+.venv\Scripts\python.exe : LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=10 max-active=3000
+lattice-beam=2
+At line:38 char:6
++ '@ | .venv\Scripts\python.exe - > tmp/pretest-qualified-speech.log 2> ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LOG (VoskAPI:Re... lattice-beam=2:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/ivector/final.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/graph/HCLr.fst
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo PROJECT_ROOT\models\speech
+\vosk-model-small-en-us-0.15/graph/phones/word_boundary.int
+LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=13 max-active=7000 lattice-beam=4
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/ivector/final.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/HCLr.fst
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/phones/word_boundary.int
+{"status": "PASS", "scope": "actual Vosk/Qwen/Piper; repository contract fixture, no actual Supabase or RTP; synthesized input", "results": [{"question": "read the sign", "answer": "Possible reading: EXIT ROOM 204", "provider": "local-vlm", "speech_response_ms": 5311.88, "sample_rate": 24000}, {"question": "les le panneau", "answer": "Lecture possible : EXIT ROOM 204", "provider": "local-vlm", "speech_response_ms": 5382.67, "sample_rate": 24000}], "database_writes": 0, "physical_audio": "NOT TESTED"}

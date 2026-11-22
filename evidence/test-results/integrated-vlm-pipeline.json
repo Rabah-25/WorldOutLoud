@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
-  "recorded_utc": "2026-11-22T08:37:10.163828+00:00",
+  "recorded_utc": "2026-11-22T09:42:17.356573+00:00",
   "platform": "Windows",
   "python": "3.12.10",
   "cleanup_enabled": false,
@@ -12,39 +12,39 @@
   ],
   "anonymous_and_cross_user_stream_denial": true,
   "vision_and_save_metrics": {
-    "received": 207,
+    "received": 186,
     "saved": 1,
     "duplicates": 0,
     "processing_ms": 0.0,
     "memory_error": null,
-    "dropped_processing": 124,
-    "save_ms": 1631.64,
-    "upload_ms": 1200.05,
-    "embedding_ms": 6.48,
-    "vector_save_ms": 203.66,
+    "dropped_processing": 93,
+    "save_ms": 1156.84,
+    "upload_ms": 833.36,
+    "embedding_ms": 44.27,
+    "vector_save_ms": 215.65,
     "embedding_error": null
   },
   "local_inference_ms": {
-    "ocr_ms": 70.3,
-    "detection_ms": 188.26
+    "ocr_ms": 191.41,
+    "detection_ms": 238.71
   },
-  "synthetic_received_fps": 29.55,
+  "synthetic_received_fps": 29.92,
   "loopback_rtp_latency": {
     "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
-    "samples": 26,
+    "samples": 23,
     "median_ms": 31.0,
-    "p95_ms": 47.0
+    "p95_ms": 62.0
   },
-  "semantic_query_ms": 509.29,
+  "semantic_query_ms": 490.71,
   "retrieved_frame_text": "EXIT ROOM 204",
   "retrieved_by_french_query": true,
   "typed_answers": [
     {
       "language": "en",
-      "answer": "EXIT ROOM 204",
+      "answer": "Recognized text: EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 7298.54,
+      "response_ms": 7541.29,
       "provider": "local-vlm"
     },
     {
@@ -52,7 +52,7 @@
       "answer": "Texte reconnu : EXIT ROOM 204",
       "intent": "read",
       "scope": "memory",
-      "response_ms": 8524.11,
+      "response_ms": 9076.53,
       "provider": "local-vlm"
     }
   ],
@@ -60,24 +60,24 @@
     {
       "language": "en",
       "transcript": "read the sign",
-      "answer": "Recognized text: EXIT ROOM 204",
+      "answer": "From the captured image: Recognized text: EXIT ROOM 204",
       "provider": "local-vlm",
       "provider_error": null,
-      "stt_ms": 976.64,
-      "tts_ms": 1420.98,
-      "speech_response_ms": 9279.31,
-      "output_seconds": 2.61
+      "stt_ms": 830.39,
+      "tts_ms": 1603.14,
+      "speech_response_ms": 10448.19,
+      "output_seconds": 3.76
     },
     {
       "language": "fr",
       "transcript": "lit le panneau",
-      "answer": "Texte reconnu : EXIT ROOM 204",
+      "answer": "Depuis l'image captur\u00e9e : Texte reconnu : EXIT R M 204",
       "provider": "local-vlm",
       "provider_error": null,
-      "stt_ms": 1262.49,
-      "tts_ms": 1444.4,
-      "speech_response_ms": 10081.17,
-      "output_seconds": 3.15
+      "stt_ms": 1104.15,
+      "tts_ms": 1703.3,
+      "speech_response_ms": 11168.68,
+      "output_seconds": 5.05
     }
   ],
   "questions_persisted_in_supabase": true,
@@ -91,57 +91,43 @@
     "client": "Android Chrome emulation; not a physical phone",
     "video_samples": [
       {
-        "hash": 1341001154,
-        "time": 0.077245,
+        "hash": 459359122,
+        "time": 0.08199,
         "width": 640,
         "height": 360,
         "frames": 1
       },
       {
-        "hash": 1341001154,
-        "time": 0.354334,
+        "hash": 459359122,
+        "time": 0.361216,
         "width": 640,
         "height": 360,
         "frames": 1
       },
       {
-        "hash": 1341001154,
-        "time": 0.618729,
+        "hash": 459359122,
+        "time": 0.622822,
         "width": 640,
         "height": 360,
         "frames": 1
       },
       {
-        "hash": 1341001154,
-        "time": 0.88264,
-        "width": 640,
-        "height": 360,
-        "frames": 1
-      },
-      {
-        "hash": -1396999377,
-        "time": 1.148819,
+        "hash": -818989172,
+        "time": 0.892169,
         "width": 640,
         "height": 360,
         "frames": 2
       },
       {
-        "hash": -1396999377,
-        "time": 1.416904,
+        "hash": -818989172,
+        "time": 1.158466,
         "width": 640,
         "height": 360,
         "frames": 2
       },
       {
-        "hash": -1396999377,
-        "time": 1.680288,
-        "width": 640,
-        "height": 360,
-        "frames": 2
-      },
-      {
-        "hash": -88400878,
-        "time": 1.943547,
+        "hash": 182740239,
+        "time": 1.424034,
         "width": 640,
         "height": 360,
         "frames": 3
@@ -153,7 +139,7 @@
       "decoded_frames": 3,
       "changing_pixels": true,
       "distinct_rendered_samples": 3,
-      "motion_sample_ms": 1865
+      "motion_sample_ms": 1342
     },
     "session_search": true,
     "generated_answer": {
@@ -170,10 +156,10 @@
   },
   "fixture_cleanup": "Only this session observation IDs queued for durable deletion; Q&A retention unchanged; no administrative sweep",
   "authenticated_logout": true,
-  "wall_seconds": 96.59,
-  "cpu_seconds": 202.03,
-  "process_cpu_percent_single_core_basis": 209.16,
-  "peak_working_set_mib": 1734.36,
+  "wall_seconds": 88.93,
+  "cpu_seconds": 184.61,
+  "process_cpu_percent_single_core_basis": 207.58,
+  "peak_working_set_mib": 1456.57,
   "limitations": [
     "synthetic video is not physical camera capture",
     "synthesized speech is not microphone accuracy or audible-device playback",

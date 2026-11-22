@@ -1,3 +1,5 @@
+> Final pre-test status: **READY FOR PHYSICAL QUEST TESTING** on the existing verified APK and local Qwen/Vosk/Piper pipeline. [Authoritative handoff](FINAL_PRETEST_READINESS.md).128Python/5opt-in skips,26JS,25Quest core; actual Unity compile/load exit0. No installation or physical execution.
+
 # Current completion status - 22 November 2026
 
 The [functional integration report](FINAL_FUNCTIONAL_COMPLETION.md) is current. Earlier release evidence remains dated and does not imply physical acceptance of new code.
@@ -12,7 +14,7 @@ The [functional integration report](FINAL_FUNCTIONAL_COMPLETION.md) is current. 
 | Memory / privacy | PASS actual disposable two-user Auth/RLS/Storage/vector/session EN-FR chronology; fail-closed redaction | Field detector sensitivity and human study NOT-RUN; production unchanged |
 | Proactive assistance | Default-off repeated-confidence camera-view announcements, EN/FR, cooldown/replay/stale tests PASS | Experimental; synthetic metadata only in process test, physical behavior NOT-RUN |
 | Dashboard / phone browser | PASS Chrome5widths/6views/EN-FR/axe/keyboard; actual encoded synthetic browser viewer | Physical phone camera/audio/PWA and professor acceptance pending; no phone APK |
-| Regression | PASS122Python/5skip,26JS,25Quest core,11C#syntax,React build,credential scan | Opt-in live-service tests are separate;3 deprecation warnings |
+| Regression | PASS128Python/5skip,26JS,25Quest core,11C#syntax,React build,credential scan | Opt-in live-service tests are separate;3 deprecation warnings |
 | Dependencies | OSV68package versions/0findings; npm0vulnerabilities | Not a binary/exploit audit |
 | Production dashboard | Existing permanent HTTPS Worker root/config200, read-only production; no deployment change | FastAPI processing unavailable there; laptop required, no invented always-on host |
 | Release / safety | Existing APKs/config/models preserved; no device commands or installation during this integration task | New draft PR targets prior completion branch; no merges/history rewrite |

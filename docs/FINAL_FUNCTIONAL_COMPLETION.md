@@ -1,3 +1,5 @@
+> Current pre-test verdict: **READY FOR PHYSICAL QUEST TESTING**. See [FINAL_PRETEST_READINESS.md](FINAL_PRETEST_READINESS.md) for the one-command startup/preflight,128Python regressions and current-frame/cleanup fixes. Physical acceptance remains NOT TESTED. Earlier measurements below are retained snapshots.
+
 # Functional integration - 22 November 2026
 
 This is the current integration report, following baseline `afe1df8` on `feature/final-offline-completion`. Work is on `feature/final-ai-network-integration`. Earlier release reports remain dated snapshots. Quest is the sole native application; Android phones use the same React browser/PWA dashboard.

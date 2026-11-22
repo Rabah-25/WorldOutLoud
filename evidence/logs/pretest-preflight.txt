@@ -1,0 +1,42 @@
+{"name": "configuration", "status": "PASS", "ok": true, "checks": [{"name": "SUPABASE_URL", "status": "PASS"}, {"name": "SUPABASE_PUBLISHABLE_KEY", "status": "PASS"}, {"name": "WEBRTC_CONFIGURATION", "status": "PASS"}, {"name": "DISPOSABLE_TARGET", "status": "PASS"}, {"name": "YOLO_MODEL", "status": "PASS"}, {"name": "YOLO_LABELS", "status": "PASS"}, {"name": "TESSDATA_DIR", "status": "PASS"}, {"name": "EMBEDDING_MODEL_DIR", "status": "PASS"}, {"name": "VOSK_MODEL_EN", "status": "PASS"}, {"name": "VOSK_MODEL_FR", "status": "PASS"}, {"name": "PIPER_MODEL_EN", "status": "PASS"}, {"name": "PIPER_MODEL_FR", "status": "PASS"}, {"name": "PIPER_EXECUTABLE", "status": "PASS"}, {"name": "OCR_eng", "status": "PASS"}, {"name": "OCR_fra", "status": "PASS"}, {"name": "module:httpx", "status": "PASS"}, {"name": "module:cv2", "status": "PASS"}, {"name": "module:aiortc", "status": "PASS"}, {"name": "module:numpy", "status": "PASS"}, {"name": "module:fastapi", "status": "PASS"}, {"name": "FACE_MODEL:haarcascade_frontalface_default.xml", "status": "PASS"}, {"name": "FACE_MODEL:haarcascade_profileface.xml", "status": "PASS"}, {"name": "dashboard_build", "status": "PASS"}]}
+{"name": "free_memory", "status": "PASS", "ok": true, "available_gib": 4.46, "minimum_gib": 3, "note": "Measured model peak2.72GiB; actual engine/model probes must also pass; paging and full pipeline measured separately"}
+{"name": "disposable_auth_capacity", "status": "PASS", "ok": true, "account": "B", "capacity": {"observations": {"used": 138, "remaining": 62}, "questions": {"used": 31, "remaining": 469}}, "minimum_free": {"observations": 60, "questions": 20}, "writes": 0}
+{"name": "quest_apk", "status": "PASS", "ok": true, "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Integrated-20261121-230622.apk", "sha256": "9902c0f744eddc95a7c33ab9af4f4272f5b92e30d3253725c1373ce6ea1af871", "package": "org.worldoutloud.quest", "installed": false}
+{"name": "network_and_port", "status": "PASS", "ok": true, "usable_interfaces": 4, "hotspot": "no usable hotspot IPv4 detected", "quest_association": "NOT TESTED", "network_changes": 0}
+{"name": "https_prerequisites", "status": "PASS", "ok": true, "endpoint": "created and TLS/auth checked by startup; no OS certificate changes"}
+{"name": "local_model_assets", "status": "PASS", "ok": true}
+powershell.exe : LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=10 max-active=3000 lattice-beam=2
+At line:6 char:1
++ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prefl ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (LOG (VoskAPI:Re... lattice-beam=2:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/ivector/final.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/graph/HCLr.fst
+PROJECT_ROOT\models\speech\vosk-model-small-en-us-0.15/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo PROJECT_ROOT\models\speech
+\vosk-model-small-en-us-0.15/graph/phones/word_boundary.int
+LOG (VoskAPI:ReadDataFiles():model.cc:213) Decoding params beam=13 max-active=7000 lattice-beam=4
+LOG (VoskAPI:ReadDataFiles():model.cc:216) Silence phones 1:2:3:4:5:6:7:8:9:10
+LOG (VoskAPI:RemoveOrphanNodes():nnet-nnet.cc:948) Removed 0 orphan nodes.
+LOG (VoskAPI:RemoveOrphanComponents():nnet-nnet.cc:847) Removing 0 orphan components.
+LOG (VoskAPI:ReadDataFiles():model.cc:248) Loading i-vector extractor from
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/ivector/final.ie
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:183) Computing derived variables for iVector extractor
+LOG (VoskAPI:ComputeDerivedVars():ivector-extractor.cc:204) Done.
+LOG (VoskAPI:ReadDataFiles():model.cc:282) Loading HCL and G from
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/HCLr.fst
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/Gr.fst
+LOG (VoskAPI:ReadDataFiles():model.cc:308) Loading winfo
+PROJECT_ROOT\models\speech\vosk-model-small-fr-0.22/graph/phones/word_boundary.int
+{"name": "vision_memory_speech_engines", "status": "PASS", "ok": true, "yolo_ocr_embeddings": "actual engines", "speech": [{"language": "en", "transcript": "read the sign", "response_ms": 1931.76}, {"language": "fr", "transcript": "lit le panneau", "response_ms": 1877.57}], "microphone": "NOT TESTED"}
+{"name": "actual_local_image_inference", "status": "PASS", "ok": true, "provider": "local-vlm", "error": null, "response_ms": 2811.32, "input": "authored image with empty OCR context"}
+READY FOR PHYSICAL QUEST TESTING
