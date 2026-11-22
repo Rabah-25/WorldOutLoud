@@ -1,0 +1,3 @@
+Verified Qwen3VL-2B-Instruct-Q4_K_M.gguf
+Fetched LICENSE
+Local VLM assets verified; no billed service or model execution used

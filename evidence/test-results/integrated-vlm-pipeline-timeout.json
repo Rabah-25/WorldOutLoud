@@ -1,0 +1,48 @@
+{
+  "status": "FAIL",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T23:32:39.339479+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "vision_and_save_metrics": {
+    "received": 254,
+    "saved": 2,
+    "duplicates": 0,
+    "processing_ms": 0.0,
+    "memory_error": null,
+    "dropped_processing": 191,
+    "save_ms": 1047.45,
+    "upload_ms": 551.72,
+    "embedding_ms": 7.94,
+    "vector_save_ms": 227.45,
+    "embedding_error": null
+  },
+  "local_inference_ms": {
+    "ocr_ms": 86.49,
+    "detection_ms": 232.28
+  },
+  "synthetic_received_fps": 29.97,
+  "loopback_rtp_latency": {
+    "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
+    "samples": 9,
+    "median_ms": 16.0,
+    "p95_ms": 63.0
+  },
+  "semantic_query_ms": 776.41,
+  "retrieved_frame_text": "EXIT ROOM 204",
+  "retrieved_by_french_query": true,
+  "failed_generation": {
+    "stage": "typed",
+    "language": "en",
+    "provider": "evidence-only",
+    "provider_error": "LOCAL_VLM_TIMEOUT_OR_UNAVAILABLE"
+  },
+  "error": "RuntimeError"
+}

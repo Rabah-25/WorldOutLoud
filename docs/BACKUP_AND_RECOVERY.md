@@ -1,3 +1,5 @@
+> Current integration branch: `feature/final-ai-network-integration`. Six local Quest APKs are inventoried in `evidence/test-results/integrated-preserved-apks.json`. The new pinned local VLM weights/runtime are ignored assets reproduced with `python -m scripts.fetch_vlm`; provenance/hashes are committed in `evidence/references/LOCAL_VLM_PROVENANCE.json`. Existing encrypted private backups remain unchanged. A final integration Git bundle and receipt are kept outside the repo alongside prior backups.
+
 # Backup and recovery
 
 Permanent root: C:\Users\Lenovo\Documents\VrProject\WorldOutLoud. Git source, tests, evidence and instructions are committed and pushed on feature/final-offline-completion. See FINAL_RELEASE_REPORT.md for candidate provenance. Git bundle and encrypted private backup live outside the repository in C:\Users\Lenovo\Documents\VrProject\WorldOutLoud-Backups. Final bundle verification is recorded in evidence/test-results/release-backup.json; inspect that report rather than assuming a bundle contains ignored artifacts.

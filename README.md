@@ -16,7 +16,7 @@ offline image memory, sync database or storage fallback is implemented.
 
 Camera â†’ actual WebRTC â†’ FastAPI/OpenCV â†’ useful-frame selection â†’ OCR/YOLO â†’
 Supabase Storage + PostgreSQL. Questions â†’ owner-scoped Supabase full-text/time/label
-search â†’ evidence/images â†’ Gemini/evidence response â†’ spoken output; Q&A is saved
+search â†’ evidence/images â†’ Gemini/local-VLM/evidence response â†’ spoken output; Q&A is saved
 in Supabase with supporting observation references. Keyword search is complemented by optional normalized multilingual embeddings and Supabase pgvector; both paths have real disposable-project tests.
 
 Final candidate: Unity6000.3.0f1 compilation and ARM64 IL2CPP build passed on21 November2026; the separate Release APK is signature/package/hash verified and not installed. Current HTTPS/software media tests passed; final hardware acceptance remains pending. See [release details and exact local APK path](docs/FINAL_RELEASE_REPORT.md).

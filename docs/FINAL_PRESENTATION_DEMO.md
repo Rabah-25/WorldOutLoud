@@ -1,3 +1,5 @@
+> Current integrated demonstration: add `-LocalVision -Account B` only after the pinned assets are verified. Show `integrated-generative-vlm.json` and `integrated-vlm-pipeline.json` for actual local model execution; a fallback/mock is not generation. Current build and test counts are in [FINAL_FUNCTIONAL_COMPLETION.md](FINAL_FUNCTIONAL_COMPLETION.md). The following earlier measurements are dated snapshots, not a controlled comparison.
+
 # Five-minute professor demonstration
 
 1. Explain the data path and limitation: Quest/phone consented raw live video reaches the trusted laptop, which selects useful frames, runs OCR/YOLO, redacts detected faces and stores private observations in Supabase. It is selected-event memory, not a full recording or a mobility-safety device. Cloudflare hosts the account dashboard; the Python media/AI processor still runs on the laptop.

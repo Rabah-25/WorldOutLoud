@@ -7,16 +7,16 @@
   "rounds": [
     {
       "round": 1,
-      "changing_decoded_frames": 13,
-      "received": 91,
-      "pause_age_ms": 2391.0,
-      "resumed_age_ms": 47.0,
+      "changing_decoded_frames": 30,
+      "received": 215,
+      "pause_age_ms": 2344.0,
+      "resumed_age_ms": 0.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2783,
-            "bytes_sent": 1500
+            "bytes_received": 14559,
+            "bytes_sent": 2033
           }
         ],
         "selected_pairs": [
@@ -26,21 +26,21 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 14
+        "inbound_rtp_packets": 138
       }
     },
     {
       "round": 2,
       "changing_decoded_frames": 12,
-      "received": 173,
-      "pause_age_ms": 2359.0,
+      "received": 296,
+      "pause_age_ms": 2344.0,
       "resumed_age_ms": 0.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2577,
-            "bytes_sent": 1553
+            "bytes_received": 2745,
+            "bytes_sent": 1552
           }
         ],
         "selected_pairs": [
@@ -67,12 +67,24 @@
       "metadata": "synthetic fixture, not real YOLO detection"
     }
   ],
+  "model_media_overlap": {
+    "provider": "local-vlm",
+    "provider_error": null,
+    "answer": "The image shows two black vertical bars with a white vertical bar in the center.",
+    "request_ms": 2402.74,
+    "control_received_fps": 29.41,
+    "during_model_received_fps": 30.8,
+    "control_decoded_viewer_fps": 29.41,
+    "during_model_decoded_viewer_fps": 27.88,
+    "freshness_ms": 0.0,
+    "scope": "one160x120 synthetic pattern request; includes per-viewer face-redaction cost; not a controlled field benchmark"
+  },
   "status": "PASS",
   "pause_resume": true,
   "viewer_shutdown": true,
   "publisher_shutdown": true,
   "republish": true,
   "unauthorized_denied": true,
-  "elapsed_seconds": 7.52,
+  "elapsed_seconds": 11.36,
   "separate_processes": true
 }

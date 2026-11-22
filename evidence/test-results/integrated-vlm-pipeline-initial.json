@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T23:30:26.597764+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "error": "RuntimeError"
+}

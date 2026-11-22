@@ -1,0 +1,184 @@
+{
+  "status": "PASS",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-22T08:37:10.163828+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "vision_and_save_metrics": {
+    "received": 207,
+    "saved": 1,
+    "duplicates": 0,
+    "processing_ms": 0.0,
+    "memory_error": null,
+    "dropped_processing": 124,
+    "save_ms": 1631.64,
+    "upload_ms": 1200.05,
+    "embedding_ms": 6.48,
+    "vector_save_ms": 203.66,
+    "embedding_error": null
+  },
+  "local_inference_ms": {
+    "ocr_ms": 70.3,
+    "detection_ms": 188.26
+  },
+  "synthetic_received_fps": 29.55,
+  "loopback_rtp_latency": {
+    "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
+    "samples": 26,
+    "median_ms": 31.0,
+    "p95_ms": 47.0
+  },
+  "semantic_query_ms": 509.29,
+  "retrieved_frame_text": "EXIT ROOM 204",
+  "retrieved_by_french_query": true,
+  "typed_answers": [
+    {
+      "language": "en",
+      "answer": "EXIT ROOM 204",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 7298.54,
+      "provider": "local-vlm"
+    },
+    {
+      "language": "fr",
+      "answer": "Texte reconnu : EXIT ROOM 204",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 8524.11,
+      "provider": "local-vlm"
+    }
+  ],
+  "synthesized_speech_roundtrips": [
+    {
+      "language": "en",
+      "transcript": "read the sign",
+      "answer": "Recognized text: EXIT ROOM 204",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "stt_ms": 976.64,
+      "tts_ms": 1420.98,
+      "speech_response_ms": 9279.31,
+      "output_seconds": 2.61
+    },
+    {
+      "language": "fr",
+      "transcript": "lit le panneau",
+      "answer": "Texte reconnu : EXIT ROOM 204",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "stt_ms": 1262.49,
+      "tts_ms": 1444.4,
+      "speech_response_ms": 10081.17,
+      "output_seconds": 3.15
+    }
+  ],
+  "questions_persisted_in_supabase": true,
+  "session_scoped_recall": true,
+  "detected_labels": [
+    "orange"
+  ],
+  "browser_dashboard": {
+    "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
+    "status": "PASS",
+    "client": "Android Chrome emulation; not a physical phone",
+    "video_samples": [
+      {
+        "hash": 1341001154,
+        "time": 0.077245,
+        "width": 640,
+        "height": 360,
+        "frames": 1
+      },
+      {
+        "hash": 1341001154,
+        "time": 0.354334,
+        "width": 640,
+        "height": 360,
+        "frames": 1
+      },
+      {
+        "hash": 1341001154,
+        "time": 0.618729,
+        "width": 640,
+        "height": 360,
+        "frames": 1
+      },
+      {
+        "hash": 1341001154,
+        "time": 0.88264,
+        "width": 640,
+        "height": 360,
+        "frames": 1
+      },
+      {
+        "hash": -1396999377,
+        "time": 1.148819,
+        "width": 640,
+        "height": 360,
+        "frames": 2
+      },
+      {
+        "hash": -1396999377,
+        "time": 1.416904,
+        "width": 640,
+        "height": 360,
+        "frames": 2
+      },
+      {
+        "hash": -1396999377,
+        "time": 1.680288,
+        "width": 640,
+        "height": 360,
+        "frames": 2
+      },
+      {
+        "hash": -88400878,
+        "time": 1.943547,
+        "width": 640,
+        "height": 360,
+        "frames": 3
+      }
+    ],
+    "video": {
+      "width": 640,
+      "height": 360,
+      "decoded_frames": 3,
+      "changing_pixels": true,
+      "distinct_rendered_samples": 3,
+      "motion_sample_ms": 1865
+    },
+    "session_search": true,
+    "generated_answer": {
+      "http": 200,
+      "provider": "local-vlm",
+      "provider_error": null,
+      "contains_expected_text": true
+    },
+    "evidence_answer": true,
+    "active_provider": "local-vlm",
+    "history": true,
+    "settings_and_french": true,
+    "touch_navigation": true
+  },
+  "fixture_cleanup": "Only this session observation IDs queued for durable deletion; Q&A retention unchanged; no administrative sweep",
+  "authenticated_logout": true,
+  "wall_seconds": 96.59,
+  "cpu_seconds": 202.03,
+  "process_cpu_percent_single_core_basis": 209.16,
+  "peak_working_set_mib": 1734.36,
+  "limitations": [
+    "synthetic video is not physical camera capture",
+    "synthesized speech is not microphone accuracy or audible-device playback",
+    "no Gemini generation",
+    "no physical Quest/Android execution",
+    "no human accuracy or feedback study"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "status": "FAIL",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T23:39:07.027025+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "failed_save_metrics": {
+    "received": 1735,
+    "saved": 0,
+    "duplicates": 0,
+    "processing_ms": 1797.0,
+    "memory_error": "SUPABASE_QUOTA",
+    "dropped_processing": 103
+  },
+  "error": "RuntimeError"
+}

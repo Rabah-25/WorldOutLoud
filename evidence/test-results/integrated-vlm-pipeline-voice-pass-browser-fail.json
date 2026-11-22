@@ -1,0 +1,84 @@
+{
+  "status": "FAIL",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T23:42:26.395656+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "vision_and_save_metrics": {
+    "received": 231,
+    "saved": 2,
+    "duplicates": 0,
+    "processing_ms": 0.0,
+    "memory_error": null,
+    "dropped_processing": 192,
+    "save_ms": 1083.09,
+    "upload_ms": 564.99,
+    "embedding_ms": 5.23,
+    "vector_save_ms": 347.38,
+    "embedding_error": null
+  },
+  "local_inference_ms": {
+    "ocr_ms": 65.52,
+    "detection_ms": 176.79
+  },
+  "synthetic_received_fps": 29.64,
+  "loopback_rtp_latency": {
+    "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
+    "samples": 16,
+    "median_ms": 31.0,
+    "p95_ms": 62.0
+  },
+  "semantic_query_ms": 834.68,
+  "retrieved_frame_text": "EXIT ROOM 204",
+  "retrieved_by_french_query": true,
+  "typed_answers": [
+    {
+      "language": "en",
+      "answer": "The sign said EXIT ROOM 204.",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 12480.65,
+      "provider": "local-vlm"
+    },
+    {
+      "language": "fr",
+      "answer": "Le panneau indiquait \"EXIT ROOM 204\".",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 23272.8,
+      "provider": "local-vlm"
+    }
+  ],
+  "synthesized_speech_roundtrips": [
+    {
+      "language": "en",
+      "transcript": "read the sign",
+      "answer": "EXIT ROOM 204",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "stt_ms": 1751.09,
+      "tts_ms": 3485.45,
+      "speech_response_ms": 21179.29,
+      "output_seconds": 1.39
+    },
+    {
+      "language": "fr",
+      "transcript": "les le panneau",
+      "answer": "Le panneau indique \"EXIT ROOM 204\".",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "stt_ms": 1205.92,
+      "tts_ms": 2716.49,
+      "speech_response_ms": 17781.96,
+      "output_seconds": 3.0
+    }
+  ],
+  "error": "RuntimeError"
+}

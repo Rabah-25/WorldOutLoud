@@ -2,15 +2,81 @@
   "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
   "status": "PASS",
   "client": "Android Chrome emulation; not a physical phone",
+  "video_samples": [
+    {
+      "hash": 1341001154,
+      "time": 0.077245,
+      "width": 640,
+      "height": 360,
+      "frames": 1
+    },
+    {
+      "hash": 1341001154,
+      "time": 0.354334,
+      "width": 640,
+      "height": 360,
+      "frames": 1
+    },
+    {
+      "hash": 1341001154,
+      "time": 0.618729,
+      "width": 640,
+      "height": 360,
+      "frames": 1
+    },
+    {
+      "hash": 1341001154,
+      "time": 0.88264,
+      "width": 640,
+      "height": 360,
+      "frames": 1
+    },
+    {
+      "hash": -1396999377,
+      "time": 1.148819,
+      "width": 640,
+      "height": 360,
+      "frames": 2
+    },
+    {
+      "hash": -1396999377,
+      "time": 1.416904,
+      "width": 640,
+      "height": 360,
+      "frames": 2
+    },
+    {
+      "hash": -1396999377,
+      "time": 1.680288,
+      "width": 640,
+      "height": 360,
+      "frames": 2
+    },
+    {
+      "hash": -88400878,
+      "time": 1.943547,
+      "width": 640,
+      "height": 360,
+      "frames": 3
+    }
+  ],
   "video": {
     "width": 640,
     "height": 360,
     "decoded_frames": 3,
-    "changing_pixels": true
+    "changing_pixels": true,
+    "distinct_rendered_samples": 3,
+    "motion_sample_ms": 1865
   },
   "session_search": true,
+  "generated_answer": {
+    "http": 200,
+    "provider": "local-vlm",
+    "provider_error": null,
+    "contains_expected_text": true
+  },
   "evidence_answer": true,
-  "active_provider": "evidence-only",
+  "active_provider": "local-vlm",
   "history": true,
   "settings_and_french": true,
   "touch_navigation": true

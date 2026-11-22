@@ -1,3 +1,14 @@
+Current generative integration: see [functional completion](../docs/FINAL_FUNCTIONAL_COMPLETION.md) and [local VLM method](../docs/GENERATIVE_VISION_AI.md). Explain actual image-conditioned model output separately from evidence templates, protocol mocks and physical hardware acceptance. Source/provider claims in the older snapshot below require the current receipts.
+
+Current questions for both students:
+
+- What proves image-conditioned generation? The actual local model read different204/305 sign images with empty OCR context. Stored receipts include image hashes, generated replies, runtime and timing; mocked protocol tests prove a different thing.
+- Why this runtime? The laptop has Intel integrated graphics and limited RAM. One pinned CPU llama.cpp process runs a small quantized multilingual Qwen model, with a single image/request, bounded context/output/deadline and an ephemeral loopback credential. No new training or paid API is needed.
+- What happens on failure? The actual provider/error is displayed; deterministic evidence remains available. A rejected model answer or correct OCR fallback is not a successful generative turn. A vocabulary guard can also produce false positives, so independent quality review is still needed.
+- Is the speech result physical acceptance? No. Actual Vosk/model/Piper operated on synthesized EN/FR input and produced PCM output; headset microphone, echo, interruption and audibility require the owner later.
+- Does HTTPS guarantee video? No. The actual selected host/host UDP pair proves only the stated software topology. Physical hotspot association and different-network TURN/direct reachability remain separate gates.
+- Why did disposable saving stop? Test accountA reached the unchanged200-observation application cap. The existing accountB permits further tests; no quota increase, production write, global cleanup or paid project was used.
+
 Current run: see [software/hardware matrix](../docs/PROJECT_COMPLETION_STATUS.md) and [presentation script](../docs/FINAL_PRESENTATION_DEMO.md). Explain that source compilation, generated encoded video, real disposable cloud and physical sensor validation are separate evidence categories. Android phones use the browser dashboard; physical browser acceptance remains pending. No real Gemini generation, physical hotspot or cross-network RTP success is claimed.
 
 # Professor defense guide

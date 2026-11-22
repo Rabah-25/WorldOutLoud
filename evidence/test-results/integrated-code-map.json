@@ -1,0 +1,13 @@
+{
+  "scope": "local restored repository; code-only structural graph",
+  "files": 221,
+  "nodes": 1539,
+  "cluster_graph_edges": 3268,
+  "communities": 122,
+  "provider_tokens": 0,
+  "extraction": "PARTIAL: optional SQL dependency absent for2files;15files yielded no symbols",
+  "cluster": "PASS",
+  "private_files": "excluded by ignore/sensitive rules",
+  "outputs": "local ignored graphify-out/graph.html and GRAPH_REPORT.md; not deployed",
+  "review": "answer_question caller/neighborhood inspection used to review shared image preparation"
+}

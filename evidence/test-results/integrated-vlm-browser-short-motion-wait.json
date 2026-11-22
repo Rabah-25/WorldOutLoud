@@ -1,0 +1,38 @@
+{
+  "kind": "real dashboard HTTP and encoded synthetic video; no physical camera",
+  "status": "FAIL",
+  "client": "Android Chrome emulation; not a physical phone",
+  "video_samples": [
+    {
+      "hash": -2061290107,
+      "time": 0.124075,
+      "width": 640,
+      "height": 360,
+      "frames": 1
+    },
+    {
+      "hash": -2061290107,
+      "time": 0.851907,
+      "width": 640,
+      "height": 360,
+      "frames": 2
+    }
+  ],
+  "stage": "changing pixels",
+  "error": "AssertionError",
+  "api_errors": [],
+  "video_state": {
+    "width": 640,
+    "time": 0.86445,
+    "ready": 4,
+    "paused": false
+  },
+  "peer_states": [
+    {
+      "connection": "connected",
+      "ice": "connected",
+      "gathering": "complete",
+      "signaling": "stable"
+    }
+  ]
+}
