@@ -1,5 +1,5 @@
 """Foreground disposable demo; Ctrl+C stops only the child this launcher owns."""
-import argparse, os, secrets, subprocess, sys, time, json
+import argparse, asyncio, os, secrets, subprocess, sys, time, json
 from pathlib import Path
 from urllib.parse import urlsplit
 import httpx
@@ -7,7 +7,7 @@ from dotenv import dotenv_values
 
 
 def monitor(local,private,child,once=False,account='A'):
-    """Report only the isolated disposable account A's authenticated media counters."""
+    """Report only the explicitly selected disposable account's authenticated media counters."""
     token=None;expires=0;previous=None
     with httpx.Client(timeout=15,trust_env=False) as client:
         try:
@@ -30,6 +30,7 @@ def monitor(local,private,child,once=False,account='A'):
                     print('Status monitor unavailable: '+code+'; check stored disposable authentication/backend.',flush=True)
                     if once:raise SystemExit('AUTHENTICATED_STATUS_NOT_VERIFIED') from None
                     time.sleep(30)
+            if child.poll() is not None:raise SystemExit('BACKEND_EXITED_UNEXPECTEDLY')
         finally:
             if token:
                 try:client.post(local+'/api/auth/logout',headers={'Authorization':'Bearer '+token})
@@ -45,7 +46,7 @@ def main():
         u=urlsplit(endpoint)
         if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path:
             raise SystemExit('Expected an HTTPS origin without credentials or a path')
-    from .check_config import check
+    from .check_config import check,demo_ice
     missing=[row['name'] for row in check(root,True) if row['status']=='FAIL']
     if missing:raise SystemExit('Missing/invalid local prerequisites: '+', '.join(missing))
     private=dotenv_values(root/'.env.disposable'); production=dotenv_values(root/'.env')
@@ -61,6 +62,12 @@ def main():
         if production.get(k):env[k]=str((root/production[k]).resolve())
     for key in ('LOCAL_VLM_URL','LOCAL_VLM_KEY'):
         if os.environ.get(key):env[key]=os.environ[key]
+    if os.getenv('LOCAL_VLM_URL'):
+        from .preflight import probe_model
+        asyncio_result=asyncio.run(probe_model())
+        if not asyncio_result['ok']:raise SystemExit('LOCAL_VLM_INFERENCE_NOT_READY')
+        print('PASS local image inference; speech/vision prerequisites verified by canonical launcher',flush=True)
+    env.update(demo_ice(private,production))
     marker=secrets.token_hex(12)
     env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ALLOW_CLOUD_IMAGES='false',ALLOW_GEMINI_LIVE='false',GEMINI_API_KEY='',FREE_TIER_CONFIRMED='false',ENABLE_SEMANTIC_SEARCH='true',ALLOW_LOCAL_SPEECH='true',WORLDOUTLOUD_READ_ONLY='false')
     local='http://127.0.0.1:8002'
@@ -75,6 +82,8 @@ def main():
             except (ValueError,httpx.RequestError):pass
             time.sleep(.5)
         else:raise SystemExit('Isolated backend did not become ready')
+        if not cfg.get('local_speech_enabled') or not cfg.get('semantic_search'):raise SystemExit('BACKEND_COMPONENTS_NOT_READY')
+        if os.getenv('LOCAL_VLM_URL') and not cfg.get('local_vlm_configured'):raise SystemExit('BACKEND_MODEL_CONFIGURATION_MISSING')
         print('Laptop dashboard:',local,flush=True)
         if args.tunnel:
             exe=root/'tools/cloudflared/cloudflared.exe'
@@ -101,7 +110,8 @@ def main():
                     raise SystemExit('Temporary HTTPS endpoint not verified: '+str(error)+'; private trace: '+str(folder)) from None
                 finally:
                     (folder/'readiness.json').write_text(json.dumps({'result':result,'events':events},indent=2))
-                print('Verified temporary Quest/dashboard HTTPS endpoint:',endpoint,flush=True)
+                print('READY: verified Quest/dashboard HTTPS endpoint:',endpoint,flush=True)
+                print('Quest stopped/online: Y sets this HTTPS origin; X starts native email/password login. Use the same selected disposable account in the dashboard. No headset settings changes.',flush=True)
                 if args.verify_rtc:subprocess.run([sys.executable,'-m','scripts.verify_disposable_tunnel',endpoint,str(root)],check=True,timeout=160)
                 else:monitor(local,private,child,once=args.check,account=args.account)
             finally:

@@ -424,7 +424,7 @@ function App() {
           setSupporting(result.supporting_observations || []);
           run(async () => setHistory(await api("/questions")));
         },
-        sessionFilter || null,
+        scope === "memory" ? sessionFilter || null : null,
         cloudImages,
       );
       return;

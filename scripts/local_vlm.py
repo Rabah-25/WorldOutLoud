@@ -7,7 +7,7 @@ from .fetch_vlm import VERSION,MODEL,PROJECTOR,HASHES
 
 
 @contextmanager
-def running():
+def running(threads=4):
     root=Path(__file__).resolve().parents[1]
     executable=root/'tools/llama'/VERSION/'llama-server.exe'
     weights=root/'models/vlm'
@@ -23,7 +23,7 @@ def running():
     log=root/'tmp/local-vlm-runtime.log';log.parent.mkdir(exist_ok=True)
     # Official image chat API/flags: github.com/ggml-org/llama.cpp/tools/server/README.md.
     with log.open('wb') as output:
-        child=subprocess.Popen([str(executable),'-m',str(weights/MODEL),'--mmproj',str(weights/PROJECTOR),'--alias','local-vision','--host','127.0.0.1','--port',str(port),'--parallel','1','--ctx-size','4096','--threads','4','--threads-batch','4','--n-gpu-layers','0','--image-max-tokens','256','--no-webui','--no-warmup','--log-verbosity','1'],stdout=output,stderr=subprocess.STDOUT,env={**os.environ,'LLAMA_API_KEY':key},creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        child=subprocess.Popen([str(executable),'-m',str(weights/MODEL),'--mmproj',str(weights/PROJECTOR),'--alias','local-vision','--host','127.0.0.1','--port',str(port),'--parallel','1','--ctx-size','4096','--threads',str(threads),'--threads-batch',str(threads),'--n-gpu-layers','0','--image-max-tokens','256','--no-webui','--no-warmup','--log-verbosity','1'],stdout=output,stderr=subprocess.STDOUT,env={**os.environ,'LLAMA_API_KEY':key},creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
         start=time.monotonic()
         try:
             with httpx.Client(timeout=2,trust_env=False) as client:
@@ -41,11 +41,23 @@ def running():
                 try:child.wait(10)
                 except subprocess.TimeoutExpired:child.kill();child.wait(5)
 
-if __name__=='__main__':
-    import sys
-    command=sys.argv[1:]
+def main(command=None):
+    import sys,runpy
+    command=sys.argv[1:] if command is None else command
     if not command:raise SystemExit('Pass a child module, e.g. scripts.start_demo . --tunnel')
     with running() as runtime:
         print('Verified local Qwen3-VL runtime ready; loopback only',flush=True)
-        try:raise SystemExit(subprocess.call([sys.executable,'-m',*command],env={**os.environ,**{k:v for k,v in runtime.items() if k.startswith('LOCAL_')}}))
+        previous={k:os.environ.get(k) for k in ('LOCAL_VLM_URL','LOCAL_VLM_KEY')};argv=sys.argv
+        try:
+            os.environ.update({k:v for k,v in runtime.items() if k.startswith('LOCAL_')})
+            sys.argv=command
+            # Same-process execution lets Ctrl+C unwind backend/tunnel cleanup before model cleanup.
+            runpy.run_module(command[0],run_name='__main__')
         except KeyboardInterrupt:pass
+        finally:
+            sys.argv=argv
+            for k,v in previous.items():
+                if v is None:os.environ.pop(k,None)
+                else:os.environ[k]=v
+
+if __name__=='__main__':main()

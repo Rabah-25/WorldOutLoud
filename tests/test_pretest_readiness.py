@@ -1,0 +1,111 @@
+import asyncio,json,os
+from contextlib import contextmanager
+from datetime import datetime,timezone
+from unittest.mock import Mock
+import httpx,pytest
+
+
+def test_recent_archive_is_memory_not_current_when_camera_stops(client,cloud):
+    from conftest import USER_A
+    key='33333333-3333-4333-8333-333333333333';sid='44444444-4444-4444-8444-444444444444'
+    cloud.sessions[sid]=USER_A
+    cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':datetime.now(timezone.utc).isoformat(),'text':'RECENT ARCHIVE','objects':[]}
+    current=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','scope':'current'}).json()
+    assert current['evidence']==[] and 'RECENT ARCHIVE' not in current['answer']
+    memory=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'What did the sign say?','session_id':sid}).json()
+    assert 'RECENT ARCHIVE' in memory['answer']
+
+
+def test_capacity_probe_cannot_reach_production_and_never_mutates_data():
+    from scripts.preflight import capacity
+    private={'DISPOSABLE_AUTHORIZED':'true','SUPABASE_TEST_PROJECT_REF':'disposable','SUPABASE_URL':'https://disposable.supabase.co','SUPABASE_PUBLISHABLE_KEY':'public','SUPABASE_SECRET_KEY':'sb_secret_fixture','SUPABASE_TEST_EMAIL_B':'fixture@example.test','SUPABASE_TEST_PASSWORD_B':'fixture'}
+    seen=[]
+    def handler(request):
+        seen.append(request)
+        if request.url.path.endswith('/token'):return httpx.Response(200,json={'access_token':'fixture-token','user':{'id':'fixture-owner'}})
+        if request.url.path.endswith('/logout'):
+            assert request.url.params['scope']=='local';return httpx.Response(204)
+        assert request.method=='GET' and request.headers['apikey']=='sb_secret_fixture'
+        assert 'Authorization' not in request.headers and request.url.params['user_id']=='eq.fixture-owner'
+        return httpx.Response(200,json=[],headers={'Content-Range':'0-0/30'})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(RuntimeError):capacity(private,{'SUPABASE_URL':private['SUPABASE_URL']},client=client)
+        assert not seen
+        result=capacity(private,{'SUPABASE_URL':'https://production.supabase.co'},client=client)
+        assert result['ok'] and result['capacity']['observations']['remaining']==170
+        assert all(r.method=='GET' or r.url.path.startswith('/auth/v1/') for r in seen)
+
+
+def test_demo_preserves_public_stun_but_never_inherits_production_turn_credentials():
+    from scripts.check_config import demo_ice
+    from fastapi import HTTPException
+    production={'WEBRTC_STUN_URL':'stun:fixture.test:3478','WEBRTC_TURN_URL':'turn:production.test:3478','WEBRTC_TURN_FREE_CONFIRMED':'true','WEBRTC_TURN_CREDENTIAL':'private-production-fixture'}
+    result=demo_ice({},production)
+    assert result['WEBRTC_STUN_URL']==production['WEBRTC_STUN_URL'] and result['WEBRTC_TURN_CREDENTIAL']=='' and result['WEBRTC_TURN_URL']==''
+    with pytest.raises(HTTPException):demo_ice({'WEBRTC_TURN_URL':'turn:fixture.test:3478'},production)
+    assert demo_ice({'WEBRTC_STUN_URL':''},production)['WEBRTC_STUN_URL']==''
+
+
+def test_interrupt_unwinds_owned_model_and_application_without_subprocess_orphans(monkeypatch):
+    from scripts import local_vlm
+    import runpy
+    stopped=[]
+    @contextmanager
+    def model():
+        try:yield {'LOCAL_VLM_URL':'http://127.0.0.1:9999','LOCAL_VLM_KEY':'x'*32}
+        finally:stopped.append('owned model')
+    def application(*args,**kwargs):
+        assert os.environ['LOCAL_VLM_URL']=='http://127.0.0.1:9999'
+        try:raise KeyboardInterrupt()
+        finally:stopped.append('owned backend/tunnel')
+    monkeypatch.delenv('LOCAL_VLM_URL',raising=False)
+    monkeypatch.setattr(local_vlm,'running',model);monkeypatch.setattr(runpy,'run_module',application)
+    local_vlm.main(['scripts.start_demo','.'])
+    assert stopped==['owned backend/tunnel','owned model'] and 'LOCAL_VLM_URL' not in os.environ
+
+
+def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkeypatch):
+    import time
+    from unittest.mock import AsyncMock
+    from types import SimpleNamespace
+    import numpy as np
+    import backend.app as application
+    from backend.supabase_repository import Principal
+    from conftest import USER_A
+    async def scenario():
+        lock=asyncio.Lock();monkeypatch.setattr(application,'inference_lock',lock)
+        state=application.state_for(Principal(USER_A,'user-a'));state.live=object();state.latest_frame=np.zeros((64,64,3),np.uint8)
+        state.latest_received=time.monotonic();state.latest_timestamp=datetime.now(timezone.utc).isoformat()
+        describe=Mock();monkeypatch.setattr(state.vision,'describe',describe)
+        repo=SimpleNamespace(principal=Principal(USER_A,'user-a'),question=AsyncMock())
+        await lock.acquire()
+        task=asyncio.create_task(application.answer_question(application.Question(question='Read the sign',scope='current'),repo))
+        await asyncio.sleep(.02);state.latest_received-=3;lock.release()
+        response=await task
+        assert response['evidence']==[] and response['current_frame_timestamp'] is None
+        describe.assert_not_called()
+    asyncio.run(scenario())
+
+
+def test_typed_question_suppresses_alerts_and_cancellation_clears_busy(client,monkeypatch):
+    import backend.app as application
+    import backend.turns as turns
+    from backend.supabase_repository import Principal
+    from conftest import USER_A
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    state=application.state_for(Principal(USER_A,'user-a'))
+    state.live=object();state.last_rtp_received=__import__('time').monotonic()
+    monkeypatch.setattr(state.native,'current',lambda:{'sequence':2,'objects':[]})
+    observe=Mock(return_value=None);monkeypatch.setattr(state.alerts,'observe',observe)
+    async def interrupted(request,work,timeout):
+        try:
+            assert state.active_questions==1
+            await application.proactive_alert(application.AlertRequest(enabled=True),repo)
+            assert observe.call_args.args[-1] is True
+            raise asyncio.CancelledError()
+        finally:work.close()
+    repo=SimpleNamespace(principal=Principal(USER_A,'user-a'))
+    monkeypatch.setattr(turns,'connected_turn',interrupted)
+    with pytest.raises(asyncio.CancelledError):asyncio.run(application.ask(application.Question(question='Read the sign'),None,repo))
+    assert state.active_questions==0

@@ -104,4 +104,7 @@ def test_local_answer_does_not_fetch_unselected_older_image(client,cloud,monkeyp
     generate=AsyncMock(return_value=('EXIT ROOM 204','local-vlm',None));monkeypatch.setattr(reasoning,'generate',generate)
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
     assert response.status_code==200 and response.json()['provider']=='local-vlm'
+    assert response.json()['answer'].startswith('Possible reading: ')
+    french=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Lis le panneau','language':'fr','session_id':sid})
+    assert french.json()['answer'].startswith('Lecture possible : ')
     assert len(generate.await_args.args[4])==1

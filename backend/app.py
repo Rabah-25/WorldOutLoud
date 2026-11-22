@@ -75,6 +75,7 @@ class UserState:
         self.native = NativeContext()
         from .alerts import Alerts
         self.alerts = Alerts()
+        self.active_questions = 0
         self.lock = asyncio.Lock()
         self.relay = MediaRelay()
         self.live = None
@@ -378,23 +379,7 @@ class Offer(BaseModel):
     device_name: str=Field(default='Default camera',min_length=1,max_length=80)
 
 
-def ice_settings():
-    url=os.getenv('WEBRTC_STUN_URL','stun:stun.cloudflare.com:3478').strip()
-    if url and (not url.startswith('stun:') or '@' in url or any(c.isspace() for c in url)):
-        raise HTTPException(503,'Invalid STUN configuration')
-    servers=[{'urls':[url]}] if url else []
-    relay=os.getenv('WEBRTC_TURN_URL','').strip();username=os.getenv('WEBRTC_TURN_USERNAME','');credential=os.getenv('WEBRTC_TURN_CREDENTIAL','')
-    if relay or username or credential:
-        from urllib.parse import urlsplit
-        if os.getenv('WEBRTC_TURN_FREE_CONFIRMED')!='true' or not (relay and username and credential):raise HTTPException(503,'TURN_FREE_ACCESS_NOT_CONFIRMED')
-        try:
-            scheme,authority=relay.split(':',1);parsed=urlsplit('https://'+authority)
-            valid=scheme in ('turn','turns') and parsed.hostname and parsed.username is None and not parsed.path and not parsed.fragment and parsed.query in ('','transport=tcp','transport=udp') and not (scheme=='turns' and parsed.query=='transport=udp') and not any(c.isspace() for c in relay)
-            parsed.port
-        except ValueError:valid=False
-        if not valid:raise HTTPException(503,'INVALID_TURN_ORIGIN')
-        servers.append({'urls':[relay],'username':username,'credential':credential})
-    return {'iceServers':servers}
+from .rtc_config import ice_settings
 
 
 @app.get('/api/rtc/config')
@@ -546,8 +531,8 @@ async def answer_question(body,repo):
     since,until=memory_window(body.question,datetime.now(timezone.utc))
     if kind=='chronology':
         evidence=observations_before(await repo.session_evidence(session_id,since,until,limit=50),term) if session_id else []
-    elif scope=='current' and state.publisher_session:
-        evidence=await repo.session_evidence(state.publisher_session,limit=3)
+    elif scope=='current':
+        evidence=[]
     elif scope=='memory' and session_id:
         evidence=await repo.session_evidence(session_id,since,until,term or '',limit=30 if kind=='read' else 3)
         if kind=='read':evidence=[row for row in evidence if row.get('text','').strip()][:3]
@@ -556,15 +541,17 @@ async def answer_question(body,repo):
     else:
         evidence=await retrieve(repo,body.question if scope=='memory' else '',limit=3)
     if scope=='current':
-        evidence=[e for e in evidence if 0 <= (datetime.now(timezone.utc)-datetime.fromisoformat(e['timestamp'].replace('Z','+00:00'))).total_seconds()<30]
+        evidence=[]  # Archived observations belong to memory, never a stopped/current camera.
     current=state.native.current() if scope=='current' else None
     current_frame_timestamp=None
     if scope=='current' and kind not in ('distance','safety','unsupported','chronology') and state.live is not None and state.latest_frame is not None and time.monotonic()-state.latest_received<2:
         # New frames need not be stored merely because a scene remains unchanged.
         # Current questions can inspect a fresh RAM frame; historical search stays cloud-only.
-        picture=state.latest_frame;captured=state.latest_timestamp
         async with inference_lock:
-            fresh=await asyncio.to_thread(state.vision.describe,picture)
+            if state.live is not None and state.latest_frame is not None and time.monotonic()-state.latest_received<2:
+                picture=state.latest_frame;captured=state.latest_timestamp
+                fresh=await asyncio.to_thread(state.vision.describe,picture)
+            else:fresh=None
         if fresh:
             jpeg,text,objects,sharpness=fresh
             evidence=[{'id':None,'timestamp':captured,'text':text,'objects':objects,'info':'Fresh transient camera frame; not archived',
@@ -592,6 +579,11 @@ async def answer_question(body,repo):
         provider_error='UNSUPPORTED_SAFETY_CLAIM'
         provider='evidence-only'
     ids=[e['id'] for e in evidence if e['id'] is not None]
+    if kind=='read' and provider in ('local-vlm','gemini'):
+        answer=re.sub(r'^(?:Recognized text|Texte reconnu)\s*:\s*','',answer,flags=re.IGNORECASE)
+        answer=('Lecture possible : ' if body.language=='fr' else 'Possible reading: ')+answer
+    if current_frame_timestamp and provider in ('local-vlm','gemini'):
+        answer=('Depuis l\'image capturée : ' if body.language=='fr' else 'From the captured image: ')+answer
     await repo.question(body.question,answer,body.language,ids,provider)
     if term:state.followup=(str(session_id),term)
     return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider in ('gemini','local-vlm'),'response_ms':round((time.perf_counter()-started)*1000,2)}
@@ -600,7 +592,9 @@ async def answer_question(body,repo):
 @app.post('/api/ask')
 async def ask(body: Question,request: Request,repo=Depends(repository)):
     from .turns import connected_turn
-    return await connected_turn(request,answer_question(body,repo),timeout=30)
+    state=state_for(repo.principal);state.active_questions+=1
+    try:return await connected_turn(request,answer_question(body,repo),timeout=30)
+    finally:state.active_questions-=1
 
 
 class SpeechTurn(BaseModel):
@@ -650,7 +644,7 @@ async def proactive_alert(body: AlertRequest,repo=Depends(repository)):
     state=state_for(repo.principal)
     active=state.live is not None and state.last_rtp_received and time.monotonic()-state.last_rtp_received<2
     batch=state.native.current() if active else None
-    event=state.alerts.observe(batch,time.monotonic(),body.language,body.enabled,speech_lock.locked())
+    event=state.alerts.observe(batch,time.monotonic(),body.language,body.enabled,speech_lock.locked() or state.active_questions>0)
     if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')!='true':event['audio_error']='LOCAL_SPEECH_DISABLED'
     if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')=='true':
         async with speech_lock:
