@@ -22,9 +22,7 @@ def main():
         env.update(RUN_SUPABASE_CLEANUP_INTEGRATION='0',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='')
     if args.pipeline:
         for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR'):env[key]=str((assets/production[key]).resolve()) if production.get(key) else ''
-        env.update(ENABLE_SEMANTIC_SEARCH='true',EMBEDDING_MODEL_DIR=str(assets/'models/multilingual-minilm'),ALLOW_LOCAL_SPEECH='true',PIPER_EXECUTABLE=str(assets/'.venv/Scripts/piper.exe'))
-        for lang,voice,model in [('EN','en_US-ryan-low','vosk-model-small-en-us-0.15'),('FR','fr_FR-siwis-medium','vosk-model-small-fr-0.22')]:
-            env['PIPER_MODEL_'+lang]=str(assets/'models/speech'/(voice+'.onnx'));env['VOSK_MODEL_'+lang]=str(assets/'models/speech'/model)
+        env.update(ENABLE_SEMANTIC_SEARCH='true',EMBEDDING_MODEL_DIR=str(assets/'models/multilingual-minilm'))
         command=[sys.executable,'-m','scripts.evaluate_pipeline'];log='disposable-pipeline.txt'
     else:
         import httpx

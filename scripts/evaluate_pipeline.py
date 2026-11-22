@@ -1,4 +1,4 @@
-"""Actual encoded synthetic video -> real cloud memory -> semantic answer -> local speech.
+"""Actual encoded synthetic video -> real cloud memory -> semantic text answer.
 Run only via run_disposable_checks.py. This is NOT physical camera/microphone evidence.
 """
 import asyncio,base64,json,os,time,platform,ctypes,secrets,socket
@@ -13,7 +13,6 @@ from av import VideoFrame
 from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
 from backend.app import app,model_template,embedder,states
 from backend.supabase_repository import Config
-from backend.speech import synthesize
 
 
 class SignSource(VideoStreamTrack):
@@ -67,7 +66,6 @@ async def running_server():
 
 
 async def main():
-    import vosk;vosk.SetLogLevel(-1)
     from dotenv import dotenv_values
     prod=dotenv_values('.env').get('SUPABASE_URL')
     from pathlib import Path
@@ -77,7 +75,7 @@ async def main():
     started=time.perf_counter();cpu_start=time.process_time()
     expected_provider='evidence-only'
     output_report=Path('evidence/test-results/offline-software-demo.json')
-    report={'status':'RUNNING','kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
+    report={'status':'RUNNING','kind':'real encoded SYNTHETIC video, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
     output_report.write_text(json.dumps(report,indent=2))
     async with running_server() as origin:
         async with httpx.AsyncClient(base_url=origin,timeout=40) as api:
@@ -149,27 +147,8 @@ async def main():
                     replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
                     output_report.write_text(json.dumps(report,indent=2))
                 report['typed_answers']=replies
-                speech=[]
-                report['synthesized_speech_roundtrips']=speech
-                failed_speech_provider=False
-                for lang,text in [('en','Read the sign.'),('fr','Lis le panneau.')]:
-                    generated=await asyncio.to_thread(synthesize,text,lang)
-                    values=np.frombuffer(base64.b64decode(generated),dtype='<i2')
-                    samples=np.interp(np.arange(0,len(values),24000/16000),np.arange(len(values)),values).astype('<i2')
-                    if len(samples)>96000:raise RuntimeError('Test utterance exceeds six-second speech contract')
-                    result=await api.post('/api/speech',json={'audio':base64.b64encode(samples.tobytes()).decode(),'language':lang})
-                    if result.status_code!=200:raise RuntimeError('Real local speech route failed: HTTP '+str(result.status_code))
-                    data=result.json();pcm=base64.b64decode(data['audio'])
-                    speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'provider':data['provider'],'provider_error':data.get('provider_error'),'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
-                    output_report.write_text(json.dumps(report,indent=2))
-                    if data['provider']!=expected_provider:
-                        report['failed_generation']={'stage':'speech','language':lang,'provider':data['provider'],'provider_error':data.get('provider_error')}
-                        output_report.write_text(json.dumps(report,indent=2))
-                        failed_speech_provider=True
-                    if '204' not in data['answer'] or len(pcm)<4800:raise RuntimeError('Speech evidence/output missing')
-                report['synthesized_speech_roundtrips']=speech
                 history=await api.get('/api/questions')
-                if history.status_code!=200 or len(history.json())<4:raise RuntimeError('Actual Supabase Q&A history missing')
+                if history.status_code!=200 or len(history.json())<2:raise RuntimeError('Actual Supabase Q&A history missing')
                 report['questions_persisted_in_supabase']=True
                 sid=published['session_id']
                 scoped=await api.get('/api/observations',params={'session_id':sid,'q':'204'});scoped.raise_for_status()
@@ -185,7 +164,6 @@ async def main():
                     if browser.returncode:raise RuntimeError('Real dashboard demo failed; inspect the local sanitized browser report')
                     report['browser_dashboard']=json.loads(stdout.decode())
                 else:report['browser_dashboard']='NOT-RUN: set WOL_DEMO_BROWSER=true'
-                if failed_speech_provider:raise RuntimeError('Speech did not use expected '+expected_provider+'; browser verification still attempted')
 
             finally:
                 try:
@@ -207,7 +185,7 @@ async def main():
     elapsed=time.perf_counter()-started;cpu=time.process_time()-cpu_start
     report['wall_seconds']=round(elapsed,2);report['cpu_seconds']=round(cpu,2);report['process_cpu_percent_single_core_basis']=round(100*cpu/elapsed,2);report['peak_working_set_mib']=memory_mib()
     report['status']='PASS'
-    report['limitations']=['synthetic video is not physical camera capture','synthesized speech is not microphone accuracy or audible-device playback','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
+    report['limitations']=['synthetic video is not physical camera capture','Gemini Live audio requires separate legitimate provider tests','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
     output_report.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 if __name__=='__main__':

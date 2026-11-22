@@ -8,7 +8,7 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         if self.path=='/api/config':
-            data=json.dumps({'supabase_configured':True,'deployment_environment':'disposable','semantic_search':True,'local_speech_enabled':False,**{'gemini_'+k:{'model':m,'status':'BLOCKED','error':'GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED','available':False} for k,m in [('vision','gemini-3.5-flash-lite'),('live','gemini-3.1-flash-live-preview')]}}).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(data)
+            data=json.dumps({'supabase_configured':True,'deployment_environment':'disposable','semantic_search':True,**{'gemini_'+k:{'model':m,'status':'BLOCKED','error':'GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED','available':False} for k,m in [('vision','gemini-3.5-flash-lite'),('live','gemini-3.1-flash-live-preview')]}}).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(data)
         else:super().do_GET()
 async def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root/'dist')));threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -39,7 +39,7 @@ async def main():
                 await cmd('Emulation.setDeviceMetricsOverride',{'width':width,'height':1000,'deviceScaleFactor':1,'mobile':width<500})
                 for language in ('en','fr'):
                     await cmd('Runtime.evaluate',{'expression':"var s=document.querySelector('header select');s.value='"+language+"';s.dispatchEvent(new Event('change',{bubbles:true}));"});await asyncio.sleep(.15)
-                    raw=await cmd('Runtime.evaluate',{'expression':"JSON.stringify({language:document.documentElement.lang,width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,liveSelected:!!document.querySelector('option[value=\"gemini-live\"]')?.selected,blockedShown:document.body.innerText.includes('GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'),customKeyboard:document.body.innerText.includes('CUSTOM KEYBOARD')})",'returnByValue':True})
+                    raw=await cmd('Runtime.evaluate',{'expression':"JSON.stringify({language:document.documentElement.lang,width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,liveSelected:document.body.innerText.includes('Gemini Live') && !document.querySelector('option[value=\"local\"]') && !document.querySelector('option[value=\"browser\"]'),blockedShown:document.body.innerText.includes('GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'),customKeyboard:document.body.innerText.includes('CUSTOM KEYBOARD')})",'returnByValue':True})
                     row=json.loads(raw['result']['value']);print(json.dumps(row),flush=True);assert not row['overflow'] and row['liveSelected'] and row['blockedShown'];rows.append(row)
             shot=await cmd('Page.captureScreenshot',{'format':'png'});(root/'evidence/screenshots/gemini-restoration-settings.png').write_bytes(base64.b64decode(shot['data']))
             report={'status':'PASS','scope':'actual Chrome signed-out AI preferences render with authored blocked configuration fixture; not real authentication microphone or provider','checks':rows,'physical_android':'NOT TESTED'}

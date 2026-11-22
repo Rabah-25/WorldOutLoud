@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
 import { geminiLive } from "./gemini-live";
-import { localSpeechTurn, playPcm } from "./local-speech";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
 
@@ -92,8 +91,7 @@ function App() {
     [previewMirrored, setPreviewMirrored] = useState(false),
     [connection, setConnection] = useState("idle"),
     [conversation, setConversation] = useState("idle"),
-    [speechConsent, setSpeechConsent] = useState(false),
-    [speechEngine, setSpeechEngine] = useState("gemini-live");
+    [speechConsent, setSpeechConsent] = useState(false);
   const [page, setPage] = useState(0),
     [config, setConfig] = useState(null),
     [backend, setBackend] = useState(false),
@@ -107,7 +105,7 @@ function App() {
     [waiting, setWaiting] = useState(false);
   const [cloudImages,setCloudImages]=useState(false);
   const [alertsEnabled,setAlertsEnabled]=useState(false), [alertText,setAlertText]=useState('');
-  const alertContext=useRef(null), alertAbort=useRef(null);
+  const alertAbort=useRef(null);
   const l = (en, fr) => (lang === "en" ? en : fr);
   const unknown = l("Unavailable", "Indisponible");
   const [latest, setLatest] = useState(null);
@@ -140,14 +138,13 @@ function App() {
       "Gérez votre compte, l’accessibilité et vos préférences locales.",
     ),
   ];
-  const localSpeechAbort = useRef();
+  const voiceAbort = useRef();
   const speechGeneration = useRef(0);
   const captureGeneration = useRef(0);
   const rtcAbort = useRef();
   const video = useRef(),
     peer = useRef(),
-    media = useRef(),
-    recognition = useRef();
+    media = useRef();
   const t = strings[lang];
   const auth = useRef(null);
   if (!auth.current)
@@ -191,7 +188,6 @@ function App() {
         if (active)
           setEnvironment(config.deployment_environment || "unverified");
         if (active) setReadOnly(config.read_only === true);
-        if (active) setSpeechEngine("gemini-live");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
       })
@@ -252,9 +248,7 @@ function App() {
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     if (video.current) video.current.srcObject = null;
-    recognition.current?.abort();
-    localSpeechAbort.current?.abort();
-    window.speechSynthesis?.cancel();
+    voiceAbort.current?.abort();
     return stopping;
   }
   async function start(role) {
@@ -361,8 +355,7 @@ function App() {
   async function ask(question = query) {
     const epoch = ++speechGeneration.current;
     alertAbort.current?.abort();
-    localSpeechAbort.current?.abort();
-    recognition.current?.abort();
+    voiceAbort.current?.abort();
     setAsked(question);
     setAnswer("");
     setSupporting([]);
@@ -370,7 +363,7 @@ function App() {
     setAnswerProviderError("");
     setConversation("thinking");
     const controller = new AbortController();
-    localSpeechAbort.current = controller;
+    voiceAbort.current = controller;
     const result = await api("/ask", {
       method: "POST", signal: controller.signal,
       body: JSON.stringify({ question, language: lang, scope, allow_cloud_images:cloudImages, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
@@ -380,102 +373,19 @@ function App() {
     setAnswerProvider(result.provider || "not-reported");
     setAnswerProviderError(result.provider_error || "");
     setSupporting(result.supporting_observations || []);
-    window.speechSynthesis?.cancel();
-    if (!window.speechSynthesis) {
-      setHistory(await api("/questions"));
-      setConversation("idle");
-      return;
-    }
-    const voice = new SpeechSynthesisUtterance(result.answer);
-    setConversation("speaking");
-    voice.onend = () => {
-      if (epoch === speechGeneration.current) setConversation("idle");
-    };
-    voice.onerror = () => {
-      if (epoch === speechGeneration.current) setConversation("idle");
-    };
-    voice.lang = lang === "fr" ? "fr-FR" : "en-US";
-    speechSynthesis.speak(voice);
     setHistory(await api("/questions"));
+    setConversation("idle");
   }
   async function listen() {
-    const epoch = ++speechGeneration.current;
-    alertAbort.current?.abort();
-    if (!speechConsent)
-      throw Error(
-        "Microphone consent required / Consentement du microphone requis",
-      );
-    localSpeechAbort.current?.abort();
-    recognition.current?.abort();
-    window.speechSynthesis?.cancel();
-    if(speechEngine === "gemini-live") {
-      const controller=new AbortController();localSpeechAbort.current=controller;
-      await geminiLive(auth.current,lang,controller.signal,setConversation,(result)=>{
-        if(epoch!==speechGeneration.current)return;
-        setAsked(result.question);setAnswer(result.answer);setAnswerProvider(result.provider);setAnswerProviderError("");
-        run(async()=>setHistory(await api("/questions")));
-      },cloudImages,scope === "memory" ? sessionFilter || null : null);
-      return;
-    }
-    if (speechEngine === "local") {
-      const controller = new AbortController();
-      localSpeechAbort.current = controller;
-      await localSpeechTurn(
-        api,
-        lang,
-        controller.signal,
-        setConversation,
-        (result) => {
-          setAsked(result.question);
-          setQuery(result.question);
-          setAnswer(result.answer);
-          setAnswerProvider(result.provider || "not-reported");
-          setAnswerProviderError(result.provider_error || "");
-          setSupporting(result.supporting_observations || []);
-          run(async () => setHistory(await api("/questions")));
-        },
-        scope === "memory" ? sessionFilter || null : null,
-        cloudImages,
-      );
-      return;
-    }
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech)
-      throw new Error(
-        lang === "en"
-          ? "Speech recognition unavailable; type your question."
-          : "Reconnaissance vocale indisponible ; saisissez votre question.",
-      );
-    if (!speechConsent)
-      throw new Error(
-        lang === "en"
-          ? "Consent to browser speech processing first."
-          : "Autorisez le traitement vocal du navigateur.",
-      );
-    recognition.current?.abort();
-    window.speechSynthesis?.cancel();
-    recognition.current = new Speech();
-    setConversation("listening");
-    recognition.current.lang = lang === "fr" ? "fr-FR" : "en-US";
-    recognition.current.onresult = (e) => {
-      if (epoch !== speechGeneration.current) return;
-      const question = e.results[0][0].transcript;
-      setQuery(question);
-      run(() => ask(question));
-    };
-    recognition.current.onerror = (e) => {
-      if (epoch === speechGeneration.current) {
-        setError(e.error);
-        setConversation("idle");
-      }
-    };
-    recognition.current.onend = () => {
-      if (epoch === speechGeneration.current)
-        setConversation((current) =>
-          current === "listening" ? "idle" : current,
-        );
-    };
-    recognition.current.start();
+    const epoch=++speechGeneration.current;
+    if(!speechConsent)throw Error("Microphone consent required / Consentement du microphone requis");
+    voiceAbort.current?.abort();
+    const controller=new AbortController();voiceAbort.current=controller;
+    await geminiLive(auth.current,lang,controller.signal,setConversation,(result)=>{
+      if(epoch!==speechGeneration.current)return;
+      setAsked(result.question);setAnswer(result.answer);setAnswerProvider(result.provider);setAnswerProviderError("");
+      run(async()=>setHistory(await api("/questions")));
+    },cloudImages,scope === "memory" ? sessionFilter || null : null);
   }
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -525,7 +435,7 @@ function App() {
     };
   }, [token, page, backend, term, since, until, object, sessionFilter]);
   useEffect(()=>{
-    if(!alertsEnabled || !token || !backend || readOnly || (conversation!=='idle' && conversation!==''))return;
+    if(!alertsEnabled || !token || !backend || readOnly)return;
     let stopped=false,timer;
     const controller=new AbortController();alertAbort.current=controller;
     async function poll(){
@@ -533,8 +443,7 @@ function App() {
         if(!document.hidden){
           const data=await api('/alerts',{method:'POST',signal:controller.signal,body:JSON.stringify({enabled:true,language:lang,audio:true})});
           if(!stopped && data.event){
-            setAlertText(data.event.text+(data.event.audio_error ? ` (${data.event.audio_error})` : ''));
-            if(data.event.audio && alertContext.current)await playPcm(alertContext.current,data.event,controller.signal);
+            setAlertText(data.event.text+(data.event.audio_status ? ` (${data.event.audio_status})` : ''));
           }
         }
       }catch(error){if(!stopped && error.name!=='AbortError')setAlertText(error.message);}
@@ -543,9 +452,9 @@ function App() {
     poll();return()=>{stopped=true;controller.abort();clearTimeout(timer);};
   },[alertsEnabled,token,backend,readOnly,lang,conversation]);
   useEffect(()=>{
-    if(!alertsEnabled || !token){if(!token){setAlertsEnabled(false);setCloudImages(false);}alertAbort.current?.abort();alertContext.current?.close();alertContext.current=null;}
+    if(!alertsEnabled || !token){if(!token){setAlertsEnabled(false);setCloudImages(false);}alertAbort.current?.abort();}
   },[alertsEnabled,token]);
-  useEffect(()=>()=>{alertAbort.current?.abort();alertContext.current?.close();},[]);
+  useEffect(()=>()=>{alertAbort.current?.abort();},[]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
   const go = (i) => {
@@ -815,11 +724,6 @@ function App() {
             <label className="consent">
               <input type="checkbox" checked={alertsEnabled} disabled={!token || !backend || readOnly}
                 onChange={event=>run(async()=>{
-                  if(event.target.checked){
-                    const Audio=window.AudioContext||window.webkitAudioContext;
-                    if(!Audio)throw Error('Audio playback unavailable');
-                    alertContext.current ??= new Audio();await alertContext.current.resume();
-                  }
                   setAlertsEnabled(event.target.checked);setAlertText('');
                 })}/>
               {l('Experimental camera-view object announcements','Annonces expérimentales des objets visibles')}
@@ -1084,31 +988,7 @@ function App() {
             Gemini vision: {status?.gemini_vision?.model || config?.gemini_vision?.model || "gemini-3.5-flash-lite"} - {status?.gemini_vision?.status || config?.gemini_vision?.status || "UNVERIFIED"} {status?.gemini_vision?.error || config?.gemini_vision?.error || ""}
             <br />Gemini Live: {status?.gemini_live?.model || config?.gemini_live?.model || "gemini-3.1-flash-live-preview"} - {status?.gemini_live?.status || config?.gemini_live?.status || "UNVERIFIED"} {status?.gemini_live?.error || config?.gemini_live?.error || ""}
           </p>
-          <label>
-            {lang === "en" ? "Speech processing" : "Traitement vocal"}
-            <select
-              value={speechEngine}
-              onChange={(e) => {
-                speechGeneration.current++;
-                localSpeechAbort.current?.abort();
-                recognition.current?.abort();
-                setSpeechConsent(false);
-                setSpeechEngine(e.target.value);
-              }}
-            >
-              <option value="gemini-live">Gemini Live (EN / FR)</option>
-              <option value="browser">
-                {lang === "en"
-                  ? "Browser recognition (may use vendor service)"
-                  : "Reconnaissance navigateur (service externe possible)"}
-              </option>
-              <option value="local">
-                {lang === "en"
-                  ? "Local Vosk and Piper on the server"
-                  : "Vosk et Piper locaux sur le serveur"}
-              </option>
-            </select>
-          </label>
+          <p>{l("Speech: Gemini Live only (EN / FR)","Voix : Gemini Live uniquement (EN / FR)")}</p>
           <label className="consent">
             <input
               type="checkbox"
@@ -1117,18 +997,12 @@ function App() {
                 setSpeechConsent(e.target.checked);
                 if (!e.target.checked) {
                   speechGeneration.current++;
-                  recognition.current?.abort();
-                  localSpeechAbort.current?.abort();
+                  voiceAbort.current?.abort();
                 }
               }}
             />
-            {speechEngine === "gemini-live" ? l("Allow continuous microphone audio to Gemini Live through the authenticated server; free-tier content may improve Google products.","Autoriser le microphone continu vers Gemini Live via le serveur authentifié ; les données gratuites peuvent améliorer les produits Google.") : speechEngine === "local"
-              ? lang === "en"
-                ? "Allow up to six seconds of microphone audio for local server processing."
-                : "Autoriser six secondes d\u2019audio pour le traitement local du serveur."
-              : lang === "en"
-                ? "Allow browser speech recognition; it may send audio to the browser vendor."
-                : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur."}
+            {l("Allow microphone audio to Gemini Live through the authenticated server; free-tier content may improve Google products.","Autoriser le microphone vers Gemini Live via le serveur authentifi\u00e9 ; les donn\u00e9es gratuites peuvent am\u00e9liorer les produits Google.")}
+
           </label>
           <p role="status">
             {{
@@ -1163,9 +1037,7 @@ function App() {
           <button
             onClick={() => {
               speechGeneration.current++;
-              recognition.current?.abort();
-              localSpeechAbort.current?.abort();
-              window.speechSynthesis?.cancel();
+              voiceAbort.current?.abort();
               setConversation("idle");
             }}
           >

@@ -7,10 +7,9 @@ from backend.supabase_repository import CloudError
 def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
-    from backend.app import Question,SpeechTurn
+    from backend.app import Question
     for key,value in {'GEMINI_API_KEY':'contract-key','GEMINI_VISION_MODEL':'contract-model','FREE_TIER_CONFIRMED':'true','ALLOW_CLOUD_IMAGES':'true'}.items():monkeypatch.setenv(key,value)
     assert not Question(question='Read').allow_cloud_images
-    assert not SpeechTurn(language='en',audio='AAAA').allow_cloud_images
     post=AsyncMock()
     result=asyncio.run(reasoning.generate(SimpleNamespace(post=post),'Read','en',[{'text':'204','objects':[]}],[b'redacted']))
     assert result==(None,'evidence-only',None);post.assert_not_awaited()

@@ -29,13 +29,8 @@ namespace WorldOutLoud
         Coroutine capture;
         int readPosition;
         string resumeId;
-        bool fallback;
         bool telemetryBusy;
-        readonly List<byte> utterance = new List<byte>();
         double lastVoice;
-        bool fallbackBusy;
-        int voiceGeneration;
-        UnityWebRequest voiceRequest;
         readonly HashSet<UnityWebRequest> requests = new HashSet<UnityWebRequest>();
         public void Begin(QuestSession owner)
         {
@@ -43,16 +38,14 @@ namespace WorldOutLoud
             session = owner;
             Detector.Observed += SendTelemetry;
             cancellation = new CancellationTokenSource();
-            fallback = !session.Config.enable_live_voice;
             outputClip = AudioClip.Create("WOL output", 24000, 1, 24000, true, FillAudio);
             Speaker.clip = outputClip;
             Speaker.loop = true;
             Speaker.Play();
             StartCoroutine(AlertLoop());
-            if (!session.Config.enable_live_voice && !session.Config.enable_fallback_voice) return;
+            if (!session.Config.enable_live_voice) return;
             capture = StartCoroutine(Capture());
-            if (!fallback)
-                _ = ConnectLoop(cancellation.Token);
+            _ = ConnectLoop(cancellation.Token);
         }
 
         async Task ConnectLoop(CancellationToken token)
@@ -100,14 +93,13 @@ namespace WorldOutLoud
                     connection.Dispose();
                     if (ReferenceEquals(socket, connection)) socket = null;
                 }
-                if (fallback || token.IsCancellationRequested) break;
+                if (token.IsCancellationRequested) break;
                 try { await Task.Delay(Math.Min(8000, 1000 * (1 << attempt)), token); }
                 catch (OperationCanceledException) { break; }
             }
-            if (!token.IsCancellationRequested && !fallback)
+            if (!token.IsCancellationRequested)
             {
-                fallback = session.Config.enable_fallback_voice;
-                notifications.Enqueue("Live recovery exhausted; local turn-based fallback " + (fallback ? "enabled" : "disabled"));
+                notifications.Enqueue("Gemini Live recovery exhausted; no alternate speech engine");
             }
         }
 
@@ -127,7 +119,7 @@ namespace WorldOutLoud
 
         async Task SendAudio(ClientWebSocket connection, CancellationToken token)
         {
-            while (!token.IsCancellationRequested && connection.State == WebSocketState.Open && !fallback)
+            while (!token.IsCancellationRequested && connection.State == WebSocketState.Open)
             {
                 if (microphoneChunks.TryDequeue(out var chunk))
                     await Send(connection, new { audio = Convert.ToBase64String(chunk) }, token);
@@ -162,8 +154,7 @@ namespace WorldOutLoud
                     notifications.Enqueue("Live session ready (provider handshake)");
                 if (data["error"] != null)
                 {
-                    fallback = session.Config.enable_fallback_voice;
-                    notifications.Enqueue("Live unavailable; fallback " + (fallback ? "enabled" : "disabled"));
+                        notifications.Enqueue("Gemini Live unavailable: " + (string)data["error"]);
                     return;
                 }
 
@@ -230,31 +221,12 @@ namespace WorldOutLoud
                     {
                         lastVoice = Time.realtimeSinceStartupAsDouble;
                         ClearPlayback();
-                        if (fallback && fallbackBusy && voiceRequest != null)
-                        {
-                            voiceGeneration++;
-                            voiceRequest.Abort();
-                            voiceRequest = null;
-                            fallbackBusy = false;
-                            utterance.Clear();
-                        }
+
                     }
 
-                    if (!fallback)
-                    {
-                        if (microphoneChunks.Count < 8)
-                            microphoneChunks.Enqueue(bytes);
-                    }
-                    else if (session.Config.enable_fallback_voice && !fallbackBusy)
-                    {
-                        if (voiced || utterance.Count > 0)
-                            utterance.AddRange(bytes);
-                        if (utterance.Count > 0 && (Time.realtimeSinceStartupAsDouble - lastVoice > .7 || utterance.Count >= 192000))
-                        {
-                            StartCoroutine(Fallback(utterance.ToArray()));
-                            utterance.Clear();
-                        }
-                    }
+                    if (microphoneChunks.Count < 8)
+                        microphoneChunks.Enqueue(bytes);
+
                 }
 
                 while (notifications.TryDequeue(out var note))
@@ -263,49 +235,22 @@ namespace WorldOutLoud
             }
         }
 
-        IEnumerator Fallback(byte[] pcm)
-        {
-            fallbackBusy = true;
-            int turn = ++voiceGeneration;
-            var json = JsonConvert.SerializeObject(new { audio = Convert.ToBase64String(pcm), language = session.Config.language, allow_cloud_images = session.Config.allow_cloud_images });
-            using (var request = Post("/api/speech", json))
-            {
-                voiceRequest = request;
-                yield return request.SendWebRequest();
-                requests.Remove(request);
-                if (turn != voiceGeneration || !session.Active) yield break;
-                voiceRequest = null;
-                if (request.result == UnityWebRequest.Result.Success)
-                {
-                    var result = JObject.Parse(request.downloadHandler.text);
-                    // Fallback server resamples its output to the same 24kHz playback contract.
-                    QueueAudio(Convert.FromBase64String((string)result["audio"]));
-                    session.Status = ((string)result["provider"] ?? "provider not reported") + " / local speech: " + (string)result["answer"];
-                }
-                else
-                    session.Status = "Fallback unavailable: " + request.responseCode;
-                requests.Remove(request);
-            }
-
-            if (turn == voiceGeneration) fallbackBusy = false;
-        }
-
         IEnumerator AlertLoop()
         {
             while (session.Active)
             {
-                if (session.Config.enable_proactive_alerts && (fallback || socket == null) && !fallbackBusy && utterance.Count == 0 && playback.IsEmpty)
+                if (session.Config.enable_proactive_alerts && playback.IsEmpty)
                 {
                     using (var request = Post("/api/alerts", JsonConvert.SerializeObject(new { enabled = true, language = session.Config.language, audio = true })))
                     {
                         request.timeout = 10;
                         yield return request.SendWebRequest();
                         requests.Remove(request);
-                        if (request.result == UnityWebRequest.Result.Success && session.Active && session.Config.enable_proactive_alerts && !fallbackBusy && utterance.Count == 0 && Time.realtimeSinceStartupAsDouble - lastVoice > 1)
+                        if (request.result == UnityWebRequest.Result.Success && session.Active && session.Config.enable_proactive_alerts && Time.realtimeSinceStartupAsDouble - lastVoice > 1)
                         {
                             var item = JObject.Parse(request.downloadHandler.text)["event"] as JObject;
-                            if (item?["audio"] != null) QueueAudio(Convert.FromBase64String((string)item["audio"]));
-                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"] + (item["audio_error"] != null ? " / " + (string)item["audio_error"] : "");
+                            // Announcements are spoken only by the active Gemini Live socket.
+                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"] + (item["audio_status"] != null ? " / " + (string)item["audio_status"] : "");
                         }
                     }
                 }
@@ -335,7 +280,7 @@ namespace WorldOutLoud
             var request = new UnityWebRequest(session.Config.server_url.TrimEnd('/') + path, "POST");
             request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
             request.downloadHandler = new DownloadHandlerBuffer();
-            request.timeout = path == "/api/speech" ? 50 : 30;
+            request.timeout = 30;
             request.SetRequestHeader("Content-Type", "application/json");
             request.SetRequestHeader("Authorization", "Bearer " + session.Auth.AccessToken);
             requests.Add(request);
@@ -377,15 +322,12 @@ namespace WorldOutLoud
         public void StopConversation()
         {
             if (Detector != null) Detector.Observed -= SendTelemetry;
-            voiceGeneration++;
-            voiceRequest = null;
             cancellation?.Cancel();
             socket?.Abort();
             StopAllCoroutines();
             foreach (var request in requests) request.Abort();
             requests.Clear();
             telemetryBusy = false;
-            fallbackBusy = false;
             if (capture != null)
                 StopCoroutine(capture);
             capture = null;
@@ -397,7 +339,6 @@ namespace WorldOutLoud
             while (notifications.TryDequeue(out _)) { }
 
             ClearPlayback();
-            utterance.Clear();
             if (Speaker != null)
                 Speaker.Stop();
             if (microphoneClip != null)

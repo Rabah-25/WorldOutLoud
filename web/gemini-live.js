@@ -1,5 +1,5 @@
 // Authenticated application websocket only. Provider credentials never reach this tab.
-import {encodePcm} from './local-speech.js';
+import {encodePcm} from './audio.js';
 export function liveUrl(origin){const url=new URL('/api/live',origin);if(url.protocol!=='https:')throw Error('Gemini Live requires HTTPS');url.protocol='wss:';return url.href;}
 export function decodeAudio(part){
   if(!/^audio\/pcm(?:;rate=24000)?$/.test(part.mimeType || ''))throw Error('LIVE_AUDIO_FORMAT_INVALID');

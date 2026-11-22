@@ -87,14 +87,3 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
         assert 'provider-private-handle' not in json.dumps(response)
         assert 'never-leak-provider-key' not in json.dumps(response)
     assert any('toolResponse' in event for event in sent)
-
-
-def test_speech_fallback_uses_separate_local_services(monkeypatch,client):
-    monkeypatch.setenv('ALLOW_LOCAL_SPEECH','true')
-    monkeypatch.delenv('GEMINI_API_KEY',raising=False)
-    monkeypatch.setattr('backend.speech.transcribe',lambda raw,lang:'what was here before')
-    monkeypatch.setattr('backend.speech.synthesize',lambda text,lang:base64.b64encode(b'\0\0'*240).decode())
-    result=client.post('/api/speech',headers={'Authorization':'Bearer user-a'},
-                       json={'language':'en','audio':base64.b64encode(b'\0\0'*320).decode()})
-    assert result.status_code==200
-    assert result.json()['sample_rate']==24000

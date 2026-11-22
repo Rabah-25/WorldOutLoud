@@ -15,7 +15,6 @@ namespace WorldOutLoud
         public string server_url;
         public string language = "en";
         public bool enable_live_voice;
-        public bool enable_fallback_voice;
         public bool allow_cloud_images;
         public bool enable_proactive_alerts;
         public bool HasBackend => Uri.TryCreate(server_url, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0;
@@ -68,7 +67,7 @@ namespace WorldOutLoud
                 }
                 // No microphone starts before consent. Internet permission is manifest-only.
                 var permissions = new List<string> { "horizonos.permission.HEADSET_CAMERA", "com.oculus.permission.USE_SCENE" };
-                if (UseBackend && (Config.enable_live_voice || Config.enable_fallback_voice))
+                if (UseBackend && Config.enable_live_voice)
                     permissions.Add(Permission.Microphone);
                 var pending = new HashSet<string>();
                 foreach (var permission in permissions)
@@ -175,7 +174,7 @@ namespace WorldOutLoud
                         if (generation == Generation && request.result == UnityWebRequest.Result.Success && request.downloadHandler.text.Contains("Supabase"))
                         {
                             Config.server_url = value;
-                            Config.enable_fallback_voice = true;
+                            Config.enable_live_voice = true;
                             File.WriteAllText(Path.Combine(Application.persistentDataPath, "session.json"), JsonUtility.ToJson(Config));
                             Status = French ? "HTTPS verifie. A: connexion et consentement." : "HTTPS verified. A: sign in and consent.";
                         }

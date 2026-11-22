@@ -7,7 +7,6 @@ import hashlib
 import os
 import time
 from uuid import uuid4
-from urllib.parse import quote
 
 import websockets
 from fastapi import WebSocket, WebSocketDisconnect
@@ -99,6 +98,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             ready = asyncio.Event()
 
             visual={'hash':None,'count':0}
+            last_voice=[-10.0]
 
             async def incoming():
                 async for raw in provider:
@@ -111,7 +111,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                         if event['error'].get('code')==429:quota('live');raise CloudError('GEMINI_RATE_OR_QUOTA')
                         raise CloudError('GEMINI_LIVE_PROVIDER_ERROR')
                     if 'setupComplete' in event:
-                        success(selected);ready.set()
+                        success(selected);state.voice_active=True;ready.set()
                         await socket.send_json({'ready': True, 'resume_id': session_id})
                     calls = event.get('toolCall', {}).get('functionCalls', [])
                     if calls:
@@ -146,6 +146,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                             responses.append({'id':call['id'],'name':name,'response':result})
                         await provider.send(json.dumps({'toolResponse': {'functionResponses': responses}}))
                     content = event.get('serverContent', {})
+                    if content.get('modelTurn'):state.voice_busy=True
+                    if content.get('turnComplete') or content.get('interrupted'):state.voice_busy=False
                     if content.get('interrupted'):transcript.update(question='',answer='',evidence=[])
                     transcript['question'] = (transcript['question']+content.get('inputTranscription',{}).get('text',''))[:500]
                     transcript['answer'] = (transcript['answer']+content.get('outputTranscription',{}).get('text',''))[:4000]
@@ -171,7 +173,10 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     count += 1
                     if count > 60:
                         raise ValueError('Audio rate limit')
-                    packet=audio_input(message);audio_bytes+=len(base64.b64decode(message['audio']))
+                    packet=audio_input(message);raw=base64.b64decode(message['audio']);audio_bytes+=len(raw)
+                    import numpy as np
+                    samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
+                    if np.mean(samples*samples)>.0004:last_voice[0]=time.monotonic()
                     if audio_bytes>3840000:raise CloudError('LIVE_AUDIO_BUDGET_EXHAUSTED')
                     await provider.send(json.dumps(packet))
 
@@ -183,12 +188,28 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                 visual.update(hash=digest,count=visual['count']+1)
                 return 'selected_image_supplied'
 
+            async def announcements():
+                await asyncio.wait_for(ready.wait(),20)
+                while True:
+                    event,created=await state.announcements.get()
+                    while state.voice_busy or state.active_questions or time.monotonic()-last_voice[0]<1.2:
+                        if time.monotonic()-created>8:break
+                        await asyncio.sleep(.2)
+                    current=state.native.current()
+                    if time.monotonic()-created>8 or state.live is None or time.monotonic()-state.last_rtp_received>2 or not current:
+                        continue
+                    if not any(obj['label']==event['label'] and obj['confidence']>=.8 for obj in current.get('objects',[])):continue
+                    # Only a server-created, current, opted-in event enters this queue.
+                    text='Read this short confirmed camera-view announcement in '+first['language']+': '+event['text']+' Do not add any distance, motion or safety claim.'
+                    state.voice_busy=True
+                    await provider.send(json.dumps({'clientContent':{'turns':[{'role':'user','parts':[{'text':text}]}],'turnComplete':True}}))
+
             async def authorization():
                 while True:
                     await asyncio.sleep(AUTH_RECHECK_SECONDS)
                     await get_auth().verify(user.token,force=True)
 
-            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization)]
+            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization, announcements)]
             try:
                 # Hard cap, single concurrent session. This does not override provider billing.
                 completed, _ = await asyncio.wait(jobs, timeout=120, return_when=asyncio.FIRST_COMPLETED)
@@ -220,6 +241,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             pass
     finally:
         if owns_slot:
+            state.voice_active=False;state.voice_busy=False
+            while not state.announcements.empty():state.announcements.get_nowait()
             active.discard(user.user_id)
         try:
             await socket.close()

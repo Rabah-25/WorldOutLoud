@@ -31,28 +31,28 @@ def test_completed_and_timed_out_turns_clean_the_monitor():
     asyncio.run(scenario())
 
 
-def test_actual_http_abort_releases_speech_turn(monkeypatch,cloud):
+def test_actual_http_abort_releases_question_turn(monkeypatch,cloud):
     import httpx
     import backend.app as application
     from scripts.evaluate_pipeline import running_server
     async def scenario():
-        entered=asyncio.Event();cancelled=asyncio.Event();workers=[]
+        entered=asyncio.Event();cancelled=asyncio.Event();workers=[];slot=asyncio.Lock()
         async def controlled_turn(body,repo):
-            async with application.speech_lock:
-                if body.audio=='AQABAA==':return {'accepted_next_turn':True}
+            async with slot:
+                if body.question=='next':return {'accepted_next_turn':True}
                 workers.append(asyncio.current_task());entered.set()
                 try:await asyncio.Event().wait()
                 finally:cancelled.set()
-        monkeypatch.setattr(application,'speech_turn',controlled_turn)
+        monkeypatch.setattr(application,'answer_question',controlled_turn)
         async with running_server() as origin:
             async with httpx.AsyncClient(base_url=origin,headers={'Authorization':'Bearer user-a'},trust_env=False) as client:
-                request=asyncio.create_task(client.post('/api/speech',json={'audio':'AAAA','language':'en'}))
+                request=asyncio.create_task(client.post('/api/ask',json={'question':'pending','language':'en'}))
                 try:
                     await asyncio.wait_for(entered.wait(),3)
                     request.cancel();await asyncio.gather(request,return_exceptions=True)
                     await asyncio.wait_for(cancelled.wait(),2)
-                    assert not application.speech_lock.locked()
-                    next_turn=await client.post('/api/speech',json={'audio':'AQABAA==','language':'en'})
+                    assert not slot.locked()
+                    next_turn=await client.post('/api/ask',json={'question':'next','language':'en'})
                     assert next_turn.status_code==200 and next_turn.json()['accepted_next_turn']
                 finally:
                     request.cancel()

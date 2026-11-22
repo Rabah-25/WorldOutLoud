@@ -33,7 +33,6 @@ from .answers import intent, evidence_answer, memory_window, requested_label, LA
 load_dotenv()
 model_template = Vision()
 inference_lock = asyncio.Lock()
-speech_lock = asyncio.Lock()
 states = {}
 embedder = None
 embedding_error = None
@@ -76,6 +75,9 @@ class UserState:
         from .alerts import Alerts
         self.alerts = Alerts()
         self.active_questions = 0
+        self.voice_active = False
+        self.voice_busy = False
+        self.announcements = asyncio.Queue(maxsize=1)
         self.lock = asyncio.Lock()
         self.relay = MediaRelay()
         self.live = None
@@ -178,7 +180,7 @@ def configuration():
             'deployment_environment':environment, **({'demo_instance':os.environ['WOL_DEMO_INSTANCE']} if environment=='disposable' and os.getenv('WOL_DEMO_INSTANCE') else {}),
             'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
-            'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true','gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live')}
+            'cleanup_configured':cleanup_configured(),'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live')}
 
 
 class Login(BaseModel):
@@ -600,42 +602,6 @@ async def ask(body: Question,request: Request,repo=Depends(repository)):
     finally:state.active_questions-=1
 
 
-class SpeechTurn(BaseModel):
-    allow_cloud_images: bool=False
-    session_id: UUID|None=None
-    audio: str=Field(min_length=4,max_length=260000)
-    language: Literal['en','fr']
-
-
-@app.post('/api/speech')
-async def speech(body: SpeechTurn,request: Request,repo=Depends(repository)):
-    from .turns import connected_turn
-    return await connected_turn(request,speech_turn(body,repo))
-
-
-async def speech_turn(body,repo):
-    started=time.perf_counter()
-    if os.getenv('ALLOW_LOCAL_SPEECH')!='true':raise HTTPException(503,'Local speech disabled')
-    if speech_lock.locked():raise HTTPException(429,'Speech busy')
-    try:
-        raw=base64.b64decode(body.audio,validate=True)
-        if not raw or len(raw)%2 or len(raw)>192000:raise ValueError()
-    except ValueError:raise HTTPException(422,'Invalid PCM16 audio')
-    async with speech_lock:
-        from .speech import transcribe,synthesize
-        try:
-            stt_start=time.perf_counter()
-            question=await asyncio.to_thread(transcribe,raw,body.language)
-            stt_ms=round((time.perf_counter()-stt_start)*1000,2)
-            if not question:raise HTTPException(422,'No speech recognized')
-            result=await answer_question(Question(question=question,language=body.language,scope='memory' if body.session_id else 'auto',session_id=body.session_id,allow_cloud_images=body.allow_cloud_images),repo)
-            tts_start=time.perf_counter()
-            audio=await asyncio.to_thread(synthesize,result['answer'],body.language)
-            return {**result,'question':question,'audio':audio,'sample_rate':24000,'stt_ms':stt_ms,'tts_ms':round((time.perf_counter()-tts_start)*1000,2),'speech_response_ms':round((time.perf_counter()-started)*1000,2)}
-        except (CloudError,HTTPException):raise
-        except Exception:raise HTTPException(503,'Local STT/TTS unavailable')
-
-
 class AlertRequest(BaseModel):
     enabled: bool=False
     language: Literal['en','fr']='en'
@@ -647,13 +613,13 @@ async def proactive_alert(body: AlertRequest,repo=Depends(repository)):
     state=state_for(repo.principal)
     active=state.live is not None and state.last_rtp_received and time.monotonic()-state.last_rtp_received<2
     batch=state.native.current() if active else None
-    event=state.alerts.observe(batch,time.monotonic(),body.language,body.enabled,speech_lock.locked() or state.active_questions>0)
-    if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')!='true':event['audio_error']='LOCAL_SPEECH_DISABLED'
-    if event and body.audio and os.getenv('ALLOW_LOCAL_SPEECH')=='true':
-        async with speech_lock:
-            from .speech import synthesize
-            try:event['audio']=await asyncio.to_thread(synthesize,event['text'],body.language,5)
-            except Exception:event['audio_error']='LOCAL_ALERT_AUDIO_UNAVAILABLE'
+    event=state.alerts.observe(batch,time.monotonic(),body.language,body.enabled,state.voice_busy or state.active_questions>0)
+    if event and body.audio:
+        if state.voice_active:
+            if state.announcements.full():state.announcements.get_nowait()
+            state.announcements.put_nowait((event,time.monotonic()))
+            event['audio_status']='QUEUED_GEMINI_LIVE'
+        else:event['audio_status']='GEMINI_LIVE_UNAVAILABLE'
     return {'event':event}
 
 

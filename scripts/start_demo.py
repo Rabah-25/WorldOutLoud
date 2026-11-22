@@ -58,11 +58,11 @@ def main():
     if not production.get('SUPABASE_URL') or private.get('DISPOSABLE_AUTHORIZED')!='true' or not ref or private.get('SUPABASE_URL')!='https://'+ref+'.supabase.co' or private['SUPABASE_URL']==production['SUPABASE_URL'] or not private.get('SUPABASE_PUBLISHABLE_KEY'):
         raise SystemExit('Separate authorized disposable configuration required')
     env={**os.environ,**{k:'' for k in production},'PYTHON_DOTENV_DISABLED':'1'}
-    for k in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR','VOSK_MODEL_EN','VOSK_MODEL_FR','PIPER_MODEL_EN','PIPER_MODEL_FR','PIPER_EXECUTABLE'):
+    for k in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR'):
         if production.get(k):env[k]=str((root/production[k]).resolve())
     env.update(demo_ice(private,production))
     marker=secrets.token_hex(12)
-    env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ENABLE_SEMANTIC_SEARCH='true',ALLOW_LOCAL_SPEECH='false',WORLDOUTLOUD_READ_ONLY='false')
+    env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ENABLE_SEMANTIC_SEARCH='true',WORLDOUTLOUD_READ_ONLY='false')
     env.update(demo_gemini(root))
     local='http://127.0.0.1:8002'
     child=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port','8002','--no-access-log'],env=env)
