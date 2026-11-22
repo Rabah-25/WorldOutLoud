@@ -1,156 +1,78 @@
 {
-
   "scope": "separate client/backend processes on one Windows host; encoded synthetic pixels",
-
   "auth_storage": "contract fixtures only, not live Supabase/RLS",
-
   "physical_quest": "NOT-RUN",
-
   "cross_network": "NOT-RUN",
-
   "turn": false,
-
   "rounds": [
-
     {
-
       "round": 1,
-
       "changing_decoded_frames": 8,
-
       "received": 56,
-
       "pause_age_ms": 2375.0,
-
       "resumed_age_ms": 0.0,
-
       "viewer_transport": {
-
         "transport": [
-
           {
-
             "dtls_state": "connected",
-
             "bytes_received": 2217,
-
             "bytes_sent": 1500
-
           }
-
         ],
-
         "selected_pairs": [
-
           {
-
             "local_type": "host",
-
             "remote_type": "host",
-
             "protocol": "udp"
-
           }
-
         ],
-
         "inbound_rtp_packets": 9
-
       }
-
     },
-
     {
-
       "round": 2,
-
       "changing_decoded_frames": 11,
-
       "received": 150,
-
       "pause_age_ms": 2390.0,
-
       "resumed_age_ms": 47.0,
-
       "viewer_transport": {
-
         "transport": [
-
           {
-
             "dtls_state": "connected",
-
             "bytes_received": 2522,
-
             "bytes_sent": 1448
-
           }
-
         ],
-
         "selected_pairs": [
-
           {
-
             "local_type": "host",
-
             "remote_type": "host",
-
             "protocol": "udp"
-
           }
-
         ],
-
         "inbound_rtp_packets": 12
-
       }
-
     }
-
   ],
-
   "invalid_negotiation_rejected": true,
-
   "simulated_native_alerts": [
-
     {
-
       "language": "en",
-
       "text": "Chair detected in the camera view.",
-
       "metadata": "synthetic fixture, not real YOLO detection"
-
     },
-
     {
-
       "language": "fr",
-
       "text": "Objet d\u00e9tect\u00e9 dans la vue de la cam\u00e9ra : chaise.",
-
       "metadata": "synthetic fixture, not real YOLO detection"
-
     }
-
   ],
-
   "status": "PASS",
-
   "pause_resume": true,
-
   "viewer_shutdown": true,
-
   "publisher_shutdown": true,
-
   "republish": true,
-
   "unauthorized_denied": true,
-
   "elapsed_seconds": 6.88,
-
   "separate_processes": true
-
 }
-
