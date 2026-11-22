@@ -19,7 +19,7 @@ def test_semantic_provider_failure_preserves_keyword_search(monkeypatch):
     finally:application.states.pop('test-semantic-user',None)
 
 
-def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
+def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch,gemini_free):
     import backend.app as application
     from conftest import USER_A
     from datetime import datetime,timezone
@@ -33,7 +33,8 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
     def transport(request):
         if request.url.host=='generativelanguage.googleapis.com':return httpx.Response(429,json={})
         return original(request)
-    for name,value in {'ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true','GEMINI_API_KEY':'test-key','GEMINI_MODEL':'test-model'}.items():monkeypatch.setenv(name,value)
+    for name,value in {'ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true','GEMINI_API_KEY':'test-key','GEMINI_VISION_MODEL':'test-model'}.items():monkeypatch.setenv(name,value)
+    gemini_free()
     async def scenario():
         async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
             monkeypatch.setattr(application.app.state,'http',http)

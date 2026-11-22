@@ -69,17 +69,6 @@ def apk_check(root):
     return {'ok':True,'apk':report['apk'],'sha256':digest,'package':report['package'],'installed':False}
 
 
-async def probe_model():
-    import cv2,numpy as np
-    from PIL import Image,ImageDraw,ImageFont
-    from backend.privacy import protected_jpeg
-    from backend.reasoning import generate
-    card=Image.new('RGB',(640,160),'white');ImageDraw.Draw(card).text((20,45),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',44),fill='black')
-    jpeg=protected_jpeg(cv2.imencode('.jpg',np.array(card)[:,:,::-1])[1].tobytes())
-    started=time.perf_counter();answer,provider,error=await generate(None,'Read the visible writing.','en',[{'text':'','objects':[]}],[jpeg])
-    return {'ok':provider=='local-vlm' and '204' in (answer or ''),'provider':provider,'error':error,'response_ms':round((time.perf_counter()-started)*1000,2),'input':'authored image with empty OCR context'}
-
-
 def engines(config):
     import cv2,numpy as np
     from PIL import Image,ImageDraw,ImageFont
@@ -91,18 +80,12 @@ def engines(config):
     if vision.model is None or result is None or '204' not in result[1]:raise RuntimeError('VISION_OCR_NOT_READY')
     vector=Embedder(config['EMBEDDING_MODEL_DIR']).encode('sortie salle')
     if len(vector)!=384:raise RuntimeError('EMBEDDING_NOT_READY')
-    speech=[]
-    for language,text in (('en','Read the sign.'),('fr','Lis le panneau.')):
-        started=time.perf_counter();raw=np.frombuffer(base64.b64decode(synthesize(text,language)),dtype='<i2')
-        samples=np.interp(np.arange(0,len(raw),24000/16000),np.arange(len(raw)),raw).astype('<i2')
-        transcript=transcribe(samples.tobytes(),language)
-        if not transcript or ('sign' if language=='en' else 'panneau') not in transcript:raise RuntimeError('LOCAL_SPEECH_NOT_READY')
-        speech.append({'language':language,'transcript':transcript,'response_ms':round((time.perf_counter()-started)*1000,2)})
-    return {'ok':True,'yolo_ocr_embeddings':'actual engines','speech':speech,'microphone':'NOT TESTED'}
+    return {'ok':True,'yolo_ocr_embeddings':'actual engines','voice':'Gemini Live primary; real provider test requires verified project evidence','microphone':'NOT TESTED'}
+
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--static',action='store_true',help='Defer model inference to the already-owned startup runtime');parser.add_argument('--account',choices=('A','B'),default='B');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--static',action='store_true',help='Allow evidence-only startup diagnostics when Gemini eligibility is blocked');parser.add_argument('--account',choices=('A','B'),default='B');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root);rows=[]
     def check(name,action):
         try:
@@ -115,42 +98,29 @@ def main():
     from .check_config import check as config_check
     check('configuration',lambda:{'ok':all(row['status']=='PASS' for row in config_check(root,True)),'checks':config_check(root,True)})
     production=dotenv_values(root/'.env');private=dotenv_values(root/'.env.disposable')
-    check('free_memory',lambda:{'ok':(free:=available_memory_gib())>=3,'available_gib':round(free,2),'minimum_gib':3,'note':'Measured model peak2.72GiB; actual engine/model probes must also pass; paging and full pipeline measured separately'})
+    check('free_memory',lambda:{'ok':(free:=available_memory_gib())>=3,'available_gib':round(free,2),'minimum_gib':3,'note':'Practical desktop guard; actual vision and embedding probes must pass; no local VLM server'})
     check('disposable_auth_capacity',lambda:capacity(private,production,args.account))
     check('quest_apk',lambda:apk_check(root))
     check('network_and_port',lambda:network_check(root))
     check('https_prerequisites',lambda:{'ok':(root/'tools/cloudflared/cloudflared.exe').is_file(),'endpoint':'created and TLS/auth checked by startup; no OS certificate changes'})
-    from .fetch_vlm import HASHES,VERSION
-    def assets():
-        for name,digest in HASHES.items():
-            with (root/'models/vlm'/name).open('rb') as stream:
-                if hashlib.file_digest(stream,'sha256').hexdigest()!=digest:raise RuntimeError('VLM_ASSET_HASH_MISMATCH')
-        return {'ok':(root/'tools/llama'/VERSION/'llama-server.exe').is_file()}
-    check('local_model_assets',assets)
-    keys=('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR','VOSK_MODEL_EN','VOSK_MODEL_FR','PIPER_MODEL_EN','PIPER_MODEL_FR','PIPER_EXECUTABLE')
+    keys=('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR')
     before={k:os.environ.get(k) for k in keys}
     try:
         config={k:str((root/production[k]).resolve()) for k in keys if production.get(k)};os.environ.update(config)
-        check('vision_memory_speech_engines',lambda:engines(config))
-        if not args.static and all(row['status']=='PASS' for row in rows):
-            from .local_vlm import running
-            def model():
-                with running() as runtime:
-                    old={k:os.environ.get(k) for k in ('LOCAL_VLM_URL','LOCAL_VLM_KEY')}
-                    try:
-                        os.environ.update({k:v for k,v in runtime.items() if k.startswith('LOCAL_')});return asyncio.run(probe_model())
-                    finally:
-                        for k,v in old.items():
-                            if v is None:os.environ.pop(k,None)
-                            else:os.environ[k]=v
-            check('actual_local_image_inference',model)
+        check('vision_memory_engines',lambda:engines(config))
+        from .check_config import demo_gemini
+        from backend.gemini_policy import eligibility
+        gemini=demo_gemini(root)
+        for kind in ('vision','live'):
+            state=eligibility(kind,gemini)
+            check('gemini_'+kind,lambda state=state:{'ok':not state.get('error') or args.static,'provider_status':state,'note':'Backend can start for evidence-only diagnostics; provider success is never inferred from configuration'})
     finally:
         for k,v in before.items():
             if v is None:os.environ.pop(k,None)
             else:os.environ[k]=v
     rows.append({'name':'physical_quest_camera_depth_keyboard_audio_hotspot','status':'NOT TESTED'})
     blocked=any(row['status']=='BLOCKED' for row in rows)
-    verdict='NOT READY — SOFTWARE BLOCKERS REMAIN' if blocked else 'STARTUP PREREQUISITES PASS; model inference deferred' if args.static else 'READY FOR PHYSICAL QUEST TESTING'
+    verdict='NOT READY — SOFTWARE BLOCKERS REMAIN' if blocked else 'STARTUP PREREQUISITES PASS; see Gemini provider status' if args.static else 'READY FOR PHYSICAL QUEST TESTING'
     report={'recorded_utc':datetime.now(timezone.utc).isoformat(),'verdict':verdict,'checks':rows,'data_writes':0,'device_operations':0}
     (root/'evidence/test-results'/('pretest-startup-prerequisites.json' if args.static else 'pretest-preflight.json')).write_text(json.dumps(report,indent=2),encoding='utf-8');print(verdict)
     return int(blocked)

@@ -54,7 +54,7 @@ def test_session_followups_and_last_seen_never_cross_session(client,cloud):
     assert isolated['evidence']==[]
 
 
-def test_live_revalidates_token_during_session(monkeypatch,client,cloud):
+def test_live_revalidates_token_during_session(monkeypatch,client,cloud,gemini_free):
     import asyncio,json,backend.live as live
     class Provider:
         def __init__(self):self.events=asyncio.Queue()
@@ -65,6 +65,7 @@ def test_live_revalidates_token_during_session(monkeypatch,client,cloud):
         async def send(self,value):
             if 'setup' in json.loads(value):await self.events.put({'setupComplete':{}})
     for name,value in {'ALLOW_GEMINI_LIVE':'true','FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'contract-model','GEMINI_API_KEY':'fixture-only'}.items():monkeypatch.setenv(name,value)
+    gemini_free()
     monkeypatch.setattr(live,'AUTH_RECHECK_SECONDS',.01)
     monkeypatch.setattr(live.websockets,'connect',lambda *a,**k:Provider())
     with client.websocket_connect('/api/live') as ws:
@@ -115,7 +116,7 @@ def test_profile_and_mirrored_masks_are_present_in_encoded_output(monkeypatch):
     assert decoded[40:50,40:50].std()>10
 
 
-def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_image(client,cloud,monkeypatch):
+def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_image(client,cloud,monkeypatch,gemini_free):
     from unittest.mock import AsyncMock
     from backend import app as application
     from conftest import USER_A
@@ -124,7 +125,8 @@ def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_imag
     cloud.sessions[sid]=USER_A;cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:00:00Z','text':'EXIT ROOM 204','objects':[],'info':''}
     cloud.rows[key]['image_path']=USER_A+'/'+key+'.jpg'
     cloud.images[USER_A+'/'+key+'.jpg']=cv2.imencode('.jpg',np.zeros((100,100,3),np.uint8))[1].tobytes()
-    for name,value in {'GEMINI_API_KEY':'fake-unit-key','GEMINI_MODEL':'fake-unit-model','ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true'}.items():monkeypatch.setenv(name,value)
+    for name,value in {'GEMINI_API_KEY':'fake-unit-key','GEMINI_VISION_MODEL':'fake-unit-model','ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true'}.items():monkeypatch.setenv(name,value)
+    gemini_free()
     monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
     post=AsyncMock();monkeypatch.setattr(application.app.state.http,'post',post)
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid,'allow_cloud_images':True})

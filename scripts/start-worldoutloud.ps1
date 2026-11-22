@@ -5,5 +5,5 @@ $python=Join-Path $PWD '.venv/Scripts/python.exe'
 if(!(Test-Path -LiteralPath $python)){throw 'BLOCKED: project Python environment missing'}
 & $python -m scripts.preflight --static --account $Account
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
-& "$PSScriptRoot/start-worldoutloud-demo.ps1" -Account $Account -SkipDeviceDiscovery -TemporaryTunnel -LocalVision -Check:$Check
+& "$PSScriptRoot/start-worldoutloud-demo.ps1" -Account $Account -SkipDeviceDiscovery -TemporaryTunnel -Check:$Check
 exit $LASTEXITCODE

@@ -178,7 +178,7 @@ def configuration():
             'deployment_environment':environment, **({'demo_instance':os.environ['WOL_DEMO_INSTANCE']} if environment=='disposable' and os.getenv('WOL_DEMO_INSTANCE') else {}),
             'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
-            'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true','local_vlm_configured':bool(os.getenv('LOCAL_VLM_URL'))}
+            'cleanup_configured':cleanup_configured(),'local_speech_enabled':os.getenv('ALLOW_LOCAL_SPEECH')=='true','gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live')}
 
 
 class Login(BaseModel):
@@ -228,8 +228,8 @@ async def status(repo=Depends(repository)):
         try:rtc.append({'publisher':peer is state.publisher,**await transport_evidence(peer)})
         except Exception:rtc.append({'publisher':peer is state.publisher,'error':'RTC_STATS_UNAVAILABLE'})
     return {'rtc':rtc,'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
-            'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':bool(os.getenv('GEMINI_API_KEY') and os.getenv('GEMINI_MODEL') and os.getenv('ALLOW_CLOUD_IMAGES')=='true' and os.getenv('FREE_TIER_CONFIRMED')=='true'),
-            'local_vlm_configured':bool(os.getenv('LOCAL_VLM_URL')),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
+            'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision')['available'],
+            'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live'),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
 
 
@@ -560,18 +560,21 @@ async def answer_question(body,repo):
     answer=evidence_answer(resolved_question,body.language,scope,kind,evidence,current)
     provider='evidence-only'
     provider_error=None
-    from .reasoning import local_config,cloud_configured,generate
+    from .reasoning import cloud_configured,generate
     try:
         use_cloud=body.allow_cloud_images and cloud_configured()
-        configured=use_cloud or local_config() is not None
+        configured=use_cloud
+        if body.allow_cloud_images and not configured:
+            from .gemini_policy import eligibility
+            provider_error=eligibility('vision').get('error')
         if kind not in ('distance','safety','unsupported','chronology','position') and evidence and configured:
             images=[]
-            for item in evidence[:3 if use_cloud else 1]:
+            for item in evidence[:1]:
                 try:
                     jpeg=item['_jpeg'] if '_jpeg' in item else await asyncio.to_thread(protected_jpeg,await repo.image(item['id']))
                 except (ValueError,cv2.error):raise CloudError('PRIVACY_PROCESSING_FAILED') from None
                 images.append(jpeg)
-            generated,provider,provider_error=await generate(app.state.http,resolved_question,body.language,evidence[:3],images,current,allow_cloud=body.allow_cloud_images)
+            generated,provider,provider_error=await generate(app.state.http,resolved_question,body.language,evidence[:3],images,current,allow_cloud=body.allow_cloud_images,owner=repo.principal.user_id)
             if generated:answer=generated
     except CloudError as error:provider_error=error.code
     if provider!='evidence-only' and any(word in answer.casefold() for word in ('safe','sans danger','sécurisé','sûr de traverser','path is clear','clear path','no obstacles','no hazards','passage libre','voie est libre','aucun danger')):
@@ -579,14 +582,14 @@ async def answer_question(body,repo):
         provider_error='UNSUPPORTED_SAFETY_CLAIM'
         provider='evidence-only'
     ids=[e['id'] for e in evidence if e['id'] is not None]
-    if kind=='read' and provider in ('local-vlm','gemini'):
+    if kind=='read' and provider=='gemini':
         answer=re.sub(r'^(?:Recognized text|Texte reconnu)\s*:\s*','',answer,flags=re.IGNORECASE)
         answer=('Lecture possible : ' if body.language=='fr' else 'Possible reading: ')+answer
-    if current_frame_timestamp and provider in ('local-vlm','gemini'):
+    if current_frame_timestamp and provider=='gemini':
         answer=('Depuis l\'image capturée : ' if body.language=='fr' else 'From the captured image: ')+answer
     await repo.question(body.question,answer,body.language,ids,provider)
     if term:state.followup=(str(session_id),term)
-    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider in ('gemini','local-vlm'),'response_ms':round((time.perf_counter()-started)*1000,2)}
+    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider=='gemini','response_ms':round((time.perf_counter()-started)*1000,2)}
 
 
 @app.post('/api/ask')

@@ -74,16 +74,7 @@ async def exercise(origin):
                 assert event['label']=='chair' and event['language']==language and 'distance' not in event
                 assert (await api.post('/api/quest/observations',json=metadata)).status_code==409
                 report.setdefault('simulated_native_alerts',[]).append({'language':language,'text':event['text'],'metadata':'synthetic fixture, not real YOLO detection'})
-                if number==0 and os.getenv('LOCAL_VLM_URL'):
-                    control_start=time.perf_counter();control_count=before['metrics']['received'];control_decoded=decoded_count;await asyncio.sleep(2)
-                    control=(await api.get('/api/status')).json()
-                    control_fps=(control['metrics']['received']-control_count)/(time.perf_counter()-control_start)
-                    control_viewer_fps=(decoded_count-control_decoded)/(time.perf_counter()-control_start);model_decoded=decoded_count
-                    started=time.perf_counter();result=await api.post('/api/ask',json={'question':'Describe only the visible pattern.','scope':'current','language':'en'})
-                    result.raise_for_status();data=result.json();elapsed=time.perf_counter()-started
-                    after_model=(await api.get('/api/status')).json()
-                    report['model_media_overlap']={'provider':data['provider'],'provider_error':data['provider_error'],'answer':data['answer'],'request_ms':round(elapsed*1000,2),'control_received_fps':round(control_fps,2),'during_model_received_fps':round((after_model['metrics']['received']-control['metrics']['received'])/elapsed,2),'control_decoded_viewer_fps':round(control_viewer_fps,2),'during_model_decoded_viewer_fps':round((decoded_count-model_decoded)/elapsed,2),'freshness_ms':after_model['frame_age_ms'],'scope':'one160x120 synthetic pattern request; includes per-viewer face-redaction cost; not a controlled field benchmark'}
-                    assert data['provider']=='local-vlm' and after_model['frame_age_ms']<2000
+
                 source.paused=True;await asyncio.sleep(2.4)
                 paused=(await api.get('/api/status')).json();assert paused['frame_age_ms']>=2000
                 assert (await api.post('/api/alerts',json={'enabled':True})).json()['event'] is None

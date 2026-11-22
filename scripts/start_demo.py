@@ -1,5 +1,5 @@
 """Foreground disposable demo; Ctrl+C stops only the child this launcher owns."""
-import argparse, asyncio, os, secrets, subprocess, sys, time, json
+import argparse, os, secrets, subprocess, sys, time, json
 from pathlib import Path
 from urllib.parse import urlsplit
 import httpx
@@ -46,7 +46,7 @@ def main():
         u=urlsplit(endpoint)
         if u.scheme!='https' or not u.hostname or u.username or u.password or u.query or u.fragment or u.path:
             raise SystemExit('Expected an HTTPS origin without credentials or a path')
-    from .check_config import check,demo_ice
+    from .check_config import check,demo_ice,demo_gemini
     missing=[row['name'] for row in check(root,True) if row['status']=='FAIL']
     if missing:raise SystemExit('Missing/invalid local prerequisites: '+', '.join(missing))
     private=dotenv_values(root/'.env.disposable'); production=dotenv_values(root/'.env')
@@ -60,16 +60,10 @@ def main():
     env={**os.environ,**{k:'' for k in production},'PYTHON_DOTENV_DISABLED':'1'}
     for k in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR','VOSK_MODEL_EN','VOSK_MODEL_FR','PIPER_MODEL_EN','PIPER_MODEL_FR','PIPER_EXECUTABLE'):
         if production.get(k):env[k]=str((root/production[k]).resolve())
-    for key in ('LOCAL_VLM_URL','LOCAL_VLM_KEY'):
-        if os.environ.get(key):env[key]=os.environ[key]
-    if os.getenv('LOCAL_VLM_URL'):
-        from .preflight import probe_model
-        asyncio_result=asyncio.run(probe_model())
-        if not asyncio_result['ok']:raise SystemExit('LOCAL_VLM_INFERENCE_NOT_READY')
-        print('PASS local image inference; speech/vision prerequisites verified by canonical launcher',flush=True)
     env.update(demo_ice(private,production))
     marker=secrets.token_hex(12)
-    env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ALLOW_CLOUD_IMAGES='false',ALLOW_GEMINI_LIVE='false',GEMINI_API_KEY='',FREE_TIER_CONFIRMED='false',ENABLE_SEMANTIC_SEARCH='true',ALLOW_LOCAL_SPEECH='true',WORLDOUTLOUD_READ_ONLY='false')
+    env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ENABLE_SEMANTIC_SEARCH='true',ALLOW_LOCAL_SPEECH='false',WORLDOUTLOUD_READ_ONLY='false')
+    env.update(demo_gemini(root))
     local='http://127.0.0.1:8002'
     child=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port','8002','--no-access-log'],env=env)
     tunnel=log=None
@@ -82,8 +76,10 @@ def main():
             except (ValueError,httpx.RequestError):pass
             time.sleep(.5)
         else:raise SystemExit('Isolated backend did not become ready')
-        if not cfg.get('local_speech_enabled') or not cfg.get('semantic_search'):raise SystemExit('BACKEND_COMPONENTS_NOT_READY')
-        if os.getenv('LOCAL_VLM_URL') and not cfg.get('local_vlm_configured'):raise SystemExit('BACKEND_MODEL_CONFIGURATION_MISSING')
+        if not cfg.get('semantic_search'):raise SystemExit('BACKEND_COMPONENTS_NOT_READY')
+        for kind in ('vision','live'):
+            ai=cfg['gemini_'+kind]
+            print('Gemini '+kind+': '+ai['status']+'; '+str(ai.get('error') or 'eligibility verified; real execution not implied'),flush=True)
         print('Laptop dashboard:',local,flush=True)
         if args.tunnel:
             exe=root/'tools/cloudflared/cloudflared.exe'

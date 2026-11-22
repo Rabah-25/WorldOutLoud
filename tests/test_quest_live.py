@@ -54,7 +54,7 @@ def test_live_disabled_without_cloud_access(monkeypatch,client):
     assert client.get('/api/quest/observations',headers={'Authorization':'Bearer user-b'}).json()['observation'] is None
 
 
-def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch,client):
+def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch,client,gemini_free):
     """Protocol simulation only; does not establish actual Gemini compatibility."""
     sent=[]
     class Provider:
@@ -75,6 +75,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
     for name,value in {'ALLOW_GEMINI_LIVE':'true',
                        'FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'test-model','GEMINI_API_KEY':'never-leak-provider-key'}.items():
         monkeypatch.setenv(name,value)
+    gemini_free()
     monkeypatch.setattr('backend.live.websockets.connect',lambda *a,**k:Provider())
     with client.websocket_connect('/api/live') as socket:
         socket.send_json({'token':'user-a','language':'fr'})

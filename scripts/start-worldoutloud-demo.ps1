@@ -1,4 +1,4 @@
-param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel, [switch]$SkipDeviceDiscovery,[switch]$LocalVision,[ValidateSet('A','B')][string]$Account='A')
+param([string]$AssetsRoot=(Split-Path $PSScriptRoot -Parent), [uri]$HttpsEndpoint, [switch]$Check, [switch]$TemporaryTunnel, [switch]$SkipDeviceDiscovery,[ValidateSet('A','B')][string]$Account='A')
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 & "$PSScriptRoot/check-demo-network.ps1"
@@ -10,6 +10,5 @@ $extra=@(); if($HttpsEndpoint){$extra=@($HttpsEndpoint.AbsoluteUri)}
 if($TemporaryTunnel){$extra+='--tunnel'}
 if($Check){$extra+='--check'}
 $extra+=@('--account',$Account)
-if($LocalVision){& $py -m scripts.local_vlm scripts.start_demo $asset @extra}
-else{& $py -m scripts.start_demo $asset @extra}
+& $py -m scripts.start_demo $asset @extra
 exit $LASTEXITCODE

@@ -53,8 +53,8 @@ def main():
     cert=signer(output)
     if cert!=signer(original):raise ValueError('UPDATE_SIGNER_MISMATCH')
     secrets=[]
-    for file in ('.env','.env.disposable'):
-        secrets += [v for k,v in dotenv_values(file).items() if v and len(v)>12 and any(x in k for x in ('SECRET','PASSWORD','TOKEN','API_KEY','CREDENTIAL','LOCAL_VLM_KEY')) and 'PUBLISHABLE' not in k]
+    for file in ('.env','.env.disposable','.env.gemini'):
+        secrets += [v for k,v in dotenv_values(file).items() if v and len(v)>12 and any(x in k for x in ('SECRET','PASSWORD','TOKEN','API_KEY','CREDENTIAL')) and 'PUBLISHABLE' not in k]
     check_private_assets(output,secrets)
     if hashlib.sha256(original.read_bytes()).hexdigest()!=original_hash:raise ValueError('ORIGINAL_APK_CHANGED')
     model_root=root/'quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model'

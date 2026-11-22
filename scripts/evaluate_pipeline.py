@@ -75,8 +75,8 @@ async def main():
     if not ref or ref==Path('supabase/.temp/project-ref').read_text().strip() or Config.environment().url!='https://'+ref+'.supabase.co' or os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
     if model_template.model is None or embedder is None:raise RuntimeError('Real YOLO and embedding assets required')
     started=time.perf_counter();cpu_start=time.process_time()
-    expected_provider='local-vlm' if os.getenv('LOCAL_VLM_URL') else 'evidence-only'
-    output_report=Path('evidence/test-results/integrated-vlm-pipeline.json' if os.getenv('LOCAL_VLM_URL') else 'evidence/test-results/offline-software-demo.json')
+    expected_provider='evidence-only'
+    output_report=Path('evidence/test-results/offline-software-demo.json')
     report={'status':'RUNNING','kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
     output_report.write_text(json.dumps(report,indent=2))
     async with running_server() as origin:
@@ -213,7 +213,7 @@ async def main():
 if __name__=='__main__':
     try:asyncio.run(main())
     except Exception as error:
-        target=Path('evidence/test-results/integrated-vlm-pipeline.json' if os.getenv('LOCAL_VLM_URL') else 'evidence/test-results/offline-software-demo.json')
+        target=Path('evidence/test-results/offline-software-demo.json')
         previous=json.loads(target.read_text()) if target.exists() else {}
         previous.update(status='FAIL',error=type(error).__name__)
         target.write_text(json.dumps(previous,indent=2))

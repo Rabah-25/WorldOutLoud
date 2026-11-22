@@ -46,22 +46,21 @@ def test_demo_preserves_public_stun_but_never_inherits_production_turn_credentia
     assert demo_ice({'WEBRTC_STUN_URL':''},production)['WEBRTC_STUN_URL']==''
 
 
-def test_interrupt_unwinds_owned_model_and_application_without_subprocess_orphans(monkeypatch):
-    from scripts import local_vlm
-    import runpy
+def test_interrupt_unwinds_owned_backend_without_touching_other_processes(monkeypatch,tmp_path):
+    from scripts import start_demo,check_config
+    from types import SimpleNamespace
     stopped=[]
-    @contextmanager
-    def model():
-        try:yield {'LOCAL_VLM_URL':'http://127.0.0.1:9999','LOCAL_VLM_KEY':'x'*32}
-        finally:stopped.append('owned model')
-    def application(*args,**kwargs):
-        assert os.environ['LOCAL_VLM_URL']=='http://127.0.0.1:9999'
-        try:raise KeyboardInterrupt()
-        finally:stopped.append('owned backend/tunnel')
-    monkeypatch.delenv('LOCAL_VLM_URL',raising=False)
-    monkeypatch.setattr(local_vlm,'running',model);monkeypatch.setattr(runpy,'run_module',application)
-    local_vlm.main(['scripts.start_demo','.'])
-    assert stopped==['owned backend/tunnel','owned model'] and 'LOCAL_VLM_URL' not in os.environ
+    child=SimpleNamespace(poll=lambda:None,terminate=lambda:stopped.append('owned backend'),wait=lambda timeout:0)
+    private={'DISPOSABLE_AUTHORIZED':'true','SUPABASE_TEST_PROJECT_REF':'fixture','SUPABASE_URL':'https://fixture.supabase.co','SUPABASE_PUBLISHABLE_KEY':'public'}
+    monkeypatch.setattr(check_config,'check',lambda *args:[])
+    monkeypatch.setattr(start_demo,'dotenv_values',lambda p:private if p.name=='.env.disposable' else {'SUPABASE_URL':'https://production.supabase.co'})
+    monkeypatch.setattr(check_config,'demo_gemini',lambda root:{})
+    monkeypatch.setattr(start_demo.subprocess,'Popen',lambda *args,**kwargs:child)
+    def interrupt(*args,**kwargs):raise KeyboardInterrupt()
+    monkeypatch.setattr(start_demo.httpx,'get',interrupt)
+    monkeypatch.setattr('sys.argv',['start_demo',str(tmp_path)])
+    start_demo.main()
+    assert stopped==['owned backend']
 
 
 def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkeypatch):

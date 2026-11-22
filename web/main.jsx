@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
+import { geminiLive } from "./gemini-live";
 import { localSpeechTurn, playPcm } from "./local-speech";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
@@ -92,7 +93,7 @@ function App() {
     [connection, setConnection] = useState("idle"),
     [conversation, setConversation] = useState("idle"),
     [speechConsent, setSpeechConsent] = useState(false),
-    [speechEngine, setSpeechEngine] = useState("browser");
+    [speechEngine, setSpeechEngine] = useState("gemini-live");
   const [page, setPage] = useState(0),
     [config, setConfig] = useState(null),
     [backend, setBackend] = useState(false),
@@ -190,7 +191,7 @@ function App() {
         if (active)
           setEnvironment(config.deployment_environment || "unverified");
         if (active) setReadOnly(config.read_only === true);
-        if (active && config.local_speech_enabled) setSpeechEngine("local");
+        if (active) setSpeechEngine("gemini-live");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
       })
@@ -407,6 +408,15 @@ function App() {
     localSpeechAbort.current?.abort();
     recognition.current?.abort();
     window.speechSynthesis?.cancel();
+    if(speechEngine === "gemini-live") {
+      const controller=new AbortController();localSpeechAbort.current=controller;
+      await geminiLive(auth.current,lang,controller.signal,setConversation,(result)=>{
+        if(epoch!==speechGeneration.current)return;
+        setAsked(result.question);setAnswer(result.answer);setAnswerProvider(result.provider);setAnswerProviderError("");
+        run(async()=>setHistory(await api("/questions")));
+      },cloudImages,scope === "memory" ? sessionFilter || null : null);
+      return;
+    }
     if (speechEngine === "local") {
       const controller = new AbortController();
       localSpeechAbort.current = controller;
@@ -1066,10 +1076,14 @@ function App() {
             </select>
           </label>
           <label className="consent">
-            <input type="checkbox" checked={cloudImages} disabled={!token || readOnly || !status?.gemini}
+            <input type="checkbox" checked={cloudImages} disabled={!token || readOnly || !status?.gemini_vision || !!status.gemini_vision.error}
               onChange={event=>setCloudImages(event.target.checked)}/>
             {l('Allow redacted images for this configured cloud AI; off by default.','Autoriser les images masquees pour cette IA distante configuree ; desactive par defaut.')}
           </label>
+          <p role="status">
+            Gemini vision: {status?.gemini_vision?.model || config?.gemini_vision?.model || "gemini-3.5-flash-lite"} - {status?.gemini_vision?.status || config?.gemini_vision?.status || "UNVERIFIED"} {status?.gemini_vision?.error || config?.gemini_vision?.error || ""}
+            <br />Gemini Live: {status?.gemini_live?.model || config?.gemini_live?.model || "gemini-3.1-flash-live-preview"} - {status?.gemini_live?.status || config?.gemini_live?.status || "UNVERIFIED"} {status?.gemini_live?.error || config?.gemini_live?.error || ""}
+          </p>
           <label>
             {lang === "en" ? "Speech processing" : "Traitement vocal"}
             <select
@@ -1082,6 +1096,7 @@ function App() {
                 setSpeechEngine(e.target.value);
               }}
             >
+              <option value="gemini-live">Gemini Live (EN / FR)</option>
               <option value="browser">
                 {lang === "en"
                   ? "Browser recognition (may use vendor service)"
@@ -1107,7 +1122,7 @@ function App() {
                 }
               }}
             />
-            {speechEngine === "local"
+            {speechEngine === "gemini-live" ? l("Allow continuous microphone audio to Gemini Live through the authenticated server; free-tier content may improve Google products.","Autoriser le microphone continu vers Gemini Live via le serveur authentifié ; les données gratuites peuvent améliorer les produits Google.") : speechEngine === "local"
               ? lang === "en"
                 ? "Allow up to six seconds of microphone audio for local server processing."
                 : "Autoriser six secondes d\u2019audio pour le traitement local du serveur."
@@ -1164,7 +1179,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
-          {answer && ['local-vlm','gemini'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interprétation du modèle ; comparez aux preuves visuelles citées.')}</p>}
+          {answer && ['gemini','gemini-live'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interprétation du modèle ; comparez aux preuves visuelles citées.')}</p>}
           {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul

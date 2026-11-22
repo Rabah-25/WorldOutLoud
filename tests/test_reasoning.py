@@ -8,7 +8,7 @@ def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
     from backend.app import Question,SpeechTurn
-    for key,value in {'GEMINI_API_KEY':'contract-key','GEMINI_MODEL':'contract-model','FREE_TIER_CONFIRMED':'true','ALLOW_CLOUD_IMAGES':'true'}.items():monkeypatch.setenv(key,value)
+    for key,value in {'GEMINI_API_KEY':'contract-key','GEMINI_VISION_MODEL':'contract-model','FREE_TIER_CONFIRMED':'true','ALLOW_CLOUD_IMAGES':'true'}.items():monkeypatch.setenv(key,value)
     assert not Question(question='Read').allow_cloud_images
     assert not SpeechTurn(language='en',audio='AAAA').allow_cloud_images
     post=AsyncMock()
@@ -16,42 +16,35 @@ def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
     assert result==(None,'evidence-only',None);post.assert_not_awaited()
 
 
-def test_local_endpoint_cannot_be_remote_or_leak_credentials(monkeypatch):
-    monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
-    for url in ('https://example.test:80','http://127.0.0.1:80/private','http://user@127.0.0.1:80','http://localhost:80','http://127.0.0.1:80?q=private','http://127.0.0.1:invalid'):
-        monkeypatch.setenv('LOCAL_VLM_URL',url)
-        with pytest.raises(CloudError):reasoning.local_config()
+def test_key_and_enable_flags_do_not_prove_account_eligibility(monkeypatch):
+    from backend.gemini_policy import eligibility
+    monkeypatch.setenv('GEMINI_API_KEY','fixture-only');monkeypatch.setenv('FREE_TIER_CONFIRMED','true');monkeypatch.setenv('ALLOW_CLOUD_IMAGES','true')
+    assert not reasoning.cloud_configured()
+    assert eligibility('vision')['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'
 
 
-def test_real_image_protocol_timeout_empty_failure_and_cancel(monkeypatch):
-    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
-    monkeypatch.setenv('FREE_TIER_CONFIRMED','false')
-    original=httpx.AsyncClient;seen=[]
+def test_real_image_protocol_timeout_empty_failure_and_cancel(monkeypatch,gemini_free):
+    from types import SimpleNamespace
+    gemini_free();seen=[]
     async def handler(request):
         import json
-        json_load=json.loads(request.content);seen.append(json_load)
-        assert request.headers['Authorization']=='Bearer '+'x'*32
-        assert json_load['cache_prompt'] is False
-        assert len(json_load['messages'][0]['content'])==2
-        uri=json_load['messages'][0]['content'][1]['image_url']['url']
-        assert base64.b64decode(uri.split(',')[1])==b'redacted-fixture'
-        return httpx.Response(200,json={'choices':[{'message':{'content':'Une orange est visible.'}}]})
-    monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(handler),**kw))
+        body=json.loads(request.content);seen.append(body)
+        assert request.headers['x-goog-api-key']
+        parts=body['contents'][0]['parts'];assert base64.b64decode(parts[-1]['inline_data']['data'])==b'redacted-fixture'
+        assert 'gemini-3.5-flash-lite:generateContent' in str(request.url)
+        return httpx.Response(200,json={'candidates':[{'content':{'parts':[{'text':'Une orange est visible.'}]}}]})
     async def scenario():
         rows=[{'timestamp':'2026-11-21T12:00:00Z','text':'','objects':[{'label':'orange','confidence':.9}]}]
-        result=await reasoning.generate(None,'Decris cette image','fr',rows,[b'redacted-fixture',b'older-safe-image',b'oldest-safe-image'])
-        assert result==('Une orange est visible.','local-vlm',None) and len(seen)==1
-        await reasoning.local_lock.acquire()
-        try:assert (await reasoning.generate(None,'q','en',rows,[b'x']))[2]=='LOCAL_VLM_BUSY'
-        finally:reasoning.local_lock.release()
-        async def timeout(_):raise httpx.ReadTimeout('private runtime details')
-        monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(timeout),**kw))
-        assert (await reasoning.generate(None,'q','en',rows,[b'x']))[2]=='LOCAL_VLM_TIMEOUT_OR_UNAVAILABLE'
-        assert not reasoning.local_lock.locked()
-        async def cancelled(_):raise asyncio.CancelledError()
-        monkeypatch.setattr(reasoning.httpx,'AsyncClient',lambda **kw:original(transport=httpx.MockTransport(cancelled),**kw))
-        with pytest.raises(asyncio.CancelledError):await reasoning.generate(None,'q','en',rows,[b'x'])
-        assert not reasoning.local_lock.locked()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            assert await reasoning.generate(client,'Decris cette image','fr',rows,[b'redacted-fixture'],allow_cloud=True)==('Une orange est visible.','gemini',None)
+        await reasoning.generation_lock.acquire()
+        try:assert (await reasoning.generate(None,'q','en',rows,[b'x'],allow_cloud=True))[2]=='GEMINI_BUSY'
+        finally:reasoning.generation_lock.release()
+        async def timeout(*args,**kwargs):raise httpx.ReadTimeout('private details')
+        assert (await reasoning.generate(SimpleNamespace(post=timeout),'q','en',rows,[b'x'],allow_cloud=True))[2]=='GEMINI_CONNECTION_UNAVAILABLE'
+        async def cancelled(*args,**kwargs):raise asyncio.CancelledError()
+        with pytest.raises(asyncio.CancelledError):await reasoning.generate(SimpleNamespace(post=cancelled),'q','en',rows,[b'x'],allow_cloud=True)
+        assert not reasoning.generation_lock.locked()
     asyncio.run(scenario())
 
 
@@ -62,15 +55,15 @@ def test_known_unconfirmed_object_claim_is_rejected():
     assert not reasoning.grounded('Une chaise est visible.',rows)
 
 
-def test_local_privacy_failure_stops_generation_and_missing_evidence(client,cloud,monkeypatch):
+def test_gemini_privacy_failure_stops_generation_and_missing_evidence(client,cloud,monkeypatch,gemini_free):
+    gemini_free()
     from backend import app as application
     from unittest.mock import AsyncMock
     from conftest import USER_A
-    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
     generate=AsyncMock();monkeypatch.setattr(reasoning,'generate',generate)
     sid='44444444-4444-4444-8444-444444444444'
     cloud.sessions[sid]=USER_A
-    body={'question':'Describe the last saved image','session_id':sid}
+    body={'question':'Describe the last saved image','session_id':sid,'allow_cloud_images':True}
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json=body)
     assert response.status_code==200 and response.json()['provider']=='evidence-only';generate.assert_not_awaited()
     key='33333333-3333-4333-8333-333333333333'
@@ -91,20 +84,20 @@ def test_ocr_safety_word_is_evidence_not_a_route_assurance(client,cloud):
     assert response.json()['provider']=='evidence-only'
 
 
-def test_local_answer_does_not_fetch_unselected_older_image(client,cloud,monkeypatch):
+def test_gemini_answer_does_not_fetch_unselected_older_image(client,cloud,monkeypatch,gemini_free):
+    gemini_free()
     from unittest.mock import AsyncMock
     import cv2,numpy as np
     from conftest import USER_A
-    monkeypatch.setenv('LOCAL_VLM_URL','http://127.0.0.1:9999');monkeypatch.setenv('LOCAL_VLM_KEY','x'*32)
     sid='44444444-4444-4444-8444-444444444444';cloud.sessions[sid]=USER_A
     for key,minute in [('33333333-3333-4333-8333-333333333333','01'),('55555555-5555-4555-8555-555555555555','00')]:
         path=USER_A+'/'+key+'.jpg'
         cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:'+minute+':00Z','text':'EXIT ROOM 204','objects':[],'image_path':path}
         cloud.images[path]=cv2.imencode('.jpg',np.zeros((64,64,3),np.uint8))[1].tobytes() if minute=='01' else b'invalid older image'
-    generate=AsyncMock(return_value=('EXIT ROOM 204','local-vlm',None));monkeypatch.setattr(reasoning,'generate',generate)
-    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid})
-    assert response.status_code==200 and response.json()['provider']=='local-vlm'
+    generate=AsyncMock(return_value=('EXIT ROOM 204','gemini',None));monkeypatch.setattr(reasoning,'generate',generate)
+    response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid,'allow_cloud_images':True})
+    assert response.status_code==200 and response.json()['provider']=='gemini'
     assert response.json()['answer'].startswith('Possible reading: ')
-    french=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Lis le panneau','language':'fr','session_id':sid})
+    french=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Lis le panneau','language':'fr','session_id':sid,'allow_cloud_images':True})
     assert french.json()['answer'].startswith('Lecture possible : ')
     assert len(generate.await_args.args[4])==1
