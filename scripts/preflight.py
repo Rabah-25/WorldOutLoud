@@ -74,7 +74,6 @@ def engines(config):
     from PIL import Image,ImageDraw,ImageFont
     from backend.vision import Vision
     from backend.embeddings import Embedder
-    from backend.speech import synthesize,transcribe
     card=Image.new('RGB',(640,160),'white');ImageDraw.Draw(card).text((20,45),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',44),fill='black')
     vision=Vision();result=vision.describe(np.array(card)[:,:,::-1].copy())
     if vision.model is None or result is None or '204' not in result[1]:raise RuntimeError('VISION_OCR_NOT_READY')

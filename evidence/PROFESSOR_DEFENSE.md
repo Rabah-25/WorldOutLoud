@@ -2,12 +2,7 @@ Current generative integration: see [functional completion](../docs/FINAL_FUNCTI
 
 Current questions for both students:
 
-- What proves image-conditioned generation? The actual local model read different204/305 sign images with empty OCR context. Stored receipts include image hashes, generated replies, runtime and timing; mocked protocol tests prove a different thing.
-- Why this runtime? The laptop has Intel integrated graphics and limited RAM. One pinned CPU llama.cpp process runs a small quantized multilingual Qwen model, with a single image/request, bounded context/output/deadline and an ephemeral loopback credential. No new training or paid API is needed.
-- What happens on failure? The actual provider/error is displayed; deterministic evidence remains available. A rejected model answer or correct OCR fallback is not a successful generative turn. A vocabulary guard can also produce false positives, so independent quality review is still needed.
-- Is the speech result physical acceptance? No. Actual Vosk/model/Piper operated on synthesized EN/FR input and produced PCM output; headset microphone, echo, interruption and audibility require the owner later.
-- Does HTTPS guarantee video? No. The actual selected host/host UDP pair proves only the stated software topology. Physical hotspot association and different-network TURN/direct reachability remain separate gates.
-- Why did disposable saving stop? Test accountA reached the unchanged200-observation application cap. The existing accountB permits further tests; no quota increase, production write, global cleanup or paid project was used.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Current run: see [software/hardware matrix](../docs/PROJECT_COMPLETION_STATUS.md) and [presentation script](../docs/FINAL_PRESENTATION_DEMO.md). Explain that source compilation, generated encoded video, real disposable cloud and physical sensor validation are separate evidence categories. Android phones use the browser dashboard; physical browser acceptance remains pending. No real Gemini generation, physical hotspot or cross-network RTP success is claimed.
 
@@ -24,43 +19,7 @@ models passed. Source creation is not a successful end-to-end device demonstrati
 
 ## Questions both students must answer
 
-1. **Why isn't YOLO the image-selection system?** Detection recognizes trained object
-   categories. OpenCV separately checks sharpness, novelty and save interval, enhances
-   dark frames, and runs OCR; those jobs remain active for received Quest/Android video.
-2. **How does a box become a distance?** Normalize model coordinates, flip image Y for
-   viewport rays, use the frozen frame's camera pose, sample valid depth hits inside
-   the box, reject movement/discontinuities and report median or null. Current depth
-   is not exact historical depth; no size-based distance or safety assertion is made.
-3. **What is actually streamed?** The raw PCA texture copied to a native RenderTexture
-   becomes a WebRTC video track. It is not screen casting and not JPEG polling. Selected
-   JPEG images for Gemini are a different, lower-rate reasoning input.
-4. **Why can video and inference interfere anyway?** Independent routines and async
-   readback remove explicit waiting in the video loop, but both share GPU/thermal limits.
-   Only the device experiment can establish smooth combined performance.
-5. **What happens to stale detections?** Capture age, inference age, tracking and motion
-   gates reject results; local context expires and backend validates timestamp/box/range.
-   Null range is uncertainty, not absence of obstacles.
-6. **Where are secrets?** Supabase Auth supplies user JWTs; the backend verifies them
-   through Auth and sends them to RLS-protected PostgreSQL/Storage. Browser/Quest tokens
-   stay in RAM. The sb_secret cleanup key is sent in apikey and remains server-side, as do provider credentials.
-   Streams, native context and Live resumption are scoped by validated user ID.
-7. **Does Live work?** Protocol simulation passes; legitimate Gemini model access and
-   actual headset conversation are NOT-RUN. Model names are configured, never presumed.
-8. **What is the fallback?** Local Vosk recognizes EN/FR turns, regular Gemini/evidence
-   answers, Piper speaks. Actual Vosk/Piper models passed synthesized EN/FR round trips; physical audio remains untested and fallback is not Live.
-9. **What is stored and deleted?** Selected private JPEGs, metadata and Q&A live only in
-   Supabase. A DB intent precedes upload. RLS hides expired/deleting data; a durable leased
-   worker deletes bytes via Storage API, then metadata. Retries/orphan reconciliation
-   are implemented; actual byte/metadata retention passed only in the separate authorized disposable project. Three legacy Q&A records
-   remain unused pending migration at the user's explicit request.
-10. **What proves the technology comparisons?** Official references justify design;
-    reproducible synthetic checks provide limited measurements. No invented alternative
-    benchmark, participant feedback, Quest timing or OCR accuracy is presented.
-11. **Why keep Android?** The written phone requirement remains until explicit professor
-    approval changes it. Phones use the existing responsive browser dashboard and
-    browser camera/WebRTC; academic acceptance remains pending. No phone APK is required.
-12. **Who wrote this?** Initial and continued code is AI-assisted. Students must review,
-    run, explain and record their real commits; no invented contribution attribution.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Student 1 leads native Quest/mobile/dashboard review; Student 2 leads backend/vision/
 retrieval/cloud review. Both own integration and oral explanations. Do not merge the

@@ -7,39 +7,15 @@
   "rounds": [
     {
       "round": 1,
-      "changing_decoded_frames": 12,
+      "changing_decoded_frames": 9,
       "received": 85,
-      "pause_age_ms": 2344.0,
+      "pause_age_ms": 2406.0,
       "resumed_age_ms": 0.0,
       "viewer_transport": {
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2617,
-            "bytes_sent": 1500
-          }
-        ],
-        "selected_pairs": [
-          {
-            "local_type": "host",
-            "remote_type": "host",
-            "protocol": "udp"
-          }
-        ],
-        "inbound_rtp_packets": 13
-      }
-    },
-    {
-      "round": 2,
-      "changing_decoded_frames": 13,
-      "received": 166,
-      "pause_age_ms": 2360.0,
-      "resumed_age_ms": 16.0,
-      "viewer_transport": {
-        "transport": [
-          {
-            "dtls_state": "connected",
-            "bytes_received": 2688,
+            "bytes_received": 2363,
             "bytes_sent": 1551
           }
         ],
@@ -50,7 +26,31 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 14
+        "inbound_rtp_packets": 10
+      }
+    },
+    {
+      "round": 2,
+      "changing_decoded_frames": 10,
+      "received": 165,
+      "pause_age_ms": 2328.0,
+      "resumed_age_ms": 47.0,
+      "viewer_transport": {
+        "transport": [
+          {
+            "dtls_state": "connected",
+            "bytes_received": 2561,
+            "bytes_sent": 1554
+          }
+        ],
+        "selected_pairs": [
+          {
+            "local_type": "host",
+            "remote_type": "host",
+            "protocol": "udp"
+          }
+        ],
+        "inbound_rtp_packets": 11
       }
     }
   ],
@@ -73,6 +73,6 @@
   "publisher_shutdown": true,
   "republish": true,
   "unauthorized_denied": true,
-  "elapsed_seconds": 6.84,
+  "elapsed_seconds": 6.97,
   "separate_processes": true
 }

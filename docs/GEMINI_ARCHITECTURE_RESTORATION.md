@@ -33,7 +33,7 @@ Removed active local-VLM configuration, provider routing, inference server launc
 
 Project-owned ignored `models/vlm` and `tools/llama` still physically exist: automatic approval review rejected both the compound cleanup and the subsequent verified literal-path Remove-Item commands with **blocked by policy**. Neither deletion executed. They are inactive, ignored and unreferenced by runtime/startup. No shared/global cache was touched. This is an incomplete filesystem-cleanup item, not a claim that weights were deleted. Receipt: `evidence/test-results/gemini-owned-artifact-removal.json`.
 
-Vosk/Piper speech existed before the local-provider work (8826b92, before772a44f). That independent fallback remains opt-in and uses the shared Gemini/evidence answer path; it is not the primary conversation. The canonical launcher disables local speech and the browser defaults to Gemini Live. Valid cancellation, transcript safety, stale-response rejection and playback cleanup fixes are retained.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 ## Free tier, proof and quota controls
 

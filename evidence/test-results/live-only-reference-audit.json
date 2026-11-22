@@ -1,0 +1,2768 @@
+{
+  "status": "PASS",
+  "scope": "explicit repository path including hidden files; model package binary paths audited separately; immutable Git history/backups excluded",
+  "literal_hits": 552,
+  "unexpected_active_hits": [],
+  "audit_references": [
+    {
+      "file": "evidence/COMPONENT_REPORT.md",
+      "line": 32,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "README.md",
+      "line": 1,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/FINAL_PRETEST_READINESS.md",
+      "line": 1,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/VOSK_PIPER_REMOVAL_REPORT.md",
+      "line": 1,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/VOSK_PIPER_REMOVAL_REPORT.md",
+      "line": 17,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/VOSK_PIPER_REMOVAL_REPORT.md",
+      "line": 18,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/VOSK_PIPER_REMOVAL_REPORT.md",
+      "line": 25,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "docs/VOSK_PIPER_REMOVAL_REPORT.md",
+      "line": 73,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 1,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 2,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 3,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 4,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 5,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/logs/speech-package-uninstall.txt",
+      "line": 6,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/live-only-cleanup.json",
+      "line": 6,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/live-only-cleanup.json",
+      "line": 7,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 670,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 675,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 680,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 685,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 690,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 695,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 700,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 705,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 710,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 715,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 720,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 725,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 730,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 735,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 740,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 745,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 750,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 755,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 760,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 765,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 770,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 775,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 780,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 785,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 790,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 795,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 800,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-removed-assets.json",
+      "line": 805,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 4,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 7,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 8,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 9,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 10,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 11,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 12,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 13,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 14,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 15,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 16,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 17,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 18,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 19,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 20,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 21,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 22,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 23,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 24,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 25,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 26,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 27,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 28,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 33,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 37,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 38,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 39,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 40,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 41,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 42,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 43,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 44,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 45,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 46,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 47,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 48,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 49,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 50,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 51,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 52,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 53,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 54,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 55,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 56,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 57,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 58,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 59,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 60,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 61,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 62,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 63,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 64,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 65,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 66,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 67,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 68,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 69,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 70,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 71,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 72,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 73,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 74,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 75,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 76,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 77,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 78,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 79,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 80,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 81,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 82,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 83,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 84,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 85,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 86,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 87,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 88,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 89,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 90,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 91,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 92,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 93,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 94,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 95,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 96,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 97,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 98,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 99,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 100,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 101,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 102,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 103,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 104,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 105,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 106,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 107,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 108,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 109,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 110,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 111,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 112,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 113,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 114,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 115,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 116,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 117,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 118,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 119,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 120,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 121,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 122,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 123,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 124,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 125,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 126,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 127,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 128,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 129,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 130,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 131,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 132,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 133,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 134,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 135,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 136,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 137,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 138,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 139,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 140,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 141,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 142,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 143,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 144,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 145,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 146,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 147,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 148,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 149,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 150,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 151,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 152,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 153,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 154,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 155,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 156,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 157,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 158,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 159,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 160,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 161,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 162,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 163,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 164,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 165,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 166,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 167,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 168,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 169,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 170,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 171,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 172,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 173,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 174,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 175,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 176,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 177,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 178,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 179,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 180,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 181,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 182,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 183,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 184,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 185,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 186,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 187,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 188,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 189,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 190,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 191,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 192,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 193,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 194,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 195,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 196,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 197,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 198,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 199,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 200,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 201,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 202,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 203,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 204,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 205,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 206,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 207,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 208,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 209,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 210,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 211,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 212,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 213,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 214,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 215,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 216,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 217,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 218,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 219,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 220,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 221,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 222,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 223,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 224,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 225,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 226,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 227,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 228,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 229,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 230,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 231,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 232,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 233,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 234,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 235,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 236,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 237,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 238,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 239,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 240,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 241,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 242,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 243,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 244,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 245,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 246,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 247,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 248,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 249,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 250,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 251,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 252,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 253,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 254,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 255,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 256,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 257,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 258,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 259,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 260,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 261,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 262,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 263,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 264,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 265,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 266,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 267,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 268,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 269,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 270,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 271,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 272,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 273,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 274,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 275,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 276,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 277,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 278,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 279,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 280,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 281,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 282,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 283,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 284,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 285,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 286,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 287,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 288,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 289,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 290,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 291,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 292,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 293,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 294,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 295,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 296,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 297,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 298,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 299,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 300,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 301,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 302,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 303,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 304,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 305,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 306,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 307,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 308,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 309,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 310,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 311,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 312,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 313,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 314,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 315,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 316,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 317,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 318,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 319,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 320,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 321,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 322,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 323,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 324,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 325,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 326,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 327,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 328,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 329,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 330,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 331,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 332,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 333,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 334,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 335,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 336,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 337,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 338,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 339,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 340,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 341,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 342,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 343,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 344,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 345,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 346,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 347,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 348,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 349,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 350,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 351,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 352,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 353,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 354,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 355,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 356,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 357,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 358,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 359,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 360,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 361,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 362,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 363,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 364,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 365,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 366,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 367,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 368,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 369,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 370,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 371,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 372,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 373,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 374,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 375,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 376,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 377,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 378,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 379,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 380,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 381,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 382,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 383,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 384,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 385,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 386,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 387,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 388,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 389,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 390,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 391,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 392,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 393,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 394,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 395,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 396,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 397,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 398,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 399,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 400,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 401,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 402,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 403,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 404,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 405,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 406,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 407,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 408,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 409,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 410,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 411,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 412,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 413,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 414,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 415,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 416,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 417,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 418,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 419,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 420,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 421,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 422,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 423,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 424,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 425,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 426,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 427,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 428,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 429,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 430,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 431,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 432,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 433,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 434,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 435,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 436,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 437,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 438,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 439,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 440,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 441,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 442,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 443,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 444,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 445,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 446,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 447,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 448,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 449,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 450,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 451,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 452,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 453,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 454,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 455,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 456,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 457,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 458,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 459,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 460,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 461,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 462,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 463,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 464,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 465,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 466,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 467,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 468,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 469,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 470,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 471,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 472,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 473,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 474,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 475,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 476,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 477,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 478,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 479,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 480,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 481,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 482,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 483,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 484,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 485,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 486,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 487,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 488,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 489,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 490,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 491,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 492,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 493,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 494,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 495,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 496,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 497,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 498,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 499,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 500,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 501,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 502,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 503,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 504,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 505,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 506,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 507,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 508,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 509,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-package-removal.json",
+      "line": 510,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 16,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 17,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 18,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 19,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 20,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 27,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 28,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 29,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 30,
+      "classification": "removal audit or report link"
+    },
+    {
+      "file": "evidence/test-results/speech-source-removal.json",
+      "line": 31,
+      "classification": "removal audit or report link"
+    }
+  ]
+}

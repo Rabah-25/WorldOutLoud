@@ -42,13 +42,7 @@ A Wrangler 4.164.0 dry run failed during npm dependency download (ECONNRESET and
 cleanup EPERM), so actual Wrangler packaging/deployment is NOT-RUN. No Cloudflare
 account configuration, subscription or permanent deployment was created.
 
-A Worker does not run this Python backend, ONNX, Tesseract, Vosk, Piper or aiortc.
-A continuously reachable backend is still required to stop depending on the laptop.
-No verified permanent free compute/relay solution has been deployed. HTTPS tunneling
-carries signaling, not WebRTC RTP. Existing STUN can discover public candidates but
-cannot guarantee traversal of restrictive/symmetric NAT; authenticated TURN would
-be needed for some networks. Do not claim cross-network Quest video from HTTPS or
-unit tests. Preserve the same-network option and record actual ICE/media results.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Temporary Quick Tunnels are session-only, expire under a one-hour local guard, and
 must be stopped after testing. Their URLs are not stable production deployment URLs.

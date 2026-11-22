@@ -1,3 +1,5 @@
+> Current native source also requires a new player build. The cleanup build compiled and passed Editor model/PCM checks, then failed with headless-entitlement404 and unsupported Android build target. All six older APKs remain unchanged and are not claimed to contain this cleanup. See [voice-removal report](VOSK_PIPER_REMOVAL_REPORT.md).
+
 # Current pre-test readiness - Gemini restoration
 
 **NOT READY ? PROVIDER ELIGIBILITY BLOCKER REMAINS.** The earlier local-provider readiness verdict is superseded. The backend/media/memory software remains intact; required Gemini provider acceptance has not run.

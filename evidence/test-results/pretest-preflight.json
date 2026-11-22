@@ -1,6 +1,6 @@
 {
-  "recorded_utc": "2026-11-22T10:49:52.438097+00:00",
-  "verdict": "NOT READY \u00e2\u20ac\u201d SOFTWARE BLOCKERS REMAIN",
+  "recorded_utc": "2026-11-22T15:16:41.590258+00:00",
+  "verdict": "NOT READY \u2014 SOFTWARE BLOCKERS REMAIN",
   "checks": [
     {
       "name": "configuration",
@@ -93,7 +93,7 @@
       "name": "free_memory",
       "status": "PASS",
       "ok": true,
-      "available_gib": 3.64,
+      "available_gib": 3.18,
       "minimum_gib": 3,
       "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
     },
@@ -120,12 +120,8 @@
     },
     {
       "name": "quest_apk",
-      "status": "PASS",
-      "ok": true,
-      "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Integrated-20261121-230622.apk",
-      "sha256": "9902c0f744eddc95a7c33ab9af4f4272f5b92e30d3253725c1373ce6ea1af871",
-      "package": "org.worldoutloud.quest",
-      "installed": false
+      "status": "BLOCKED",
+      "error": "APK_OR_AUTHORED_SOURCE_CHANGED"
     },
     {
       "name": "network_and_port",

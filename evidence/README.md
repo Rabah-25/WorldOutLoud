@@ -35,7 +35,7 @@ records/link and the three legacy Q&A were preserved; production cleanup is off.
 See [cloud reproduction](../docs/CLOUD_TESTING.md).
 
 New actual results: disposable-semantic-cloud.json, disposable-expired-jwt.json,
-disposable-pipeline.json, local-speech-roundtrip.json, detector-public-samples.json
+disposable-pipeline.json, detector-public-samples.json
 and mobile-isolated-browser.json. The pipeline used encoded synthetic video and
 synthesized speech with real local models and cloud persistence. It did not use
 physical Quest/Android hardware or Gemini generation. Metadata model listing is

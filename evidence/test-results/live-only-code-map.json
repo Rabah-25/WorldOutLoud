@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "command": "graphify update . --no-cluster --force",
+      "exit_code": 0
+    },
+    {
+      "command": "graphify cluster-only . --no-label",
+      "exit_code": 0
+    }
+  ],
+  "provider_calls": 0,
+  "partial": "Code-only; no semantic provider or complete dependency claim"
+}

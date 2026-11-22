@@ -37,7 +37,7 @@ Device inspection PASS: explicitly targeted USB model/package lookup and install
 
 BLOCKED real standard Gemini and Gemini Live: account/model no-cost entitlement could not be verified through the broken authorized browser runtime; free confirmation remains false, model names unset, cloud images/Live disabled. No provider-generation request made. Mock protocol/error tests and actual authenticated WSS disabled fallback passed. [Provider verification](GEMINI_VERIFICATION.md).
 
-PASS real Vosk/Piper generated-speech EN/FR round trips and evidence-only typed answers, Q&A saved to disposable Supabase. Browser/Quest display the actual provider. Synthetic speech is not real headset microphone/audio acceptance; French transcript was imperfect. PASS actual disposable user isolation, session/time/last-seen/sign/semantic retrieval and EN/FR before-chair chronology with generated records; chronology uses earlier saved observations, not a physical route. Physical backpack location is honestly unknown. Deleting a fixture removes it from recall.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 PASS fail-closed redaction contracts and decoded encoded-image regions on6 variants of a public-domain frontal face fixture, not6 independent people. Profile, occlusion and field sensitivity remain NOT-RUN. Consented live video reaches the trusted laptop before observation redaction; private stored/exported/provider images use redaction. Detector misses remain possible; no perfect anonymity or face recognition claim. Diagnostics no longer persist conversational answer/status or raw exception stacks. No private data/screenshots/secrets published.
 

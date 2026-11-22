@@ -1,3 +1,5 @@
+> Voice cleanup: Gemini Live is the only speech system. [Physical removal, tests and remaining build/provider blockers](docs/VOSK_PIPER_REMOVAL_REPORT.md). No headset installation was performed; all six existing APKs are preserved.
+
 > Current AI architecture: Gemini3.5Flash-Lite vision and Gemini3.1FlashLivePreview voice. [Restoration report](docs/GEMINI_ARCHITECTURE_RESTORATION.md). Account-specific Free eligibility is BLOCKED; earlier local-provider readiness is superseded.
 
 # WorldOutLoud
@@ -89,17 +91,7 @@ connectivity is not promised.
 
 ## Optional vision and reasoning capabilities
 
-- Tesseract plus **eng/fra** language data on PATH enables real local OCR. Input/output
-  is piped in memory. Missing OCR is shown in status, never replaced by fake text.
-- Install requirements-vision.txt and set YOLO_MODEL to licensed local pretrained
-  server weights. Native Quest inference uses the separately pinned official model.
-- Set GEMINI_API_KEY/GEMINI_MODEL and ALLOW_CLOUD_IMAGES=true only for a verified
-  free-only project and consented images. No paid fallback or billing activation.
-- Gemini Live also requires ALLOW_GEMINI_LIVE=true, FREE_TIER_CONFIRMED=true and an
-  actually accessible GEMINI_LIVE_MODEL. No real Live handshake is claimed here.
-- Local speech fallback requires requirements-speech.txt, Vosk EN/FR models and a
-  Piper executable/voices. Generated audio remains in memory. Missing services fail clearly.
-- Optional local multilingual ONNX embeddings and an additive Supabase pgvector migration are implemented. The configured development environment now enables semantic search after actual disposable-project validation. New installations should validate their model/migration first. See docs/FINAL_INTEGRATION.md.
+Voice uses Gemini Live only; see the speech documentation for verified-free provider access and normal microphone permission requirements.
 
 ## Retention and privacy
 

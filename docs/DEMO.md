@@ -12,20 +12,7 @@ as described in README, then fetch the local vision/speech assets.
 npm.cmd run dev
 ```
 
-1. Open http://localhost:5173. Sign in with your own Supabase Auth account.
-2. Select EN or FR, consent to camera capture and publish a consenting scene.
-   Show a moving card to distinguish live video from a still. A same-user second
-   viewer may subscribe; cross-user viewing must be rejected.
-3. Present a sharp sign, repeated sign, blurred sign and changed scene. Review the
-   timeline and explain sharpness, novelty and interval selection independently of YOLO.
-4. Ask ?Read the sign? / ?Lis le panneau?, then explicitly choose past memory to
-   search an earlier sign. Inspect actual evidence IDs and timestamps.
-5. Ask about an unseen object or safe route; explain uncertainty and safety limits.
-6. Select Local Vosk/Piper, consent to microphone and start. Test a bounded EN/FR
-   spoken turn and Stop. Actual physical audio on this device is still NOT-RUN;
-   do not claim the synthetic speech experiment proves microphone or speaker quality.
-7. Stop capture and confirm tracks stop. Do not delete valuable production evidence.
-8. Separately show the reproducible synthetic/cloud demonstration:
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 ```powershell
 .venv\Scripts\python.exe -m scripts.run_disposable_checks --pipeline

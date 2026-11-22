@@ -124,8 +124,6 @@ without vectors. Vector errors preserve keyword search; image confirmation is se
 from optional embedding confirmation. See FINAL_INTEGRATION.md for actual local
 inference results and the production migration verification. Default semantic mode stays off for new installs; the validated local configuration enables it.
 
-Current scene reasoning uses the latest bounded RAM frame only while fresh and
-streaming, independently of the archive selector. Historical evidence and Q&A live
-only in Supabase. Gemini is the primary visual and conversational provider, gated by verified no-billing account eligibility. The independent local speech fallback sends bounded PCM16 to Vosk and returns Piper PCM only when explicitly selected.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Primary voice is Gemini Live, gated by verified account-specific Free eligibility and normal microphone consent. Original local speech remains opt-in fallback only. Selected images are redacted and requested on demand, never continuously uploaded to Gemini. See [restoration and quota controls](GEMINI_ARCHITECTURE_RESTORATION.md).

@@ -14,10 +14,7 @@ retrieval, owner isolation, private images, invalid requests, expiry and actual
 retention bytes/metadata deletion. A real expired signed JWT was rejected. Production
 was not the destructive target. See CLOUD_TESTING.md for guards and reproduction.
 
-Real models ran locally: OpenCV YOLOv9t, Tesseract eng/fra, multilingual MiniLM,
-Vosk and Piper. Actual encoded synthetic WebRTC reached real cloud persistence and
-retrieval. Synthetic speech reached real STT, evidence answers, TTS and cloud Q&A.
-These are not physical-device results, broad accuracy results or human feedback.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Actual isolated browser screenshots in EN/FR at 390px show rendering without
 horizontal overflow. Browser/worklet unit tests cover cancellation and permission
