@@ -49,4 +49,3 @@ def ranged_fetch(url,path,size,digest,chunk=1024*1024,workers=6):
         for index in range(math.ceil(size/chunk)):target.write((folder/str(index)).read_bytes())
     if checksum(temporary)!=digest:raise RuntimeError('Asset hash mismatch')
     temporary.replace(path);print('Verified',path.name)
-

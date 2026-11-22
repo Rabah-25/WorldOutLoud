@@ -145,12 +145,13 @@ namespace WorldOutLoud.Editor
             var samples = new float[3];
             typeof(QuestConversation).GetMethod("FillAudio", flags).Invoke(conversation, new object[] { samples });
             if (samples[0] != .5f || samples[1] != 0 || queue.Count != 479997) throw new InvalidOperationException("PCM16 decode/drain invalid");
-            int generation = (int)typeof(QuestConversation).GetField("voiceGeneration", flags).GetValue(conversation);
+            using var cancellation = new System.Threading.CancellationTokenSource();
+            typeof(QuestConversation).GetField("cancellation", flags).SetValue(conversation, cancellation);
             var notes = (System.Collections.Concurrent.ConcurrentQueue<string>)typeof(QuestConversation).GetField("notifications", flags).GetValue(conversation);
             notes.Enqueue("previous fixture session");
             conversation.StopConversation();
-            if (!queue.IsEmpty || !notes.IsEmpty || (int)typeof(QuestConversation).GetField("voiceGeneration", flags).GetValue(conversation) <= generation)
-                throw new InvalidOperationException("Stop did not invalidate audio generation");
+            if (!queue.IsEmpty || !notes.IsEmpty || !cancellation.IsCancellationRequested)
+                throw new InvalidOperationException("Stop did not cancel Live and clear playback");
             UnityEngine.Object.DestroyImmediate(audioObject);
             Debug.Log("WOL simulated PCM bounds, decode, drain and stop generation PASS (no microphone/speaker execution)");
             var ice = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]}");
