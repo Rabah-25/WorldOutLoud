@@ -170,11 +170,7 @@ Selected server-side stream frames go to Gemini only if both server and headset
 opt in to cloud images. Fresh native estimates are separate context, not a claimed
 exact match to a particular RTP frame. Historical questions use search_memory.
 
-Fallback: enable_fallback_voice, install requirements-speech.txt and configure local
-Vosk EN/FR models and Piper executable/voice paths; set ALLOW_LOCAL_SPEECH=true.
-Silence-segmented <=6s turns use Vosk → regular Gemini/evidence response → Piper →
-24kHz headset playback. Missing models/services return 503. This is turn-based and
-not equivalent to Live. Check each downloaded model/voice license.
+Voice uses Gemini Live only; see the speech documentation for verified-free provider access and normal microphone permission requirements.
 
 ## Device gates
 
