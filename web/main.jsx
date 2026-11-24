@@ -111,6 +111,7 @@ function App() {
   const l = (en, fr) => (lang === "en" ? en : fr);
   const unknown = l("Unavailable", "Indisponible");
   const [latest, setLatest] = useState(null);
+  const [viewerStats,setViewerStats]=useState(null);
   const [playing, setPlaying] = useState(false),
     [role, setRole] = useState(null),
     [devices, setDevices] = useState([]),
@@ -389,6 +390,25 @@ function App() {
       run(async()=>setHistory(await api("/questions")));
     },cloudImages,scope === "memory" ? sessionFilter || null : null);
   }
+  useEffect(()=>{
+    let stopped=false,inFlight=false,lastCount=0,lastTime=performance.now(),lastAdvance=null,oldPeer=null;
+    async function measure(){
+      if(stopped||inFlight)return;inFlight=true;
+      try{
+        const pc=peer.current;if(!pc){if(!stopped)setViewerStats(null);return;}
+        if(pc!==oldPeer){oldPeer=pc;lastCount=0;lastTime=performance.now();lastAdvance=null;}
+        const report=await pc.getStats();if(stopped||pc!==peer.current)return;
+        const inbound=[...report.values()].find(row=>row.type==='inbound-rtp'&&(row.kind==='video'||row.mediaType==='video'));
+        if(!inbound)return;
+        const now=performance.now(),count=inbound.framesDecoded;
+        if(typeof count!=='number'){setViewerStats({decoded:null,fps:null,age_ms:null,dropped:inbound.framesDropped??null});return;}
+        const advanced=Math.max(0,count-lastCount);if(advanced)lastAdvance=now;
+        setViewerStats({decoded:count,fps:Math.round(advanced*10000/Math.max(1,now-lastTime))/10,age_ms:lastAdvance===null?null:Math.round(now-lastAdvance),dropped:inbound.framesDropped??null,jitter_seconds:inbound.jitter??null});
+        lastCount=count;lastTime=now;
+      }catch{/* Availability is unknown when a peer is closing. */}finally{inFlight=false;}
+    }
+    const timer=setInterval(measure,1000);return()=>{stopped=true;clearInterval(timer);};
+  },[]);
   useEffect(() => {
     document.documentElement.lang = lang;
     localStorage.setItem("wol-language", lang);
@@ -396,28 +416,22 @@ function App() {
   useEffect(() => () => stop(), []);
   useEffect(() => {
     if (!token || !backend) return;
-    let disposed = false,
-      timer;
+    let disposed = false, timer, inFlight=false;
+    const controller=new AbortController();
     async function poll() {
+      if(disposed || inFlight)return;
+      inFlight=true;
       try {
         if (!document.hidden) {
-          const next = await api("/status");
+          const next = await api("/status",{signal:controller.signal});
           if (!disposed) setStatus(next);
-          if (
-            !disposed &&
-            (page === 0 ||
-              page === 1 ||
-              (page === 2 && !term && !since && !until && !object && !sessionFilter))
-          ) {
-            const rows = await api("/observations");
-            if (!disposed) {
-              setLatest(rows[0] ?? null);
-              if (page === 2 || (!term && !since && !until && !object && !sessionFilter))
-                setItems(rows);
-            }
+          if (!disposed && [0,1,2].includes(page)) {
+            const params = page===2 ? new URLSearchParams({...(term?{q:term}:{}),...(since?{since:new Date(since).toISOString()}:{}),...(until?{until:new Date(until).toISOString()}:{}),...(object?{label:object}:{}),...(sessionFilter?{session_id:sessionFilter}:{})}) : new URLSearchParams();
+            const rows=await api('/observations'+(params.size?'?'+params.toString():''),{signal:controller.signal});
+            if (!disposed) {setItems(rows);if(page!==2 || !params.size)setLatest(rows[0]??null);}
           }
           if (!disposed && page === 4) {
-            const rows = await api("/questions");
+            const rows = await api("/questions",{signal:controller.signal});
             if (!disposed) setHistory(rows);
           }
         }
@@ -427,13 +441,18 @@ function App() {
           setError(e.message);
         }
       } finally {
-        if (!disposed) timer = setTimeout(poll, 10000);
+        inFlight=false;
+        if (!disposed) timer = setTimeout(poll, 3000);
       }
     }
-    timer = setTimeout(poll, 10000);
+    timer=setTimeout(poll,page===2?250:0);
+    const visible=()=>{if(!document.hidden){clearTimeout(timer);timer=setTimeout(poll,0);}};
+    document.addEventListener('visibilitychange',visible);
     return () => {
       disposed = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange',visible);
+      controller.abort();
     };
   }, [token, page, backend, term, since, until, object, sessionFilter]);
   useEffect(()=>{
@@ -842,6 +861,16 @@ function App() {
               {l("Saved frames", "Images enregistrées")} ·{" "}
               {status?.metrics?.saved ?? "—"}
             </span>
+          </div>
+          <div className="telemetry" role="status">
+            <span>{l('Quest capture FPS','FPS capture Quest')}: {status?.pipeline?.capture?.age_ms < 5000 ? status.pipeline.capture.capture_fps : '?'}</span>
+            <span>{l('Transport FPS','FPS transport')}: {status?.pipeline?.transport?.fps ?? '?'}</span>
+            <span>{l('Frame age (ms)','?ge image (ms)')}: {status?.frame_age_ms ?? '?'}</span>
+            <span>{l('Stored observations (database)','Observations stock?es (base)')}: {status?.pipeline?.storage?.total_ready ?? '?'}</span>
+            <span>{l('Processed / skipped','Trait?es / ignor?es')}: {status?.pipeline?.processing?.processed ?? '?'} / {status?.pipeline?.processing?.skipped ?? '?'}</span>
+            <span>{l('Viewer decoded / FPS / dropped','Visionneuse d?cod?es / FPS / pertes')}: {viewerStats?.decoded ?? '?'} / {viewerStats?.fps ?? '?'} / {viewerStats?.dropped ?? '?'}</span>
+            <span>{l('Viewer last decoded frame (ms)','Derni?re image d?cod?e (ms)')}: {viewerStats?.age_ms ?? '?'}</span>
+            <span>{l('Cloud visual context','Contexte visuel cloud')}: {status?.pipeline?.voice?.visual_context ?? (cloudImages ? 'ready after voice starts' : 'consent required')}</span>
           </div>
           {devices.length > 0 && (
             <label>

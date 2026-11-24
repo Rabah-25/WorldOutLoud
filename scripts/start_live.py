@@ -69,8 +69,10 @@ def main():
                 if value is None:os.environ.pop(key,None)
                 else:os.environ[key]=value
         report['vision_engines']='PASS actual local engines'
+        stop_file=folder/'stop.request'
+        env.update(WOL_LOCAL_PORT=str(args.port),WOL_LOCAL_STOP_FILE=str(stop_file),WOL_LOCAL_METRICS_FILE=str(folder/'metrics-private.jsonl'))
         local='http://127.0.0.1:'+str(args.port);backend_log=(folder/'backend-private.log').open('wb')
-        try:backend=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port',str(args.port),'--no-access-log'],cwd=root,env=env,stdout=backend_log,stderr=backend_log)
+        try:backend=subprocess.Popen([sys.executable,'-m','scripts.serve_local'],cwd=root,env=env,stdout=backend_log,stderr=backend_log)
         finally:backend_log.close()
         deadline=time.monotonic()+45
         with httpx.Client(timeout=4,trust_env=False) as client:
@@ -91,22 +93,28 @@ def main():
                 time.sleep(.5)
             if not endpoint:raise RuntimeError('FREE_TUNNEL_NOT_REGISTERED')
         report['https']=wait_ready(endpoint,marker,args.ready_timeout,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
-        report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
+        report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',stop_file=str(stop_file),backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
         (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
         print('Production-account local backend:',local,flush=True);print('VERIFIED HTTPS:',endpoint,flush=True);print('Supabase project:',pin,'| existing production accounts only | cleanup OFF',flush=True)
         print('Quest: stop with B, Y sets this current HTTPS URL, select online with right-stick click, X starts email/password login. Normal permission dialogs only.',flush=True)
         print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
         if not args.check:
-            while backend.poll() is None and (tunnel is None or tunnel.poll() is None):time.sleep(.5)
-            raise RuntimeError('OWNED_LIVE_SERVICE_EXITED')
+            while backend.poll() is None and (tunnel is None or tunnel.poll() is None) and not stop_file.exists():time.sleep(.5)
+            if not stop_file.exists():raise RuntimeError('OWNED_LIVE_SERVICE_EXITED')
     except KeyboardInterrupt:report['stopped']='Ctrl+C'
     except Exception as error:
         report.update(state='BLOCKED',error=str(error) if isinstance(error,RuntimeError) else type(error).__name__)
         print('BLOCKED:',report['error'],flush=True);return 1
     finally:
+        if 'stop_file' in locals():stop_file.touch(exist_ok=True)
+        if backend and backend.poll() is None and 'stop_file' in locals():
+            try:backend.wait(timeout=20)
+            except subprocess.TimeoutExpired:pass
         for child in (tunnel,backend):
             if child and child.poll() is None:
-                child.terminate()
+                if os.name=='nt':
+                    subprocess.run(['taskkill','/PID',str(child.pid),'/T','/F'],capture_output=True,timeout=10)
+                else:child.terminate()
                 try:child.wait(timeout=10)
                 except subprocess.TimeoutExpired:child.kill();child.wait(timeout=5)
         if log:log.close()

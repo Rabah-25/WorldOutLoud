@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 import shutil
 import time
+import hashlib
+from collections import deque
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -25,7 +27,7 @@ from pydantic import BaseModel, Field
 
 from .supabase_repository import Config, AuthService, Principal, SupabaseRepository, CloudError, checked
 from .cleanup import cleanup_secret_key, cleanup_configured
-from .quest import NativeBatch, NativeContext
+from .quest import NativeBatch, NativeContext, CaptureTelemetry
 from .vision import Vision, orient_image
 from .privacy import protected_jpeg, PrivateVideoTrack, POLICY
 from .answers import intent, evidence_answer, memory_window, requested_label, LABELS_FR, normalized, observations_before
@@ -95,7 +97,12 @@ class UserState:
         self.last_rtp_received = 0
         self.last_activity = time.monotonic()
         self.retry_at = 0
-        self.metrics = {'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
+        self.received_times=deque(maxlen=120)
+        self.latest_storage=None;self.storage_count=None;self.storage_checked=0
+        self.private_track=None;self.private_relay=MediaRelay()
+        self.voice_metrics={}
+        self.capture_telemetry=None
+        self.metrics = {'processed':0,'processing_skipped':0,'storage_errors':0,'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
 
 
 def state_for(user):
@@ -210,11 +217,11 @@ async def refresh(body: Refresh):
 async def logout(repo=Depends(repository)):
     started=time.monotonic()
     logging.getLogger('uvicorn.error').info('WOL signout: closing user peers')
-    state=states.pop(repo.principal.user_id,None)
+    state=states.get(repo.principal.user_id)
     if state:
-        for task in list(state.tasks):task.cancel()
-        await asyncio.gather(*(pc.close() for pc in list(state.peers)))
-    auth_service().cache.clear()
+        fingerprint=hashlib.sha256(repo.principal.token.encode()).hexdigest()
+        await asyncio.gather(*(pc.close() for pc in list(state.peers) if getattr(pc,'wol_token_hash',None)==fingerprint))
+    auth_service().cache.pop(hashlib.sha256(repo.principal.token.encode()).hexdigest(),None)
     logging.getLogger('uvicorn.error').info('WOL signout: provider request after %.2fs',time.monotonic()-started)
     await checked(app.state.http,'POST',repo.config.url+'/auth/v1/logout',
                   headers=repo.headers,params={'scope':'local'})
@@ -225,16 +232,31 @@ async def logout(repo=Depends(repository)):
 @app.get('/api/status')
 async def status(repo=Depends(repository)):
     state=state_for(repo.principal)
-    await repo.search(limit=1)  # Real RLS-scoped connectivity check, no fake saved state.
+    if time.monotonic()-state.storage_checked>10:
+        rows=await repo.search(limit=1)
+        state.latest_storage=rows[0] if rows else None
+        state.storage_count=await repo.storage_summary()
+        state.storage_checked=time.monotonic()
+    recent=[stamp for stamp in state.received_times if time.monotonic()-stamp<3]
+    transport_fps=(len(recent)-1)/(recent[-1]-recent[0]) if len(recent)>1 else 0
+    capture={**state.capture_telemetry,'age_ms':round((time.monotonic()-state.capture_telemetry['received_monotonic'])*1000,1)} if state.capture_telemetry else None
+    if capture is not None:capture.pop('received_monotonic',None)
+    pipeline={'capture':capture,'transport':{'received':state.metrics['received'],'fps':round(transport_fps,1),'latest_timestamp':state.latest_timestamp,'age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None},'processing':{'processed':state.metrics['processed'],'skipped':state.metrics['processing_skipped'],'latency_ms':state.metrics.get('processing_ms')},'storage':{'saved_this_process':state.metrics['saved'],'total_ready':state.storage_count,'latest':{'timestamp':state.latest_storage['timestamp'],'id':state.latest_storage['id']} if state.latest_storage else None,'errors':state.metrics['storage_errors']},'voice':state.voice_metrics,'viewer_privacy':state.private_track.metrics if state.private_track is not None else None}
     from .rtc_stats import transport_evidence
     rtc=[]
     for peer in list(state.peers):
         try:rtc.append({'publisher':peer is state.publisher,**await transport_evidence(peer)})
         except Exception:rtc.append({'publisher':peer is state.publisher,'error':'RTC_STATS_UNAVAILABLE'})
-    return {'rtc':rtc,'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
+    return {'backend_instance':os.getenv('WOL_BACKEND_INSTANCE'),'pipeline':pipeline,'rtc':rtc,'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
             'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision')['available'],
             'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live'),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
+
+
+@app.post('/api/quest/telemetry')
+async def quest_telemetry(batch:CaptureTelemetry,repo=Depends(repository)):
+    state=state_for(repo.principal);state.capture_telemetry={**batch.model_dump(mode='json'),'reported_at':datetime.now(timezone.utc).isoformat(),'received_monotonic':time.monotonic()}
+    return {'accepted':True}
 
 
 @app.post('/api/quest/observations')
@@ -303,16 +325,17 @@ async def process(picture,repo,state,session_id,strict=False,capture_info=None):
     height,width=picture.shape[:2]
     if max(height,width)>640:
         picture=cv2.resize(picture,(round(width*640/max(height,width)),round(height*640/max(height,width))))
-    state.latest_frame=picture
-    state.latest_received=time.monotonic()
     received_at=datetime.now(timezone.utc).isoformat()
-    state.latest_timestamp=received_at
+    if not capture_info:
+        state.latest_frame=picture;state.latest_received=time.monotonic();state.latest_timestamp=received_at
     if time.monotonic()<state.retry_at:
         if strict:raise CloudError('MEMORY_RETRY_LATER')
         return
-    if state.lock.locked() or inference_lock.locked():return
+    if state.lock.locked() or inference_lock.locked():
+        state.metrics['processing_skipped']+=1;return
     async with state.lock:
         start=time.monotonic()
+        state.metrics['processed']+=1
         try:
             async with inference_lock:
                 result=await asyncio.to_thread(state.vision.process,picture)
@@ -324,6 +347,7 @@ async def process(picture,repo,state,session_id,strict=False,capture_info=None):
                     'width':picture.shape[1],'height':picture.shape[0],'box_space':'image_pixels',
                     'privacy_policy':POLICY,'selector':'lighting_normalized_recent_patches','selection_interval_seconds':state.vision.selection_interval,'timings':state.vision.timings,'native_context':native,
                     'native_association':'concurrent_not_frame_aligned' if native else None,'time_source':'server_receive_utc','processed_at_utc':datetime.now(timezone.utc).isoformat(),'capture':capture_info or {}},captured_at=received_at)
+                state.storage_checked=0
                 state.metrics['save_ms']=round((time.perf_counter()-save_start)*1000,2)
                 if saved['saved']:
                     state.metrics['saved']+=1
@@ -348,6 +372,7 @@ async def process(picture,repo,state,session_id,strict=False,capture_info=None):
                     if saved['status']!='ready':raise CloudError('UPLOAD_PENDING_CLEANUP')
             state.metrics['memory_error']=None
         except CloudError as error:
+            state.metrics['storage_errors']+=1
             state.metrics['memory_error']=error.code
             state.vision.previous=None
             state.retry_at=time.monotonic()+30
@@ -399,6 +424,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
     if offer.role=='publish' and state.publisher is not None:raise HTTPException(409,'Publisher already active')
     if offer.role=='view' and state.live is None:raise HTTPException(409,'No live camera for this user')
     pc=RTCPeerConnection(RTCConfiguration(iceServers=[RTCIceServer(**entry) for entry in ice_settings()['iceServers']]))
+    pc.wol_token_hash=hashlib.sha256(repo.principal.token.encode()).hexdigest()
     state.peers.add(pc)
     if offer.role=='publish':state.publisher=pc
     session_id=None
@@ -425,6 +451,7 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                 state.publisher=None
                 state.publisher_session=None
                 state.live=None
+                if state.private_track is not None:state.private_track.stop();state.private_track=None
                 state.latest_frame=None
                 state.latest_timestamp=None
                 state.native=NativeContext()
@@ -457,8 +484,13 @@ async def rtc(offer: Offer,repo=Depends(repository)):
                     state.last_activity=time.monotonic()
                     state.last_rtp_pts=video_frame.pts
                     state.last_rtp_received=time.monotonic()
+                    state.received_times.append(state.last_rtp_received)
+                    picture=orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored)
+                    h,w=picture.shape[:2]
+                    if max(h,w)>640:picture=cv2.resize(picture,(round(w*640/max(h,w)),round(h*640/max(h,w))))
+                    state.latest_frame=picture;state.latest_received=state.last_rtp_received;state.latest_timestamp=datetime.now(timezone.utc).isoformat()
                     if pending is None or pending.done():
-                        pending=spawn(process(orient_image(video_frame.to_ndarray(format='bgr24'),offer.rotation,offer.mirrored),repo,state,session_id,capture_info={'rtp_pts':video_frame.pts,'time_base':str(video_frame.time_base),'platform':offer.platform,'rotation':offer.rotation,'mirrored':offer.mirrored}))
+                        pending=spawn(process(picture,repo,state,session_id,capture_info={'rtp_pts':video_frame.pts,'time_base':str(video_frame.time_base),'platform':offer.platform,'rotation':offer.rotation,'mirrored':offer.mirrored}))
                     else:state.metrics['dropped_processing']=state.metrics.get('dropped_processing',0)+1
             except Exception:
                 state.metrics['stream_error']='VIDEO_TRACK_ENDED'
@@ -489,7 +521,9 @@ async def rtc(offer: Offer,repo=Depends(repository)):
         await pc.setRemoteDescription(RTCSessionDescription(sdp=offer.sdp,type=offer.type))
         if not any(t.kind=='video' for t in pc.getTransceivers()):
             raise ValueError('Video transceiver required')
-        if offer.role=='view':pc.addTrack(PrivateVideoTrack(state.relay.subscribe(state.live,buffered=False)))
+        if offer.role=='view':
+            if state.private_track is None:state.private_track=PrivateVideoTrack(state.relay.subscribe(state.live,buffered=False))
+            pc.addTrack(state.private_relay.subscribe(state.private_track,buffered=False))
         await asyncio.wait_for(pc.setLocalDescription(await pc.createAnswer()),15)
         spawn(watch_auth())
         return {'sdp':pc.localDescription.sdp,'type':pc.localDescription.type,'peer_id':peer_id,'session_id':session_id}

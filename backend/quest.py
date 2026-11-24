@@ -54,3 +54,16 @@ class NativeContext:
         if self.batch is None or time.monotonic() - self.received > .5:
             return None
         return self.batch
+
+
+class CaptureTelemetry(BaseModel):
+    frame_count:int=Field(ge=0)
+    capture_fps:float=Field(ge=0,le=120,allow_inf_nan=False)
+    camera_ready:bool
+    latest_capture_utc:datetime|None=None
+    completed_inferences:int=Field(default=0,ge=0)
+
+    @model_validator(mode='after')
+    def capture_time(self):
+        if self.latest_capture_utc is not None and self.latest_capture_utc.tzinfo is None:raise ValueError('Timezone-aware timestamp required')
+        return self

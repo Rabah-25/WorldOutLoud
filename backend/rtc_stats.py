@@ -9,4 +9,5 @@ async def transport_evidence(pc):
         for pair in nominated.values():
             value={'local_type':pair.local_candidate.type,'remote_type':pair.remote_candidate.type,'protocol':pair.local_candidate.transport}
             if value not in pairs:pairs.append(value)
-    return {'transport':trans,'selected_pairs':pairs,'inbound_rtp_packets':sum(x.packetsReceived for x in stats.values() if x.type=='inbound-rtp')}
+    inbound=[x for x in stats.values() if x.type=='inbound-rtp']
+    return {'packets_lost':sum(getattr(x,'packetsLost',0) for x in inbound),'jitter_rtp_units':[getattr(x,'jitter',None) for x in inbound],'transport':trans,'selected_pairs':pairs,'inbound_rtp_packets':sum(x.packetsReceived for x in stats.values() if x.type=='inbound-rtp')}

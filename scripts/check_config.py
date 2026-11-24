@@ -30,8 +30,9 @@ def check(root, demo=False):
         for lang in ('eng','fra'):add('OCR_'+lang,(root/config['TESSDATA_DIR']/(lang+'.traineddata')).is_file())
     for name in ('httpx','cv2','aiortc','numpy','fastapi'):add('module:'+name,importlib.util.find_spec(name) is not None)
     if importlib.util.find_spec('cv2'):
-        import cv2
-        for name in ('haarcascade_frontalface_default.xml','haarcascade_profileface.xml'):add('FACE_MODEL:'+name,not cv2.CascadeClassifier(cv2.data.haarcascades+name).empty())
+        from backend.privacy import detector
+        try:detector();add('FACE_MODEL:verified_yunet',True)
+        except (ValueError,OSError):add('FACE_MODEL:verified_yunet',False)
     from backend.gemini_policy import VISION_MODEL,LIVE_MODEL
     selected=demo_gemini(root) if demo else config
     add('GEMINI_VISION_MODEL_SELECTION',(selected.get('GEMINI_VISION_MODEL') or VISION_MODEL)==VISION_MODEL)

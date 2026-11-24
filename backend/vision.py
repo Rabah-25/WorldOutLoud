@@ -94,7 +94,9 @@ class Vision:
                                 'confidence': float(box.conf.item()),
                                 'box': box.xyxy[0].tolist(), 'distance_m': None})
         self.timings['detection_ms']=round((time.perf_counter()-detection_start)*1000,2)
+        privacy_start=time.perf_counter()
         enhanced=redact(enhanced)
+        self.timings['privacy_ms']=round((time.perf_counter()-privacy_start)*1000,2)
         for quality in (70,50,35):
             ok, jpg = cv2.imencode('.jpg', enhanced, [cv2.IMWRITE_JPEG_QUALITY, quality])
             if ok and len(jpg)<=150000:

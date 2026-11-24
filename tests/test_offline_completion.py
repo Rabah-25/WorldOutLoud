@@ -101,18 +101,24 @@ def test_admin_cleanup_key_cannot_be_normal_auth_configuration(monkeypatch):
         with pytest.raises(CloudError):Config.environment()
 
 
-def test_profile_and_mirrored_masks_are_present_in_encoded_output(monkeypatch):
+def test_validated_faces_at_both_edges_are_present_in_encoded_output(monkeypatch):
     import cv2,numpy as np
     from backend import privacy
-    class Empty:
-        def detectMultiScale(self,*a,**k):return []
-    class Profile:
-        def detectMultiScale(self,*a,**k):return [(5,5,20,20)]
-    monkeypatch.setattr(privacy,'detector',lambda:Empty());monkeypatch.setattr(privacy,'profile_detector',lambda:Profile())
-    raw=cv2.imencode('.jpg',np.random.default_rng(6).integers(0,255,(80,90,3),np.uint8))[1].tobytes()
+    class Faces:
+        count=0
+        def detect(self,scan):
+            self.count+=1
+            if self.count!=1:return None,None
+            rows=[];scale=320/90;top=(320-round(80*scale))//2
+            for x,y,w,h in [(5,5,20,20),(65,5,20,20)]:
+                points=[(x+.25*w,y+.3*h),(x+.75*w,y+.3*h),(x+.5*w,y+.5*h),(x+.3*w,y+.75*h),(x+.7*w,y+.75*h)]
+                rows.append([x*scale,top+y*scale,w*scale,h*scale,*[v for px,py in points for v in (px*scale,top+py*scale)],.99])
+            return None,np.array(rows,dtype=np.float32)
+    monkeypatch.setattr(privacy,'detector',lambda:faces)
+    faces=Faces();raw=cv2.imencode('.jpg',np.random.default_rng(6).integers(0,255,(80,90,3),np.uint8))[1].tobytes()
     decoded=cv2.imdecode(np.frombuffer(privacy.protected_jpeg(raw),np.uint8),1)
-    assert abs(decoded[8:15,8:15].astype(float)-96).max()<8
-    assert abs(decoded[8:15,70:77].astype(float)-96).max()<8
+    assert abs(decoded[12:19,12:19].astype(float)-96).max()<12
+    assert abs(decoded[12:19,72:79].astype(float)-96).max()<12
     assert decoded[40:50,40:50].std()>10
 
 

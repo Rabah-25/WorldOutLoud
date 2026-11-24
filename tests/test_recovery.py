@@ -9,9 +9,15 @@ from backend.answers import memory_window
 def test_encoded_face_masks_with_rotation_edges_and_two_sizes(monkeypatch):
     class Detector:
         calls=0
-        def detectMultiScale(self, gray, **options):
+        def detect(self, image):
             self.calls+=1
-            return [(22,22,20,20),(52,52,35,34)] if self.calls==2 else []
+            if self.calls!=2:return None,None
+            # Source boxes in the90x110 rotated view, projected into the320px letterbox.
+            scale=320/110;left=(320-round(90*scale))//2;rows=[]
+            for x,y,w,h in [(0,0,20,20),(30,30,35,34)]:
+                points=[(x+.25*w,y+.3*h),(x+.75*w,y+.3*h),(x+.5*w,y+.5*h),(x+.3*w,y+.75*h),(x+.7*w,y+.75*h)]
+                rows.append([left+x*scale,y*scale,w*scale,h*scale,*[v for px,py in points for v in (left+px*scale,py*scale)],.99])
+            return None,np.array(rows,dtype=np.float32)
     model=Detector();monkeypatch.setattr(privacy,'detector',lambda:model)
     frame=np.random.default_rng(4).integers(0,255,(90,110,3),dtype=np.uint8)
     encoded=cv2.imencode('.jpg',frame)[1].tobytes()

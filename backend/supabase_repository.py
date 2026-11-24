@@ -156,6 +156,12 @@ class SupabaseRepository:
         return await self.rpc('search_observations', {'p_query':query,'p_since':since,'p_until':until,
                                                      'p_label':label,'p_limit':min(limit,50)})
 
+    async def storage_summary(self):
+        # Exact owner/RLS-scoped ready, unexpired count; never replace an unknown count with zero.
+        response=await checked(self.client,'GET',self.config.url+'/rest/v1/observations',headers={**self.headers,'Prefer':'count=exact'},params={'select':'id','user_id':'eq.'+self.principal.user_id,'status':'eq.ready','expires_at':'gt.'+datetime.now(timezone.utc).isoformat(),'limit':1})
+        count=response.headers.get('content-range','').rsplit('/',1)[-1]
+        return int(count) if count.isdigit() else None
+
     async def sessions(self):
         response=await checked(self.client,'GET',self.config.url+'/rest/v1/camera_sessions',headers=self.headers,
                                params={'user_id':'eq.'+self.principal.user_id,'select':'id,started_at,ended_at','order':'started_at.desc','limit':50})
