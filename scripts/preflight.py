@@ -43,8 +43,10 @@ def capacity(private,production,account='B',client=None):
         for table,limit in (('observations',200),('questions',500)):
             response=client.get(private['SUPABASE_URL']+'/rest/v1/'+table,params={'select':'id','user_id':'eq.'+owner,'limit':1},headers={'apikey':key,'Prefer':'count=exact'})
             response.raise_for_status();count=int(response.headers['content-range'].split('/')[-1]);counts[table]={'used':count,'remaining':limit-count}
-        minimum={'observations':60,'questions':20}  # Five-minute demo at the selector's maximum1save/5seconds.
-        return {'ok':all(counts[name]['remaining']>=limit for name,limit in minimum.items()),'account':account,'capacity':counts,'minimum_free':minimum,'writes':0}
+        from backend.selection_policy import demo_storage_plan
+        plan=demo_storage_plan()
+        minimum={name:plan[name] for name in ('observations','questions')}
+        return {'ok':all(counts[name]['remaining']>=limit for name,limit in minimum.items()),'account':account,'capacity':counts,'minimum_free':minimum,'demo_plan':plan,'writes':0}
     finally:
         if token:
             # Local scope revokes only this probe's session, preserving other user sessions.

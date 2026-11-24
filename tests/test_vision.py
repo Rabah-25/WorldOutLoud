@@ -72,3 +72,25 @@ def test_current_description_does_not_modify_storage_selector(monkeypatch):
     previous=vision.previous.copy();saved_at=vision.last_saved;recent=len(vision.recent)
     assert vision.describe(255-image)[1]=='ACTUAL TEST FIXTURE'
     assert np.array_equal(vision.previous,previous) and vision.last_saved==saved_at and len(vision.recent)==recent
+
+
+def test_demo_storage_pacing_leaves_video_independent(monkeypatch):
+    from backend.selection_policy import demo_storage_plan
+    monkeypatch.setenv('FRAME_SELECTION_MIN_INTERVAL_SECONDS','10')
+    vision=Vision(load_model=False);vision.last_saved=100
+    monkeypatch.setattr('backend.vision.time.monotonic',lambda:106)
+    image=np.random.default_rng(21).integers(0,255,(200,200,3),np.uint8)
+    assert vision.process(image) is None
+    monkeypatch.setattr('backend.vision.time.monotonic',lambda:110)
+    monkeypatch.setattr(vision,'describe',lambda _:('selected','',[],100))
+    assert vision.process(image)
+    assert demo_storage_plan()['observations']==31
+    assert demo_storage_plan()['selection_interval_seconds']==vision.selection_interval
+
+
+def test_invalid_storage_pacing_cannot_expand_storage_rate():
+    import pytest
+    from backend.selection_policy import selection_interval
+    for value in ('0','-5','4','nan','inf','61','broken'):
+        with pytest.raises(ValueError):selection_interval({'FRAME_SELECTION_MIN_INTERVAL_SECONDS':value})
+    assert selection_interval({})==5

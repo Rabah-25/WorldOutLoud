@@ -23,6 +23,8 @@ def orient_image(image, rotation=0, mirrored=False):
 
 class Vision:
     def __init__(self, model=None, load_model=True):
+        from .selection_policy import selection_interval
+        self.selection_interval=selection_interval()
         self.previous = None
         self.last_saved = 0
         self.model = model
@@ -48,7 +50,7 @@ class Vision:
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         thumb = cv2.resize(cv2.GaussianBlur(gray,(5,5),0), (64,64)).astype(float)
         now=time.monotonic()
-        if sharpness < 40 or (self.last_saved and now-self.last_saved < 5):
+        if sharpness < 40 or (self.last_saved and now-self.last_saved < self.selection_interval):
             return None
         # A bounded recent-scene buffer rejects repeats even after looking elsewhere.
         # Compare lighting-normalized pixels and the most changed 8x8 patch, so a
