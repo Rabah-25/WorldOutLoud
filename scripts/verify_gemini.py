@@ -70,6 +70,7 @@ def main():
     try:report=asyncio.run(run(args))
     except CloudError as error:report={'status':'BLOCKED','error':error.code,'provider_success':False}
     except Exception as error:report={'status':'FAIL','error':type(error).__name__,'provider_success':False} # Never expose key-bearing exception messages.
+    if 'vision' in report:report.update(vision=policy.eligibility('vision'),live=policy.eligibility('live'))
     path=Path('evidence/test-results/gemini-provider-status.json');path.write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report))
     return int(report.get('status') in ('BLOCKED','FAIL') or bool(report.get('vision',{}).get('error')) or bool(report.get('live',{}).get('error')))
 if __name__=='__main__':raise SystemExit(main())

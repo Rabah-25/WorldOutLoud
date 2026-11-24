@@ -17,7 +17,9 @@ def test_real_existing_private_reads_semantic_rpc_and_rls():
             repos=[SupabaseRepository(config,client,user) for user in users]
             for index,repo in enumerate(repos):
                 other=repos[1-index];rows=await repo.search(limit=1)
-                if not rows:pytest.skip('No ready existing fixture; no writes permitted in read-only integration')
+                if not rows:
+                    checks.append({'owner':'selected_user_'+str(index+1),'positive_recall_status':'NOT TESTED no current ready fixtures; no writes permitted'})
+                    continue
                 row=rows[0];image=await repo.image(row['id'])
                 if not image:raise RuntimeError('PRIVATE_IMAGE_READ_EMPTY')
                 denied=await client.get(config.url+'/storage/v1/object/authenticated/observations/'+repo.principal.user_id+'/'+row['id']+'.jpg',headers=other.headers)
@@ -37,5 +39,6 @@ def test_real_existing_private_reads_semantic_rpc_and_rls():
                     foreign=await checked(client,'GET',config.url+'/rest/v1/observations',headers=other.headers,params={'id':'eq.'+candidate['id'],'select':'id','limit':1})
                     if not own.json() or foreign.json():raise RuntimeError('SEMANTIC_RESULT_OWNER_RLS_FAILED')
                 checks.append({'owner':'selected_user_'+str(index+1),'private_image_read':True,'other_owner_image_denied':True,'semantic_scope':'existing stored-vector self-query, not language quality','semantic_rpc_reachable':True,'positive_results':bool(found),'positive_recall_status':'PASS' if found else 'NOT TESTED no current indexed fixtures','result_owner_rls_verified':True})
-        Path('evidence/test-results/final-readonly-supabase.json').write_text(json.dumps({'status':'PASS','checks':checks,'database_storage_writes':0,'production_operations':0,'fixture_text_or_images_reported':False},indent=2),encoding='utf-8')
+        if not any(row.get('private_image_read') for row in checks):pytest.skip('No current ready fixtures for either owner; no writes permitted')
+        Path('evidence/test-results/final-readonly-supabase.json').write_text(json.dumps({'status':'PASS_AVAILABLE_FIXTURES','checks':checks,'database_storage_writes':0,'production_operations':0,'fixture_text_or_images_reported':False},indent=2),encoding='utf-8')
     asyncio.run(scenario())
