@@ -169,10 +169,10 @@ namespace WorldOutLoud.Editor
             var pcm = new byte[960100]; pcm[1] = 64;
             typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { pcm });
             var queue = (System.Collections.Concurrent.ConcurrentQueue<float>)typeof(QuestConversation).GetField("playback", flags).GetValue(conversation);
-            if (queue.Count != 480000) throw new InvalidOperationException("20 second PCM playback bound invalid");
+            if (queue.Count != 144000) throw new InvalidOperationException("6 second PCM playback bound invalid");
             var samples = new float[3];
             typeof(QuestConversation).GetMethod("FillAudio", flags).Invoke(conversation, new object[] { samples });
-            if (samples[0] != .5f || samples[1] != 0 || queue.Count != 479997) throw new InvalidOperationException("PCM16 decode/drain invalid");
+            if (samples[0] != .5f || samples[1] != 0 || queue.Count != 143997) throw new InvalidOperationException("PCM16 decode/drain invalid");
             using var cancellation = new System.Threading.CancellationTokenSource();
             typeof(QuestConversation).GetField("cancellation", flags).SetValue(conversation, cancellation);
             var notes = (System.Collections.Concurrent.ConcurrentQueue<string>)typeof(QuestConversation).GetField("notifications", flags).GetValue(conversation);
