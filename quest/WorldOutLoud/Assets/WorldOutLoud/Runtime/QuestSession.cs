@@ -6,6 +6,7 @@ using Meta.XR;
 using UnityEngine;
 using UnityEngine.Android;
 using UnityEngine.Networking;
+using Newtonsoft.Json;
 
 namespace WorldOutLoud
 {
@@ -50,6 +51,7 @@ namespace WorldOutLoud
             if (Config.language != "en" && Config.language != "fr") Config.language = "en";
             Status = "A: camera. B: stop. X: online sign-in. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
             if (HasBackend) StartCoroutine(ProbeBackend());
+            StartCoroutine(ReportCapture());
             while (enabled)
             {
                 while (!OVRInput.GetDown(NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring)
@@ -112,6 +114,13 @@ namespace WorldOutLoud
                 Config.enable_proactive_alerts = !Config.enable_proactive_alerts;
                 Status = Config.enable_proactive_alerts ? "Experimental camera-view alerts ON (left grip toggles)" : "Camera-view alerts OFF";
             }
+            if (!Auth.Editing && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.SecondaryHandTrigger))
+            {
+                Config.allow_cloud_images = !Config.allow_cloud_images;
+                File.WriteAllText(Path.Combine(Application.persistentDataPath, "session.json"), JsonUtility.ToJson(Config));
+                if (Active && UseBackend) Conversation.RestartLanguage();
+                Status = Config.allow_cloud_images ? "Selected redacted images may be sent to Gemini." : "Cloud image sharing OFF; voice remains available.";
+            }
             if (!Auth.Editing && OVRInput.GetDown(OVRInput.Button.Two))
                 StopSession();
             if (!starting && Config != null && OVRInput.GetDown(OVRInput.Button.PrimaryThumbstick))
@@ -143,7 +152,31 @@ namespace WorldOutLoud
             }
 
             if (display != null)
-                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
+                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
+        }
+
+        IEnumerator ReportCapture()
+        {
+            long previousFrames = 0;
+            double previousTime = Time.realtimeSinceStartupAsDouble;
+            while (enabled)
+            {
+                yield return new WaitForSecondsRealtime(2);
+                double now = Time.realtimeSinceStartupAsDouble;
+                long count = Camera.Sequence;
+                float fps = (float)(Math.Max(0, count - previousFrames) / Math.Max(.01, now - previousTime));
+                previousFrames = count; previousTime = now;
+                if (!Active || !UseBackend || !Auth.SignedIn) continue;
+                var body = new { frame_count = count, capture_fps = fps, camera_ready = Camera.Ready,
+                    latest_capture_utc = count > 0 ? Camera.Timestamp.ToUniversalTime().ToString("O") : null,
+                    completed_inferences = Conversation.Detector.Inferences };
+                using var request = new UnityWebRequest(Config.server_url + "/api/quest/telemetry", "POST");
+                request.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(body)));
+                request.downloadHandler = new DownloadHandlerBuffer(); request.timeout = 3;
+                request.SetRequestHeader("Content-Type", "application/json");
+                request.SetRequestHeader("Authorization", "Bearer " + Auth.AccessToken);
+                yield return request.SendWebRequest();
+            }
         }
 
         IEnumerator ProbeBackend()

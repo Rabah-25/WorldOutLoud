@@ -31,7 +31,8 @@ namespace WorldOutLoud
             public float maximum_confidence;
             public long completed_inferences;
             public bool active, camera_ready, tracking, microphone_permission, speaker_playing;
-            public long copied_frames;
+            public long copied_frames, microphone_dropped_chunks, speaker_samples_consumed;
+            public int microphone_queue_chunks, speaker_queue_samples;
             public float camera_fps, render_fps, inference_ms, microphone_peak;
             public int detections_received, objects, valid_depths;
             public float nearest_depth_m = -1;
@@ -83,6 +84,10 @@ namespace WorldOutLoud
             metrics.maximum_confidence = detector.MaxConfidence;
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
+            metrics.microphone_queue_chunks = Session.Conversation.MicrophoneQueuedChunks;
+            metrics.microphone_dropped_chunks = Session.Conversation.DroppedMicrophoneChunks;
+            metrics.speaker_queue_samples = Session.Conversation.SpeakerQueuedSamples;
+            metrics.speaker_samples_consumed = Session.Conversation.OutputSamplesConsumed;
             var batch = detector.FreshObservations;
             metrics.objects = batch?.objects.Length ?? 0;
             metrics.valid_depths = 0;

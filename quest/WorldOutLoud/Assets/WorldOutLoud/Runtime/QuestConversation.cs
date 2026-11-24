@@ -31,6 +31,13 @@ namespace WorldOutLoud
         string resumeId;
         bool telemetryBusy;
         double lastVoice;
+        long droppedAudioChunks;
+        long outputSamplesConsumed;
+        public int MicrophoneQueuedChunks => microphoneChunks.Count;
+        public long DroppedMicrophoneChunks => Interlocked.Read(ref droppedAudioChunks);
+        public int SpeakerQueuedSamples => playback.Count;
+        public long OutputSamplesConsumed => Interlocked.Read(ref outputSamplesConsumed);
+        readonly object playbackGate = new object();
         readonly HashSet<UnityWebRequest> requests = new HashSet<UnityWebRequest>();
         public void Begin(QuestSession owner)
         {
@@ -45,7 +52,8 @@ namespace WorldOutLoud
             StartCoroutine(AlertLoop());
             if (!session.Config.enable_live_voice) return;
             capture = StartCoroutine(Capture());
-            _ = ConnectLoop(cancellation.Token);
+            var connectionToken = cancellation.Token;
+            _ = Task.Run(() => ConnectLoop(connectionToken));
         }
 
         async Task ConnectLoop(CancellationToken token)
@@ -122,7 +130,7 @@ namespace WorldOutLoud
             while (!token.IsCancellationRequested && connection.State == WebSocketState.Open)
             {
                 if (microphoneChunks.TryDequeue(out var chunk))
-                    await Send(connection, new { audio = Convert.ToBase64String(chunk) }, token);
+                    await Send(connection, new { audio = Convert.ToBase64String(chunk), queue_chunks = microphoneChunks.Count, dropped_audio_chunks = Interlocked.Read(ref droppedAudioChunks) }, token);
                 else
                     await Task.Delay(10, token);
             }
@@ -169,7 +177,7 @@ namespace WorldOutLoud
                     {
                         var inline = part["inlineData"];
                         if (inline != null && ((string)inline["mimeType"]).StartsWith("audio/pcm"))
-                            QueueAudio(Convert.FromBase64String((string)inline["data"]));
+                            lock (playbackGate) { if (!token.IsCancellationRequested) QueueAudio(Convert.FromBase64String((string)inline["data"])); }
                     }
             }
         }
@@ -197,11 +205,19 @@ namespace WorldOutLoud
                 yield break;
             }
 
-            var samples = new float[1600];
+            var samples = new float[640];
+            double lastCaptureTick = Time.realtimeSinceStartupAsDouble;
             while (session.Active)
             {
                 int write = Microphone.GetPosition(null);
                 int available = (write - readPosition + microphoneClip.samples) % microphoneClip.samples;
+                if (available > samples.Length * 4 || Time.realtimeSinceStartupAsDouble - lastCaptureTick > .3)
+                {
+                    readPosition = (write - samples.Length + microphoneClip.samples) % microphoneClip.samples;
+                    available = samples.Length;
+                    Interlocked.Increment(ref droppedAudioChunks);
+                }
+                lastCaptureTick = Time.realtimeSinceStartupAsDouble;
                 if (available >= samples.Length)
                 {
                     microphoneClip.GetData(samples, readPosition);
@@ -220,12 +236,12 @@ namespace WorldOutLoud
                     if (voiced)
                     {
                         lastVoice = Time.realtimeSinceStartupAsDouble;
-                        ClearPlayback();
+                        // Gemini interruption events, not room noise or speaker echo, clear playback.
 
                     }
 
-                    if (microphoneChunks.Count < 8)
-                        microphoneChunks.Enqueue(bytes);
+                    while (microphoneChunks.Count >= 4 && microphoneChunks.TryDequeue(out _)) Interlocked.Increment(ref droppedAudioChunks);
+                    microphoneChunks.Enqueue(bytes);
 
                 }
 
@@ -289,13 +305,18 @@ namespace WorldOutLoud
 
         void FillAudio(float[] samples)
         {
+            long consumed = 0;
             for (int i = 0; i < samples.Length; i++)
-                samples[i] = playback.TryDequeue(out var value) ? value : 0;
+            {
+                if (playback.TryDequeue(out var value)) { samples[i] = value; consumed++; }
+                else samples[i] = 0;
+            }
+            Interlocked.Add(ref outputSamplesConsumed, consumed);
         }
 
         void QueueAudio(byte[] bytes)
         {
-            int count = Math.Min(bytes.Length / 2, Math.Max(0, 480000 - playback.Count));
+            int count = Math.Min(bytes.Length / 2, Math.Max(0, 144000 - playback.Count));
             for (int sample = 0; sample < count; sample++)
             {
                 int i = sample * 2;
@@ -305,9 +326,8 @@ namespace WorldOutLoud
 
         void ClearPlayback()
         {
-            while (playback.TryDequeue(out _))
-            {
-            }
+            lock (playbackGate)
+                while (playback.TryDequeue(out _)) { }
         }
 
         public void RestartLanguage()

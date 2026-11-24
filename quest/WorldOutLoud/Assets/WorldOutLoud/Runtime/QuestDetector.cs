@@ -88,8 +88,13 @@ namespace WorldOutLoud
             // Spread GPU dispatches across render frames instead of submitting the whole graph at once.
             var schedule = worker.ScheduleIterable(input);
             int layers = 0;
+            var dispatch = System.Diagnostics.Stopwatch.StartNew();
             while (schedule.MoveNext())
-                if (++layers % 32 == 0) yield return null;
+            {
+                // A time budget avoids adding dozens of render-frame waits to a small graph.
+                if (++layers >= 128 || dispatch.Elapsed.TotalMilliseconds >= 2)
+                { layers = 0; yield return null; dispatch.Restart(); }
+            }
             var boxesWait = ((Tensor<float>)worker.PeekOutput(0)).ReadbackAndCloneAsync().GetAwaiter();
             var classesWait = ((Tensor<int>)worker.PeekOutput(1)).ReadbackAndCloneAsync().GetAwaiter();
             var scoresWait = ((Tensor<float>)worker.PeekOutput(2)).ReadbackAndCloneAsync().GetAwaiter();
