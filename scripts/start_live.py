@@ -1,0 +1,117 @@
+"""Production-account laptop backend; never reads disposable credentials.
+Foreground ownership: Ctrl+C terminates only this launcher's backend/tunnel.
+"""
+import argparse,json,os,re,secrets,socket,subprocess,sys,time
+from pathlib import Path
+from urllib.parse import urlsplit
+from datetime import datetime,timezone
+import httpx
+from dotenv import dotenv_values
+from backend.gemini_policy import eligibility
+from scripts.check_config import check
+from scripts.preflight import available_memory_gib,engines
+from scripts.https_readiness import registered_endpoint,wait_ready
+
+
+def production_settings(root):
+    root=Path(root);config=dotenv_values(root/'.env')
+    pin=(root/'supabase/.temp/project-ref').read_text(encoding='utf-8').strip()
+    if not re.fullmatch('[a-z0-9]{20}',pin):raise RuntimeError('PRODUCTION_PROJECT_PIN_INVALID')
+    parsed=urlsplit(config.get('SUPABASE_URL') or '')
+    if parsed.scheme!='https' or parsed.hostname!=pin+'.supabase.co' or parsed.path not in ('','/') or parsed.query or parsed.fragment or parsed.username:raise RuntimeError('PRODUCTION_PROJECT_MISMATCH')
+    if config.get('SUPABASE_EXPECTED_PROJECT_REF') not in (None,'',pin):raise RuntimeError('PRODUCTION_PROJECT_PIN_CONFLICT')
+    if not (config.get('SUPABASE_PUBLISHABLE_KEY') or '').startswith('sb_publishable_'):raise RuntimeError('PRODUCTION_PUBLIC_KEY_REQUIRED')
+    return config,pin
+
+
+def child_environment(root,config,pin,marker):
+    env={**os.environ,**{key:str(value) for key,value in config.items() if value is not None},'PYTHON_DOTENV_DISABLED':'1'}
+    env.update(SUPABASE_EXPECTED_PROJECT_REF=pin,WORLDOUTLOUD_ENVIRONMENT='production',WORLDOUTLOUD_READ_ONLY='false',WOL_BACKEND_INSTANCE=marker,WOL_DEMO_INSTANCE='',CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',FRAME_SELECTION_MIN_INTERVAL_SECONDS='10')
+    for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR','EMBEDDING_MODEL_DIR','GEMINI_FREE_TIER_RECEIPT','GEMINI_USAGE_FILE'):
+        if env.get(key):env[key]=str((root/env[key]).resolve())
+    return env
+
+
+def public_ready(origin,marker,pin,client):
+    response=client.get(origin+'/api/config');response.raise_for_status();cfg=response.json()
+    if cfg.get('backend_instance')!=marker or cfg.get('deployment_environment')!='production' or cfg.get('supabase_project_ref')!=pin:raise RuntimeError('LIVE_BACKEND_IDENTITY_MISMATCH')
+    if not cfg.get('supabase_configured') or not cfg.get('semantic_search') or cfg.get('read_only') or cfg.get('cleanup_configured'):raise RuntimeError('LIVE_BACKEND_COMPONENTS_NOT_READY')
+    if client.get(origin+'/api/status').status_code!=401 or client.get(origin+'/api/observations').status_code!=401:raise RuntimeError('LIVE_PRIVATE_GATE_FAILED')
+    if client.get(origin+'/').status_code!=200:raise RuntimeError('DASHBOARD_NOT_READY')
+    return cfg
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8003);parser.add_argument('--https-endpoint');parser.add_argument('--check',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);args=parser.parse_args();root=Path(__file__).resolve().parents[1];os.chdir(root)
+    backend=tunnel=None;log=None;report={'recorded_utc':datetime.now(timezone.utc).isoformat(),'environment':'production','provider':'local FastAPI','authenticated_owner_acceptance':'NOT TESTED','physical_quest':'NOT TESTED','data_deletions':0,'schema_changes':0,'system_network_changes':0,'state':'STARTING'}
+    folder=root/'tmp'/('live-'+secrets.token_hex(8));folder.mkdir(parents=True)
+    try:
+        config,pin=production_settings(root);report['supabase_project_ref']=pin
+        failures=[row['name'] for row in check(root) if row['status']=='FAIL']
+        if failures:raise RuntimeError('LIVE_PREREQUISITES_FAILED: '+','.join(failures))
+        ram=available_memory_gib();report['available_ram_gib']=round(ram,2)
+        if ram<3:raise RuntimeError('LIVE_FREE_RAM_BELOW_3GIB')
+        for kind in ('vision','live'):
+            status=eligibility(kind,config)
+            if status.get('error'):raise RuntimeError(status['error'])
+        with socket.socket() as sock:sock.bind(('127.0.0.1',args.port))
+        env=child_environment(root,config,pin,secrets.token_hex(12));marker=env['WOL_BACKEND_INSTANCE']
+        with httpx.Client(timeout=10,trust_env=False) as client:
+            auth_settings=client.get(config['SUPABASE_URL']+'/auth/v1/settings',headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY']});auth_settings.raise_for_status()
+            if not auth_settings.json().get('external',{}).get('email'):raise RuntimeError('PASSWORD_AUTH_UNAVAILABLE')
+        report['supabase_auth_settings']='PASS real provider public settings; valid owner sign-in still required'
+        # Load actual local detector/OCR/embedding engines without sending images or writing a DB.
+        saved={key:os.environ.get(key) for key in ('YOLO_MODEL','YOLO_LABELS','TESSDATA_DIR')}
+        try:
+            os.environ.update({key:env.get(key,'') for key in saved});engines(config)
+        finally:
+            for key,value in saved.items():
+                if value is None:os.environ.pop(key,None)
+                else:os.environ[key]=value
+        report['vision_engines']='PASS actual local engines'
+        local='http://127.0.0.1:'+str(args.port);backend_log=(folder/'backend-private.log').open('wb')
+        try:backend=subprocess.Popen([sys.executable,'-m','uvicorn','backend.app:app','--host','127.0.0.1','--port',str(args.port),'--no-access-log'],cwd=root,env=env,stdout=backend_log,stderr=backend_log)
+        finally:backend_log.close()
+        deadline=time.monotonic()+45
+        with httpx.Client(timeout=4,trust_env=False) as client:
+            while time.monotonic()<deadline:
+                if backend.poll() is not None:raise RuntimeError('OWNED_BACKEND_EXITED')
+                try:cfg=public_ready(local,marker,pin,client);break
+                except (httpx.RequestError,httpx.HTTPStatusError):time.sleep(.5)
+            else:raise RuntimeError('OWNED_BACKEND_START_TIMEOUT')
+        endpoint=args.https_endpoint
+        if endpoint is None:
+            exe=root/'tools/cloudflared/cloudflared.exe'
+            if not exe.is_file():raise RuntimeError('EXISTING_FREE_TUNNEL_TOOL_MISSING')
+            path=folder/'tunnel-private.log';log=path.open('wb');tunnel=subprocess.Popen([str(exe),'tunnel','--no-autoupdate','--protocol','http2','--url',local],stdout=log,stderr=log)
+            for _ in range(90):
+                endpoint=registered_endpoint(path.read_bytes())
+                if endpoint:break
+                if tunnel.poll() is not None:break
+                time.sleep(.5)
+            if not endpoint:raise RuntimeError('FREE_TUNNEL_NOT_REGISTERED')
+        report['https']=wait_ready(endpoint,marker,args.ready_timeout,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
+        report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
+        (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+        print('Production-account local backend:',local,flush=True);print('VERIFIED HTTPS:',endpoint,flush=True);print('Supabase project:',pin,'| existing production accounts only | cleanup OFF',flush=True)
+        print('Quest: stop with B, Y sets this current HTTPS URL, select online with right-stick click, X starts email/password login. Normal permission dialogs only.',flush=True)
+        print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
+        if not args.check:
+            while backend.poll() is None and (tunnel is None or tunnel.poll() is None):time.sleep(.5)
+            raise RuntimeError('OWNED_LIVE_SERVICE_EXITED')
+    except KeyboardInterrupt:report['stopped']='Ctrl+C'
+    except Exception as error:
+        report.update(state='BLOCKED',error=str(error) if isinstance(error,RuntimeError) else type(error).__name__)
+        print('BLOCKED:',report['error'],flush=True);return 1
+    finally:
+        for child in (tunnel,backend):
+            if child and child.poll() is None:
+                child.terminate()
+                try:child.wait(timeout=10)
+                except subprocess.TimeoutExpired:child.kill();child.wait(timeout=5)
+        if log:log.close()
+        report['owned_services_stopped']=all(child is None or child.poll() is not None for child in (backend,tunnel))
+        (folder/'result.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    return 0
+
+if __name__=='__main__':raise SystemExit(main())

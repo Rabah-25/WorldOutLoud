@@ -68,6 +68,8 @@ function App() {
     [token, setToken] = useState(""),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
+    [loginError, setLoginError] = useState(""),
+    [signingIn, setSigningIn] = useState(false),
     [environment, setEnvironment] = useState("unverified"),
     [readOnly, setReadOnly] = useState(false),
     [status, setStatus] = useState(null),
@@ -632,11 +634,18 @@ function App() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (signingIn) return;
+                  setLoginError("");
+                  setSigningIn(true);
                   run(async () => {
                     try {
                       await auth.current.signIn(email, password);
                       await refresh();
+                    } catch (failure) {
+                      setLoginError(failure.message);
+                      throw failure;
                     } finally {
+                      setSigningIn(false);
                       setPassword("");
                     }
                   });
@@ -657,12 +666,15 @@ function App() {
                   <input
                     type="password"
                     autoComplete="current-password"
+                    aria-describedby={loginError ? "login-error" : undefined}
+                    aria-invalid={Boolean(loginError)}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
                 </label>
-                <button type="submit" disabled={!config?.supabase_configured}>
+                {loginError && <p id="login-error" role="alert" className="error">{loginError}</p>}
+                <button type="submit" disabled={signingIn || !config?.supabase_configured}>
                   {t.signIn}
                 </button>
               </form>

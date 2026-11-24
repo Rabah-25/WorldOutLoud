@@ -20,7 +20,7 @@ def category(error):
     return 'HTTPS_UNAVAILABLE'
 
 
-def wait_ready(endpoint,marker,timeout=180,*,resolver=socket.getaddrinfo,client=None,now=time.monotonic,pause=time.sleep,events=None):
+def wait_ready(endpoint,marker,timeout=180,*,resolver=socket.getaddrinfo,client=None,now=time.monotonic,pause=time.sleep,events=None,instance_field='demo_instance',expected_environment=None,expected_project_ref=None):
     parsed=urlsplit(endpoint)
     if parsed.scheme!='https' or not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment or parsed.path not in ('','/'):
         raise ValueError('HTTPS_ORIGIN_REQUIRED')
@@ -37,7 +37,9 @@ def wait_ready(endpoint,marker,timeout=180,*,resolver=socket.getaddrinfo,client=
                 try:
                     config=client.get(endpoint+'/api/config')
                     if config.status_code!=200:last='CONFIG_HTTP_'+str(config.status_code)
-                    elif not isinstance(config.json(),dict) or config.json().get('demo_instance')!=marker:last='INSTANCE_MISMATCH'
+                    elif not isinstance(config.json(),dict) or config.json().get(instance_field)!=marker:last='INSTANCE_MISMATCH'
+                    elif expected_environment and config.json().get('deployment_environment')!=expected_environment:last='ENVIRONMENT_MISMATCH'
+                    elif expected_project_ref and config.json().get('supabase_project_ref')!=expected_project_ref:last='PROJECT_MISMATCH'
                     elif client.get(endpoint+'/api/status').status_code!=401:last='AUTH_GATE_FAILED'
                     else:
                         page=client.get(endpoint+'/')

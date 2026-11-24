@@ -171,12 +171,14 @@ namespace WorldOutLoud
                         using var request = UnityWebRequest.Get(value + "/api/config");
                         request.timeout = 15;
                         yield return request.SendWebRequest();
+                        BackendStatus = $"HTTPS /api/config: {request.result}, HTTP {request.responseCode}, {request.error}";
+                        Debug.Log("WOL " + BackendStatus);
                         if (generation == Generation && request.result == UnityWebRequest.Result.Success && request.downloadHandler.text.Contains("Supabase"))
                         {
                             Config.server_url = value;
                             Config.enable_live_voice = true;
                             File.WriteAllText(Path.Combine(Application.persistentDataPath, "session.json"), JsonUtility.ToJson(Config));
-                            Status = French ? "HTTPS verifie. A: connexion et consentement." : "HTTPS verified. A: sign in and consent.";
+                            Status = French ? "HTTPS verifie. X: connexion et consentement." : "HTTPS verified. X: sign in and consent.";
                         }
                         else Status = French ? "HTTPS indisponible; diagnostic local." : "HTTPS unavailable; local diagnostics.";
                     }
