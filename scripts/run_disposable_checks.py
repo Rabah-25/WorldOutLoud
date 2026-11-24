@@ -16,7 +16,7 @@ def main():
         for field in ('EMAIL','PASSWORD'):
             a,b='SUPABASE_TEST_'+field+'_A','SUPABASE_TEST_'+field+'_B'
             private[a],private[b]=private[b],private[a]
-    env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','GEMINI_MODEL':'','PYTHONIOENCODING':'utf-8'}
+    env={**os.environ,**private,'CLEANUP_ENABLED':'false','ALLOW_CLOUD_IMAGES':'false','ALLOW_GEMINI_LIVE':'false','GEMINI_API_KEY':'','PYTHONIOENCODING':'utf-8'}
     if args.scoped_cleanup:env.update(RUN_SUPABASE_SCOPED_CLEANUP_INTEGRATION='1',RUN_SUPABASE_CLEANUP_INTEGRATION='0')
     if not args.cleanup and not args.scoped_cleanup:
         env.update(RUN_SUPABASE_CLEANUP_INTEGRATION='0',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='')

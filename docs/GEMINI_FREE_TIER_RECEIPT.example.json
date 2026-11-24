@@ -1,11 +1,24 @@
 {
   "checked_at": "REPLACE_WITH_VERIFIED_UTC_TIMESTAMP",
-  "project_id": "REPLACE_WITH_ACTUAL_AI_STUDIO_PROJECT_ID",
+  "project_id": "gen-lang-client-0825900537",
   "key_sha256": "SHA256_OF_THE_SAME_BACKEND_KEY_DO_NOT_PASTE_THE_KEY",
   "tier": "UNVERIFIED",
   "billing_attached": null,
   "models": {
-    "gemini-3.5-flash-lite": {"available": false, "rpm": null, "rpd": null, "tpm": null},
-    "gemini-3.1-flash-live-preview": {"available": false, "rpm": null, "rpd": null, "tpm": null, "concurrent_sessions": null}
-  }
+    "gemini-3.5-flash-lite": {
+      "available": false,
+      "rpm": 15,
+      "rpd": 500,
+      "tpm": 250000
+    },
+    "gemini-3.8-live": {
+      "available": false,
+      "rpm": "unlimited",
+      "rpd": null,
+      "tpm": 65000,
+      "concurrent_sessions": null
+    }
+  },
+  "key_project_verified": false,
+  "evidence_source": "Owner project/tier/quota observation; verify this exact key belongs to project before enabling"
 }

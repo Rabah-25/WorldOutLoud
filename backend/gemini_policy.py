@@ -8,9 +8,23 @@ from zoneinfo import ZoneInfo
 from .supabase_repository import CloudError
 
 VISION_MODEL='gemini-3.5-flash-lite'
-LIVE_MODEL='gemini-3.1-flash-live-preview'
+LIVE_MODEL='gemini-3.8-live'
+PROJECT_ID='gen-lang-client-0825900537'
 lock=threading.Lock()
 observed={}
+
+def positive_limit(value):
+    return isinstance(value,int) and not isinstance(value,bool) and value>0
+
+
+def valid_limit(value):
+    # None means not displayed/unspecified, never an invented unlimited quota.
+    return value is None or value=='unlimited' or positive_limit(value)
+
+
+def reached(count,limit):
+    return positive_limit(limit) and count>=limit
+
 
 def model(kind):
     return (os.getenv('GEMINI_VISION_MODEL') or VISION_MODEL) if kind=='vision' else (os.getenv('GEMINI_LIVE_MODEL') or LIVE_MODEL)
@@ -30,10 +44,10 @@ def eligibility(kind,settings=None):
         fresh = 0 <= age <= 86400
         free = receipt['tier']=='Free' and receipt['billing_attached'] is False
         same_key = receipt['key_sha256']==hashlib.sha256(config['GEMINI_API_KEY'].encode()).hexdigest()
-        project_known = isinstance(receipt['project_id'],str) and bool(receipt['project_id'].strip())
-        quotas_verified = all(isinstance(limits.get(k),int) and not isinstance(limits[k],bool) and limits[k]>0 for k in ('rpm','rpd','tpm'))
+        project_known = receipt['project_id']==config.get('GEMINI_PROJECT_ID',PROJECT_ID) and receipt.get('key_project_verified') is True
+        quotas_verified = all(k in limits and valid_limit(limits[k]) for k in ('rpm','rpd','tpm')) and positive_limit(limits['tpm'])
         sessions = limits.get('concurrent_sessions')
-        live_quota_verified = kind!='live' or isinstance(sessions,int) and not isinstance(sessions,bool) and sessions>0
+        live_quota_verified = sessions is None or positive_limit(sessions)
         if not (fresh and free and same_key and project_known and quotas_verified and live_quota_verified and limits['available'] is True):
             return blocked('GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED')
     except (OSError,ValueError,TypeError,KeyError):return blocked('GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED')
@@ -56,6 +70,7 @@ def next_day():
 
 def reserve(kind,input_tokens):
     status=require(kind);selected=status['model'];limits=status['quotas'];now=time.time()
+    if not isinstance(input_tokens,int) or isinstance(input_tokens,bool) or input_tokens<0:raise CloudError('GEMINI_TOKEN_ESTIMATE_INVALID')
     path=Path(os.getenv('GEMINI_USAGE_FILE','tmp/gemini-usage.json'))
     with lock:
         try:data=json.loads(path.read_text(encoding='utf-8'))
@@ -68,7 +83,7 @@ def reserve(kind,input_tokens):
         if entry.get('day')!=day:entry={'day':day,'requests':0,'window':[],'blocked_until':0}
         if entry.get('blocked_until',0)>now:raise CloudError('GEMINI_RATE_OR_QUOTA')
         window=[row for row in entry['window'] if now-row[0]<60]
-        if entry['requests']>=limits['rpd'] or len(window)>=limits['rpm'] or sum(row[1] for row in window)+input_tokens>limits['tpm']:raise CloudError('GEMINI_LOCAL_QUOTA_GUARD')
+        if reached(entry['requests'],limits['rpd']) or reached(len(window),limits['rpm']) or sum(row[1] for row in window)+input_tokens>limits['tpm']:raise CloudError('GEMINI_LOCAL_QUOTA_GUARD')
         entry.update(requests=entry['requests']+1,window=window+[[now,input_tokens]])
         data[key]=entry
         try:

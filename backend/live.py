@@ -13,8 +13,8 @@ from fastapi import WebSocket, WebSocketDisconnect
 from .supabase_repository import CloudError
 
 TOOLS = [{'functionDeclarations': [
-    {'name':'search_memory','description':'Retrieve only this signed-in user visual history; query may contain time in EN or FR.','parameters':{'type':'OBJECT','properties':{'query':{'type':'STRING'}},'required':['query']}},
-    {'name':'get_current_context','description':'Request one selected privacy-processed current camera image and fresh native object/depth metadata when a visual question needs it. Never assume an old image is current.','parameters':{'type':'OBJECT','properties':{}}}
+    {'name':'search_memory','description':'Retrieve only this signed-in user visual history; query may contain time in EN or FR.','behavior':'BLOCKING','parameters':{'type':'OBJECT','properties':{'query':{'type':'STRING'}},'required':['query']}},
+    {'name':'get_current_context','description':'Request one selected privacy-processed current camera image and fresh native object/depth metadata when a visual question needs it. Never assume an old image is current.','behavior':'BLOCKING','parameters':{'type':'OBJECT','properties':{}}}
 ]}]
 resumptions = {}
 active = set()
@@ -77,7 +77,9 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             await socket.send_json({'error':'LIVE_DISABLED','fallback':'OCR/object evidence and typed questions'})
             await socket.close(code=4403);return
         status=require('live')
-        if user.user_id in active or len(active)>=min(16,status['quotas']['concurrent_sessions']):
+        # One process-wide Live session is an application resource cap, not a provider allowance.
+        provider_cap=status['quotas'].get('concurrent_sessions')
+        if user.user_id in active or len(active)>=min(1,provider_cap if provider_cap is not None else 1):
             await socket.close(code=4429)
             return
         active.add(user.user_id)

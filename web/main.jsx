@@ -986,7 +986,7 @@ function App() {
           </label>
           <p role="status">
             Gemini vision: {status?.gemini_vision?.model || config?.gemini_vision?.model || "gemini-3.5-flash-lite"} - {status?.gemini_vision?.status || config?.gemini_vision?.status || "UNVERIFIED"} {status?.gemini_vision?.error || config?.gemini_vision?.error || ""}
-            <br />Gemini Live: {status?.gemini_live?.model || config?.gemini_live?.model || "gemini-3.1-flash-live-preview"} - {status?.gemini_live?.status || config?.gemini_live?.status || "UNVERIFIED"} {status?.gemini_live?.error || config?.gemini_live?.error || ""}
+            <br />Gemini Live: {status?.gemini_live?.model || config?.gemini_live?.model || "gemini-3.8-live"} - {status?.gemini_live?.status || config?.gemini_live?.status || "UNVERIFIED"} {status?.gemini_live?.error || config?.gemini_live?.error || ""}
           </p>
           <p>{l("Speech: Gemini Live only (EN / FR)","Voix : Gemini Live uniquement (EN / FR)")}</p>
           <label className="consent">

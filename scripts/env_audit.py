@@ -3,11 +3,11 @@ import json,os,re
 from pathlib import Path
 from dotenv import dotenv_values
 
-MODELS={'GEMINI_VISION_MODEL':'gemini-3.5-flash-lite','GEMINI_LIVE_MODEL':'gemini-3.1-flash-live-preview'}
+MODELS={'GEMINI_VISION_MODEL':'gemini-3.5-flash-lite','GEMINI_LIVE_MODEL':'gemini-3.8-live'}
 RETIRED=re.compile(r'VOSK|PIPER|ALLOW_LOCAL_SPEECH|LOCAL_STT|LOCAL_TTS|OFFLINE_SPEECH|ENABLE_FALLBACK_VOICE',re.I)
 
 def retired_names(values):
-    return [key for key,value in values.items() if RETIRED.search(key) or value and re.search(r'vosk|piper',str(value),re.I) and re.search(r'MODEL|VOICE|SPEECH|EXECUTABLE|STT|TTS',key,re.I)]
+    return [key for key,value in values.items() if key=='GEMINI_MODEL' or RETIRED.search(key) or value and re.search(r'vosk|piper',str(value),re.I) and re.search(r'MODEL|VOICE|SPEECH|EXECUTABLE|STT|TTS',key,re.I)]
 
 def windows_overrides():
     rows=[{'scope':'Process','name':name} for name in retired_names(os.environ)]

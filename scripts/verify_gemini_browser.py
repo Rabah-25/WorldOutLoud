@@ -8,7 +8,7 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         if self.path=='/api/config':
-            data=json.dumps({'supabase_configured':True,'deployment_environment':'disposable','semantic_search':True,**{'gemini_'+k:{'model':m,'status':'BLOCKED','error':'GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED','available':False} for k,m in [('vision','gemini-3.5-flash-lite'),('live','gemini-3.1-flash-live-preview')]}}).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(data)
+            data=json.dumps({'supabase_configured':True,'deployment_environment':'disposable','semantic_search':True,**{'gemini_'+k:{'model':m,'status':'BLOCKED','error':'GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED','available':False} for k,m in [('vision','gemini-3.5-flash-lite'),('live','gemini-3.8-live')]}}).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(data)
         else:super().do_GET()
 async def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root/'dist')));threading.Thread(target=server.serve_forever,daemon=True).start()

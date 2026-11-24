@@ -116,3 +116,38 @@ def test_live_history_tool_applies_time_and_owner_scope(client,cloud,gemini_free
         socket.send_json({'token':'user-a','language':'fr','session_id':sid})
         assert socket.receive_json()['ready'];assert socket.receive_json()['serverContent']['turnComplete']
     assert calls[0][0]==USER_A and calls[0][1]==sid and calls[0][2] and calls[0][3] and not calls[0][4]
+
+
+@pytest.mark.parametrize('dimension,value',[('rpm','unlimited'),('rpd',None),('concurrent_sessions',None)])
+def test_explicit_unlimited_or_unspecified_live_dimensions(gemini_free,dimension,value):
+    path=gemini_free();data=json.loads(path.read_text());limits=data['models'][policy.LIVE_MODEL]
+    limits.update(rpm='unlimited',rpd=None,tpm=65000,concurrent_sessions=None);limits[dimension]=value
+    path.write_text(json.dumps(data))
+    assert policy.eligibility('live')['error'] is None
+    for _ in range(3):policy.reserve('live',16000)
+    with pytest.raises(CloudError,match='GEMINI_LOCAL_QUOTA_GUARD'):policy.reserve('live',18000)
+
+
+@pytest.mark.parametrize('change',[{'key_project_verified':False},{'project_id':'different-project'}])
+def test_unmatched_project_binding_never_authorizes_generation(gemini_free,change):
+    path=gemini_free();data=json.loads(path.read_text());data.update(change);path.write_text(json.dumps(data))
+    assert policy.eligibility('live')['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'
+
+
+@pytest.mark.parametrize('value',[0,-1,True,'unknown',1.5])
+def test_malformed_live_quota_dimensions_fail_closed(gemini_free,value):
+    path=gemini_free();data=json.loads(path.read_text());data['models'][policy.LIVE_MODEL]['rpd']=value;path.write_text(json.dumps(data))
+    assert policy.eligibility('live')['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'
+
+
+def test_missing_dimension_is_not_silently_unlimited(gemini_free):
+    path=gemini_free();data=json.loads(path.read_text());del data['models'][policy.LIVE_MODEL]['rpd'];path.write_text(json.dumps(data))
+    assert policy.eligibility('live')['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'
+
+
+def test_38_live_preserves_synchronous_privacy_tool_flow():
+    from backend.live import setup
+    config=setup(policy.LIVE_MODEL,'fr')['setup']
+    assert config['model']=='models/gemini-3.8-live'
+    assert all(tool['behavior']=='BLOCKING' for tool in config['tools'][0]['functionDeclarations'])
+    assert 'thinkingConfig' not in config['generationConfig']

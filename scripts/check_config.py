@@ -47,9 +47,9 @@ def main():
 def demo_gemini(root):
     # Only Gemini-specific values are allowed; Supabase production values never follow.
     root=Path(root);source=dotenv_values(root/'.env.gemini') if (root/'.env.gemini').is_file() else dotenv_values(root/'.env')
-    keys=('GEMINI_API_KEY','GEMINI_FREE_TIER_RECEIPT','GEMINI_USAGE_FILE','ALLOW_CLOUD_IMAGES','ALLOW_GEMINI_LIVE','FREE_TIER_CONFIRMED')
+    keys=('GEMINI_PROJECT_ID','GEMINI_API_KEY','GEMINI_FREE_TIER_RECEIPT','GEMINI_USAGE_FILE','ALLOW_CLOUD_IMAGES','ALLOW_GEMINI_LIVE','FREE_TIER_CONFIRMED')
     result={key:source.get(key,'') or '' for key in keys}
-    result.update({key:source.get(key) or value for key,value in {'GEMINI_VISION_MODEL':'gemini-3.5-flash-lite','GEMINI_LIVE_MODEL':'gemini-3.1-flash-live-preview'}.items()})
+    result.update({key:source.get(key) or value for key,value in {'GEMINI_VISION_MODEL':'gemini-3.5-flash-lite','GEMINI_LIVE_MODEL':'gemini-3.8-live'}.items()})
     for key,default in (('GEMINI_FREE_TIER_RECEIPT','tmp/gemini-free-tier.json'),('GEMINI_USAGE_FILE','tmp/gemini-usage.json')):
         result[key]=str((root/(result[key] or default)).resolve())
     return result
