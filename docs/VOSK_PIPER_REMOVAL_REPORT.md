@@ -2,7 +2,7 @@
 
 ## Result
 
-**Complete active-engine removal.** Gemini Live (`gemini-3.1-flash-live-preview`) is the only speech recognition and speech generation system. Gemini3.5Flash-Lite visual intelligence is preserved. No replacement speech model or browser speech-recognition/synthesis provider is present. The microphone, shared PCM framing/worklet, authenticated Live socket, speaker playback, interruption, memory tools, privacy, camera/YOLO/depth and WebRTC remain.
+**Complete active-engine removal.** Gemini Live (`gemini-3.8-live`) is the only speech recognition and speech generation system. Gemini3.5Flash-Lite visual intelligence is preserved. No replacement speech model or browser speech-recognition/synthesis provider is present. The microphone, shared PCM framing/worklet, authenticated Live socket, speaker playback, interruption, memory tools, privacy, camera/YOLO/depth and WebRTC remain.
 
 Work: `feature/final-ai-network-integration`, [draft PR5](https://github.com/Rabah-25/WorldOutLoud/pull/5). Implementation commits3b547b0 andce3b83f; the final evidence commit follows them. No merge, force-push, production deployment/data operation or headset installation.
 
@@ -81,3 +81,7 @@ The explicit-path repository-wide reference audit (including hidden configuratio
 The additional inactive project-owned local-provider downloads were removed file by file:6,093 files /3,381,709,037 bytes; `models/vlm` and `tools/llama` are now absent. This resolves the earlier blocked directory-cleanup item without changing global/shared resources.
 
 C# and Editor checks executed, but the exact final APK player build failed because Android is unavailable to BuildPipeline. Headless entitlement404 did not prevent the standalone diagnostic exiting0; the normal Editor separately stalls on UI entitlement404. No new APK exists. All six old APK hashes match. Real disposable read-only private-image/RLS/vector RPC tests passed; the original write-heavy semantic test hit the other account's existing quota and remains failed. Selected-account reserve is54/60 required. Gemini provider calls remain0 because Free eligibility is unverified. No headset or production operation was performed.
+
+## Verified provider configuration, 24 November2026
+
+Gemini Live3.8 is now selected and genuinely tested. [Current Free-tier/provider/APK evidence](GEMINI_FREE_TIER_VERIFICATION.md) supersedes the earlier eligibility/build blocker. No removed speech model was reintroduced; all PCM/microphone/playback infrastructure remains.

@@ -1,7 +1,52 @@
 {
-  "recorded_utc": "2026-11-22T10:50:27.522446+00:00",
-  "verdict": "STARTUP PREREQUISITES PASS; see Gemini provider status",
+  "recorded_utc": "2026-11-24T19:30:06.233095+00:00",
+  "verdict": "NOT READY \u2014 SOFTWARE BLOCKERS REMAIN",
   "checks": [
+    {
+      "name": "environment_file_consistency",
+      "status": "PASS",
+      "ok": true,
+      "actual_private_env_inspected": true,
+      "files": [
+        {
+          "file": ".env",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        },
+        {
+          "file": ".env.disposable",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.disposable.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        }
+      ],
+      "optional_or_required_absent": [
+        ".env.local",
+        ".env.development",
+        ".env.production",
+        ".env.gemini"
+      ],
+      "retired_environment_overrides": [],
+      "values_reported": false,
+      "persistent_environment_modified": false
+    },
     {
       "name": "configuration",
       "status": "PASS",
@@ -91,9 +136,9 @@
     },
     {
       "name": "free_memory",
-      "status": "PASS",
-      "ok": true,
-      "available_gib": 3.59,
+      "status": "BLOCKED",
+      "ok": false,
+      "available_gib": 1.79,
       "minimum_gib": 3,
       "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
     },
@@ -104,16 +149,22 @@
       "account": "B",
       "capacity": {
         "observations": {
-          "used": 138,
-          "remaining": 62
+          "used": 147,
+          "remaining": 53
         },
         "questions": {
-          "used": 31,
-          "remaining": 469
+          "used": 41,
+          "remaining": 459
         }
       },
       "minimum_free": {
-        "observations": 60,
+        "observations": 31,
+        "questions": 20
+      },
+      "demo_plan": {
+        "duration_seconds": 300,
+        "selection_interval_seconds": 10,
+        "observations": 31,
         "questions": 20
       },
       "writes": 0
@@ -122,8 +173,8 @@
       "name": "quest_apk",
       "status": "PASS",
       "ok": true,
-      "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Integrated-20261121-230622.apk",
-      "sha256": "9902c0f744eddc95a7c33ab9af4f4272f5b92e30d3253725c1373ce6ea1af871",
+      "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Gemini-Only.apk",
+      "sha256": "d5de5c48434769412a79b0d93b149d891d86afde3db9ab6c695f584f2f50ade2",
       "package": "org.worldoutloud.quest",
       "installed": false
     },
@@ -157,11 +208,18 @@
       "provider_status": {
         "model": "gemini-3.5-flash-lite",
         "available": false,
-        "status": "BLOCKED",
-        "account_tier": "unverified",
-        "billing_attached": "unverified",
-        "quotas": null,
-        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 generateContent",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
       },
       "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
     },
@@ -170,13 +228,21 @@
       "status": "PASS",
       "ok": true,
       "provider_status": {
-        "model": "gemini-3.1-flash-live-preview",
+        "model": "gemini-3.8-live",
         "available": false,
-        "status": "BLOCKED",
-        "account_tier": "unverified",
-        "billing_attached": "unverified",
-        "quotas": null,
-        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 bidiGenerateContent",
+          "rpm": "unlimited",
+          "tpm": 65000,
+          "rpd": null,
+          "concurrent_sessions": null
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
       },
       "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
     },

@@ -21,7 +21,7 @@ flowchart LR
   S --> D[Finalize metadata / objects in PostgreSQL]
   D --> H[Owner-scoped FTS / label / time search]
   H --> G[Gemini 3.5 Flash-Lite vision]
-  R <-->|authenticated microphone / generated audio| GL[Gemini 3.1 Flash Live Preview]
+  R <-->|authenticated microphone / generated audio| GL[Gemini 3.8 Live]
   GL -->|owner-scoped memory / selected current-context tools| R
   G --> T[EN-FR text answers]
   GL --> AU[EN-FR generated voice]

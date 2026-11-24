@@ -1,6 +1,6 @@
 # Gemini visual intelligence
 
-The primary provider is `gemini-3.5-flash-lite` (`GEMINI_VISION_MODEL`). The primary audio-to-audio interface is `gemini-3.1-flash-live-preview` (`GEMINI_LIVE_MODEL`). No local vision-language inference server is used.
+The primary provider is `gemini-3.5-flash-lite` (`GEMINI_VISION_MODEL`). The primary audio-to-audio interface is `gemini-3.8-live` (`GEMINI_LIVE_MODEL`). No local vision-language inference server is used.
 
 Selected useful Quest frames still go through OpenCV, YOLOv9t, Tesseract and mandatory face redaction. Image-conditioned `/api/ask` sends only the selected redacted image plus authorized timestamps/OCR/detections when the user has explicitly enabled cloud-image consent. Supabase remains the sole persistent multimedia memory; current RAM frames never borrow stopped/archived evidence. Missing evidence, invalid depth and stale images remain unavailable.
 

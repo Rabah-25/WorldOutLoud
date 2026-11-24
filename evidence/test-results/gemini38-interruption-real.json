@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "model": "gemini-3.8-live",
+  "provider_sessions": 1,
+  "interruption_requested_after_actual_audio": true,
+  "provider_interrupted_event": true,
+  "generated_samples_after_interruption": 21121,
+  "input": "typed interruption, not physical voice barge-in",
+  "microphone": "NOT TESTED",
+  "database_writes": 0,
+  "device_operations": 0
+}

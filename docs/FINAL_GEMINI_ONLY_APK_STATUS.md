@@ -1,3 +1,5 @@
+> Historical22November report. [Current24November configuration and actual provider/APK verification](GEMINI_FREE_TIER_VERIFICATION.md) supersedes the blocked status below. Current voice model: `gemini-3.8-live`.
+
 # Final Gemini-only cleanup and APK status
 
 Verified locally on 22 November 2026. Source/build attempt: `9efe33a29f1f455d886625bbc8224e7aa243163a`. This report supersedes earlier readiness statements where they conflict with current results.

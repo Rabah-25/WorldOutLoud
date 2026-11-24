@@ -1,3 +1,5 @@
+> Historical22November report. [Current24November configuration and actual provider/APK verification](GEMINI_FREE_TIER_VERIFICATION.md) supersedes the blocked status below. Current voice model: `gemini-3.8-live`.
+
 # Gemini architecture restoration - 22 November 2026
 
 ## Current result

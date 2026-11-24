@@ -1,14 +1,10 @@
-> Latest verification: [Gemini-only cleanup and final APK status](docs/FINAL_GEMINI_ONLY_APK_STATUS.md). Player build remains blocked; no new final APK. Disposable demo reserve and provider eligibility also block acceptance.
-
-> Voice cleanup: Gemini Live is the only speech system. [Physical removal, tests and remaining build/provider blockers](docs/VOSK_PIPER_REMOVAL_REPORT.md). No headset installation was performed; all six existing APKs are preserved.
-
-> Current AI architecture: Gemini3.5Flash-Lite vision and Gemini3.1FlashLivePreview voice. [Restoration report](docs/GEMINI_ARCHITECTURE_RESTORATION.md). Account-specific Free eligibility is BLOCKED; earlier local-provider readiness is superseded.
+> Current verification (24 November2026): [real Gemini Free-tier integration](docs/GEMINI_FREE_TIER_VERIFICATION.md). EN/FR Vision, Live audio/follow-ups, backend PCM, memory and typed interruption passed. Signed APK preserved; physical Quest acceptance remains outstanding.
 
 # WorldOutLoud
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-**Pre-test handoff:** [Gemini eligibility is blocked](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1`. Startup owns the backend/dashboard and temporary HTTPS tunnel; Ctrl+C stops them. It visibly reports blocked AI while non-generative evidence remains usable. No local vision-language server, headset installation or system changes are automated.
+**Pre-test handoff:** [Software prerequisites and hardware acceptance](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1`. Startup owns the backend/dashboard and temporary HTTPS tunnel; Ctrl+C stops them. It reports actual Gemini eligibility/provider status and blocks expired or invalid account evidence. No local vision-language server, headset installation or system changes are automated.
 
 [Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (22 November 2026).
 

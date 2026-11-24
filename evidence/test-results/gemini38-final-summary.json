@@ -1,0 +1,49 @@
+{
+  "status": "REAL_PROVIDER_SOFTWARE_PASS_HARDWARE_NOT_RUN",
+  "project_id": "gen-lang-client-0825900537",
+  "account_evidence": "owner normal Chrome observation + local masked key match + authenticated metadata",
+  "vision_model": "gemini-3.5-flash-lite",
+  "live_model": "gemini-3.8-live",
+  "vision_requests": 3,
+  "live_sessions": 5,
+  "metadata_requests": 2,
+  "generated_audio_input_not_human_microphone": true,
+  "real_supabase_memory": "PASS authored sign + French semantic recall",
+  "real_backend_pcm_en_fr": "PASS",
+  "real_interruption": "PASS typed mid-generation; voice barge-in NOT TESTED",
+  "python_passed": 162,
+  "python_opt_in_skipped": 6,
+  "javascript_passed": 26,
+  "react_build": "PASS",
+  "quest_core_checks": 25,
+  "csharp_syntax_files": 11,
+  "capacity": {
+    "account": "B",
+    "free_observations": 53,
+    "demo_required": 31,
+    "duration_seconds": 300,
+    "storage_interval_seconds": 10
+  },
+  "new_authored_observations": 1,
+  "new_test_questions": 2,
+  "old_records_deleted": 0,
+  "database_quotas_changed": false,
+  "production_operations": 0,
+  "device_operations": 0,
+  "native_rebuild": false,
+  "apks_preserved": 7,
+  "receipt_freshness_seconds": 86400,
+  "real_429_deliberately_induced": false,
+  "remaining_acceptance": [
+    "physical Quest microphone/speakers and human voice barge-in",
+    "Quest camera/depth/UI",
+    "trusted HTTPS Quest connection and cross-network media",
+    "fresh owner verification when private24h receipt expires"
+  ],
+  "source_commits": {
+    "model_quotas": "3f9060e",
+    "storage_pacing": "3bf6e53",
+    "opt_in_probes": "d9b2b01"
+  },
+  "review": "ECC verification-loop and source-driven review; Ponytail checklist; local Graphify dependency query (existing partial map, not runtime proof)"
+}

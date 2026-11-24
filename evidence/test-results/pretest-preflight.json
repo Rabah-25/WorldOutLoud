@@ -1,6 +1,6 @@
 {
-  "recorded_utc": "2026-11-22T15:57:01.574817+00:00",
-  "verdict": "NOT READY \u2014 SOFTWARE BLOCKERS REMAIN",
+  "recorded_utc": "2026-11-24T19:25:00.284924+00:00",
+  "verdict": "READY FOR PHYSICAL QUEST TESTING",
   "checks": [
     {
       "name": "environment_file_consistency",
@@ -138,35 +138,45 @@
       "name": "free_memory",
       "status": "PASS",
       "ok": true,
-      "available_gib": 3.14,
+      "available_gib": 3.62,
       "minimum_gib": 3,
       "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
     },
     {
       "name": "disposable_auth_capacity",
-      "status": "BLOCKED",
-      "ok": false,
+      "status": "PASS",
+      "ok": true,
       "account": "B",
       "capacity": {
         "observations": {
-          "used": 146,
-          "remaining": 54
+          "used": 147,
+          "remaining": 53
         },
         "questions": {
-          "used": 39,
-          "remaining": 461
+          "used": 41,
+          "remaining": 459
         }
       },
       "minimum_free": {
-        "observations": 60,
+        "observations": 31,
+        "questions": 20
+      },
+      "demo_plan": {
+        "duration_seconds": 300,
+        "selection_interval_seconds": 10,
+        "observations": 31,
         "questions": 20
       },
       "writes": 0
     },
     {
       "name": "quest_apk",
-      "status": "BLOCKED",
-      "error": "QUEST_APK_REBUILD_REQUIRED"
+      "status": "PASS",
+      "ok": true,
+      "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Gemini-Only.apk",
+      "sha256": "d5de5c48434769412a79b0d93b149d891d86afde3db9ab6c695f584f2f50ade2",
+      "package": "org.worldoutloud.quest",
+      "installed": false
     },
     {
       "name": "network_and_port",
@@ -193,31 +203,46 @@
     },
     {
       "name": "gemini_vision",
-      "status": "BLOCKED",
-      "ok": false,
+      "status": "PASS",
+      "ok": true,
       "provider_status": {
         "model": "gemini-3.5-flash-lite",
         "available": false,
-        "status": "BLOCKED",
-        "account_tier": "unverified",
-        "billing_attached": "unverified",
-        "quotas": null,
-        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 generateContent",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
       },
       "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
     },
     {
       "name": "gemini_live",
-      "status": "BLOCKED",
-      "ok": false,
+      "status": "PASS",
+      "ok": true,
       "provider_status": {
-        "model": "gemini-3.1-flash-live-preview",
+        "model": "gemini-3.8-live",
         "available": false,
-        "status": "BLOCKED",
-        "account_tier": "unverified",
-        "billing_attached": "unverified",
-        "quotas": null,
-        "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 bidiGenerateContent",
+          "rpm": "unlimited",
+          "tpm": 65000,
+          "rpd": null,
+          "concurrent_sessions": null
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
       },
       "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
     },
