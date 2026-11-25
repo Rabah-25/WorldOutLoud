@@ -102,7 +102,7 @@ class UserState:
         self.private_track=None;self.private_relay=MediaRelay()
         self.voice_metrics={}
         self.capture_telemetry=None
-        self.metrics = {'processed':0,'processing_skipped':0,'storage_errors':0,'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
+        self.metrics = {'selection_checks':0,'processing_errors':0,'processed':0,'processing_skipped':0,'storage_errors':0,'received':0,'saved':0,'duplicates':0,'processing_ms':0,'memory_error':None}
 
 
 def state_for(user):
@@ -240,14 +240,15 @@ async def status(repo=Depends(repository)):
     recent=[stamp for stamp in state.received_times if time.monotonic()-stamp<3]
     transport_fps=(len(recent)-1)/(recent[-1]-recent[0]) if len(recent)>1 else 0
     capture={**state.capture_telemetry,'age_ms':round((time.monotonic()-state.capture_telemetry['received_monotonic'])*1000,1)} if state.capture_telemetry else None
-    if capture is not None:capture.pop('received_monotonic',None)
-    pipeline={'capture':capture,'transport':{'received':state.metrics['received'],'fps':round(transport_fps,1),'latest_timestamp':state.latest_timestamp,'age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None},'processing':{'processed':state.metrics['processed'],'skipped':state.metrics['processing_skipped'],'latency_ms':state.metrics.get('processing_ms')},'storage':{'saved_this_process':state.metrics['saved'],'total_ready':state.storage_count,'latest':{'timestamp':state.latest_storage['timestamp'],'id':state.latest_storage['id']} if state.latest_storage else None,'errors':state.metrics['storage_errors']},'voice':state.voice_metrics,'viewer_privacy':state.private_track.metrics if state.private_track is not None else None}
+    if capture is not None:
+        capture.pop('received_monotonic',None);capture['fresh']=capture['age_ms']<5000
+    pipeline={'capture':capture,'transport':{'received':state.metrics['received'],'fps':round(transport_fps,1),'dropped_frames':None,'drop_metric':'packet loss is reported separately in rtc stats','latest_timestamp':state.latest_timestamp,'age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None},'processing':{'processed':state.metrics['processed'],'skipped':state.metrics['processing_skipped'],'selector_checks':state.metrics['selection_checks'],'errors':state.metrics['processing_errors'],'last_selected_total_ms':state.metrics.get('selected_processing_ms'),'timings':state.vision.timings,'latency_ms':state.metrics.get('processing_ms')},'storage':{'saved_this_process':state.metrics['saved'],'total_ready':state.storage_count,'latest':{'timestamp':state.latest_storage['timestamp'],'id':state.latest_storage['id']} if state.latest_storage else None,'errors':state.metrics['storage_errors']},'voice':state.voice_metrics,'viewer_privacy':state.private_track.metrics if state.private_track is not None else None}
     from .rtc_stats import transport_evidence
     rtc=[]
     for peer in list(state.peers):
         try:rtc.append({'publisher':peer is state.publisher,**await transport_evidence(peer)})
         except Exception:rtc.append({'publisher':peer is state.publisher,'error':'RTC_STATS_UNAVAILABLE'})
-    return {'backend_instance':os.getenv('WOL_BACKEND_INSTANCE'),'pipeline':pipeline,'rtc':rtc,'stream':state.live is not None,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
+    return {'backend_instance':os.getenv('WOL_BACKEND_INSTANCE'),'pipeline':pipeline,'rtc':rtc,'stream':state.live is not None and bool(state.last_rtp_received) and time.monotonic()-state.last_rtp_received<3,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
             'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision')['available'],
             'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live'),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
@@ -335,11 +336,12 @@ async def process(picture,repo,state,session_id,strict=False,capture_info=None):
         state.metrics['processing_skipped']+=1;return
     async with state.lock:
         start=time.monotonic()
-        state.metrics['processed']+=1
+        state.metrics['selection_checks']+=1
         try:
             async with inference_lock:
                 result=await asyncio.to_thread(state.vision.process,picture)
             if result:
+                state.metrics['processed']+=1
                 jpeg,text,objects,sharpness=result
                 native=state.native.current()
                 save_start=time.perf_counter()
@@ -378,10 +380,12 @@ async def process(picture,repo,state,session_id,strict=False,capture_info=None):
             state.retry_at=time.monotonic()+30
             if strict:raise
         except Exception:
+            state.metrics['processing_errors']+=1
             state.metrics['memory_error']='FRAME_PROCESSING_FAILED'
             if strict:raise HTTPException(503,'FRAME_PROCESSING_FAILED')
         finally:
             state.metrics['processing_ms']=round((time.monotonic()-start)*1000,1)
+            if 'result' in locals() and result:state.metrics['selected_processing_ms']=state.metrics['processing_ms']
 
 
 @app.post('/api/frame')

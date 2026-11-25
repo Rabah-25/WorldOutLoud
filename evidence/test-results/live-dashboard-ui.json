@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "scope": "actual Chrome against current HTTPS assets with authored API fixtures; not production-account authentication or real media",
+  "checks": [
+    {
+      "width": 390,
+      "inline_error": true,
+      "password_cleared": true,
+      "aria_error_association": true,
+      "video_element_preserved_across_views": true,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "inline_error": true,
+      "password_cleared": true,
+      "aria_error_association": true,
+      "video_element_preserved_across_views": true,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "inline_error": true,
+      "password_cleared": true,
+      "aria_error_association": true,
+      "video_element_preserved_across_views": true,
+      "overflow": false
+    }
+  ],
+  "private_fixture_views": "PASS",
+  "physical_android": "NOT TESTED"
+}

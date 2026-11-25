@@ -7,15 +7,19 @@
   "rounds": [
     {
       "round": 1,
-      "changing_decoded_frames": 8,
-      "received": 56,
+      "changing_decoded_frames": 9,
+      "received": 67,
       "pause_age_ms": 2375.0,
       "resumed_age_ms": 0.0,
       "viewer_transport": {
+        "packets_lost": 0,
+        "jitter_rtp_units": [
+          13964
+        ],
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2217,
+            "bytes_received": 2145,
             "bytes_sent": 1500
           }
         ],
@@ -26,21 +30,25 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 9
+        "inbound_rtp_packets": 10
       }
     },
     {
       "round": 2,
-      "changing_decoded_frames": 11,
-      "received": 150,
-      "pause_age_ms": 2390.0,
-      "resumed_age_ms": 47.0,
+      "changing_decoded_frames": 8,
+      "received": 123,
+      "pause_age_ms": 2391.0,
+      "resumed_age_ms": 0.0,
       "viewer_transport": {
+        "packets_lost": 0,
+        "jitter_rtp_units": [
+          479
+        ],
         "transport": [
           {
             "dtls_state": "connected",
-            "bytes_received": 2522,
-            "bytes_sent": 1448
+            "bytes_received": 1950,
+            "bytes_sent": 1551
           }
         ],
         "selected_pairs": [
@@ -50,7 +58,7 @@
             "protocol": "udp"
           }
         ],
-        "inbound_rtp_packets": 12
+        "inbound_rtp_packets": 9
       }
     }
   ],
@@ -73,6 +81,6 @@
   "publisher_shutdown": true,
   "republish": true,
   "unauthorized_denied": true,
-  "elapsed_seconds": 6.88,
+  "elapsed_seconds": 7.38,
   "separate_processes": true
 }
