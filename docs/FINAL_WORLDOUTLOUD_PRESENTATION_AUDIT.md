@@ -65,3 +65,7 @@ Before a new session, renew legitimate expired Gemini eligibility evidence throu
 Next owner test: same real account in browser and Quest; online mode, X; native email Next/password Done; explicit image opt-in for nonpersonal sign/chair; Watch Live; EN/FR scene/sign/follow-up and recall; stop B. Measure new RTP/capture counters, decoded FPS, frame age, privacy coverage, queue/drop metrics and first-response proxy. Confirm actual audible playback and quality separately. Depth, reconnect, longer concurrent operation and different-network ICE remain pending. No guaranteed free cross-network TURN relay is claimed.
 
 Git: `feature/final-ai-network-integration`, PR #5 must remain draft. Exact final commit is the commit containing this report (see `git log -1`); do not treat earlier binary source commit as later documentation revision.
+
+## Hardware automation follow-up - 25 November
+
+Added [real-device test runner](QUEST_HARDWARE_TEST_RUNNER.md). Executed USB/APK verification and local monitoring on the actual connected Quest. Five fresh samples, zero frame-count delta: camera acceptance BLOCKED. Real backend startup was blocked by the unchanged 3 GiB available-memory guard. No production password requested, no synthetic physical evidence, no image sharing or new installation. Regression now 177 Python passed / six skipped. Real dashboard observer added but not executed without a fresh backend.
