@@ -48,3 +48,12 @@ def test_production_https_requires_identity_and_anonymous_denial():
         assert wait_ready('https://fixture.test','own',client=client,resolver=lambda *a,**k:[],instance_field='backend_instance',expected_environment='production',expected_project_ref=PIN)['status']=='PASS'
         config['supabase_project_ref']='wrong'
         with pytest.raises(RuntimeError,match='PROJECT_MISMATCH'):wait_ready('https://fixture.test','own',timeout=.001,pause=lambda _:None,client=client,resolver=lambda *a,**k:[],instance_field='backend_instance',expected_environment='production',expected_project_ref=PIN)
+
+
+def test_runtime_reports_resource_and_provider_blockers_together(monkeypatch):
+    from scripts import start_live
+    monkeypatch.setattr(start_live,'available_memory_gib',lambda:2.5)
+    monkeypatch.setattr(start_live,'eligibility',lambda *args:{'available':False,'error':'GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'})
+    report=start_live.runtime_gates({})
+    assert len(report['blockers'])==3 and report['minimum_ram_gib']==3
+    assert report['gemini']['live']['available'] is False

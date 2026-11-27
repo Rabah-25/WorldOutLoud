@@ -41,6 +41,16 @@ def public_ready(origin,marker,pin,client):
     return cfg
 
 
+def runtime_gates(config):
+    """Report independent resource/provider blockers together; never weaken either gate."""
+    ram=available_memory_gib()
+    providers={kind:eligibility(kind,config) for kind in ('vision','live')}
+    errors=(['LIVE_FREE_RAM_BELOW_3GIB'] if ram<3 else [])
+    errors += [kind.upper()+':'+status['error'] for kind,status in providers.items() if status.get('error')]
+    return {'available_ram_gib':round(ram,2),'minimum_ram_gib':3,
+            'gemini':{kind:{'available':status.get('available',False),'error':status.get('error')} for kind,status in providers.items()},'blockers':errors}
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8003);parser.add_argument('--https-endpoint');parser.add_argument('--check',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);args=parser.parse_args();root=Path(__file__).resolve().parents[1];os.chdir(root)
     backend=tunnel=None;log=None;report={'recorded_utc':datetime.now(timezone.utc).isoformat(),'environment':'production','provider':'local FastAPI','authenticated_owner_acceptance':'NOT TESTED','physical_quest':'NOT TESTED','data_deletions':0,'schema_changes':0,'system_network_changes':0,'state':'STARTING'}
@@ -49,11 +59,10 @@ def main():
         config,pin=production_settings(root);report['supabase_project_ref']=pin
         failures=[row['name'] for row in check(root) if row['status']=='FAIL']
         if failures:raise RuntimeError('LIVE_PREREQUISITES_FAILED: '+','.join(failures))
-        ram=available_memory_gib();report['available_ram_gib']=round(ram,2)
-        if ram<3:raise RuntimeError('LIVE_FREE_RAM_BELOW_3GIB')
-        for kind in ('vision','live'):
-            status=eligibility(kind,config)
-            if status.get('error'):raise RuntimeError(status['error'])
+        gates=runtime_gates(config);report.update(gates)
+        print('Runtime prerequisites:',json.dumps(gates),flush=True)
+        if gates['blockers']:raise RuntimeError('; '.join(gates['blockers']))
+        print('Starting verified local engines; public endpoint is not ready yet.',flush=True)
         with socket.socket() as sock:sock.bind(('127.0.0.1',args.port))
         env=child_environment(root,config,pin,secrets.token_hex(12));marker=env['WOL_BACKEND_INSTANCE']
         with httpx.Client(timeout=10,trust_env=False) as client:
@@ -119,6 +128,13 @@ def main():
                 except subprocess.TimeoutExpired:child.kill();child.wait(timeout=5)
         if log:log.close()
         report['owned_services_stopped']=all(child is None or child.poll() is not None for child in (backend,tunnel))
+        # Never leave a stopped endpoint advertised as ready to a subsequent device run.
+        snapshot=root/'tmp/live-endpoint.json'
+        if snapshot.exists() and 'backend_instance' in report:
+            existing=json.loads(snapshot.read_text(encoding='utf-8'))
+            if existing.get('backend_instance')==report['backend_instance']:
+                existing.update(state='STOPPED',owned_services_stopped=report['owned_services_stopped'])
+                snapshot.write_text(json.dumps(existing,indent=2)+'\n',encoding='utf-8')
         (folder/'result.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     return 0
 
