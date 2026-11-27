@@ -32,17 +32,17 @@ def source_inputs(root):
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));parser.add_argument('--integrated',action='store_true');parser.add_argument('--gemini-only',action='store_true',help='Build the fixed final Gemini-only filename without replacing an existing APK');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--editor',type=Path,default=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Unity.exe'));parser.add_argument('--integrated',action='store_true');parser.add_argument('--hil',action='store_true');parser.add_argument('--gemini-only',action='store_true',help='Build the fixed final Gemini-only filename without replacing an existing APK');args=parser.parse_args()
     root=Path(__file__).resolve().parents[1];os.chdir(root)
     stamp=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S');commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     inputs=source_inputs(root);original=root/'quest/WorldOutLoud/Builds/WorldOutLoud.apk'
     original_hash=hashlib.sha256(original.read_bytes()).hexdigest()
-    prefix='WorldOutLoud-Final-Integrated-' if args.integrated else 'WorldOutLoud-Final-'
+    prefix='WorldOutLoud-Hardware-Test-' if args.hil else 'WorldOutLoud-Final-Integrated-' if args.integrated else 'WorldOutLoud-Final-'
     output=root/('quest/WorldOutLoud/Builds/Release/'+('WorldOutLoud-Final-Gemini-Only.apk' if args.gemini_only else prefix+stamp+'.apk'))
     if output.exists():raise ValueError('OUTPUT_ALREADY_EXISTS')
     output.parent.mkdir(parents=True,exist_ok=True);log=root/('tmp/release-unity-'+stamp+'.log')
     diagnostic=root/('tmp/release-environment-'+stamp+'.json')
-    env={**os.environ,'WORLDOUTLOUD_APK_OUTPUT':str(output),'WORLDOUTLOUD_BUILD_DIAGNOSTICS':str(diagnostic)}
+    env={**os.environ,'WORLDOUTLOUD_HIL_BUILD':'true' if args.hil else 'false','WORLDOUTLOUD_APK_OUTPUT':str(output),'WORLDOUTLOUD_BUILD_DIAGNOSTICS':str(diagnostic)}
     result=subprocess.run([str(args.editor),'-batchmode','-quit','-buildTarget','Android','-projectPath',str(root/'quest/WorldOutLoud'),'-executeMethod','WorldOutLoud.Editor.BuildQuest.Build','-logFile',str(log)],env=env,timeout=1200)
     if result.returncode or not output.exists() or 'Build Finished, Result: Success' not in log.read_text(encoding='utf-8',errors='replace'):
         failure={'status':'BLOCKED','source_commit':commit,'requested_apk':output.relative_to(root).as_posix(),'apk_created':output.exists(),'unity_exit_code':result.returncode,'log':log.relative_to(root).as_posix(),'environment':json.loads(diagnostic.read_text(encoding='utf-8')) if diagnostic.exists() else None,'installed':False}
@@ -63,6 +63,6 @@ def main():
     if hashlib.sha256(original.read_bytes()).hexdigest()!=original_hash:raise ValueError('ORIGINAL_APK_CHANGED')
     model_root=root/'quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model'
     report={'status':'PASS','recorded_utc':datetime.now(timezone.utc).isoformat(),'source_commit':commit,'source_inputs_sha256_lf':inputs,'generated_inputs':'BuildQuest.Generate recreates scene and Quest flags; generated scene IDs are not authored source','models':{name:hashlib.sha256((model_root/name).read_bytes()).hexdigest() for name in ('yolov9onnx.onnx','yolov9sentis.sentis')},'apk':output.relative_to(root).as_posix(),'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'package':'org.worldoutloud.quest','signature':'PASS','certificate_sha256':cert,'arm64_il2cpp':True,'manifest':[line for line in badging.splitlines() if line.startswith(('package:','sdkVersion:','targetSdkVersion:','uses-permission:','launchable-activity:'))],'original_apk_sha256':original_hash,'credential_asset_scan':'PASS all decoded ZIP entries','unity_exit_code':result.returncode,'log':log.relative_to(root).as_posix(),'installed':'APPROVAL-PENDING','physical_acceptance':'NOT-RUN'}
-    output.with_suffix('.json').write_text(json.dumps(report,indent=2));Path('evidence/test-results/release-quest-apk.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k!='source_inputs_sha256_lf'},indent=2))
+    output.with_suffix('.json').write_text(json.dumps(report,indent=2));Path('evidence/test-results/hil-quest-apk.json' if args.hil else 'evidence/test-results/release-quest-apk.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k!='source_inputs_sha256_lf'},indent=2))
 
 if __name__=='__main__':main()

@@ -79,6 +79,9 @@ namespace WorldOutLoud
             }
         }
 
+#if WORLDOUTLOUD_HIL
+        internal void HilAccept(string json) => Accept(json);
+#endif
         void Accept(string json)
         {
             var result = JObject.Parse(json);

@@ -210,7 +210,9 @@ namespace WorldOutLoud.Editor
             if (File.Exists(output)) throw new InvalidOperationException("Refusing to replace an existing APK: " + output);
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             Debug.Log("WOL APK output: " + output);
-            var report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development);
+            bool hil = Environment.GetEnvironmentVariable("WORLDOUTLOUD_HIL_BUILD") == "true";
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = output, target = BuildTarget.Android,
+                options = BuildOptions.Development, extraScriptingDefines = hil ? new[] { "WORLDOUTLOUD_HIL" } : Array.Empty<string>() });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Quest build failed; inspect Unity log");
         }

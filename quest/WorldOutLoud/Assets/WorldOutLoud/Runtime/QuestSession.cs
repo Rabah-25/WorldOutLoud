@@ -37,6 +37,10 @@ namespace WorldOutLoud
         public string BackendStatus { get; private set; } = "Unconfigured";
 
         public int Generation { get; private set; }
+#if WORLDOUTLOUD_HIL
+        internal bool HilStart;
+        internal void HilConfigure(string url) { Config.server_url = url; Config.allow_cloud_images = false; NetworkEnabled = true; }
+#endif
         TextMesh display;
         bool starting;
         bool configuring;
@@ -54,12 +58,21 @@ namespace WorldOutLoud
             StartCoroutine(ReportCapture());
             while (enabled)
             {
-                while (!OVRInput.GetDown(NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring)
+                while (
+#if WORLDOUTLOUD_HIL
+                    !HilStart &&
+#endif
+                    (!OVRInput.GetDown(NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring))
                     yield return null;
                 if (NetworkEnabled && !HasBackend) { Status = "Configure HTTPS first (Y)."; yield return null; continue; }
                 int generation = ++Generation;
                 starting = true;
+#if WORLDOUTLOUD_HIL
+                bool automated = HilStart; HilStart = false;
+                if (UseBackend && !automated) yield return Auth.SignIn(this);
+#else
                 if (UseBackend) yield return Auth.SignIn(this);
+#endif
                 starting = false;
                 if (generation != Generation || (UseBackend && !Auth.SignedIn)) continue;
                 if (!PassthroughCameraAccess.IsSupported)

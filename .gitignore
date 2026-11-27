@@ -48,3 +48,4 @@ graphify-out/
 
 # Server-only Gemini project eligibility and API configuration
 .env.gemini
+.env.hardware-test
