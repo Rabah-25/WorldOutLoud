@@ -60,13 +60,13 @@ namespace WorldOutLoud
         {
             if (session == null) session = FindFirstObjectByType<QuestSession>();
             if (session == null || session.Config == null) return;
-            if (deadline > 0 && Time.realtimeSinceStartupAsDouble > deadline) { session.StopSession(); deadline = 0; }
+            if (deadline > 0 && Time.realtimeSinceStartupAsDouble > deadline) { session.StopSession(); session.Config.allow_cloud_images = false; deadline = 0; }
             if (!authenticating && commands.TryDequeue(out var raw))
             {
                 JObject command;
                 try { command = JObject.Parse(raw); } catch { return; }
                 string action = (string)command["action"];
-                if (action == "stop") { session.StopSession(); deadline = 0; command.RemoveAll(); }
+                if (action == "stop") { session.StopSession(); session.Config.allow_cloud_images = false; deadline = 0; command.RemoveAll(); }
                 else if (action == "start" && !session.Active) StartCoroutine(Authenticate(command));
                 else command.RemoveAll();
             }
@@ -84,7 +84,7 @@ namespace WorldOutLoud
                 verify.SetRequestHeader("Authorization", "Bearer " + (string)grant["access_token"]);
                 yield return verify.SendWebRequest();
                 if (verify.result != UnityWebRequest.Result.Success) { session.Status = "HIL normal JWT verification failed: " + verify.responseCode; yield break; }
-                session.HilConfigure(url.TrimEnd('/')); session.Auth.HilAccept(grant.ToString()); session.HilStart = true;
+                session.HilConfigure(url.TrimEnd('/'), (bool?)command["allow_images"] == true); session.Auth.HilAccept(grant.ToString()); session.HilStart = true;
                 deadline = Time.realtimeSinceStartupAsDouble + 120;
             }
             finally { command.RemoveAll(); authenticating = false; }

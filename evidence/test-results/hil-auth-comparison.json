@@ -1,0 +1,26 @@
+{
+  "utc": "2026-11-27T06:00:25.044383+00:00",
+  "project_host": "ggwckgaqubsxaztmgian.supabase.co",
+  "linked_project_ref": "ggwckgaqubsxaztmgian",
+  "tests": {
+    "permanent_dashboard": {
+      "http": 200,
+      "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
+      "local_project_token_verified": true,
+      "status": "AUTOMATED PASS normal real login"
+    },
+    "live_backend": {
+      "http": 200,
+      "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
+      "local_project_token_verified": true,
+      "status": "AUTOMATED PASS normal real login"
+    },
+    "direct_local_project": {
+      "http": 200,
+      "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
+      "local_project_token_verified": true,
+      "status": "AUTOMATED PASS normal real login"
+    }
+  },
+  "production_mutations": "password grants only; no users or stored records changed"
+}
