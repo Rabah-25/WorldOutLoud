@@ -629,9 +629,13 @@ async def answer_question(body,repo):
         answer=('Lecture possible : ' if body.language=='fr' else 'Possible reading: ')+answer
     if current_frame_timestamp and provider=='gemini':
         answer=('Depuis l\'image capturée : ' if body.language=='fr' else 'From the captured image: ')+answer
-    await repo.question(body.question,answer,body.language,ids,provider)
+    history_saved=True;history_error=None
+    try:await repo.question(body.question,answer,body.language,ids,provider)
+    except CloudError as error:
+        if error.code not in ('SUPABASE_QUOTA','SUPABASE_RATE_LIMIT','SUPABASE_CONNECTION_FAILED','SUPABASE_OPERATION_FAILED'):raise
+        history_saved=False;history_error=error.code
     if term:state.followup=(str(session_id),term)
-    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':True,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider=='gemini','response_ms':round((time.perf_counter()-started)*1000,2)}
+    return {'answer':answer,'evidence':ids,'provider':provider,'history_saved':history_saved,'history_error':history_error,'provider_error':provider_error,'supporting_observations':[{'id':e['id'],'timestamp':e['timestamp']} for e in evidence if e['id'] is not None],'current_frame_timestamp':current_frame_timestamp,'scope':scope,'intent':kind,'interpretation':provider=='gemini','response_ms':round((time.perf_counter()-started)*1000,2)}
 
 
 @app.post('/api/ask')

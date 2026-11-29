@@ -235,8 +235,14 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     if content:
                         await socket.send_json({'serverContent': content})
                     if content.get('turnComplete') and transcript['question'] and transcript['answer']:
-                        await repo.question(transcript['question'][:500],transcript['answer'][:4000],
-                                            first['language'],transcript['evidence'],'gemini-live')
+                        try:
+                            await repo.question(transcript['question'][:500],transcript['answer'][:4000],
+                                                first['language'],transcript['evidence'],'gemini-live')
+                            state.voice_metrics.pop('history_error',None)
+                        except CloudError as error:
+                            if error.code not in ('SUPABASE_QUOTA','SUPABASE_RATE_LIMIT','SUPABASE_CONNECTION_FAILED','SUPABASE_OPERATION_FAILED'):raise
+                            state.voice_metrics['history_error']=error.code
+                            await socket.send_json({'history_saved':False,'history_error':error.code})
                         transcript.update(question='',answer='',evidence=[])
                     # Provider session handles and URLs are never forwarded.
                     if 'goAway' in event:
@@ -306,6 +312,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                 while True:
                     await asyncio.sleep(AUTH_RECHECK_SECONDS)
                     await get_auth().verify(user.token,force=True)
+                    require('live')
 
             jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization, announcements)]
             try:

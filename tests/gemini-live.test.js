@@ -32,6 +32,13 @@ test('Live cancellation ignores late audio and releases owned resources',async()
  for(const [name,value] of Object.entries(globals))Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
  try{
   const controller=new AbortController();const run=geminiLive({accessToken:async()=>'fixture-owner-token'},'en',controller.signal,state=>{if(state==='listening')ready();});await listening;
+  for(let rotation=0;rotation<4;rotation++){
+   const prior=socket;socket.onmessage({data:JSON.stringify({reconnect:true})});
+   const deadline=Date.now()+3000;
+   while(socket===prior&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));
+   assert.notEqual(socket,prior,'healthy recovery stopped after a fixed number of rotations');
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }
   const audio={data:JSON.stringify({serverContent:{modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm;rate=24000',data:btoa('\0\0')}}]}}})};
   socket.onmessage(audio);assert.equal(started,1);
   socket.onmessage({data:JSON.stringify({serverContent:{interrupted:true}})});assert.equal(stopped,1);

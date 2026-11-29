@@ -391,7 +391,7 @@ function App() {
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
     setAnswerProvider(result.provider || "not-reported");
-    setAnswerProviderError(result.provider_error || "");
+    setAnswerProviderError(result.provider_error || result.history_error || "");
     setSupporting(result.supporting_observations || []);
     setHistory(await api("/questions"));
     setConversation("idle");

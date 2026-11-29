@@ -35,6 +35,7 @@ export async function geminiLive(auth,language,signal,onState=()=>{},onResult=()
     socket.onerror=()=>{clearTimeout(timeout);socket.close();resolve();};
     socket.onmessage=event=>{if(signal.aborted)return;try{
      const data=JSON.parse(event.data);
+     if(data.history_error)onState('History save unconfirmed: '+data.history_error);
      if(data.error){clearTimeout(timeout);ready=false;retrySeconds=data.retry_after_seconds||60;onState(data.error);socket.close();resolve();return;}
      if(data.ready){clearTimeout(timeout);ready=true;hadReady=true;resume=data.resume_id;onState('listening');}
      if(data.reconnect){socket.close();}
