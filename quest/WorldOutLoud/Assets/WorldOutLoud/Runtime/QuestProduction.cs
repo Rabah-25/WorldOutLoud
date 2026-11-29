@@ -7,14 +7,14 @@ namespace WorldOutLoud
 {
     // Owner-selected single-account presentation build. Password is extractable from APK.
     // This is an ordinary Supabase user, never an administrative/service credential.
-    internal sealed class QuestProduction
+    public sealed class QuestProduction
     {
-        internal const string Project = "ggwckgaqubsxaztmgian";
+        public const string Project = "ggwckgaqubsxaztmgian";
         internal const string Discovery = "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev/api/quest/discovery";
         internal string Email { get; private set; }
         internal string Password { get; private set; }
         internal string Instance { get; private set; }
-        internal static QuestProduction Load()
+        public static QuestProduction Load()
         {
             var asset = Resources.Load<TextAsset>("WorldOutLoudProduction");
             if (asset == null) throw new InvalidOperationException("Production account configuration missing");
@@ -25,7 +25,7 @@ namespace WorldOutLoud
                 throw new InvalidOperationException("Production account configuration invalid");
             return new QuestProduction { Email = email, Password = password };
         }
-        internal bool ReadDiscovery(string json, out string endpoint)
+        public bool ReadDiscovery(string json, out string endpoint)
         {
             endpoint = null;
             try
@@ -42,7 +42,7 @@ namespace WorldOutLoud
             }
             catch (Exception) { return false; }
         }
-        internal bool CheckBackend(string json)
+        public bool CheckBackend(string json)
         {
             try
             {
