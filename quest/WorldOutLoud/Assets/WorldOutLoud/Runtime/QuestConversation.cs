@@ -131,7 +131,8 @@ namespace WorldOutLoud
                     {
                         microphoneReady = false;
                         while (microphoneChunks.TryDequeue(out _)) Interlocked.Increment(ref expiredInputChunks);
-                        lock (playbackGate) if (turnPlaying) ClearPlayback();
+                        // A transport close does not invalidate audio already received.
+                        lock (playbackGate) turnPlaying = false;
                     }
                     connection.Abort();
                     if (sending != null)
@@ -231,13 +232,10 @@ namespace WorldOutLoud
                     return (false, delay);
                 }
 
-                if (data["reconnect"] != null)
-                    return (ready, 1);
                 var content = data["serverContent"];
                 if ((bool? )content?["interrupted"] == true)
-                { ClearPlayback(); continue; }
-                var parts = content?["modelTurn"]?["parts"] as JArray;
-                if (parts != null)
+                    ClearPlayback();
+                else if (content?["modelTurn"]?["parts"] is JArray parts)
                     foreach (var part in parts)
                     {
                         var inline = part["inlineData"];
@@ -248,6 +246,8 @@ namespace WorldOutLoud
                     }
                 if ((bool?)content?["generationComplete"] == true || (bool?)content?["turnComplete"] == true)
                     lock (playbackGate) turnPlaying = false;
+                if (data["reconnect"] != null)
+                    return (ready, 1);
             }
             return (ready, 0);
         }

@@ -13,6 +13,34 @@ def test_live_audio_budget_leaves_room_for_complete_speech():
     assert live.setup('gemini-3.8-live', 'en')['setup']['generationConfig']['maxOutputTokens'] == 512
 
 
+def test_go_away_during_response_drains_audio_before_reconnect(client, monkeypatch, gemini_free):
+    gemini_free()
+    audio = {'modelTurn': {'parts': [{'inlineData': {'mimeType': 'audio/pcm;rate=24000', 'data': 'AAA='}}]}}
+
+    class Provider:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): pass
+        async def send(self, raw): pass
+        async def __aiter__(self):
+            for event in (
+                {'setupComplete': {}},
+                {'serverContent': audio},
+                {'goAway': {'timeLeft': '10s'}},
+                {'serverContent': audio},
+                {'serverContent': {'generationComplete': True, 'turnComplete': True}},
+            ):
+                yield json.dumps(event)
+
+    monkeypatch.setattr(live.websockets, 'connect', lambda *args, **kwargs: Provider())
+    with client.websocket_connect('/api/live') as socket:
+        socket.send_json({'token': 'user-a', 'language': 'en'})
+        assert socket.receive_json()['ready']
+        assert socket.receive_json() == {'serverContent': audio}
+        assert socket.receive_json() == {'serverContent': audio}
+        assert socket.receive_json() == {'serverContent': {'generationComplete': True, 'turnComplete': True}}
+        assert socket.receive_json() == {'reconnect': True}
+
+
 def test_audio_is_forwarded_before_slow_history_write(client, monkeypatch, gemini_free):
     gemini_free()
     release = threading.Event()
