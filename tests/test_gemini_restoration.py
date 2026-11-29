@@ -94,7 +94,18 @@ def test_live_images_are_on_demand_consent_scoped_and_resources_close(client,gem
         assert socket.receive_json()['ready']
         assert socket.receive_json()['serverContent']['turnComplete']
     assert bool(image.call_count)==consent
-    assert sum('video' in message.get('realtimeInput',{}) for message in sent)==int(consent)
+    assert not any('video' in message.get('realtimeInput',{}) for message in sent)
+    response=next(message['toolResponse']['functionResponses'][0] for message in sent if 'toolResponse' in message)
+    assert response['id']=='visual'
+    assert bool(response.get('parts')) is consent
+    if consent:
+        assert response['response']['camera_image']=={'$ref':'current.jpg'}
+        image=response['parts'][0]['inlineData']
+        assert image['mimeType']=='image/jpeg' and image['displayName']=='current.jpg'
+        assert __import__('base64').b64decode(image['data'])==b'redacted-contract-image'
+    else:
+        assert response['response']['image_status']=='consent_required'
+        assert 'camera_image' not in response['response']
     assert closed and not live.active
 
 
