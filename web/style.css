@@ -519,6 +519,16 @@ section:not([hidden]),
   max-width: 65ch;
   font-size: 1.05em;
 }
+.metric small {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: .75em;
+  overflow-wrap: anywhere;
+}
+.metric[data-tone="live"] strong { color: #80f3d8; }
+.metric[data-tone="warning"] strong { color: #ffd28c; }
+.storage-warning { border-inline-start: 3px solid #ffd28c; }
+.storage-warning strong { color: #ffd28c; }
 .telemetry {
   display: flex;
   gap: 8px;

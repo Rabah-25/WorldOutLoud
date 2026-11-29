@@ -5,6 +5,7 @@ import { AuthSession, requestError } from "./auth";
 import { ViewerRecovery, decoderCounters } from "./viewer-recovery";
 import { geminiLive } from "./gemini-live";
 import { Icon, Signal, Metric, pages } from "./workspace";
+import { cameraPhase, viewerPhase, savedCount } from "./pipeline-status";
 import "./style.css";
 
 const strings = {
@@ -500,6 +501,11 @@ function App() {
   useEffect(()=>()=>{alertAbort.current?.abort();},[]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
+  const phase = cameraPhase(status);
+  const cameraLabel = {live:l('Receiving video','Vidéo reçue'), connecting:l('Connecting','Connexion'), stale:l('Video stale','Vidéo périmée'), idle, unknown}[phase];
+  const viewing = viewerPhase(connection, viewerStats);
+  const viewerLabel = {live:l('Playing live','Lecture en direct'), stale:l('Playback stale','Lecture périmée'), waiting_frames:l('Waiting for frames','En attente des images'), connecting:l('Connecting','Connexion'), idle}[viewing];
+  const totalSaved = savedCount(status);
   const go = (i) => {
     setPage(i);
     requestAnimationFrame(() => document.querySelector("main h1")?.focus());
@@ -537,7 +543,7 @@ function App() {
       </aside>
       <main id="workspace">
         <header>
-          <span className="crumb">Studioã€€/ã€€{names[page]}</span>
+          <span className="crumb">Studio / {names[page]}</span>
           <label className="language">
             <span className="sr">Language / Langue</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
@@ -556,11 +562,17 @@ function App() {
             {error}
           </p>
         )}
+        {status?.metrics?.memory_error === 'SUPABASE_QUOTA' && (
+          <p className="notice storage-warning" role="status">
+            <strong>{l('New memory saves are paused.','Les nouveaux enregistrements sont suspendus.')}</strong>{' '}
+            {l('Supabase rejected a storage reservation. Existing memories remain available; live video and voice can continue. No records have been deleted.', 'Supabase a refusé une réservation de stockage. Les souvenirs existants restent disponibles ; la vidéo et la voix peuvent continuer. Aucun enregistrement n’a été supprimé.')}
+          </p>
+        )}
         {page === 0 && (
           <>
             <div className="hero">
               <div>
-                <small>WORLDOUTLOUDã€€/ã€€VISION + AUDIO</small>
+                <small>WORLDOUTLOUD / VISION + AUDIO</small>
                 <h2>
                   {l("See through AI.", "Voyez grâce à l’IA.")}
                   <br />
@@ -576,7 +588,7 @@ function App() {
                         "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
                       )}
                 </p>
-                <button onClick={() => go(1)}>{names[1]}ã€€â†’</button>
+                <button onClick={() => go(1)}>{names[1]} →</button>
               </div>
               <Signal />
             </div>
@@ -585,16 +597,14 @@ function App() {
               {[
                 [
                   names[1],
-                  status
-                    ? status.stream
-                      ? l("Publisher active", "Caméra active")
-                      : idle
-                    : unknown,
+                  cameraLabel,
                   1,
+                  status ? `${status.pipeline?.transport?.fps ?? 0} FPS · ${status.metrics?.received ?? 0} ${l('received','reçues')}` : l('Awaiting camera status','En attente de la caméra'),
+                  phase === 'live' ? 'live' : phase === 'stale' ? 'warning' : 'neutral',
                 ],
                 [
                   l("Processing server", "Serveur de traitement"),
-                  backend ? l("Reachable", "Accessible") : unknown,
+                  status ? l("Connected", "Connecté") : backend ? l('Awaiting status','En attente') : l('Laptop required','Ordinateur requis'),
                   0,
                 ],
                 [
@@ -614,12 +624,16 @@ function App() {
                   3,
                 ],
                 [
-                  l("Media session", "Session média"),
-                  playing ? l("Playing", "Lecture") : idle,
+                  l("Live viewer", "Lecteur en direct"),
+                  viewerLabel,
                   4,
+                  viewing === 'live' ? `${viewerStats?.fps ?? '—'} FPS` : l('Decoded frames confirm playback','Les images décodées confirment la lecture'),
+                  viewing === 'live' ? 'live' : viewing === 'stale' ? 'warning' : 'neutral',
                 ],
-              ].map(([name, value, id]) => (
-                <Metric key={name} {...{ name, value, id }} />
+                [names[2], totalSaved ?? '—', 2, l('Saved observations in your account','Observations enregistrées dans votre compte')],
+                [l('Voice conversation','Conversation vocale'), status?.pipeline?.voice?.active ? l('Active','Active') : idle, 3],
+              ].map(([name, value, id, detail, tone]) => (
+                <Metric key={name} {...{ name, value, id, detail, tone }} />
               ))}
             </div>
             <div className="summary">
@@ -638,7 +652,7 @@ function App() {
                     )}
                 </p>
               </div>
-              <button onClick={() => go(2)}>{names[2]}ã€€â†’</button>
+              <button onClick={() => go(2)}>{names[2]} →</button>
             </div>
           </>
         )}
@@ -922,7 +936,7 @@ function App() {
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
               {o.label} · {Math.round(o.confidence * 100)}%{" "}
-              {o.distance_m != null ? `â‰ˆ ${o.distance_m} m` : ""}
+              {o.distance_m != null ? l(`surface ~${o.distance_m} m`, `surface ~${o.distance_m} m`) : o.distance_status === 'camera_moved_since_capture' ? l('hold still','restez immobile') : l('distance uncertain','distance incertaine')}
             </span>
           ))}
           <label className="consent">

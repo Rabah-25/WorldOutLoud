@@ -243,6 +243,7 @@ async def status(repo=Depends(repository)):
     if capture is not None:
         capture.pop('received_monotonic',None);capture['fresh']=capture['age_ms']<5000
     pipeline={'capture':capture,'transport':{'received':state.metrics['received'],'fps':round(transport_fps,1),'dropped_frames':None,'drop_metric':'packet loss is reported separately in rtc stats','latest_timestamp':state.latest_timestamp,'age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None},'processing':{'processed':state.metrics['processed'],'skipped':state.metrics['processing_skipped'],'selector_checks':state.metrics['selection_checks'],'errors':state.metrics['processing_errors'],'last_selected_total_ms':state.metrics.get('selected_processing_ms'),'timings':state.vision.timings,'latency_ms':state.metrics.get('processing_ms')},'storage':{'saved_this_process':state.metrics['saved'],'total_ready':state.storage_count,'latest':{'timestamp':state.latest_storage['timestamp'],'id':state.latest_storage['id']} if state.latest_storage else None,'errors':state.metrics['storage_errors']},'voice':state.voice_metrics,'viewer_privacy':state.private_track.metrics if state.private_track is not None else None}
+    pipeline['voice']={**state.voice_metrics,'active':state.voice_active}
     from .rtc_stats import transport_evidence
     rtc=[]
     for peer in list(state.peers):
