@@ -39,7 +39,9 @@ namespace WorldOutLoud
         public int Generation { get; private set; }
 #if WORLDOUTLOUD_HIL
         internal bool HilStart;
-        internal void HilConfigure(string url, bool imagesConsented) { Config.server_url = url; Config.allow_cloud_images = imagesConsented; NetworkEnabled = true; }
+        internal string HilRunName { get; private set; } = "HIL";
+        internal void HilConfigure(string url, bool imagesConsented, string runName, string language)
+        { Config.server_url = url; Config.allow_cloud_images = imagesConsented; Config.language = language == "fr" ? "fr" : "en"; HilRunName = runName; NetworkEnabled = true; }
 #endif
         TextMesh display;
         bool starting;

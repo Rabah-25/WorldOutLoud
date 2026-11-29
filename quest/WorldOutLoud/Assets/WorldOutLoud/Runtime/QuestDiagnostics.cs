@@ -35,6 +35,11 @@ namespace WorldOutLoud
             public int microphone_queue_chunks, speaker_queue_samples;
             public float camera_fps, render_fps, inference_ms, microphone_peak;
             public int detections_received, objects, valid_depths;
+            public int stream_width, stream_height, microphone_rate, microphone_channels;
+            public string capture_timestamp;
+            public bool app_focused;
+            public double microphone_capture_to_send_ms, output_queue_to_callback_ms;
+            public long dropped_playback_samples;
             public float nearest_depth_m = -1;
         }
 
@@ -84,6 +89,16 @@ namespace WorldOutLoud
             metrics.maximum_confidence = detector.MaxConfidence;
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
+            metrics.app_focused = Application.isFocused;
+            metrics.capture_timestamp = Session.Camera.Timestamp == default ? null : Session.Camera.Timestamp.ToUniversalTime().ToString("O");
+            metrics.stream_width = Session.Camera.Video != null ? Session.Camera.Video.width : 0;
+            metrics.stream_height = Session.Camera.Video != null ? Session.Camera.Video.height : 0;
+            metrics.microphone_peak = Session.Conversation.MicrophonePeak;
+            metrics.microphone_rate = Session.Conversation.MicrophoneRate;
+            metrics.microphone_channels = Session.Conversation.MicrophoneChannels;
+            metrics.microphone_capture_to_send_ms = Session.Conversation.MicrophoneQueueMs;
+            metrics.output_queue_to_callback_ms = Session.Conversation.PlaybackCallbackDelayMs;
+            metrics.dropped_playback_samples = Session.Conversation.DroppedPlaybackSamples;
             metrics.microphone_queue_chunks = Session.Conversation.MicrophoneQueuedChunks;
             metrics.microphone_dropped_chunks = Session.Conversation.DroppedMicrophoneChunks;
             metrics.speaker_queue_samples = Session.Conversation.SpeakerQueuedSamples;

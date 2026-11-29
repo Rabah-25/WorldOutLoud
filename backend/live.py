@@ -17,6 +17,24 @@ TOOLS = [{'functionDeclarations': [
     {'name':'get_current_context','description':'Request one selected privacy-processed current camera image and fresh native object/depth metadata when a visual question needs it. Never assume an old image is current.','behavior':'BLOCKING','parameters':{'type':'OBJECT','properties':{}}}
 ]}]
 resumptions = {}
+image_budgets = {}
+
+
+def image_budget(owner, scope, requested=3, now=None):
+    """A reconnect cannot renew the owner's already-consented selected-image allowance."""
+    import re
+    now=time.monotonic() if now is None else now
+    if not isinstance(scope,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',scope):raise CloudError('LIVE_IMAGE_SCOPE_INVALID')
+    if not isinstance(requested,int) or isinstance(requested,bool) or not 0<=requested<=3:raise CloudError('LIVE_IMAGE_BUDGET_INVALID')
+    for key,value in list(image_budgets.items()):
+        if now-value['used_at']>300:del image_budgets[key]
+    key=(owner,scope)
+    if key not in image_budgets:
+        if len(image_budgets)>=128:raise CloudError('LIVE_IMAGE_SCOPE_LIMIT')
+        image_budgets[key]={'hash':None,'count':0,'last_sent':-10.0,'limit':requested,'used_at':now}
+    budget=image_budgets[key];budget['limit']=min(budget['limit'],requested);budget['used_at']=now
+    return budget
+
 active = set()
 AUTH_RECHECK_SECONDS = 30
 
@@ -106,8 +124,8 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             await provider.send(json.dumps(setup(selected,first['language'],previous[0] if previous else None)))
             ready = asyncio.Event()
 
-            visual={'hash':None,'count':0,'last_sent':-10.0}
-            state.voice_metrics={'visual_context':'consent_required' if first.get('allow_images') is not True or os.getenv('ALLOW_CLOUD_IMAGES')!='true' else 'awaiting_visual_question','input_chunks':0,'output_samples':0,'client_queue_chunks':None,'client_dropped_chunks':None,'images_sent':0,'tool_ms':None,'first_audio_after_last_voice_ms':None}
+            visual=image_budget(user.user_id,first.get('image_budget_session') or session_id,first.get('image_budget',3))
+            state.voice_metrics={'visual_context':'consent_required' if first.get('allow_images') is not True or os.getenv('ALLOW_CLOUD_IMAGES')!='true' else 'awaiting_visual_question','input_chunks':0,'output_samples':0,'client_queue_chunks':None,'client_dropped_chunks':None,'images_sent':visual['count'],'tool_ms':None,'first_audio_after_last_voice_ms':None}
             waiting_for_response=[False]
             last_voice=[-10.0]
 
@@ -172,13 +190,14 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     if content.get('interrupted'):transcript.update(question='',answer='',evidence=[])
                     transcript['question'] = (transcript['question']+content.get('inputTranscription',{}).get('text',''))[:500]
                     transcript['answer'] = (transcript['answer']+content.get('outputTranscription',{}).get('text',''))[:4000]
+                    # Deliver response audio before waiting on durable Q&A persistence.
+                    if content:
+                        await socket.send_json({'serverContent': content})
                     if content.get('turnComplete') and transcript['question'] and transcript['answer']:
                         await repo.question(transcript['question'][:500],transcript['answer'][:4000],
                                             first['language'],transcript['evidence'],'gemini-live')
                         transcript.update(question='',answer='',evidence=[])
-                    # Only sanitized protocol payloads, never provider session handles or URLs.
-                    if content:
-                        await socket.send_json({'serverContent': content})
+                    # Provider session handles and URLs are never forwarded.
                     if 'goAway' in event:
                         await socket.send_json({'reconnect': True})
                         return
@@ -198,17 +217,22 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     for source,dest in [('queue_chunks','client_queue_chunks'),('dropped_audio_chunks','client_dropped_chunks')]:
                         value=message.get(source)
                         if isinstance(value,int) and not isinstance(value,bool) and 0<=value<=100000000:state.voice_metrics[dest]=value
+                    queued=message.get('capture_to_send_ms')
+                    if isinstance(queued,(int,float)) and not isinstance(queued,bool) and 0<=queued<=120000:
+                        state.voice_metrics['client_reported_capture_to_send_ms']=round(queued,2)
                     packet=audio_input(message);raw=base64.b64decode(message['audio']);audio_bytes+=len(raw)
                     import numpy as np
                     samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
                     if np.mean(samples*samples)>.0004 and not state.voice_busy:last_voice[0]=time.monotonic();waiting_for_response[0]=True
                     if audio_bytes>3840000:raise CloudError('LIVE_AUDIO_BUDGET_EXHAUSTED')
+                    submitted=time.perf_counter()
                     await provider.send(json.dumps(packet))
+                    state.voice_metrics['provider_socket_submit_ms']=round((time.perf_counter()-submitted)*1000,2)
 
             async def send_image(image):
                 digest=hashlib.sha256(image).digest()
                 if digest==visual['hash']:return 'already_supplied'
-                if visual['count']>=3:return 'session_image_budget_exhausted'
+                if visual['count']>=visual['limit']:return 'session_image_budget_exhausted'
                 if time.monotonic()-visual['last_sent']<1:return 'image_rate_limited'
                 await provider.send(json.dumps({'realtimeInput':{'video':{'mimeType':'image/jpeg','data':base64.b64encode(image).decode()}}}))
                 visual.update(hash=digest,count=visual['count']+1,last_sent=time.monotonic())

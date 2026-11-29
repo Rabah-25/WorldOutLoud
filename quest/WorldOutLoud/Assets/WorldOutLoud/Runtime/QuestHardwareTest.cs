@@ -84,8 +84,10 @@ namespace WorldOutLoud
                 verify.SetRequestHeader("Authorization", "Bearer " + (string)grant["access_token"]);
                 yield return verify.SendWebRequest();
                 if (verify.result != UnityWebRequest.Result.Success) { session.Status = "HIL normal JWT verification failed: " + verify.responseCode; yield break; }
-                session.HilConfigure(url.TrimEnd('/'), (bool?)command["allow_images"] == true); session.Auth.HilAccept(grant.ToString()); session.HilStart = true;
-                deadline = Time.realtimeSinceStartupAsDouble + 120;
+                string runName = (string)command["run_id"] ?? "HIL";
+                if (!System.Text.RegularExpressions.Regex.IsMatch(runName, "^[A-Za-z0-9_-]{1,48}$")) yield break;
+                session.HilConfigure(url.TrimEnd('/'), (bool?)command["allow_images"] == true, runName, (string)command["language"]); session.Auth.HilAccept(grant.ToString()); session.HilStart = true;
+                deadline = Time.realtimeSinceStartupAsDouble + Math.Clamp((int?)command["duration_seconds"] ?? 120, 10, 600);
             }
             finally { command.RemoveAll(); authenticating = false; }
         }

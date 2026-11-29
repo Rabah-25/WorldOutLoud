@@ -97,7 +97,11 @@ namespace WorldOutLoud
                 }
 
                 var authorizedToken = session.Auth.AccessToken;
-                var body = JsonConvert.SerializeObject(new { sdp = peer.LocalDescription.sdp, type = "offer", role = "publish", platform = "quest", device_name = "Quest 3S" });
+                string deviceName = "Quest 3S";
+#if WORLDOUTLOUD_HIL
+                deviceName = "Acceptance " + session.HilRunName;
+#endif
+                var body = JsonConvert.SerializeObject(new { sdp = peer.LocalDescription.sdp, type = "offer", role = "publish", platform = "quest", device_name = deviceName });
                 using (var request = new UnityWebRequest(session.Config.server_url.TrimEnd('/') + "/api/rtc", "POST"))
                 {
                     request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
