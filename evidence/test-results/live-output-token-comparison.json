@@ -1,0 +1,37 @@
+{
+  "scope": "real Gemini provider; authored text, not physical microphone acceptance",
+  "results": [
+    {
+      "output_token_cap": 128,
+      "input": "authored typed phrase; not microphone",
+      "output_samples": 0,
+      "complete": true,
+      "interrupted": false,
+      "usage": {
+        "responseTokenCount": null,
+        "thoughtsTokenCount": 117,
+        "totalTokenCount": 793
+      },
+      "elapsed_ms": 1828,
+      "output_seconds": 0.0,
+      "transcript_characters": 24,
+      "expected_last_word_present": false
+    },
+    {
+      "output_token_cap": 512,
+      "input": "authored typed phrase; not microphone",
+      "output_samples": 106321,
+      "complete": true,
+      "interrupted": false,
+      "usage": {
+        "responseTokenCount": 116,
+        "thoughtsTokenCount": 64,
+        "totalTokenCount": 909
+      },
+      "elapsed_ms": 5594,
+      "output_seconds": 4.43,
+      "transcript_characters": 74,
+      "expected_last_word_present": true
+    }
+  ]
+}

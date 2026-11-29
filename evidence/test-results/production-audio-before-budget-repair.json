@@ -1,0 +1,30 @@
+{
+  "scope": "real Quest microphone, actual Gemini and native PCM callbacks before output-budget repair",
+  "owner_verdict": "FAILED: audible reply cut after I am not sure",
+  "output_token_cap": 128,
+  "interrupted_events": 0,
+  "completed_turns": 3,
+  "provider_output_samples": 140161,
+  "native_consumed_samples": 140161,
+  "native_overflow_drops": 0,
+  "client_queue_ms": {
+    "min": 0.0,
+    "median": 4.89,
+    "max": 10.04,
+    "samples": 38
+  },
+  "callback_wait_ms": {
+    "min": 85.06,
+    "median": 373.96,
+    "max": 373.96,
+    "samples": 28
+  },
+  "first_provider_audio_after_last_voiced_chunk_ms": {
+    "min": 1219.0,
+    "median": 1219.0,
+    "max": 2047.0,
+    "samples": 29
+  },
+  "not_measured": "exact human speech-end to audible-ear latency",
+  "source_report_sha256": "6fa3243f4bf8f6f4383d2da3e5ea9287c7fe1235a2034323a49aea1a5c8a766a"
+}

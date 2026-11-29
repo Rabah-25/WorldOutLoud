@@ -3,8 +3,12 @@
 Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
 depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
 generator. **Unity Android compilation and APK creation passed on 2026-11-16;
-physical camera capture and GPU execution were verified on 2026-11-17. Native
-sign-in and real Quest streaming remain pending.** See
+physical camera capture and GPU execution were verified on 2026-11-17. Automatic
+production sign-in and actual Quest-to-permanent-dashboard video were verified on
+2026-11-29.** Normal releases now use the owner's explicitly selected embedded
+production account and stable endpoint discovery; no login/mode buttons are needed.
+See [production startup and its security limitation](../docs/QUEST_PRODUCTION_AUTOSTART.md)
+and [dated acceptance results](../docs/FINAL_PRODUCTION_ACCEPTANCE_REPORT.md). See
 [the camera report](../docs/QUEST_CAMERA_REPAIR_20261117.md) and
 [the sign-in history](../docs/QUEST_SIGNIN_20261118.md).
 The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
@@ -93,6 +97,12 @@ trusted endpoint is available, leave device streaming blocked.
 No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
 Authenticated `/api/rtc/config` now supplies shared free STUN settings to all three
 peers. `WEBRTC_STUN_URL=` on the backend keeps host-only ICE. STUN is not a relay.
+
+### Development/HIL manual configuration and controls
+
+The following manual endpoint/login/local diagnostics flow applies to development
+and HIL builds only. Normal production builds use automatic account authentication
+and stable discovery described above, and have no local-mode or endpoint selector.
 
 Copy session.example.json to a private file outside Git. Set server URL, language
 en/fr and opt-in voice/image flags. It contains no authentication secret. Provision as session.json under

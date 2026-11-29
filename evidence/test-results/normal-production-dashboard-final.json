@@ -1,0 +1,18 @@
+{
+  "scope": "actual normal production Quest video decoded in authenticated Chrome at permanent Workers URL; no authored API responses or synthetic frames",
+  "viewer_origin": "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev",
+  "run_id": 1795960582166,
+  "first_utc": "2026-11-29T13:56:29.536Z",
+  "last_utc": "2026-11-29T13:58:00.073Z",
+  "decoded_frames_max": 1914,
+  "decoder_fps_median": 23.43,
+  "maximum_width": 640,
+  "maximum_height": 480,
+  "authentication": "AUTOMATED PASS real login HTTP success",
+  "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+  "navigation_preserved_video": true,
+  "error": null,
+  "source_sha256": "f3209292fe1abc67f74609e780cee061e4d00405857a47797b8b7576a2d13c3b",
+  "source_unique_report": "tmp/hil-browser-real-1795960680941.json",
+  "cross_network": "NOT TESTED; HTTPS proxy is not an RTP relay"
+}

@@ -1,0 +1,10 @@
+{
+  "started_utc": "2026-11-29T08:37:12.286884+00:00",
+  "scope": "real normal test grant expiry; no modified JWT or provider settings",
+  "initial_status_http": 200,
+  "natural_expiry_utc": "2026-11-29T09:37:14+00:00",
+  "expired_status_http": 403,
+  "refresh_http": 200,
+  "own_session_logout_http": 200,
+  "status": "FAILED"
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "normal production APK automatic startup, real permanent HTTPS dashboard authentication and decoded actual Quest video; no HIL bridge or injected session grant",
+  "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-20261129-132957.apk",
+  "apk_sha256": "d7bf9a256f541094e94c91c6193619207abd5bfb483e646fd0155ef4cf81942d",
+  "browser_source": "tmp\\hil-browser-real-report.json",
+  "browser_sha256": "95e6b4048d402dfab786e3cc76bad02a5fc7e9b2c8f8bb3be8b2a01a9d36ccc9",
+  "viewer_origin": "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev",
+  "authentication": "AUTOMATED PASS real login HTTP success",
+  "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+  "decoded_maximum": 721,
+  "first_sample": "2026-11-29T13:44:39.802Z",
+  "last_sample": "2026-11-29T13:45:48.225Z",
+  "normal_startup": "normal launcher activity only; no login/mode buttons or HIL grant sent",
+  "diagnostics_limitation": "This non-development player inherited an old diagnostics.json because the health panel was development-only. Corrected in next build; old file is not evidence for this run.",
+  "source_unique_report": "tmp/hil-browser-real-1795959952663.json"
+}

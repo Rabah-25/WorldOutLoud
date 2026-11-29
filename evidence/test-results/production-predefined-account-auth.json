@@ -1,0 +1,12 @@
+{
+  "utc": "2026-11-29T13:30:26.647468+00:00",
+  "scope": "real production Auth only; no database mutation",
+  "project_ref": "ggwckgaqubsxaztmgian",
+  "login": 200,
+  "refresh": 200,
+  "user_verified": true,
+  "ordinary_user_role": true,
+  "own_session_logout": 204,
+  "same_owner_after_refresh": true,
+  "status": "PASS"
+}

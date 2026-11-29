@@ -1,0 +1,15 @@
+Actual local Unity logs; selected non-sensitive compiler/build evidence. Full originals retained in ignored tmp.
+
+tmp/release-unity-20261129-132858.log
+Assets\WorldOutLoud\Editor\BuildQuest.cs(216,34): error CS0122: 'QuestProduction' is inaccessible due to its protection level
+Assets\WorldOutLoud\Editor\BuildQuest.cs(219,63): error CS0122: 'QuestProduction' is inaccessible due to its protection level
+
+tmp/release-unity-20261129-132957.log
+WOL production configuration and identity boundary PASS; account values omitted
+Build Finished, Result: Success.
+Exiting batchmode successfully now!
+
+tmp/release-unity-20261129-134608.log
+WOL production configuration and identity boundary PASS; account values omitted
+Build Finished, Result: Success.
+Exiting batchmode successfully now!

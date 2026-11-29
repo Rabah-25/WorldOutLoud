@@ -1,0 +1,273 @@
+{
+  "started_utc": "2026-11-29T13:56:21.018999+00:00",
+  "scope": "actual normal production APK; no HIL bridge, injected grant or synthetic video",
+  "serial": "340YC20G7L00MF",
+  "project_ref": "ggwckgaqubsxaztmgian",
+  "samples": [
+    {
+      "timestamp": "2026-11-29T13:56:25.3039720Z",
+      "session_status": "Loading production memory",
+      "production_mode": true,
+      "authenticated": true,
+      "active": false,
+      "tracking": true,
+      "camera_ready": false,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 71.47578430175781,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "maximum_confidence": 0.0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "depth_status": "Not sampled",
+      "depth_query_ms": 0.0,
+      "depth_ray_attempts": 0,
+      "stream_status": "Stopped",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 0,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T13:56:26.288778+00:00",
+      "pipeline": {
+        "capture": null,
+        "transport": {
+          "received": 0,
+          "fps": 0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": null,
+          "age_ms": null
+        },
+        "processing": {
+          "processed": 0,
+          "skipped": 0,
+          "selector_checks": 0,
+          "errors": 0,
+          "last_selected_total_ms": null,
+          "timings": {},
+          "latency_ms": 0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 0
+        },
+        "voice": {
+          "visual_context": "awaiting_visual_question",
+          "input_chunks": 3,
+          "output_samples": 0,
+          "interrupted_events": 0,
+          "generation_complete_events": 0,
+          "turn_complete_events": 0,
+          "last_turn_output_samples": 0,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 0,
+          "images_sent": 0,
+          "tool_ms": null,
+          "first_audio_after_last_voice_ms": null,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 1,
+          "client_reported_capture_to_send_ms": 55.0,
+          "provider_socket_submit_ms": 0.06,
+          "active": true
+        },
+        "viewer_privacy": null
+      },
+      "publisher_state": "none",
+      "stream": false,
+      "native_objects": []
+    }
+  ],
+  "diagnostic_errors": [
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    },
+    {
+      "kind": "RuntimeError",
+      "code": "STALE_DEVICE_DIAGNOSTIC"
+    }
+  ],
+  "observer_logout_http": 200,
+  "ended_utc": "2026-11-29T13:57:56.572373+00:00",
+  "automatic_production_authentication": true,
+  "actual_rtp_received": false,
+  "camera_fps_median": null,
+  "depth_accuracy": "NOT TESTED; no measured reference distance supplied",
+  "status": "MEASURED",
+  "sanitization": "Observation identifiers removed; numeric/timing/health fields retained. No images, tokens or speech content."
+}

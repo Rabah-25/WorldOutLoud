@@ -1,0 +1,115 @@
+{
+  "scope": "real serial-targeted Quest and real authenticated Chromium; not synthetic RTP",
+  "run_id": "acceptance-20261129-124554",
+  "started_utc": "2026-11-29T12:46:07.341396+00:00",
+  "ended_utc": "2026-11-29T12:51:05.788587+00:00",
+  "camera_fps": {
+    "min": 23.91,
+    "median": 27.65,
+    "max": 30.82,
+    "samples": 123
+  },
+  "native_inference_counter": {
+    "min": 0,
+    "median": 193,
+    "max": 397,
+    "samples": 125
+  },
+  "detected_object_count": {
+    "min": 0,
+    "median": 0,
+    "max": 3,
+    "samples": 125
+  },
+  "valid_depth_count": {
+    "min": 0,
+    "median": 0,
+    "max": 3,
+    "samples": 125
+  },
+  "depth_accuracy": "NOT TESTED; no independently measured distance supplied",
+  "transport_received_counter": {
+    "min": 3323,
+    "median": 6453,
+    "max": 10101,
+    "samples": 125
+  },
+  "transport_fps": {
+    "min": 23.4,
+    "median": 24.0,
+    "max": 25.2,
+    "samples": 118
+  },
+  "backend_latest_rtp_age_ms": {
+    "min": 0.0,
+    "median": 16.0,
+    "max": 10974750.0,
+    "samples": 125
+  },
+  "saved_this_process_counter": {
+    "min": 11,
+    "median": 11,
+    "max": 11,
+    "samples": 125
+  },
+  "storage_errors": {
+    "min": 1,
+    "median": 6,
+    "max": 11,
+    "samples": 125
+  },
+  "processing_errors": {
+    "min": 0,
+    "median": 0,
+    "max": 0,
+    "samples": 125
+  },
+  "viewer_decoded_fps": {
+    "min": 3.48,
+    "median": 22.86,
+    "max": 24.34,
+    "samples": 67
+  },
+  "viewer_dimensions": [
+    "640x480"
+  ],
+  "viewer_reported_drop_counter": {
+    "min": 0,
+    "median": 3,
+    "max": 3,
+    "samples": 165
+  },
+  "viewer_recovery": [],
+  "navigation_preserved_video": true,
+  "voice_output_callback_samples": {
+    "min": 0,
+    "median": 1201208,
+    "max": 1667771,
+    "samples": 125
+  },
+  "voice_client_queue_ms": {
+    "min": 0.47,
+    "median": 5.87,
+    "max": 10.05,
+    "samples": 123
+  },
+  "voice_callback_wait_ms": {
+    "min": 0.1,
+    "median": 308.85,
+    "max": 410.36,
+    "samples": 120
+  },
+  "playback_overflow_drops": {
+    "min": 0,
+    "median": 0,
+    "max": 0,
+    "samples": 125
+  },
+  "audible_quality": "NOT GRADED by this script; separate owner feedback is required",
+  "glass_to_glass_latency": "NOT MEASURED; RTP age and decoder progress are separate metrics",
+  "cross_network": "NOT TESTED; actual direct UDP candidates only",
+  "source_report_sha256": {
+    "device": "5971a6d5b0f600389c478e38c751550c0ea33484fb64e7ee07ad087600236148",
+    "browser": "0bf8ab8ea49f78c1be12a89dbe3f15f6e72d417d0422e08d8e7052e5358d9b34"
+  }
+}

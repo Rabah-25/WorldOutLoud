@@ -1,5 +1,5 @@
 {
-  "utc": "2026-11-27T06:00:25.044383+00:00",
+  "utc": "2026-11-29T08:43:46.343250+00:00",
   "project_host": "ggwckgaqubsxaztmgian.supabase.co",
   "linked_project_ref": "ggwckgaqubsxaztmgian",
   "tests": {
@@ -7,20 +7,30 @@
       "http": 200,
       "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
       "local_project_token_verified": true,
-      "status": "AUTOMATED PASS normal real login"
+      "refresh_http": 200,
+      "refreshed_token_verified": true,
+      "refreshed_session_logout_http": 204,
+      "status": "AUTOMATED PASS normal real login and refresh"
     },
     "live_backend": {
       "http": 200,
       "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
       "local_project_token_verified": true,
-      "status": "AUTOMATED PASS normal real login"
+      "refresh_http": 200,
+      "refreshed_token_verified": true,
+      "refreshed_session_logout_http": 204,
+      "status": "AUTOMATED PASS normal real login and refresh"
     },
     "direct_local_project": {
       "http": 200,
       "jwt_issuer_host": "ggwckgaqubsxaztmgian.supabase.co",
       "local_project_token_verified": true,
-      "status": "AUTOMATED PASS normal real login"
+      "refresh_http": 200,
+      "refreshed_token_verified": true,
+      "refreshed_session_logout_http": 204,
+      "status": "AUTOMATED PASS normal real login and refresh"
     }
   },
-  "production_mutations": "password grants only; no users or stored records changed"
+  "production_mutations": "password grants only; no users or stored records changed",
+  "same_authenticated_owner": true
 }

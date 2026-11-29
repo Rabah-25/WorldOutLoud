@@ -1,0 +1,40 @@
+{
+  "utc": "2026-11-29T14:04:16.499706+00:00",
+  "python": {
+    "passed": 214,
+    "skipped": 6,
+    "warnings": 3
+  },
+  "javascript": {
+    "passed": 34
+  },
+  "csharp_core": {
+    "passed": 33
+  },
+  "csharp_syntax": {
+    "files": 13,
+    "errors": 0
+  },
+  "unity_android": "PASS actual ARM64 IL2CPP player",
+  "pip_check": "PASS no broken requirements",
+  "npm_production_audit": "PASS zero vulnerabilities",
+  "source_web_secret_scan": "PASS; production account intentionally embedded only in ignored private APK",
+  "log_sha256": {
+    "production-delivery-python.log": "c5659ef52ab92bfc97c2706af893e95012a8607a99939e77daa28d9b82d64818",
+    "production-delivery-js.log": "29b3f9fdd16593f96f5d8612c2b8b9dbac4104c4f45c3e02e648884f294e4af0",
+    "production-delivery-core.log": "8f76e0045b02cb5b9f0aea01394b79d7191b69553387b0b394487d58577cae01",
+    "production-delivery-syntax.log": "1167b4993815939c0bd1205a9242ee6437e79b4452328680da9171d5ff48b573",
+    "production-delivery-pip.log": "6326999b2d47daff6338070efad9139a62dd802f33019eab621859ade33fc907"
+  },
+  "owner_feedback": "all good in response to final labels/surface estimate and spoken visual reply check",
+  "tunnel_owner_instruction": "Keep this live session running until I stop it",
+  "overall_readiness": "PARTIALLY READY; new observation saves blocked at preserved owner cap; calibrated distance and remaining physical tests pending",
+  "code_commit": "610f42a09f41df8bb84064f63359544b1f3cbc43",
+  "native_source_commit": "5b45b83645fef48044f38e0a6dc5eef19a29e27c",
+  "branch": "feature/final-ai-network-integration",
+  "pull_request": {
+    "number": 5,
+    "state_at_check": "OPEN",
+    "draft": true
+  }
+}

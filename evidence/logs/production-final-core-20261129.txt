@@ -1,0 +1,33 @@
+PASS normalized box
+PASS same box IoU
+PASS duplicate suppression
+PASS different classes retained
+PASS invalid coordinate rejected
+PASS stale inference rejected
+PASS future clock rejected
+PASS fresh inference accepted
+PASS median depth
+PASS insufficient depth rejected
+PASS depth discontinuity rejected
+PASS visible edge detection is clipped rather than discarded
+PASS fully offscreen detection rejected
+PASS infinite coordinates cannot become valid by clipping
+PASS center-consistent depth survives a background outlier
+PASS foreground/background disagreement does not invent object range
+PASS depth below effective range rejected
+PASS distant unreliable numeric depth withheld
+PASS missing center depth cannot be replaced with background distance
+PASS empty login cannot submit
+PASS password without email cannot submit
+PASS email snapshot normalized
+PASS password symbols and spaces preserved
+PASS editing email cannot overwrite password snapshot
+PASS cancel clears draft
+PASS symbols preserved in accepted password
+PASS reopened email updates independently
+PASS clearing password by backspace prevents sign-in
+PASS inactive camera ignores frames
+PASS consented camera records current frames
+PASS stop invalidates pending inference and frames
+PASS restart cannot publish previous-session frame
+PASS restarted camera accepts fresh frames

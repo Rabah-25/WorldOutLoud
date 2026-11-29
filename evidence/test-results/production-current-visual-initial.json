@@ -1,0 +1,32 @@
+{
+  "utc": "2026-11-29T08:52:44.955731+00:00",
+  "maximum_selected_images": 2,
+  "automatic_retries": 0,
+  "results": [
+    {
+      "language": "en",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-29T08:52:37.478442+00:00",
+      "history_saved": true,
+      "expected_owner_reference_present": true,
+      "elapsed_ms": 2432.7,
+      "scope": "real current Quest camera image; owner semantic review still required"
+    },
+    {
+      "language": "fr",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-29T08:52:39.876182+00:00",
+      "history_saved": true,
+      "expected_owner_reference_present": false,
+      "elapsed_ms": 4381.2,
+      "scope": "real current Quest camera image; owner semantic review still required"
+    }
+  ],
+  "owner_reference_acceptance": "FAILED: read chat instructions, not intended sign; bag not confirmed",
+  "reference_substring_is_not_accuracy": true,
+  "provenance_note": "Initial sanitized result preserved from original execution log; old fixed-name private answer files were overwritten by next run."
+}

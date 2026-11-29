@@ -1,0 +1,30 @@
+{
+  "utc": "2026-11-29T09:09:51.415604+00:00",
+  "maximum_selected_images": 2,
+  "automatic_retries": 0,
+  "reference_substring_is_not_accuracy": true,
+  "results": [
+    {
+      "language": "en",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-29T09:09:39.175964+00:00",
+      "history_saved": true,
+      "expected_owner_reference_present": true,
+      "elapsed_ms": 4258.9,
+      "scope": "real current Quest camera image; owner semantic review still required"
+    },
+    {
+      "language": "fr",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-29T09:09:43.748704+00:00",
+      "history_saved": true,
+      "expected_owner_reference_present": true,
+      "elapsed_ms": 6997.7,
+      "scope": "real current Quest camera image; owner semantic review still required"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> Current production update ? 29 November 2026: [automatic production Quest startup and actual acceptance](docs/FINAL_PRODUCTION_ACCEPTANCE_REPORT.md). The normal Quest APK now signs in automatically through the predefined account and stable discovery. The permanent dashboard displays real Quest video. New image saves are blocked by the unchanged 200-row owner cap; records are preserved. Start the laptop with `.\scripts\start-worldoutloud-live.ps1 -Port 8004`. [Private build configuration and extractable-password limitation](docs/QUEST_PRODUCTION_AUTOSTART.md).
+
 > Latest actual hardware acceptance (28 November 2026): [physical measurements, repairs and remaining gates](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Real camera/RTP/browser video were observed; presentation readiness remains partial. The Quest is the only native app.
 
 > Latest repair audit (25 November 2026): [presentation status and measured evidence](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Start the production-account laptop backend with `.\scripts\start-worldoutloud-live.ps1`. Post-repair physical acceptance is pending; old temporary links are not permanent endpoints.

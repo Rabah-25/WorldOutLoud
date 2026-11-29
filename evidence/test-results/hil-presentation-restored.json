@@ -1,10 +1,10 @@
 {
-  "utc": "2026-11-29T07:40:47.936489+00:00",
+  "utc": "2026-11-29T13:51:14.726470+00:00",
   "status": "PHYSICAL TEST PASS normal application identity/update only",
   "package": "org.worldoutloud.quest",
   "serial": "340YC20G7L00MF",
-  "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Integrated-20261124-205056.apk",
-  "sha256": "7d6ba9f7479c6a2ff54bc2397ed2eca4245f1aa63416964cdc4a2ac05f40a923",
+  "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-20261129-134608.apk",
+  "sha256": "2fa35cc9feb3300b9f87fb2ed46c08a59bde5d71bf0670be9f7beb025cf5ccaf",
   "certificate_sha256": "47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5",
   "hardware_bridge_in_metadata": false,
   "data_cleared": false,
