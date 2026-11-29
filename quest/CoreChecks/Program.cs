@@ -16,6 +16,17 @@ Check(DetectionMath.Fresh(1,1.1),"fresh inference accepted");
 Check(DetectionMath.Distance(new[]{1f,1.1f,1.2f})==1.1f,"median depth");
 Check(DetectionMath.Distance(new[]{float.NaN,1f,1f})==null,"insufficient depth rejected");
 Check(DetectionMath.Distance(new[]{1f,1.1f,4f})==null,"depth discontinuity rejected");
+var edge=a;edge.X1=-.1f;edge.X2=.4f;
+Check(DetectionMath.Suppress(new[]{edge}).Count==1 && DetectionMath.Suppress(new[]{edge})[0].X1==0,"visible edge detection is clipped rather than discarded");
+edge.X2=-.01f;
+Check(DetectionMath.Suppress(new[]{edge}).Count==0,"fully offscreen detection rejected");
+edge=a;edge.X2=float.PositiveInfinity;
+Check(DetectionMath.Suppress(new[]{edge}).Count==0,"infinite coordinates cannot become valid by clipping");
+Check(DetectionMath.SurfaceDistance(new[]{1f,1.01f,1.02f,1.03f,1.04f,1.05f,3f},1.02f).HasValue,"center-consistent depth survives a background outlier");
+Check(DetectionMath.SurfaceDistance(new[]{1f,1.02f,1.03f,3f,3.1f,3.2f,3.3f,3.4f,3.5f},1f)==null,"foreground/background disagreement does not invent object range");
+Check(DetectionMath.SurfaceDistance(new[]{.18f,.18f,.18f,.18f,.18f},.18f)==null,"depth below effective range rejected");
+Check(DetectionMath.SurfaceDistance(new[]{5f,5f,5f,5f,5f},5f)==null,"distant unreliable numeric depth withheld");
+Check(DetectionMath.SurfaceDistance(new[]{1f,1f,1f,1f,1f},null)==null,"missing center depth cannot be replaced with background distance");
 
 var login = new LoginDraft();
 Check(!login.Ready, "empty login cannot submit");

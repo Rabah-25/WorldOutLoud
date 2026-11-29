@@ -43,6 +43,14 @@ def test_live_protocol_audio_and_language():
     assert 'fr' in config['systemInstruction']['parts'][0]['text']
 
 
+@pytest.mark.parametrize('reason',['camera_moved_since_capture','depth_not_ready','depth_unsupported','depth_center_unavailable','depth_discontinuous','depth_outside_range'])
+def test_depth_unavailable_reasons_never_claim_a_numeric_distance(reason):
+    data=batch();data['objects'][0].update(distance_m=None,distance_status=reason)
+    assert NativeBatch(**data).objects[0].distance_m is None
+    data['objects'][0]['distance_m']=1.2
+    with pytest.raises(ValidationError):NativeBatch(**data)
+
+
 def test_live_disabled_without_cloud_access(monkeypatch,client):
     monkeypatch.delenv('ALLOW_GEMINI_LIVE',raising=False)
     with client.websocket_connect('/api/live') as socket:

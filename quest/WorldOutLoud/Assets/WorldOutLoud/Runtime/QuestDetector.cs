@@ -41,12 +41,35 @@ namespace WorldOutLoud
         public long Inferences { get; private set; }
         public double LastInferenceMs { get; private set; }
         public float MaxConfidence { get; private set; }
+        public double DepthQueryMs { get; private set; }
+        public int DepthAttempts { get; private set; }
+        public string DepthStatus { get; private set; } = "Not sampled";
 
         Worker worker;
         RenderTexture snapshot;
         double publishedAt;
         int publishedGeneration;
         string[] labels;
+        bool snapshotRequested, snapshotReady;
+        int snapshotGeneration;
+        long snapshotSequence;
+        DateTime snapshotTimestamp;
+        Pose snapshotPose;
+        double snapshotCaptured;
+
+        void FreezeFrame()
+        {
+            if (!enabled || !snapshotRequested || snapshot == null || !Camera.Ready) return;
+            var texture = Camera.Access.GetTexture();
+            if (texture == null) return;
+            // Called from the camera's end-of-frame event, alongside the stream copy.
+            // One resize from the original camera pixels preserves more model detail.
+            Graphics.Blit(texture, snapshot);
+            snapshotGeneration = Camera.Generation; snapshotSequence = Camera.Sequence;
+            snapshotTimestamp = Camera.Timestamp; snapshotPose = Camera.Pose;
+            snapshotCaptured = Camera.CopiedAt;
+            snapshotReady = true; snapshotRequested = false;
+        }
         IEnumerator Start()
         {
             if (Model == null || Labels == null)
@@ -65,24 +88,31 @@ namespace WorldOutLoud
             Status = "GPUCompute ready";
             snapshot = new RenderTexture(640, 640, 0, RenderTextureFormat.ARGB32);
             snapshot.Create();
+            Camera.FrameCopied += FreezeFrame;
             while (enabled)
             {
+                double cycle = Time.realtimeSinceStartupAsDouble;
                 if (Camera.Ready && Camera.Sequence > 0)
-                    yield return Detect();
-                yield return new WaitForSecondsRealtime(Interval);
+                {
+                    snapshotReady = false; snapshotRequested = true;
+                    while (Camera.Ready && !snapshotReady) yield return null;
+                    snapshotRequested = false;
+                    if (snapshotReady) yield return Detect();
+                }
+                // Interval is the whole cycle, rather than an extra delay after inference.
+                yield return new WaitForSecondsRealtime((float)Math.Max(.02, Interval - (Time.realtimeSinceStartupAsDouble - cycle)));
             }
         }
 
         IEnumerator Detect()
         {
-            int generation = Camera.Generation;
-            long sequence = Camera.Sequence;
-            var stamp = Camera.Timestamp;
-            var pose = Camera.Pose;
-            double captured = Camera.CopiedAt;
+            int generation = snapshotGeneration;
+            long sequence = snapshotSequence;
+            var stamp = snapshotTimestamp;
+            var pose = snapshotPose;
+            double captured = snapshotCaptured;
             Status = "GPU inference/readback";
             // Frozen texture is independent of the continuously updated video texture.
-            Graphics.Blit(Camera.Video, snapshot);
             using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640));
             TextureConverter.ToTensor(snapshot, input, new TextureTransform().SetDimensions(640, 640, 3));
             // Spread GPU dispatches across render frames instead of submitting the whole graph at once.
@@ -122,6 +152,9 @@ namespace WorldOutLoud
                 candidates.Add(new Box { X1 = boxes[i, 0] / 640, Y1 = boxes[i, 1] / 640, X2 = boxes[i, 2] / 640, Y2 = boxes[i, 3] / 640, ClassId = classes[i], Confidence = scores[i] });
             }
             var observations = new List<ObjectObservation>();
+            var depthClock = System.Diagnostics.Stopwatch.StartNew();
+            DepthAttempts = 0;
+            DepthStatus = candidates.Count == 0 ? "no_detected_target" : "depth_not_ready";
             foreach (var box in DetectionMath.Suppress(candidates))
             {
                 if (box.ClassId >= labels.Length)
@@ -130,7 +163,10 @@ namespace WorldOutLoud
                 var currentPose = Camera.Access.GetCameraPose();
                 bool aligned = Vector3.Distance(pose.position, currentPose.position) < .03f && Quaternion.Angle(pose.rotation, currentPose.rotation) < 2f;
                 var ranges = new List<float>();
-                if (aligned && EnvironmentRaycastManager.IsSupported && Depth != null)
+                float? centerRange = null;
+                bool depthEnabled = EnvironmentRaycastManager.IsSupported && Depth != null && Depth.isActiveAndEnabled;
+                string depthStatus = !aligned ? "camera_moved_since_capture" : !EnvironmentRaycastManager.IsSupported ? "depth_unsupported" : "depth_not_ready";
+                if (aligned && depthEnabled)
                 {
                     foreach (float dx in new[]
                     {
@@ -151,14 +187,25 @@ namespace WorldOutLoud
                         {
                             var uv = new Vector2((box.X1 + box.X2) / 2 + dx * (box.X2 - box.X1), 1 - ((box.Y1 + box.Y2) / 2 + dy * (box.Y2 - box.Y1)));
                             var ray = Camera.Access.ViewportPointToRay(uv, pose);
+                            DepthAttempts++;
                             if (Depth.Raycast(ray, out var hit, 8f))
-                                ranges.Add(Vector3.Distance(ray.origin, hit.point));
+                            {
+                                float range = Vector3.Distance(ray.origin, hit.point);
+                                ranges.Add(range);
+                                if (dx == 0 && dy == 0) centerRange = range;
+                            }
                         }
                 }
 
-                var distance = DetectionMath.Distance(ranges);
-                observations.Add(new ObjectObservation { label = labels[box.ClassId].Trim(), confidence = box.Confidence, box = new[] { box.X1, box.Y1, box.X2, box.Y2 }, distance_m = distance, distance_status = distance.HasValue ? "approximate_current_depth" : "invalid_or_unaligned" });
+                var distance = DetectionMath.SurfaceDistance(ranges, centerRange);
+                if (aligned && depthEnabled && ranges.Count > 0)
+                    depthStatus = !centerRange.HasValue ? "depth_center_unavailable" : centerRange.Value < .2f || centerRange.Value > 4f ? "depth_outside_range" : distance.HasValue ? "approximate_current_depth" : "depth_discontinuous";
+                DepthStatus = depthStatus;
+                observations.Add(new ObjectObservation { label = labels[box.ClassId].Trim(), confidence = box.Confidence, box = new[] { box.X1, box.Y1, box.X2, box.Y2 }, distance_m = distance, distance_status = depthStatus });
             }
+            DepthQueryMs = depthClock.Elapsed.TotalMilliseconds;
+            if (!Camera.Ready || Camera.Generation != generation || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
+            { Latest = null; Status = "Stale result discarded after depth"; yield break; }
 
             publishedGeneration = generation;
             publishedAt = Time.realtimeSinceStartupAsDouble;
@@ -183,6 +230,7 @@ namespace WorldOutLoud
 
         void OnDestroy()
         {
+            if (Camera != null) Camera.FrameCopied -= FreezeFrame;
             worker?.Dispose();
             if (snapshot != null)
             {

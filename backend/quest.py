@@ -10,7 +10,9 @@ class NativeObject(BaseModel):
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     box: list[float] = Field(min_length=4, max_length=4)
     distance_m: float | None = Field(default=None, ge=.15, le=8, allow_inf_nan=False)
-    distance_status: Literal['approximate_current_depth', 'invalid_or_unaligned']
+    distance_status: Literal['approximate_current_depth', 'invalid_or_unaligned',
+        'camera_moved_since_capture','depth_not_ready','depth_unsupported',
+        'depth_center_unavailable','depth_discontinuous','depth_outside_range']
 
     @model_validator(mode='after')
     def coordinates(self):

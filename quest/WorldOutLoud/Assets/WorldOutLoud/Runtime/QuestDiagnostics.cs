@@ -40,6 +40,9 @@ namespace WorldOutLoud
             public bool app_focused;
             public double microphone_capture_to_send_ms, output_queue_to_callback_ms;
             public long dropped_playback_samples;
+            public double depth_query_ms;
+            public int depth_ray_attempts;
+            public string depth_status;
             public float nearest_depth_m = -1;
         }
 
@@ -87,6 +90,9 @@ namespace WorldOutLoud
             metrics.inference_fps = (float)((detector.Inferences - inferences) / (now - last));
             metrics.inference_ms = (float)detector.LastInferenceMs;
             metrics.maximum_confidence = detector.MaxConfidence;
+            metrics.depth_query_ms = detector.DepthQueryMs;
+            metrics.depth_ray_attempts = detector.DepthAttempts;
+            metrics.depth_status = detector.DepthStatus;
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
             metrics.app_focused = Application.isFocused;
@@ -119,7 +125,7 @@ namespace WorldOutLoud
                         if (metrics.nearest_depth_m < 0 || obj.distance_m.Value < metrics.nearest_depth_m)
                             metrics.nearest_depth_m = obj.distance_m.Value;
                     }
-                    if (labels.Length < 110) labels += $"\n{obj.label} {obj.confidence:F2}" + (obj.distance_m.HasValue ? $" ~{obj.distance_m:F1}m" : " ?m");
+                    if (labels.Length < 160) labels += $"\n{obj.label} {obj.confidence:P0}" + (obj.distance_m.HasValue ? $" | surface ~{obj.distance_m:F1}m" : obj.distance_status == "camera_moved_since_capture" ? " | hold still" : " | depth uncertain");
                 }
             }
             Summary = $"Camera permission: {(metrics.camera_permission ? "granted" : "denied")}\nCamera: {metrics.camera_status} | frames {metrics.copied_frames}\nCamera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO: {metrics.yolo_status}\nInference {metrics.inference_fps:F1} fps / {metrics.inference_ms:F1}ms\nDepth: {metrics.valid_depths}" + labels + "\nError: " + (error ?? "none");

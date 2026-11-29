@@ -83,7 +83,9 @@ def main():
                 try:
                     adb('pull','/sdcard/Android/data/'+PACKAGE+'/files/diagnostics.json',str(folder/'device-private.json'));d=json.loads((folder/'device-private.json').read_text())
                     keys=('timestamp','active','app_focused','camera_ready','camera_status','camera_fps','copied_frames','capture_timestamp','tracking','completed_inferences','inference_ms','inference_fps','objects','valid_depths','nearest_depth_m','microphone_peak','microphone_rate','microphone_channels','microphone_capture_to_send_ms','output_queue_to_callback_ms','microphone_queue_chunks','microphone_dropped_chunks','speaker_queue_samples','speaker_samples_consumed','speaker_playing','dropped_playback_samples','stream_status','stream_width','stream_height')
-                    row={k:d.get(k) for k in keys};row['observed_utc']=datetime.now(timezone.utc).isoformat();status=client.get(endpoint['https_url']+'/api/status',headers={'Authorization':'Bearer '+grant['access_token']});status.raise_for_status();state=status.json()
+                    row={k:d.get(k) for k in keys}
+                    row.update({k:d.get(k) for k in ('depth_query_ms','depth_ray_attempts','depth_status')})
+                    row['observed_utc']=datetime.now(timezone.utc).isoformat();status=client.get(endpoint['https_url']+'/api/status',headers={'Authorization':'Bearer '+grant['access_token']});status.raise_for_status();state=status.json()
                     if state.get('backend_instance')!=endpoint['backend_instance']:
                         report['fatal_error']='BACKEND_INSTANCE_MISMATCH';break
                     row['pipeline']=state.get('pipeline');row['publisher_state']=state.get('publisher_state');row['rtc']=state.get('rtc');samples.append(row)
