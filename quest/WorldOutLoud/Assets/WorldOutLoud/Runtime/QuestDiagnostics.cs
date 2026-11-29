@@ -23,6 +23,8 @@ namespace WorldOutLoud
         [Serializable] sealed class Metrics
         {
             public string timestamp, status, last_error, error_stack, language, backend_host, backend_status;
+            public string session_status;
+            public bool production_mode, authenticated;
             public bool online;
             public bool camera_permission;
             public bool scene_permission;
@@ -58,16 +60,19 @@ namespace WorldOutLoud
 
         void Update()
         {
-            if (Session == null || !Debug.isDebugBuild) return;
+            if (Session == null) return;
             var detector = Session.Conversation.Detector;
             if (detector.Latest != null && detector.Latest.sequence != detectionSequence)
             { detectionSequence = detector.Latest.sequence; detections++; }
-            if (Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
+            if (Debug.isDebugBuild && Session.Production == null && Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
                 audioTest = StartCoroutine(TestAudio());
             double now = Time.realtimeSinceStartupAsDouble;
             if (now - last < 1) return;
             metrics.timestamp = DateTime.UtcNow.ToString("O");
             metrics.status = Session.Active ? "running" : Session.Auth != null && Session.Auth.SignedIn ? "authenticated" : "stopped";
+            metrics.session_status = Session.Status;
+            metrics.production_mode = Session.Production != null;
+            metrics.authenticated = Session.Auth != null && Session.Auth.SignedIn;
             metrics.language = Session.Config?.language;
             metrics.active = Session.Active;
             metrics.camera_ready = Session.Camera.Ready;
@@ -131,7 +136,8 @@ namespace WorldOutLoud
             Summary = $"Camera permission: {(metrics.camera_permission ? "granted" : "denied")}\nCamera: {metrics.camera_status} | frames {metrics.copied_frames}\nCamera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO: {metrics.yolo_status}\nInference {metrics.inference_fps:F1} fps / {metrics.inference_ms:F1}ms\nDepth: {metrics.valid_depths}" + labels + "\nError: " + (error ?? "none");
             Summary += "\nStream: " + metrics.stream_status;
             Summary += $"\nMaximum model confidence: {metrics.maximum_confidence:F2}";
-            // Development metrics only; never persist images, audio, labels, questions or tokens.
+            // Non-sensitive application health in normal/HIL builds; never persist images,
+            // audio, labels, entered email/password, questions or session tokens.
             try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "diagnostics.json"), JsonUtility.ToJson(metrics)); }
             catch (IOException) { }
             frames = Session.Camera.Sequence;
