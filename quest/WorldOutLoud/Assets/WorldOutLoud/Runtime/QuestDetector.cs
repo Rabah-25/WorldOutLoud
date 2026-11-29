@@ -30,6 +30,18 @@ namespace WorldOutLoud
         public double inference_ms;
         public string eye = "left";
         public ObjectObservation[] objects;
+        public SurfaceObservation surface_ahead;
+    }
+
+    [Serializable]
+    public class SurfaceObservation
+    {
+        public float? distance_m;
+        public string distance_status;
+        public string measured_at;
+        public string camera_timestamp;
+        public string source = "meta_environment_raycast";
+        public int valid_samples;
     }
 
     public sealed class QuestDetector : MonoBehaviour
@@ -176,6 +188,7 @@ namespace WorldOutLoud
                 DepthStatus=observation.distance_status;
                 observations.Add(observation);
             }
+            var surface = MeasureSurface();
             DepthQueryMs = depthClock.Elapsed.TotalMilliseconds;
             if (!Camera.Ready || Camera.Generation != generation || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
             { Latest = null; Status = "Stale result discarded after depth"; yield break; }
@@ -188,13 +201,50 @@ namespace WorldOutLoud
                 camera_timestamp = stamp.ToUniversalTime().ToString("O"),
                 age_ms = (publishedAt - captured) * 1000,
                 inference_ms = (publishedAt - inferenceStarted) * 1000,
-                objects = observations.ToArray()
+                objects = observations.ToArray(),
+                surface_ahead = surface
             };
             Observed?.Invoke(Latest);
             Status = "GPU result accepted";
         }
 
         static bool Finite(Vector3 point) => float.IsFinite(point.x)&&float.IsFinite(point.y)&&float.IsFinite(point.z);
+        SurfaceObservation MeasureSurface()
+        {
+            var result = new SurfaceObservation { measured_at = DateTime.UtcNow.ToString("O"),
+                distance_status = "depth_not_ready" };
+            if (!EnvironmentRaycastManager.IsSupported)
+            { result.distance_status = "depth_unsupported"; return result; }
+            if (Depth == null || !Depth.isActiveAndEnabled) return result;
+            var timestamp = Camera.Access.Timestamp.ToUniversalTime();
+            var pose = Camera.Access.GetCameraPose();
+            result.camera_timestamp = timestamp.ToString("O");
+            if (Math.Abs((DateTime.UtcNow - timestamp).TotalSeconds) > .15)
+            { result.distance_status = "stale_camera_pose"; return result; }
+            var ranges = new List<float>(5);
+            float? center = null;
+            var points = new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down };
+            for (int i = 0; i < points.Length; i++)
+            {
+                var raw = Camera.Access.ViewportPointToRay(Vector2.one * .5f + points[i] * .025f, pose);
+                var ray = new Ray(raw.origin, raw.direction.normalized);
+                if (!Cast(ray, out var hit, out var reason))
+                {
+                    if (i == 0) { result.distance_status = reason; return result; }
+                    continue;
+                }
+                float range = Vector3.Distance(ray.origin, hit.point);
+                if (i == 0) center = range;
+                ranges.Add(range);
+            }
+            result.valid_samples = ranges.Count;
+            if (center < .2f || center > 4f)
+            { result.distance_status = "depth_outside_range"; return result; }
+            result.distance_m = DetectionMath.SurfaceDistance(ranges, center);
+            result.distance_status = result.distance_m.HasValue ? "approximate_current_depth" : "depth_discontinuous";
+            return result;
+        }
+
         bool Cast(Ray ray, out EnvironmentRaycastHit hit, out string reason)
         {
             DepthAttempts++;

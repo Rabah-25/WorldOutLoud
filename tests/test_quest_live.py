@@ -106,3 +106,19 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
         assert voice['interrupted_events']==1 and voice['turn_complete_events']==1
         assert voice['generation_complete_events']==0 and voice['last_turn_output_samples']==0
     assert any('toolResponse' in event for event in sent)
+def test_surface_ahead_without_yolo_detections():
+    from datetime import datetime, timedelta, timezone
+    from pydantic import ValidationError
+    from backend.quest import NativeBatch
+    import pytest
+
+    now = datetime.now(timezone.utc)
+    payload = dict(sequence=1, camera_timestamp=now, age_ms=20, inference_ms=15, eye='left', objects=[])
+    surface = dict(distance_m=1.25, distance_status='approximate_current_depth',
+                   source='meta_environment_raycast', measured_at=now,
+                   camera_timestamp=now, valid_samples=5)
+    assert NativeBatch(**payload, surface_ahead=surface).surface_ahead.distance_m == 1.25
+    for invalid in (dict(valid_samples=2), dict(camera_timestamp=now-timedelta(seconds=.3)),
+                    dict(distance_status='depth_no_hit')):
+        with pytest.raises(ValidationError):
+            NativeBatch(**payload, surface_ahead=surface | invalid)

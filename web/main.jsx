@@ -947,6 +947,14 @@ function App() {
             </details>
           )}
           {status?.quest_observation && <p className="intro">Quest YOLOv9t · {new Date(status.quest_observation.camera_timestamp).toLocaleTimeString(lang)} · {l('Headset snapshot; not aligned to this viewer frame','Capture du casque ; non alignée sur cette image du lecteur')}</p>}
+          {status?.quest_observation?.surface_ahead && (
+            <p>
+              {status.quest_observation.surface_ahead.distance_m == null
+                ? l("Surface ahead: distance unavailable", "Surface devant vous : distance indisponible")
+                : l("Surface ahead", "Surface devant vous") + " · ≈ " +
+                  new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(status.quest_observation.surface_ahead.distance_m) + " m"}
+            </p>
+          )}
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
               {detectionSource(o.source,lang)} · {o.label} · {Math.round(o.confidence * 100)}%{" "}
