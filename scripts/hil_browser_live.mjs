@@ -21,11 +21,13 @@ try{
   const attached=await page.evaluate(()=>document.querySelector('video')?.srcObject?.getVideoTracks().some(t=>t.readyState==='live')||false);
   const watch=page.getByRole('button',{name:'Watch live',exact:true});if(i===0)report.watch_enabled=await watch.isEnabled().catch(()=>false);if(!initialWatch&&await watch.isEnabled().catch(()=>false)){await watch.click();initialWatch=true;}
   await page.waitForTimeout(2000);
-  report.samples.push(await page.evaluate(()=>{const v=document.querySelector('video'),q=v?.getVideoPlaybackQuality?.();return {utc:new Date().toISOString(),width:v?.videoWidth||0,height:v?.videoHeight||0,time:v?.currentTime||0,decoded:q?.totalVideoFrames??null,dropped:q?.droppedVideoFrames??null,sameElement:v===window.__hilVideo};}));
-  if(i===10){await nav.nth(0).click();await nav.nth(2).click();await nav.nth(1).click();}
+  report.samples.push(await page.evaluate(()=>{const v=document.querySelector('video'),q=v?.getVideoPlaybackQuality?.();return {utc:new Date().toISOString(),width:v?.videoWidth||0,height:v?.videoHeight||0,time:v?.currentTime||0,decoded:q?.totalVideoFrames??null,dropped:q?.droppedVideoFrames??null,recovery:v?.dataset.viewerRecovery?JSON.parse(v.dataset.viewerRecovery):null,sameElement:v===window.__hilVideo};}));
+  if(i%10===0)await fs.writeFile('tmp/hil-browser-progress-private.json',JSON.stringify(report.samples.at(-1)));
+  if(i===10){report.navigation=[];for(const n of [0,2,3,4,5,1]){await nav.nth(n).click();await page.waitForTimeout(300);report.navigation.push({page:n,videoPreserved:await page.evaluate(()=>document.querySelector('video')===window.__hilVideo)});}}
  }
  const a=report.samples.filter(x=>x.width>0&&x.decoded!==null);report.decoding=a.length>1&&a.at(-1).decoded>a[0].decoded?'PHYSICAL TEST PASS actual browser decoded frame progression':'BLOCKED';
  report.navigation_preserved_video=report.samples.every(x=>x.sameElement);report.physical_audio='NOT TESTED';
+ report.decode_intervals=report.samples.slice(1).map((s,i)=>({utc:s.utc,decodedDelta:s.decoded-report.samples[i].decoded,seconds:(Date.parse(s.utc)-Date.parse(report.samples[i].utc))/1000}));
 }catch(e){report.error='BROWSER_STEP_FAILED';report.error_type=e.constructor.name;report.error_summary=String(e.message).split('\n')[0].slice(0,120);console.log(JSON.stringify({phase:report.phase,error_type:report.error_type,summary:report.error_summary}));}
 finally{secrets={};
  try{if(page&&report.authentication==='AUTOMATED PASS real login HTTP success'){await page.locator('nav').getByRole('button').nth(5).click({timeout:3000});await page.getByRole('button',{name:'Sign out',exact:true}).click({timeout:3000});report.test_session_signout='UI signout requested';}}catch{report.test_session_signout='NOT CONFIRMED';}

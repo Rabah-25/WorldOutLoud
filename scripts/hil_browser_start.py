@@ -1,5 +1,5 @@
 """Credentials go to an isolated browser via stdin, never arguments or files."""
-import json,subprocess,argparse
+import json,subprocess,argparse,os
 from urllib.parse import urlsplit
 import httpx
 from pathlib import Path
@@ -15,7 +15,9 @@ if args.local_viewer:
     if config.get('backend_instance')!=endpoint['backend_instance']:raise SystemExit('Loopback backend identity mismatch')
 try:
     payload=json.dumps({'email':private['WOL_HIL_EMAIL'],'password':private['WOL_HIL_PASSWORD'],'url':origin})
-    result=subprocess.run(['node','scripts/hil_browser_live.mjs'],input=payload,text=True,cwd=root,timeout=160,capture_output=True)
+    samples=int(os.environ.get('WOL_HIL_BROWSER_SAMPLES','55'))
+    if not 5<=samples<=300:raise ValueError('Bounded browser sample count required')
+    result=subprocess.run(['node','scripts/hil_browser_live.mjs'],input=payload,text=True,cwd=root,timeout=samples*2+90,capture_output=True)
     print(result.stdout)
     if result.returncode:print('Browser observer failed without exporting private exception text')
 finally:

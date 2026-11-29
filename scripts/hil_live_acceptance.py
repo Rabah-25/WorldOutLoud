@@ -1,5 +1,5 @@
 """Keep tunnel verification, real device and real browser runs in one supervised sequence."""
-import json,os,re,secrets,subprocess,time
+import json,os,re,secrets,subprocess,time,argparse
 from pathlib import Path
 import httpx
 from dotenv import dotenv_values
@@ -8,6 +8,7 @@ from scripts.https_readiness import wait_ready,registered_endpoint
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument("--prepare-only",action="store_true");args=parser.parse_args()
     os.chdir(ROOT)
     credentials=dotenv_values(ROOT/'.env.hardware-test')
     ready=bool(credentials.get('WOL_HIL_EMAIL') and credentials.get('WOL_HIL_PASSWORD'));credentials.clear()
@@ -32,17 +33,17 @@ def main():
         readiness=wait_ready(endpoint,cfg['backend_instance'],timeout=180,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
         receipt=json.loads((ROOT/'tmp/live-endpoint.json').read_text());receipt.update(https_url=endpoint,https=readiness,backend_instance=cfg['backend_instance'],state='SOFTWARE_READY_OWNER_LOGIN_PENDING',hil_tunnel_pid=tunnel.pid)
         (ROOT/'tmp/live-endpoint.json').write_text(json.dumps(receipt,indent=2));print('VERIFIED current HTTPS:',endpoint,flush=True)
-        workers=[]
-        for module,name in [('scripts.hil_operate','device'),('scripts.hil_browser_start','browser')]:
+        workers=[];run_started=time.time()
+        for module,name in ([] if args.prepare_only else [('scripts.hil_operate','device'),('scripts.hil_browser_start','browser')]):
             file=(folder/(name+'-private.log')).open('wb');process=subprocess.Popen([str(ROOT/'.venv/Scripts/python.exe'),'-m',module]+(['--video-only'] if name=='device' else []),stdout=file,stderr=file);file.close();workers.append((name,process))
         for name,process in workers:
             try:process.wait(timeout=190)
             except subprocess.TimeoutExpired:
                 subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True);print(name,'BLOCKED timeout; native session has its own 120s deadline',flush=True)
         browser=ROOT/'tmp/hil-browser-real-report.json'
-        if browser.exists():
+        if workers and browser.exists() and browser.stat().st_mtime>=run_started:
             data=json.loads(browser.read_text());print('Real browser result:',json.dumps({k:data.get(k) for k in ('authentication','decoding','navigation_preserved_video','error')}),flush=True)
-        print('HIL_FINISHED; backend remains running; current tunnel kept for owner tests. Stop the existing backend stop-file to stop this tunnel.',flush=True)
+        print('HTTPS_PREPARED; no hardware test run' if args.prepare_only else 'HIL_FINISHED; review real reports; backend remains running',flush=True)
         failures=0
         while not Path(receipt['stop_file']).exists() and tunnel.poll() is None:
             time.sleep(20)

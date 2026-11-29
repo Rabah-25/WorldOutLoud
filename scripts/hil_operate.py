@@ -11,10 +11,12 @@ SDK=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Data/PlaybackEngin
 SERIAL='340YC20G7L00MF';PACKAGE='org.worldoutloud.quest'
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--images-consented',action='store_true');parser.add_argument('--single',action='store_true');parser.add_argument('--video-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--images-consented',action='store_true');parser.add_argument('--single',action='store_true');parser.add_argument('--video-only',action='store_true');parser.add_argument('--duration',type=int,default=120);parser.add_argument('--language',choices=['en','fr'],default='en');parser.add_argument('--restart-language',choices=['en','fr']);args=parser.parse_args()
+    if not 10<=args.duration<=600:parser.error('duration must be 10..600 seconds')
     os.chdir(ROOT);(ROOT/'quest/STOCK_DEVICE_POLICY.md').read_text()
     folder=ROOT/'tmp'/('hil-operation-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'));folder.mkdir()
-    report={'utc':datetime.now(timezone.utc).isoformat(),'serial':SERIAL,'images_shared':False,'image_sharing_consented':args.images_consented,'operations':[]};port=None;capability=None;grant=None;samples=[];starts=0;original_config=None
+    run_id='acceptance-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    report={'utc':datetime.now(timezone.utc).isoformat(),'run_id':run_id,'duration_seconds':args.duration,'language':args.language,'serial':SERIAL,'images_shared':False,'image_sharing_consented':args.images_consented,'operations':[]};port=None;capability=None;grant=None;samples=[];starts=0;original_config=None
     def run(cmd):
         r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=40)
         if r.returncode:raise RuntimeError('COMMAND_FAILED_'+Path(str(cmd[0])).name)
@@ -24,10 +26,10 @@ def main():
         nonlocal starts
         payload={'capability':capability,'action':action}
         if action=='start':
-            payload.update(url=endpoint['https_url'],grant=grant,allow_images=args.images_consented and starts==0);starts+=1
+            payload.update(url=endpoint['https_url'],grant=grant,allow_images=args.images_consented and starts==0,run_id=run_id,language=(args.restart_language if starts and args.restart_language else args.language),duration_seconds=args.duration);starts+=1
         with socket.create_connection(('127.0.0.1',port),timeout=5) as client:
             client.sendall((json.dumps(payload)+'\n').encode());client.recv(1024)
-        payload.clear();report['operations'].append(action)
+        payload.clear();report['operations'].append({'action':action,'utc':datetime.now(timezone.utc).isoformat()})
     try:
         if adb('get-state').strip()!='device' or adb('shell','getprop','ro.product.model').strip()!='Quest 3S':raise RuntimeError('VERIFIED_QUEST_REQUIRED')
         receipt=json.loads((ROOT/'evidence/test-results/hil-quest-apk.json').read_text());apk=ROOT/receipt['apk']
@@ -51,16 +53,18 @@ def main():
             adb('pull','/sdcard/Android/data/'+PACKAGE+'/files/hil-capability.txt',str(folder/'previous-capability-private.txt'))
             previous_capability=(folder/'previous-capability-private.txt').read_text().strip()
         except RuntimeError:pass
-        if args.video_only:
-            remote='/sdcard/Android/data/'+PACKAGE+'/files/session.json'
-            adb('pull',remote,str(folder/'owner-session-private.json'));original_config=json.loads((folder/'owner-session-private.json').read_text(encoding='utf-8-sig'))
-            video_config={**original_config,'enable_live_voice':False,'allow_cloud_images':False};(folder/'video-session-private.json').write_text(json.dumps(video_config))
-            adb('shell','am','force-stop',PACKAGE);adb('push',str(folder/'video-session-private.json'),remote)
-        adb('shell','am','start','-n',PACKAGE+'/com.unity3d.player.UnityPlayerGameActivity')
+        endpoint=json.loads((ROOT/'tmp/live-endpoint.json').read_text())
+        remote='/sdcard/Android/data/'+PACKAGE+'/files/session.json'
+        adb('pull',remote,str(folder/'owner-session-private.json'));original_config=json.loads((folder/'owner-session-private.json').read_text(encoding='utf-8-sig'))
+        test_config={**original_config,'server_url':endpoint['https_url'],'enable_live_voice':not args.video_only,'allow_cloud_images':False}
+        (folder/'test-session-private.json').write_text(json.dumps(test_config))
+        adb('shell','am','force-stop',PACKAGE)
+        adb('push',str(folder/'test-session-private.json'),remote)
+        adb('shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','-n',PACKAGE+'/com.unity3d.player.UnityPlayerGameActivity')
         for _ in range(90):
             try:
                 adb('pull','/sdcard/Android/data/'+PACKAGE+'/files/hil-capability.txt',str(folder/'capability-private.txt'));capability=(folder/'capability-private.txt').read_text().strip()
-                if not args.video_only or capability!=previous_capability:break
+                if capability!=previous_capability:break
                 capability=None;time.sleep(1)
             except RuntimeError:time.sleep(1)
         if not capability:raise RuntimeError('HIL_BOOTSTRAP_UNAVAILABLE')
@@ -72,14 +76,17 @@ def main():
             response=client.post(endpoint['https_url']+'/api/auth/login',json={'email':creds['WOL_HIL_EMAIL'],'password':creds['WOL_HIL_PASSWORD']});creds.clear();response.raise_for_status();grant=response.json()
             if issuer_host(grant['access_token'])!=config['SUPABASE_URL'].split('/')[2]:raise RuntimeError('JWT_PROJECT_MISMATCH')
             command('start')
-            for index in range(25 if args.single else 50):
+            started=time.monotonic();restarted=set()
+            while time.monotonic()-started<args.duration:
                 time.sleep(2)
                 try:
                     adb('pull','/sdcard/Android/data/'+PACKAGE+'/files/diagnostics.json',str(folder/'device-private.json'));d=json.loads((folder/'device-private.json').read_text())
-                    keys=('timestamp','active','camera_ready','camera_fps','copied_frames','completed_inferences','inference_ms','objects','valid_depths','nearest_depth_m','microphone_peak','speaker_samples_consumed','speaker_playing','stream_status')
-                    row={k:d.get(k) for k in keys};status=client.get(endpoint['https_url']+'/api/status',headers={'Authorization':'Bearer '+grant['access_token']});status.raise_for_status();state=status.json()
+                    keys=('timestamp','active','app_focused','camera_ready','camera_status','camera_fps','copied_frames','capture_timestamp','tracking','completed_inferences','inference_ms','inference_fps','objects','valid_depths','nearest_depth_m','microphone_peak','microphone_rate','microphone_channels','microphone_capture_to_send_ms','output_queue_to_callback_ms','microphone_queue_chunks','microphone_dropped_chunks','speaker_queue_samples','speaker_samples_consumed','speaker_playing','dropped_playback_samples','stream_status','stream_width','stream_height')
+                    row={k:d.get(k) for k in keys};row['observed_utc']=datetime.now(timezone.utc).isoformat();status=client.get(endpoint['https_url']+'/api/status',headers={'Authorization':'Bearer '+grant['access_token']});status.raise_for_status();state=status.json()
                     row['pipeline']=state.get('pipeline');row['publisher_state']=state.get('publisher_state');row['rtc']=state.get('rtc');samples.append(row)
-                    if not args.single and index in (30,40):
+                    phase=next((phase for phase in (.6,.8) if phase not in restarted and time.monotonic()-started>=args.duration*phase),None)
+                    if not args.single and phase is not None:
+                        restarted.add(phase)
                         command('stop');time.sleep(2)
                         # Logout invalidates refresh tokens; obtain a new normal grant for each restart.
                         credentials=dotenv_values(ROOT/'.env.hardware-test')

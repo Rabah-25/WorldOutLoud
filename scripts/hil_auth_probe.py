@@ -18,7 +18,8 @@ def main():
     credentials=dotenv_values(private);body={'email':credentials.get('WOL_HIL_EMAIL') or '', 'password':credentials.get('WOL_HIL_PASSWORD') or ''}
     if not all(body.values()):raise SystemExit('BLOCKED: populate local ignored credentials; never send them in chat')
     config=dotenv_values(ROOT/'.env');project=urlsplit(config['SUPABASE_URL']).hostname
-    report={'utc':datetime.now(timezone.utc).isoformat(),'project_host':project,'linked_project_ref':(ROOT/'supabase/.temp/project-ref').read_text().strip(),'tests':{},'production_mutations':'password grants only; no users or stored records changed'}
+    owners=[]
+    report={'utc':datetime.now(timezone.utc).isoformat(),'project_host':project,'linked_project_ref':(ROOT/'supabase/.temp/project-ref').read_text().strip(),'tests':{},'production_mutations':'normal test grants, refresh and own-session logout only; no users or stored records changed'}
     origin=args.origin or json.loads((ROOT/'tmp/live-endpoint.json').read_text())['https_url']
     sources=[('permanent_dashboard','https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev/api/auth/login',{}),('live_backend',origin+'/api/auth/login',{}),('direct_local_project',config['SUPABASE_URL']+'/auth/v1/token?grant_type=password',{'apikey':config['SUPABASE_PUBLISHABLE_KEY']})]
     try:
@@ -31,10 +32,20 @@ def main():
                     if result['jwt_issuer_host']==project:
                         checked=client.get(config['SUPABASE_URL']+'/auth/v1/user',headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+data['access_token']})
                         result['local_project_token_verified']=checked.status_code==200
-                        if checked.status_code==200:
-                            logout=client.post(config['SUPABASE_URL']+'/auth/v1/logout',params={'scope':'local'},headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+data['access_token']})
-                            result['own_test_session_logout_http']=logout.status_code
-                    result['status']='AUTOMATED PASS normal real login'
+                        if checked.status_code==200:owners.append(checked.json()['id'])
+                    else:
+                        raise RuntimeError('JWT_PROJECT_MISMATCH')
+                    refresh_url=url.replace('grant_type=password','grant_type=refresh_token') if name=='direct_local_project' else url.rsplit('/',1)[0]+'/refresh'
+                    refreshed=client.post(refresh_url,json={'refresh_token':data['refresh_token']},headers=headers)
+                    result['refresh_http']=refreshed.status_code
+                    if refreshed.status_code==200:
+                        renewed=refreshed.json()
+                        verify=client.get(config['SUPABASE_URL']+'/auth/v1/user',headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+renewed['access_token']})
+                        result['refreshed_token_verified']=verify.status_code==200
+                        if verify.status_code==200:owners.append(verify.json()['id'])
+                        ended=client.post(config['SUPABASE_URL']+'/auth/v1/logout',params={'scope':'local'},headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+renewed['access_token']})
+                        result['refreshed_session_logout_http']=ended.status_code;renewed.clear()
+                    result['status']='AUTOMATED PASS normal real login and refresh' if result.get('local_project_token_verified') and result.get('refreshed_token_verified') else 'FAILED'
                 else:
                     # Fixed enum only. Never save provider error text, credentials or tokens.
                     code=data.get('error_code') or data.get('code') or data.get('detail')
@@ -43,6 +54,8 @@ def main():
                 report['tests'][name]=result;data.clear();response.close();print(name,json.dumps(result))
     finally:
         body.clear();credentials.clear()
+    report['same_authenticated_owner']=len(owners)==6 and len(set(owners))==1 and all(row.get('local_project_token_verified') and row.get('refreshed_token_verified') for row in report['tests'].values())
+    owners.clear()
     (ROOT/'evidence/test-results/hil-auth-comparison.json').write_text(json.dumps(report,indent=2)+'\n')
 
 if __name__=='__main__':main()
