@@ -9,6 +9,14 @@ ROOT=Path(__file__).resolve().parents[1]
 ADB=Path('C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe')
 SERIAL='340YC20G7L00MF'
 
+def public_report(report):
+    value=json.loads(json.dumps(report))
+    for row in value.get('samples',[]):
+        latest=row.get('pipeline',{}).get('storage',{}).get('latest')
+        if isinstance(latest,dict):latest.pop('id',None)
+    value['sanitization']='Observation identifiers removed; numeric/timing/health fields retained. No images, tokens or speech content.'
+    return value
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--duration',type=int,default=90);args=parser.parse_args()
     if not 10<=args.duration<=300:parser.error('duration must be 10..300 seconds')
@@ -57,8 +65,10 @@ def main():
     report['depth_accuracy']='NOT TESTED; no measured reference distance supplied'
     report['status']='MEASURED' if rows else 'BLOCKED'
     (folder/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-    (ROOT/('evidence/test-results/normal-production-device-'+folder.name.removeprefix('production-observer-')+'.json')).write_text(json.dumps(report,indent=2)+'\n')
-    (ROOT/'evidence/test-results/normal-production-device-measurements.json').write_text(json.dumps(report,indent=2)+'\n')
+    public=public_report(report)
+    public['private_source_sha256']=hashlib.sha256((folder/'report.json').read_bytes()).hexdigest()
+    (ROOT/('evidence/test-results/normal-production-device-'+folder.name.removeprefix('production-observer-')+'.json')).write_text(json.dumps(public,indent=2)+'\n')
+    (ROOT/'evidence/test-results/normal-production-device-measurements.json').write_text(json.dumps(public,indent=2)+'\n')
     print(json.dumps({k:report[k] for k in ('status','automatic_production_authentication','actual_rtp_received','camera_fps_median','depth_accuracy')}))
 
 if __name__=='__main__':main()
