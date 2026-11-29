@@ -162,6 +162,7 @@ namespace WorldOutLoud.Editor
             try
             {
                 var detector=root.AddComponent<QuestDetector>();
+                detector.Camera=root.AddComponent<QuestCamera>();
                 var overlay=root.AddComponent<QuestDetectionOverlay>();overlay.Detector=detector;
                 overlay.Bind();overlay.Bind();
                 var field=typeof(QuestDetector).GetField("Observed",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);

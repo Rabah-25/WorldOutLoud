@@ -268,7 +268,7 @@ namespace WorldOutLoud
             return result;
         }
 
-        public DetectionBatch FreshObservations => Camera.Ready && Camera.Generation == publishedGeneration && Latest != null && DetectionMath.Fresh(publishedAt, Time.realtimeSinceStartupAsDouble, .5) ? Latest : null;
+        public DetectionBatch FreshObservations => Camera != null && Camera.Ready && Camera.Generation == publishedGeneration && Latest != null && DetectionMath.Fresh(publishedAt, Time.realtimeSinceStartupAsDouble, .5) ? Latest : null;
 
         void OnDisable()
         {
