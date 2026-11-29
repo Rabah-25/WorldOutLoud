@@ -6,6 +6,7 @@ import { ViewerRecovery, decoderCounters } from "./viewer-recovery";
 import { geminiLive } from "./gemini-live";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import { cameraPhase, viewerPhase, savedCount } from "./pipeline-status";
+import { detectionSource } from "./detection-source";
 import "./style.css";
 
 const strings = {
@@ -933,9 +934,10 @@ function App() {
               <p>{latest.text}</p>
             </details>
           )}
+          {status?.quest_observation && <p className="intro">Quest YOLOv9t · {new Date(status.quest_observation.camera_timestamp).toLocaleTimeString(lang)} · {l('Headset snapshot; not aligned to this viewer frame','Capture du casque ; non alignée sur cette image du lecteur')}</p>}
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
-              {o.label} · {Math.round(o.confidence * 100)}%{" "}
+              {detectionSource(o.source,lang)} · {o.label} · {Math.round(o.confidence * 100)}%{" "}
               {o.distance_m != null ? l(`surface ~${o.distance_m} m`, `surface ~${o.distance_m} m`) : o.distance_status === 'camera_moved_since_capture' ? l('hold still','restez immobile') : l('distance uncertain','distance incertaine')}
             </span>
           ))}
@@ -1367,7 +1369,7 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
         <h2>Observation</h2>
         {url && <img src={url} alt={item.text || "Observation"} />}
         <p>{item.text}</p>
-        <p>{item.objects.map((o) => o.label).join(" · ")}</p>
+        <p>{item.objects.map((o) => `${o.label} (${detectionSource(o.source,lang)})`).join(" · ")}</p>
         <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
         <form method="dialog">
           <button autoFocus>{lang === "en" ? "Close" : "Fermer"}</button>
@@ -1377,7 +1379,7 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
       <p>{item.text}</p>
       <p>
         {item.objects
-          .map((o) => `${o.label} (${Math.round(o.confidence * 100)}%)`)
+          .map((o) => `${o.label} (${Math.round(o.confidence * 100)}%; ${detectionSource(o.source,lang)})`)
           .join(", ")}
       </p>
       <button

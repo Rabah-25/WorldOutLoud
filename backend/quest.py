@@ -12,7 +12,11 @@ class NativeObject(BaseModel):
     distance_m: float | None = Field(default=None, ge=.15, le=8, allow_inf_nan=False)
     distance_status: Literal['approximate_current_depth', 'invalid_or_unaligned',
         'camera_moved_since_capture','depth_not_ready','depth_unsupported',
-        'depth_center_unavailable','depth_discontinuous','depth_outside_range']
+        'depth_center_unavailable','depth_discontinuous','depth_outside_range',
+        'depth_low_confidence','depth_outside_frustum','depth_occluded','depth_no_hit','depth_reprojection_inconsistent']
+    source: Literal['quest_yolov9t']='quest_yolov9t'
+    depth_normal_confidence:float|None=Field(default=None,ge=0,le=1,allow_inf_nan=False)
+    depth_association:Literal['capture_ray_current_depth','current_view_reprojection_verified']|None=None
 
     @model_validator(mode='after')
     def coordinates(self):
@@ -21,6 +25,8 @@ class NativeObject(BaseModel):
             raise ValueError('Normalized top-left box required')
         if (self.distance_m is not None) != (self.distance_status == 'approximate_current_depth'):
             raise ValueError('Distance and status disagree')
+        if self.distance_m is not None and self.depth_normal_confidence is not None and self.depth_normal_confidence<.5:
+            raise ValueError('Surface normal confidence insufficient')
         return self
 
 

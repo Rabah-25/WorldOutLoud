@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from .privacy import redact
+from .detection import OnnxDetector
 
 # Bound the shared OpenCV pool while inference and privacy viewers run concurrently.
 cv2.setNumThreads(2)
@@ -36,7 +37,6 @@ class Vision:
             try:
                 if not Path(weights).is_file():raise FileNotFoundError()
                 if weights.lower().endswith('.onnx'):
-                    from .detection import OnnxDetector
                     self.model=OnnxDetector(weights,os.environ['YOLO_LABELS'])
                 else:
                     from ultralytics import YOLO
@@ -94,6 +94,7 @@ class Vision:
                                 'confidence': float(box.conf.item()),
                                 'box': box.xyxy[0].tolist(), 'distance_m': None})
         self.timings['detection_ms']=round((time.perf_counter()-detection_start)*1000,2)
+        objects=[{**item,'source':'backend_yolov9t' if isinstance(self.model,OnnxDetector) else 'backend_yolo','coordinate_space':'analysis_image_pixels'} for item in objects]
         privacy_start=time.perf_counter()
         enhanced=redact(enhanced)
         self.timings['privacy_ms']=round((time.perf_counter()-privacy_start)*1000,2)

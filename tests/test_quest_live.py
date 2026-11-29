@@ -43,11 +43,19 @@ def test_live_protocol_audio_and_language():
     assert 'fr' in config['systemInstruction']['parts'][0]['text']
 
 
-@pytest.mark.parametrize('reason',['camera_moved_since_capture','depth_not_ready','depth_unsupported','depth_center_unavailable','depth_discontinuous','depth_outside_range'])
+@pytest.mark.parametrize('reason',['camera_moved_since_capture','depth_not_ready','depth_unsupported','depth_center_unavailable','depth_discontinuous','depth_outside_range','depth_low_confidence','depth_outside_frustum','depth_occluded','depth_no_hit','depth_reprojection_inconsistent'])
 def test_depth_unavailable_reasons_never_claim_a_numeric_distance(reason):
     data=batch();data['objects'][0].update(distance_m=None,distance_status=reason)
     assert NativeBatch(**data).objects[0].distance_m is None
     data['objects'][0]['distance_m']=1.2
+    with pytest.raises(ValidationError):NativeBatch(**data)
+
+def test_native_provenance_and_surface_confidence_are_not_gemini_interpretations():
+    data=batch();data['objects'][0].update(source='quest_yolov9t',depth_normal_confidence=.8,depth_association='current_view_reprojection_verified')
+    assert NativeBatch(**data).objects[0].source=='quest_yolov9t'
+    data['objects'][0]['depth_normal_confidence']=.2
+    with pytest.raises(ValidationError):NativeBatch(**data)
+    data['objects'][0].update(source='gemini',depth_normal_confidence=.8)
     with pytest.raises(ValidationError):NativeBatch(**data)
 
 
