@@ -16,6 +16,8 @@ Real Free-tier provider checks sent authored text. Five consecutive French turns
 
 After the laptop rotated to the patched backend, the real headset session completed four provider turns in the sampled window. The last sampled turn took 1.56 s from the backend’s final speech-energy sample to first generated audio. The time is an approximation and excludes Unity and speaker output delays. The old and new sessions asked different questions, so the readings do not establish a latency improvement.
 
+The wearer heard a valid 2.4 m surface reading but reported that Gemini did not identify the visible door. The previous protocol sent the image as a separate real-time video message, so a successful send only established transport. Google documents that real-time modalities are processed as concurrent streams. Current and historical selected images are now attached to the corresponding function response by ID and media reference. A real Gemini Live check read a generated sign correctly and returned 82,561 audio samples in a complete turn. This controlled fixture does not establish visual accuracy on the physical door. [Live protocol reference](https://aistudio.google.com/api-reference/live) · [Sanitized provider result](../evidence/test-results/final-completion-live-tool-image-20261130.json)
+
 ## Meta depth
 
 The pinned MRUK 85 passthrough component supplies the left RGB pose and image timestamp. YOLO operates on the full camera extent resized to its tensor dimensions. The code converts normalized top-left box points to Meta’s bottom-left viewport, casts world-space rays from the captured pose, rejects stale or inconsistent results, and reports distance from the camera to the visible surface. Object depth checks the center ray and eight neighboring rays. The generic forward measurement uses five rays near the latest camera center and reports an unlabeled surface only when all five yield a consistent cluster. A rejected reading carries a reason and no numeric estimate. The generic reading uses its own pose timestamp and sample count. It makes no claim about what object produced the hit. [Meta CameraToWorld](https://developers.meta.com/vr/documentation/unity/unity-sample-camera-to-world/) · [Meta environment raycasting](https://developers.meta.com/vr/documentation/unity/unity-mr-utility-kit-environment-raycast/)
@@ -38,10 +40,10 @@ The production account and saved scene remain in place. The new APK uses a one-t
 
 | Component | Status | Evidence |
 | --- | --- | --- |
-| Production authentication | OBSERVED-PASS | Native production enrollment worked. Dashboard login, memory and questions returned HTTP 200 with the pinned issuer and authenticated audience. |
+| Production authentication | OBSERVED-PASS | Native enrollment worked. A later cold launch signed in automatically and opened Gemini Live without another keyboard prompt. Dashboard login, memory and questions returned HTTP 200 with the pinned issuer and authenticated audience. |
 | Production backend | OBSERVED-PASS | Updated laptop backend and existing tunnel workflow served the configured production project. Public discovery matched the running instance. |
 | Quest camera | OBSERVED-PASS | Tracked physical capture advanced after the update and backend rotation. |
-| WebRTC | OBSERVED-PASS | Real Quest video reached the replacement FastAPI process. Authenticated Chrome decoded 397 frames. |
+| WebRTC | OBSERVED-PASS | Real Quest video reached both replacement FastAPI processes. Authenticated Chrome decoded 397 frames during the first test and 408 after the attached-image update. |
 | Dashboard | OBSERVED-PASS | Browser sign-in and viewer passed. The tunnel dashboard displayed the surface reading and preserved its video element across navigation. |
 | YOLO | OBSERVED-PASS | Physical GPU inference count advanced. At least one actual detection carried an accepted environment hit. |
 | Meta Depth | OBSERVED-PASS | The Quest measured object and generic surfaces through MRUK. |
@@ -54,12 +56,12 @@ The production account and saved scene remain in place. The new APK uses a one-t
 | Audio input | OBSERVED-PASS | Physical Quest sent microphone packets. The backend measured the trigger and response. |
 | Audio output | OBSERVED-PASS for audible reply | The wearer reported hearing Gemini’s door response. Completeness and timing to audible output require wearer confirmation. |
 | Interruptions | NOT-RUN for controlled physical test | Mock protocol exercised a genuine interruption event. Diagnostics saw one production interruption before rotation, without a controlled wearer confirmation. |
-| Reconnection | OBSERVED-PASS | Quest switched HTTPS endpoint, recovered publisher and voice, and resumed real RTP after the laptop tunnel and backend restarted. The required second controlled recovery remains NOT-RUN. |
+| Reconnection | OBSERVED-PASS | The running Quest switched HTTPS endpoint and resumed real RTP and voice after the first backend rotation. The second rotation included a Quest cold launch and verified automatic sign-in, publishing and a new Live handshake. |
 | Supabase cleanup | OBSERVED-PASS | Exactly 200 approved orphan records deleted. |
 | Observation links | OBSERVED-PASS | Exactly three live links detached. Original evidence references remain. |
 | Questions | OBSERVED-PASS | All 179 original rows preserved. |
 | Answers | OBSERVED-PASS | All 179 original answer fields verified unchanged inside the transaction. |
-| Observation capacity | OBSERVED-PASS | 200 slots restored immediately. A later read-only snapshot showed 35 new real images and 165 slots remaining. |
+| Observation capacity | OBSERVED-PASS | 200 slots restored immediately. The latest sampled read-only check showed 74 new real images and 126 slots remaining. |
 | Final APK | OBSERVED-PASS | Signed ARM64 IL2CPP player built, installed and matched by installed binary read-back. |
 | Physical Quest test | Partial | Camera, real detection, measurement production, WebRTC, and audible reply verified. Tape accuracy and extended bilingual voice protocol remain outstanding. |
 

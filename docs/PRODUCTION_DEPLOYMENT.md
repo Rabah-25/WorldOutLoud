@@ -3,9 +3,10 @@
 ## Current production discovery update — 29 November 2026
 
 The permanent Workers hostname below is unchanged. The normal Quest application
-now resolves `/api/quest/discovery` there and automatically authenticates using its
-explicitly selected private build account. See [production startup](QUEST_PRODUCTION_AUTOSTART.md)
-and [real acceptance results](FINAL_PRODUCTION_ACCEPTANCE_REPORT.md).
+resolves `/api/quest/discovery` there. After enrollment on the original Meta keyboard,
+the Quest restores its session with an Android Keystore-protected refresh grant.
+See [production startup](QUEST_PRODUCTION_AUTOSTART.md)
+and [November 30 verification](FINAL_PRODUCTION_COMPLETION_20261130.md).
 
 An authenticated launcher publication (`QUEST_PRODUCTION_ENDPOINT`) enables the
 Worker to proxy API/WebSocket traffic to the verified, expiring production laptop
