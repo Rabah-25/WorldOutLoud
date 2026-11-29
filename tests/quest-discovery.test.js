@@ -18,3 +18,15 @@ test('discovery is read-only and unavailable is explicit',async()=>{
   assert.equal((await worker.fetch(request,{})).status,503);
   assert.equal((await worker.fetch(new Request(request,{method:'POST'}),env(data))).status,405);
 });
+
+test('a failed production tunnel reports account-only capabilities and leaves RTC unavailable',async t=>{
+  const original=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=original;});
+  const bindings={...env(data),PRODUCTION_PUBLISHABLE_KEY:'sb_publishable_fixture'};
+  globalThis.fetch=async()=>new Response('Tunnel offline',{status:530});
+  const config=await worker.fetch(new Request('https://dashboard.example/api/config'),bindings);
+  assert.equal(config.status,200);
+  assert.equal((await config.json()).processing_available,false);
+  const rtc=await worker.fetch(new Request('https://dashboard.example/api/rtc',{method:'POST'}),bindings);
+  assert.equal(rtc.status,530);
+});

@@ -156,12 +156,16 @@ def main():
         print('Production Quest APK: launch for automatic discovery/account sign-in. B stops; A restarts. Normal permission dialogs only. Discovery:',report.get('quest_discovery'),flush=True)
         print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
         if not args.check:
-            renew_discovery=time.monotonic()+6*3600
+            renew_discovery=time.monotonic()+(6*3600 if report['quest_discovery'].get('published') else 60)
             while backend.poll() is None and (tunnel is None or tunnel.poll() is None) and not stop_file.exists():
                 if tunnel is not None and time.monotonic()>=renew_discovery:
-                    try:publish(root,report)
-                    except RuntimeError:pass
-                    renew_discovery=time.monotonic()+3600
+                    try:
+                        report['quest_discovery']=publish(root,report)
+                    except RuntimeError as error:
+                        print('Discovery renewal failed, retrying in 60 seconds:',str(error),flush=True)
+                        renew_discovery=time.monotonic()+60
+                    else:
+                        renew_discovery=time.monotonic()+6*3600
                 if tunnel is not None and public_stop.exists():
                     try:publish(root,clear=True)
                     except RuntimeError:pass

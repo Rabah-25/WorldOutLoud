@@ -22,6 +22,13 @@ def document(receipt,client):
                 expires_at=(datetime.now(timezone.utc)+timedelta(hours=12)).isoformat())
 
 def publish(root, receipt=None, clear=False):
+    try:
+        return _publish(root, receipt, clear)
+    except (httpx.RequestError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError('CLOUDFLARE_DISCOVERY_TRANSIENT_FAILURE') from error
+
+
+def _publish(root, receipt, clear):
     root=Path(root)
     with httpx.Client(timeout=20,trust_env=False) as client:
         value=None if clear else document(receipt,client)

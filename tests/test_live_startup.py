@@ -74,3 +74,14 @@ def test_launcher_releases_heavy_preflight_libraries_in_a_separate_process(tmp_p
     monkeypatch.setattr(start_live.subprocess,'run',invoke)
     assert start_live.config_check(tmp_path)[0]['status']=='PASS'
     assert calls[0][1:3]==['-m','scripts.check_config']
+
+
+def test_discovery_transport_failure_is_recoverable(monkeypatch, tmp_path):
+    from scripts import publish_quest_endpoint
+
+    def offline(*args):
+        raise httpx.ReadTimeout('fixture timeout')
+
+    monkeypatch.setattr(publish_quest_endpoint, '_publish', offline)
+    with pytest.raises(RuntimeError, match='CLOUDFLARE_DISCOVERY_TRANSIENT_FAILURE'):
+        publish_quest_endpoint.publish(tmp_path)

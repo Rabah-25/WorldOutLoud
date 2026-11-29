@@ -11,8 +11,15 @@ try{
  page.on('response',r=>{const path=new URL(r.url()).pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi,':id');if(path.startsWith('/api/'))report.api_counts[path]=(report.api_counts[path]||0)+1;if(path.startsWith('/api/')&&r.status()>=400)report.failures.push({endpoint:path,status:r.status()});});
  for(let attempt=0;;attempt++){try{await page.goto(secrets.url);break;}catch(e){if(attempt>=5)throw e;await page.waitForTimeout(2000);}}await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('en');
  await page.getByLabel('Email',{exact:true}).fill(secrets.email);await page.getByLabel('Password',{exact:true}).fill(secrets.password);secrets.email='';secrets.password='';
- report.form_validity=await page.locator('input[type=email]').evaluate(e=>e.validity.valid);await page.getByRole('button',{name:'Sign in with Supabase'}).click();await page.waitForTimeout(4000);
- report.authentication=report.api_counts['/api/auth/login']&&!report.failures.some(x=>x.endpoint==='/api/auth/login')?'AUTOMATED PASS real login HTTP success':'BLOCKED login request absent or rejected';
+ report.form_validity=await page.locator('input[type=email]').evaluate(e=>e.validity.valid);
+ const [login]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/login'&&r.request().method()==='POST',{timeout:30000}),
+  page.getByRole('button',{name:'Sign in with Supabase'}).click(),
+ ]);
+ report.login_http_status=login.status();
+ report.authentication=login.ok()?'AUTOMATED PASS real login HTTP success':'BLOCKED login HTTP '+login.status();
+ if(!login.ok())throw new Error('Production sign-in HTTP '+login.status());
+ await page.getByRole('button',{name:'Sign out',exact:true}).waitFor({state:'attached',timeout:10000});
  report.signed_in_label=await page.getByText('Signed in',{exact:false}).count()>0;
  await fs.writeFile('tmp/hil-browser-login-state.json',JSON.stringify({authentication:report.authentication,form_validity:report.form_validity,signed_in_label:report.signed_in_label,api_counts:report.api_counts}));
  report.phase='navigate';const nav=page.locator('nav').getByRole('button');await nav.nth(1).click();report.phase='consent';await page.getByRole('checkbox',{name:/I have consent/}).check();report.phase='watch';

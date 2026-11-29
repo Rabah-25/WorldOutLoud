@@ -185,7 +185,9 @@ function App() {
     });
   useEffect(() => {
     let active = true;
-    fetch("/api/config")
+    let timer;
+    const controller = new AbortController();
+    const refresh = () => fetch("/api/config", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw Error();
         return response.json();
@@ -202,10 +204,20 @@ function App() {
           setError("Supabase is not configured / Supabase non configuré.");
       })
       .catch(() => {
-        if (active) setError("Backend unavailable / Serveur indisponible.");
+        if (active) {
+          setBackend(false);
+          setReadOnly(true);
+          setStatus(null);
+        }
+      })
+      .finally(() => {
+        if (active) timer = setTimeout(refresh, 15000);
       });
+    refresh();
     return () => {
       active = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, []);
   async function api(path, options = {}) {
