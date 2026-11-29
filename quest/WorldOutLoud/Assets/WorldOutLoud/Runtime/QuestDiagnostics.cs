@@ -46,6 +46,16 @@ namespace WorldOutLoud
             public int depth_ray_attempts;
             public string depth_status;
             public float nearest_depth_m = -1;
+            public int overlay_visible, overlay_world, overlay_fallback;
+            public long depth_motion_rejected, depth_reprojected;
+            public float depth_motion_metres,depth_motion_degrees,projection_error_pixels;
+            public string depth_failure_counts;
+            public MeasuredObject[] detected_objects;
+        }
+        [Serializable] sealed class MeasuredObject
+        {
+            public string label,distance_status,depth_association;
+            public float confidence,range_m,normal_confidence;
         }
 
         void OnEnable() => Application.logMessageReceived += CaptureError;
@@ -98,6 +108,13 @@ namespace WorldOutLoud
             metrics.depth_query_ms = detector.DepthQueryMs;
             metrics.depth_ray_attempts = detector.DepthAttempts;
             metrics.depth_status = detector.DepthStatus;
+            metrics.overlay_visible=Session.DetectionOverlay?.VisibleCount ?? 0;
+            metrics.overlay_world=Session.DetectionOverlay?.WorldCount ?? 0;
+            metrics.overlay_fallback=Session.DetectionOverlay?.FallbackCount ?? 0;
+            metrics.depth_motion_rejected=detector.MotionRejected;metrics.depth_reprojected=detector.ReprojectedDepths;
+            metrics.depth_motion_metres=detector.MotionMetres;metrics.depth_motion_degrees=detector.MotionDegrees;
+            metrics.projection_error_pixels=detector.ProjectionErrorPixels;
+            metrics.depth_failure_counts=string.Join(";",detector.DepthFailures);
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
             metrics.app_focused = Application.isFocused;
@@ -115,6 +132,7 @@ namespace WorldOutLoud
             metrics.speaker_queue_samples = Session.Conversation.SpeakerQueuedSamples;
             metrics.speaker_samples_consumed = Session.Conversation.OutputSamplesConsumed;
             var batch = detector.FreshObservations;
+            metrics.detected_objects=batch==null ? Array.Empty<MeasuredObject>() : Array.ConvertAll(batch.objects,obj=>new MeasuredObject {label=obj.label,confidence=obj.confidence,range_m=obj.distance_m ?? -1,normal_confidence=obj.depth_normal_confidence,distance_status=obj.distance_status,depth_association=obj.depth_association});
             metrics.objects = batch?.objects.Length ?? 0;
             metrics.valid_depths = 0;
             metrics.nearest_depth_m = -1;

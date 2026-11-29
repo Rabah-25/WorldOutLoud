@@ -28,6 +28,8 @@ namespace WorldOutLoud
         public QuestConversation Conversation;
         public QuestAuth Auth;
         public QuestDiagnostics Diagnostics;
+        public QuestDetectionOverlay DetectionOverlay;
+        bool detailedDiagnostics;
         public SessionConfig Config { get; private set; }
         public string Status { get; set; } = "Loading configuration";
         public bool Active => Camera.Consented;
@@ -163,6 +165,7 @@ namespace WorldOutLoud
 
         void Update()
         {
+            if(ProductionBuild && !Auth.Editing && OVRInput.GetDown(OVRInput.Button.Four)) detailedDiagnostics=!detailedDiagnostics;
             if (Active && !Auth.Editing && OVRInput.GetDown(OVRInput.Button.PrimaryHandTrigger))
             {
                 Config.enable_proactive_alerts = !Config.enable_proactive_alerts;
@@ -206,7 +209,7 @@ namespace WorldOutLoud
             }
 
             if (display != null)
-                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + BackendStatus + "\n" + Diagnostics?.Summary;
+                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (ProductionBuild ? " | production" : UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + (ProductionBuild && !detailedDiagnostics ? "YOLO overlay: " + (DetectionOverlay?.VisibleCount ?? 0) + " | Y: diagnostics" : BackendStatus + "\n" + Diagnostics?.Summary);
         }
 
         IEnumerator ReportCapture()

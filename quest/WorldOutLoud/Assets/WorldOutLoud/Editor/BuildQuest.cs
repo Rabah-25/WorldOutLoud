@@ -88,6 +88,9 @@ namespace WorldOutLoud.Editor
             session.Auth = root.AddComponent<QuestAuth>();
             session.Diagnostics = root.AddComponent<QuestDiagnostics>();
             session.Diagnostics.Session = session;
+            var overlay=root.AddComponent<QuestDetectionOverlay>();
+            overlay.Detector=detector;overlay.Session=session;
+            session.DetectionOverlay=overlay;
             PlayerSettings.companyName = "WorldOutLoud";
             PlayerSettings.productName = "WorldOutLoud";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.worldoutloud.quest");
@@ -153,6 +156,29 @@ namespace WorldOutLoud.Editor
         }
 
         [MenuItem("WorldOutLoud/Build Quest APK")]
+        public static void ValidateOverlayContracts()
+        {
+            var root=new GameObject("Overlay contract fixture");root.SetActive(false);
+            try
+            {
+                var detector=root.AddComponent<QuestDetector>();
+                var overlay=root.AddComponent<QuestDetectionOverlay>();overlay.Detector=detector;
+                overlay.Bind();overlay.Bind();
+                var field=typeof(QuestDetector).GetField("Observed",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                var callback=(Action<DetectionBatch>)field.GetValue(detector);
+                if(callback==null || callback.GetInvocationList().Length!=1)throw new InvalidOperationException("Overlay event subscription duplicated/missing");
+                callback(new DetectionBatch {objects=new[]{
+                    new ObjectObservation{label="chair",confidence=.9f,box=new[]{.1f,.1f,.3f,.3f},distance_status="depth_not_ready"},
+                    new ObjectObservation{label="chair",confidence=.8f,box=new[]{.1f,.1f,.3f,.3f},distance_status="depth_not_ready"},
+                    new ObjectObservation{label="bottle",confidence=.8f,box=new[]{.6f,.1f,.8f,.3f},distance_status="depth_low_confidence"}}});
+                if(overlay.TrackedCount!=2)throw new InvalidOperationException("Missing depth or duplicate boxes corrupted overlay entries");
+                overlay.Unbind();
+                if(field.GetValue(detector)!=null || overlay.TrackedCount!=0)throw new InvalidOperationException("Overlay event cleanup failed");
+                Debug.Log("WOL overlay event lifecycle/missing-depth/multiple-object contract PASS; synthetic metadata, no hardware rendering claim");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         public static void Build()
         {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WORLDOUTLOUD_BUILD_DIAGNOSTICS"))) DiagnoseEnvironment();
@@ -189,7 +215,7 @@ namespace WorldOutLoud.Editor
             if (relay.iceServers[0].username != "fixture" || relay.iceServers[0].credential != "fixture-password")
                 throw new InvalidOperationException("Authenticated TURN deserialization contract invalid");
             Debug.Log("WOL shared ICE configuration contract PASS");
-            foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
+            foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity", "CameraToWorld/CameraToWorld.unity" })
             {
                 var scene = EditorSceneManager.OpenScene(Official + example);
                 foreach (var root in scene.GetRootGameObjects())
@@ -198,6 +224,7 @@ namespace WorldOutLoud.Editor
                             throw new InvalidOperationException("Missing script in official example: " + example + " / " + child.name);
                 Debug.Log("WOL official scene scripts verified: " + example);
             }
+            ValidateOverlayContracts();
             Generate();
             if (UnityEngine.Object.FindObjectsByType<PassthroughCameraAccess>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length != 0)
                 throw new InvalidOperationException("Camera SDK components must be created only by app consent");
