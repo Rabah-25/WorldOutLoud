@@ -81,8 +81,16 @@ class AuthService:
         cached = self.cache.get(fingerprint)
         if not force and cached and now-cached[1] < 5:
             return Principal(cached[0], token)
-        response = await checked(self.client, 'GET', self.config.url+'/auth/v1/user',
-                                 headers={'apikey': self.config.public_key, 'Authorization': 'Bearer '+token})
+        try:
+            response = await checked(self.client, 'GET', self.config.url+'/auth/v1/user',
+                                     headers={'apikey': self.config.public_key, 'Authorization': 'Bearer '+token})
+        except CloudError as error:
+            # Auth's user endpoint may reject an expired JWT with 403. Normalize only
+            # this identity check to 401 so clients refresh; keep database/RLS 403s intact.
+            if error.status in (401,403):
+                self.cache.pop(fingerprint,None)
+                raise CloudError('AUTH_INVALID',401) from None
+            raise
         user = response.json()
         try:
             uid = str(UUID(user['id']))

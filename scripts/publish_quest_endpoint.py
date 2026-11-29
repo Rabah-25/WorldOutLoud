@@ -26,7 +26,7 @@ def publish(root, receipt=None, clear=False):
     with httpx.Client(timeout=20,trust_env=False) as client:
         value=None if clear else document(receipt,client)
         result=subprocess.run([*wrangler_command(),'secret','put','QUEST_PRODUCTION_ENDPOINT','--config','wrangler.jsonc'],
-            cwd=root,input=json.dumps(value),text=True,capture_output=True,timeout=90,
+            cwd=root,input=json.dumps(value),text=True,encoding='utf-8',errors='replace',capture_output=True,timeout=90,
             env={**os.environ,'WRANGLER_SEND_METRICS':'false'})
         if result.returncode:raise RuntimeError('CLOUDFLARE_ENDPOINT_PUBLICATION_FAILED')
         response=client.get(DISCOVERY)

@@ -33,6 +33,10 @@ def main(argv=None):
         readiness=wait_ready(endpoint,cfg['backend_instance'],timeout=180,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
         receipt=json.loads((ROOT/'tmp/live-endpoint.json').read_text());receipt.update(https_url=endpoint,https=readiness,backend_instance=cfg['backend_instance'],state='SOFTWARE_READY_OWNER_LOGIN_PENDING',hil_tunnel_pid=tunnel.pid)
         (ROOT/'tmp/live-endpoint.json').write_text(json.dumps(receipt,indent=2));print('VERIFIED current HTTPS:',endpoint,flush=True)
+        from .publish_quest_endpoint import publish
+        try:receipt['quest_discovery']=publish(ROOT,receipt)
+        except RuntimeError as error:receipt['quest_discovery']={'error':str(error)}
+        (ROOT/'tmp/live-endpoint.json').write_text(json.dumps(receipt,indent=2))
         workers=[];run_started=time.time()
         for module,name in ([] if args.prepare_only else [('scripts.hil_operate','device'),('scripts.hil_browser_start','browser')]):
             file=(folder/(name+'-private.log')).open('wb');process=subprocess.Popen([str(ROOT/'.venv/Scripts/python.exe'),'-m',module]+(['--video-only'] if name=='device' else []),stdout=file,stderr=file);file.close();workers.append((name,process))
@@ -58,6 +62,15 @@ def main(argv=None):
                 current['state']=state;current['consecutive_https_failures']=failures
                 (ROOT/'tmp/live-endpoint.json').write_text(json.dumps(current,indent=2))
     finally:
+        if 'endpoint' in locals():
+            current=json.loads((ROOT/'tmp/live-endpoint.json').read_text())
+            if current.get('https_url')==endpoint:
+                try:
+                    from .publish_quest_endpoint import publish
+                    publish(ROOT,clear=True)
+                except RuntimeError:pass
+                current.update(https_url=None,hil_tunnel_pid=None,state='LOCAL_ONLY_PUBLIC_TUNNEL_STOPPED')
+                (ROOT/'tmp/live-endpoint.json').write_text(json.dumps(current,indent=2))
         if tunnel.poll() is None:tunnel.terminate();tunnel.wait(timeout=15)
         log.close()
 

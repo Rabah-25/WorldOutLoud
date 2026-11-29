@@ -8,7 +8,6 @@ from datetime import datetime,timezone
 import httpx
 from dotenv import dotenv_values
 from backend.gemini_policy import eligibility
-from scripts.check_config import check
 from scripts.preflight import available_memory_gib,engines
 from scripts.https_readiness import registered_endpoint,wait_ready
 
@@ -22,6 +21,18 @@ def production_settings(root):
     if config.get('SUPABASE_EXPECTED_PROJECT_REF') not in (None,'',pin):raise RuntimeError('PRODUCTION_PROJECT_PIN_CONFLICT')
     if not (config.get('SUPABASE_PUBLISHABLE_KEY') or '').startswith('sb_publishable_'):raise RuntimeError('PRODUCTION_PUBLIC_KEY_REQUIRED')
     return config,pin
+
+
+def config_check(root):
+    # CV/aiortc libraries loaded by preflight must not remain duplicated in the
+    # long-lived launcher while the actual backend loads its own vision engines.
+    result=subprocess.run([sys.executable,'-m','scripts.check_config','--root',str(root)],
+                          cwd=root,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=120)
+    try:rows=json.loads(result.stdout)
+    except (ValueError,TypeError):raise RuntimeError('LIVE_PREREQUISITE_CHECK_FAILED') from None
+    if not isinstance(rows,list):raise RuntimeError('LIVE_PREREQUISITE_CHECK_FAILED')
+    if result.returncode and not any(row.get('status')=='FAIL' for row in rows):raise RuntimeError('LIVE_PREREQUISITE_CHECK_FAILED')
+    return rows
 
 
 def child_environment(root,config,pin,marker):
@@ -41,11 +52,11 @@ def public_ready(origin,marker,pin,client):
     return cfg
 
 
-def runtime_gates(config):
+def runtime_gates(config,new_engines=True):
     """Report independent resource/provider blockers together; never weaken either gate."""
     ram=available_memory_gib()
     providers={kind:eligibility(kind,config) for kind in ('vision','live')}
-    errors=(['LIVE_FREE_RAM_BELOW_3GIB'] if ram<3 else [])
+    errors=(['LIVE_FREE_RAM_BELOW_3GIB'] if new_engines and ram<3 else [])
     errors += [kind.upper()+':'+status['error'] for kind,status in providers.items() if status.get('error')]
     return {'available_ram_gib':round(ram,2),'minimum_ram_gib':3,
             'gemini':{kind:{'available':status.get('available',False),'error':status.get('error')} for kind,status in providers.items()},'blockers':errors}
@@ -72,7 +83,7 @@ def main():
         config,pin=production_settings(root);report['supabase_project_ref']=pin
         existing=reusable_backend(root,args.port,pin)
         if existing:
-            gates=runtime_gates(config)
+            gates=runtime_gates(config,new_engines=False)
             if gates['blockers']:raise RuntimeError('; '.join(gates['blockers']))
             if args.check:
                 print('PASS verified existing local production backend; no new process or public tunnel',flush=True)
@@ -80,13 +91,16 @@ def main():
             if existing.get('https_url'):
                 try:
                     wait_ready(existing['https_url'],existing['backend_instance'],timeout=8,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
+                    from .publish_quest_endpoint import publish
+                    existing['quest_discovery']=publish(root,existing)
+                    (root/'tmp/live-endpoint.json').write_text(json.dumps(existing,indent=2)+'\n',encoding='utf-8')
                     print('Reusing verified production backend and HTTPS:',existing['https_url'],flush=True)
                     return 0
                 except RuntimeError:pass
             from .hil_live_acceptance import main as prepare_https
             prepare_https(['--prepare-only'])
             return 0
-        failures=[row['name'] for row in check(root) if row['status']=='FAIL']
+        failures=[row['name'] for row in config_check(root) if row['status']=='FAIL']
         if failures:raise RuntimeError('LIVE_PREREQUISITES_FAILED: '+','.join(failures))
         gates=runtime_gates(config);report.update(gates)
         print('Runtime prerequisites:',json.dumps(gates),flush=True)
@@ -139,7 +153,7 @@ def main():
         except RuntimeError as error:report['quest_discovery']={'error':str(error)}
         (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
         print('Production-account local backend:',local,flush=True);print('VERIFIED HTTPS:',endpoint,flush=True);print('Supabase project:',pin,'| existing production accounts only | cleanup OFF',flush=True)
-        print('Quest: stop with B, Y sets this current HTTPS URL, select online with right-stick click, X starts email/password login. Normal permission dialogs only.',flush=True)
+        print('Production Quest APK: launch for automatic discovery/account sign-in. B stops; A restarts. Normal permission dialogs only. Discovery:',report.get('quest_discovery'),flush=True)
         print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
         if not args.check:
             renew_discovery=time.monotonic()+6*3600

@@ -57,3 +57,20 @@ def test_runtime_reports_resource_and_provider_blockers_together(monkeypatch):
     report=start_live.runtime_gates({})
     assert len(report['blockers'])==3 and report['minimum_ram_gib']==3
     assert report['gemini']['live']['available'] is False
+
+def test_healthy_backend_reuse_does_not_require_ram_for_a_second_engine_instance(monkeypatch):
+    from scripts import start_live
+    monkeypatch.setattr(start_live,'available_memory_gib',lambda:2.5)
+    monkeypatch.setattr(start_live,'eligibility',lambda *args:{'available':True,'error':None})
+    assert start_live.runtime_gates({},new_engines=False)['blockers']==[]
+    assert start_live.runtime_gates({})['blockers']==['LIVE_FREE_RAM_BELOW_3GIB']
+
+def test_launcher_releases_heavy_preflight_libraries_in_a_separate_process(tmp_path,monkeypatch):
+    from scripts import start_live
+    calls=[]
+    def invoke(command,**kwargs):
+        calls.append(command)
+        return type('Result',(),{'returncode':0,'stdout':'[{"name":"FACE_MODEL","status":"PASS"}]'})()
+    monkeypatch.setattr(start_live.subprocess,'run',invoke)
+    assert start_live.config_check(tmp_path)[0]['status']=='PASS'
+    assert calls[0][1:3]==['-m','scripts.check_config']

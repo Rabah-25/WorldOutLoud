@@ -71,7 +71,7 @@ def test_live_revalidates_token_during_session(monkeypatch,client,cloud,gemini_f
     with client.websocket_connect('/api/live') as ws:
         ws.send_json({'token':'user-a','language':'en'});assert ws.receive_json()['ready']
         cloud.fail('user',401)
-        assert ws.receive_json()['error']=='SUPABASE_ACCESS_DENIED'
+        assert ws.receive_json()['error']=='AUTH_INVALID'
     assert not live.active
 
 
