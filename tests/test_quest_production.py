@@ -7,7 +7,7 @@ def setup(root,monkeypatch):
     (root/'.env').write_text('SUPABASE_URL=https://'+PROJECT+'.supabase.co\n')
     (root/'.env.quest-production').write_text('WOL_PRODUCTION_EMAIL=fixture@example.test\nWOL_PRODUCTION_PASSWORD="fixture @ # special"\n')
 
-def test_embedded_account_is_explicit_project_pinned_and_has_no_admin_key(tmp_path,monkeypatch):
+def test_local_build_account_is_explicit_project_pinned_and_has_no_admin_key(tmp_path,monkeypatch):
     setup(tmp_path,monkeypatch);value=production_account(tmp_path)
     assert set(value)=={'email','password','project_ref','discovery_url'}
     assert value['password']=='fixture @ # special' and value['discovery_url']==DISCOVERY
@@ -25,7 +25,11 @@ def test_failed_build_removes_only_its_temporary_account_asset(tmp_path,monkeypa
     asset=tmp_path/'quest/WorldOutLoud/Assets/Resources/WorldOutLoudProduction.json'
     def command(args,**kwargs):
         if args[0]=='git':return type('Result',(),{'returncode':0})()
-        assert json.loads(asset.read_text())['project_ref']==PROJECT
+        config=json.loads(asset.read_text())
+        assert config['project_ref']==PROJECT
+        assert set(config)=={'project_ref','discovery_url','account_sha256'}
+        assert len(config['account_sha256'])==64
+        assert 'fixture' not in asset.read_text()
         raise subprocess.TimeoutExpired('Unity',1200)
     monkeypatch.setattr(subprocess,'run',command)
     with pytest.raises(subprocess.TimeoutExpired):run_editor(['Unity'],{},tmp_path,False)

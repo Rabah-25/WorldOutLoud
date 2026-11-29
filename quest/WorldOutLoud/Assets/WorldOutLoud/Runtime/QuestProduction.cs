@@ -1,29 +1,28 @@
 using System;
+using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace WorldOutLoud
 {
-    // Owner-selected single-account presentation build. Password is extractable from APK.
-    // This is an ordinary Supabase user, never an administrative/service credential.
+    // The build pins a project and an account fingerprint. The device holds its own session.
     public sealed class QuestProduction
     {
         public const string Project = "ggwckgaqubsxaztmgian";
         internal const string Discovery = "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev/api/quest/discovery";
-        internal string Email { get; private set; }
-        internal string Password { get; private set; }
+        string accountHash;
         internal string Instance { get; private set; }
         public static QuestProduction Load()
         {
             var asset = Resources.Load<TextAsset>("WorldOutLoudProduction");
             if (asset == null) throw new InvalidOperationException("Production account configuration missing");
             var value = JObject.Parse(asset.text);
-            var email = (string)value["email"]; var password = (string)value["password"];
+            var accountHash = (string)value["account_sha256"];
             if ((string)value["project_ref"] != Project || (string)value["discovery_url"] != Discovery ||
-                string.IsNullOrEmpty(email) || !email.Contains("@") || string.IsNullOrEmpty(password))
+                accountHash == null || !System.Text.RegularExpressions.Regex.IsMatch(accountHash, "^[0-9a-f]{64}$"))
                 throw new InvalidOperationException("Production account configuration invalid");
-            return new QuestProduction { Email = email, Password = password };
+            return new QuestProduction { accountHash = accountHash };
         }
         public bool ReadDiscovery(string json, out string endpoint)
         {
@@ -52,7 +51,7 @@ namespace WorldOutLoud
             }
             catch (Exception) { return false; }
         }
-        internal static bool ValidIssuer(string token)
+        internal bool ValidAccount(string token)
         {
             // Additional project assertion only; server still independently verifies JWT/auth/RLS.
             try
@@ -60,7 +59,12 @@ namespace WorldOutLoud
                 string part = token.Split('.')[1].Replace('-', '+').Replace('_', '/');
                 part = part.PadRight((part.Length + 3) / 4 * 4, '=');
                 var claims = JObject.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(part)));
-                return (string)claims["iss"] == "https://" + Project + ".supabase.co/auth/v1";
+                var email = (string)claims["email"];
+                if (string.IsNullOrWhiteSpace(email)) return false;
+                using var sha = SHA256.Create();
+                var actual = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(email.Trim().ToLowerInvariant()))).Replace("-", "").ToLowerInvariant();
+                return (string)claims["iss"] == "https://" + Project + ".supabase.co/auth/v1" &&
+                    (string)claims["aud"] == "authenticated" && actual == accountHash;
             }
             catch (Exception) { return false; }
         }

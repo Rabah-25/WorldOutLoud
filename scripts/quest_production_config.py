@@ -1,5 +1,5 @@
-"""Explicit owner-selected embedded account; no admin keys or temporary URLs in APK."""
-import json, subprocess
+"""Build the public account binding without packaging private account credentials."""
+import hashlib, json, subprocess
 from pathlib import Path
 from dotenv import dotenv_values
 
@@ -22,13 +22,15 @@ def production_account(root):
     return {'email':email,'password':password,'project_ref':PROJECT,'discovery_url':DISCOVERY}
 
 def run_editor(command, env, root, hil):
-    """Create only this build's intentional asset, then remove it even after a failed build."""
+    """Stage only the account fingerprint and public endpoints for the Editor."""
     asset=Path(root)/'quest/WorldOutLoud/Assets/Resources/WorldOutLoudProduction.json'
     if asset.exists():raise ValueError('STALE_PRODUCTION_BUILD_ASSET_REQUIRES_REVIEW')
     account=None
     try:
         if not hil:
-            account=production_account(root)
+            private=production_account(root)
+            account={key:private[key] for key in ('project_ref','discovery_url')}
+            account['account_sha256']=hashlib.sha256(private['email'].strip().lower().encode()).hexdigest()
             asset.parent.mkdir(parents=True,exist_ok=True)
             asset.write_text(json.dumps(account),encoding='utf-8')
         return subprocess.run(command,env=env,timeout=1200), account

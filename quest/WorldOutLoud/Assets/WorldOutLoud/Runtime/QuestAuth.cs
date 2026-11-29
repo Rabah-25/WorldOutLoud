@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 
 namespace WorldOutLoud
 {
-    // Session tokens exist in RAM only. The owner-selected production APK embeds its account.
+    // Access tokens stay in RAM. Production refresh grants are encrypted with Android Keystore.
     public sealed class QuestAuth : MonoBehaviour
     {
         public string AccessToken { get; private set; }
@@ -16,6 +16,7 @@ namespace WorldOutLoud
         // Render only. Never copy this field into Status or diagnostic snapshots.
         internal string InputPreview { get; private set; } = "";
         internal bool Editing { get; private set; }
+        internal bool NeedsEnrollment { get; private set; }
         string refreshToken;
         double expiresAt;
         Coroutine refreshing;
@@ -74,7 +75,8 @@ namespace WorldOutLoud
                     yield break;
                 }
 
-                Accept(request.downloadHandler.text);
+                if (session.Production == null) Accept(request.downloadHandler.text);
+                else if (generation == session.Generation) AcceptProduction(session, request.downloadHandler.text);
                 if (generation != session.Generation) SignOut(session);
             }
         }
@@ -86,20 +88,61 @@ namespace WorldOutLoud
         {
             AccessToken = null; refreshToken = null;
             int generation = session.Generation;
+            string remembered = AccountStore("load");
+            NeedsEnrollment = string.IsNullOrEmpty(remembered);
+            if (NeedsEnrollment)
+            {
+                if (session.Active) yield break;
+                yield return SignIn(session);
+                yield break;
+            }
             session.Status = "Authenticating production account";
-            using var request = Request(session, "/api/auth/login", new { email = session.Production.Email, password = session.Production.Password });
+            using var request = Request(session, "/api/auth/refresh", new { refresh_token = remembered });
             yield return request.SendWebRequest();
             if (generation != session.Generation) yield break;
             if (request.result != UnityWebRequest.Result.Success)
-            { session.Status = "Production authentication unavailable: HTTP " + request.responseCode; yield break; }
+            {
+                CheckEnrollment(request.responseCode);
+                session.Status = NeedsEnrollment ? "Production sign-in required. X: sign in." :
+                    "Production authentication unavailable: HTTP " + request.responseCode;
+                yield break;
+            }
             AcceptProduction(session, request.downloadHandler.text);
         }
+
+        void CheckEnrollment(long status)
+        {
+            if (status != 400 && status != 401 && status != 403) return;
+            AccountStore("clear");
+            NeedsEnrollment = true;
+        }
+
+        static string AccountStore(string action, string value = null)
+        {
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var store = new AndroidJavaClass("org.worldoutloud.quest.QuestAccountStore");
+                if (action == "load") return store.CallStatic<string>(action, activity);
+                if (action == "save") return store.CallStatic<bool>(action, activity, value) ? "saved" : null;
+                store.CallStatic(action, activity);
+            }
+            catch (Exception) { }
+            return null;
+        }
+
         void AcceptProduction(QuestSession session, string json)
         {
             bool valid = false;
-            try { Accept(json); valid = QuestProduction.ValidIssuer(AccessToken) && !string.IsNullOrEmpty(refreshToken) && expiresAt > Time.realtimeSinceStartupAsDouble; }
+            try { Accept(json); valid = session.Production.ValidAccount(AccessToken) && !string.IsNullOrEmpty(refreshToken) && expiresAt > Time.realtimeSinceStartupAsDouble; }
             catch (Exception) { }
-            if (!valid) { AccessToken = null; refreshToken = null; session.Status = "Production authentication response rejected"; }
+            if (valid && AccountStore("save", refreshToken) == "saved")
+            { NeedsEnrollment = false; return; }
+            AccountStore("clear");
+            AccessToken = null; refreshToken = null;
+            NeedsEnrollment = true;
+            session.Status = valid ? "Secure account storage unavailable. X: retry." : "Production account rejected. X: sign in.";
         }
         void Accept(string json)
         {
@@ -124,6 +167,7 @@ namespace WorldOutLoud
                 {
                     yield return session.ResolveProduction();
                     if (session.ProductionResolved) yield return SignInProduction(session);
+                    if (NeedsEnrollment) { session.StopSession(); session.Status = "Production sign-in required. X: sign in."; yield break; }
                     if (!SignedIn) { yield return new WaitForSecondsRealtime(5); continue; }
                 }
                 if (!SignedIn) yield break;
@@ -136,6 +180,7 @@ namespace WorldOutLoud
                         {
                             if (session.Production != null)
                             {
+                                CheckEnrollment(request.responseCode);
                                 AccessToken = null; refreshToken = null;
                                 session.Status = "Production authentication lost; reconnecting";
                                 yield return new WaitForSecondsRealtime(5);
@@ -146,7 +191,11 @@ namespace WorldOutLoud
                             yield break;
                         }
 
-                        if (session.Production != null) AcceptProduction(session, request.downloadHandler.text);
+                        if (session.Production != null)
+                        {
+                            AcceptProduction(session, request.downloadHandler.text);
+                            if (NeedsEnrollment) { session.StopSession(); session.Status = "Production sign-in required. X: sign in."; yield break; }
+                        }
                         else Accept(request.downloadHandler.text);
                     }
                 }
@@ -169,7 +218,7 @@ namespace WorldOutLoud
         {
             var token = AccessToken;
             Clear();
-            if (!string.IsNullOrEmpty(token))
+            if (session.Production == null && !string.IsNullOrEmpty(token))
                 StartCoroutine(Revoke(session, token));
         }
 

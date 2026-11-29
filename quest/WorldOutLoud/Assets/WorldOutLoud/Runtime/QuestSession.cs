@@ -58,6 +58,8 @@ namespace WorldOutLoud
         bool starting;
         bool configuring;
         bool French => Config?.language == "fr";
+        OVRInput.Button StartButton => (Production == null ? NetworkEnabled : Auth.NeedsEnrollment)
+            ? OVRInput.Button.Three : OVRInput.Button.One;
         IEnumerator Start()
         {
             var path = Path.Combine(Application.persistentDataPath, "session.json");
@@ -84,7 +86,7 @@ namespace WorldOutLoud
 #if WORLDOUTLOUD_HIL
                     !HilStart &&
 #endif
-                    (!automaticStart && !OVRInput.GetDown(Production != null ? OVRInput.Button.One : NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring))
+                    (!automaticStart && !OVRInput.GetDown(StartButton) || configuring))
                     yield return null;
                 automaticStart = false;
                 intent.Request();
@@ -108,7 +110,12 @@ namespace WorldOutLoud
 #endif
                 starting = false;
                 if (generation != Generation) continue;
-                if (UseBackend && !Auth.SignedIn) { if (Production != null) { yield return new WaitForSecondsRealtime(5); automaticStart = true; } continue; }
+                if (UseBackend && !Auth.SignedIn)
+                {
+                    if (Production != null && !Auth.NeedsEnrollment) { yield return new WaitForSecondsRealtime(5); automaticStart = true; }
+                    else if (Production != null) Status += French ? " X : se connecter." : " X: sign in.";
+                    continue;
+                }
                 if (Production != null)
                 {
                     Status = "Loading production memory";
@@ -213,7 +220,11 @@ namespace WorldOutLoud
             }
 
             if (display != null)
-                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (ProductionBuild ? " | production" : UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + (ProductionBuild && !detailedDiagnostics ? "YOLO overlay: " + (DetectionOverlay?.VisibleCount ?? 0) + " | Y: diagnostics" : BackendStatus + "\n" + Diagnostics?.Summary);
+                var depth = Conversation?.Detector?.FreshObservations?.surface_ahead;
+                string surface = depth?.distance_m is float metres
+                    ? (French ? "Surface devant : " : "Surface ahead: ") + $"~{metres:F1} m\n"
+                    : "";
+                display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (ProductionBuild ? " | production" : UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + surface + (ProductionBuild && !detailedDiagnostics ? "YOLO overlay: " + (DetectionOverlay?.VisibleCount ?? 0) + " | Y: diagnostics" : BackendStatus + "\n" + Diagnostics?.Summary);
         }
 
         IEnumerator ReportCapture()

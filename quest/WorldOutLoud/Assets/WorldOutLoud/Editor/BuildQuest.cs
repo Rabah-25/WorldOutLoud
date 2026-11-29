@@ -91,6 +91,15 @@ namespace WorldOutLoud.Editor
             var overlay=root.AddComponent<QuestDetectionOverlay>();
             overlay.Detector=detector;overlay.Session=session;
             session.DetectionOverlay=overlay;
+            ConfigurePlayer();
+            Directory.CreateDirectory("Assets/Scenes");
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), Scene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        static void ConfigurePlayer()
+        {
             PlayerSettings.companyName = "WorldOutLoud";
             PlayerSettings.productName = "WorldOutLoud";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.worldoutloud.quest");
@@ -119,12 +128,6 @@ namespace WorldOutLoud.Editor
             projectConfig.sceneSupport = OVRProjectConfig.FeatureSupport.Required;
             projectConfig.requiresSystemKeyboard = true;
             OVRProjectConfig.CommitProjectConfig(projectConfig);
-            Directory.CreateDirectory("Assets/Scenes");
-            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), Scene);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(Scene, true)
-            };
             AssetDatabase.SaveAssets();
         }
 
@@ -232,7 +235,12 @@ namespace WorldOutLoud.Editor
                 Debug.Log("WOL official scene scripts verified: " + example);
             }
             ValidateOverlayContracts();
-            Generate();
+            EditorSceneManager.OpenScene(Scene);
+            ConfigurePlayer();
+            var session = UnityEngine.Object.FindFirstObjectByType<QuestSession>();
+            if (session == null || session.Auth == null || session.Camera == null || session.Streamer == null ||
+                session.DetectionOverlay == null || session.Conversation?.Detector?.Depth == null)
+                throw new InvalidOperationException("WorldOutLoud scene references are incomplete");
             if (UnityEngine.Object.FindObjectsByType<PassthroughCameraAccess>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length != 0)
                 throw new InvalidOperationException("Camera SDK components must be created only by app consent");
             Debug.Log("WOL consent-owned camera scene check PASS");

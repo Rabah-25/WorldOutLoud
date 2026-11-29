@@ -3,7 +3,7 @@ import argparse,hashlib,json,os,re,subprocess,zipfile
 from datetime import datetime,timezone
 from pathlib import Path
 from dotenv import dotenv_values
-from scripts.quest_production_config import run_editor
+from scripts.quest_production_config import production_account, run_editor
 
 
 def validate_package(badging):
@@ -22,7 +22,7 @@ def check_private_assets(path,secrets):
 
 def source_inputs(root):
     names=subprocess.check_output(['git','ls-files','quest/WorldOutLoud'],cwd=root,text=True).splitlines()
-    selected=[name for name in names if any(x in name for x in ('/Assets/WorldOutLoud/','/Assets/Plugins/Android/','/Packages/')) or name.endswith('/ProjectVersion.txt')]
+    selected=[name for name in names if any(x in name for x in ('/Assets/WorldOutLoud/','/Assets/Plugins/Android/','/Assets/Scenes/','/Packages/')) or name.endswith('/ProjectVersion.txt')]
     inputs={}
     for name in selected:
         data=(root/name).read_bytes().replace(b'\r\n',b'\n')
@@ -60,12 +60,13 @@ def main():
     secrets=[]
     for file in ('.env','.env.disposable','.env.gemini','.env.hardware-test','.env.quest-production'):
         secrets += [v for k,v in dotenv_values(file).items() if v and len(v)>12 and any(x in k for x in ('SECRET','PASSWORD','TOKEN','API_KEY','CREDENTIAL','WOL_HIL_EMAIL')) and 'PUBLISHABLE' not in k]
-    intentional={account['email'],account['password']} if account else set()
-    check_private_assets(output,[value for value in secrets if value not in intentional])
+    if account:
+        private=production_account(root)
+        secrets.extend(private[key] for key in ('email','password'))
+    check_private_assets(output,secrets)
     if hashlib.sha256(original.read_bytes()).hexdigest()!=original_hash:raise ValueError('ORIGINAL_APK_CHANGED')
     model_root=root/'quest/WorldOutLoud/Assets/OfficialMeta/PassthroughCameraApiSamples/MultiObjectDetection/SentisInference/Model'
-    report={'status':'PASS','recorded_utc':datetime.now(timezone.utc).isoformat(),'source_commit':commit,'source_inputs_sha256_lf':inputs,'generated_inputs':'BuildQuest.Generate recreates scene and Quest flags; generated scene IDs are not authored source','models':{name:hashlib.sha256((model_root/name).read_bytes()).hexdigest() for name in ('yolov9onnx.onnx','yolov9sentis.sentis')},'apk':output.relative_to(root).as_posix(),'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'package':'org.worldoutloud.quest','signature':'PASS','certificate_sha256':cert,'arm64_il2cpp':True,'manifest':[line for line in badging.splitlines() if line.startswith(('package:','sdkVersion:','targetSdkVersion:','uses-permission:','launchable-activity:'))],'original_apk_sha256':original_hash,'credential_asset_scan':'PASS all decoded ZIP entries','unity_exit_code':result.returncode,'log':log.relative_to(root).as_posix(),'installed':'APPROVAL-PENDING','physical_acceptance':'NOT-RUN'}
-    report['credential_asset_scan']='PASS non-account secrets absent; intentionally embedded production email/password are extractable' if account else 'PASS all decoded ZIP entries'
+    report={'status':'PASS','recorded_utc':datetime.now(timezone.utc).isoformat(),'source_commit':commit,'source_inputs_sha256_lf':inputs,'generated_inputs':'BuildQuest configures Quest flags and opens the existing committed scene','models':{name:hashlib.sha256((model_root/name).read_bytes()).hexdigest() for name in ('yolov9onnx.onnx','yolov9sentis.sentis')},'apk':output.relative_to(root).as_posix(),'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'package':'org.worldoutloud.quest','signature':'PASS','certificate_sha256':cert,'arm64_il2cpp':True,'manifest':[line for line in badging.splitlines() if line.startswith(('package:','sdkVersion:','targetSdkVersion:','uses-permission:','launchable-activity:'))],'original_apk_sha256':original_hash,'credential_asset_scan':'PASS all decoded ZIP entries','unity_exit_code':result.returncode,'log':log.relative_to(root).as_posix(),'installed':'APPROVAL-PENDING','physical_acceptance':'NOT-RUN'}
     report['production_mode']=bool(account)
     if account:report['production_config']={k:account[k] for k in ('project_ref','discovery_url')}
     output.with_suffix('.json').write_text(json.dumps(report,indent=2));Path('evidence/test-results/hil-quest-apk.json' if args.hil else 'evidence/test-results/release-quest-apk.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k!='source_inputs_sha256_lf'},indent=2))
