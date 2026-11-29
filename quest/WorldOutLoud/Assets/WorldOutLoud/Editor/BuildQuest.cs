@@ -40,6 +40,13 @@ namespace WorldOutLoud.Editor
         [MenuItem("WorldOutLoud/Generate Quest Scene")]
         public static void Generate()
         {
+            GenerateScene(Scene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        static void GenerateScene(string destination)
+        {
             var upstream = Official + "CameraViewer/CameraViewer.unity";
             if (!File.Exists(upstream))
                 throw new InvalidOperationException("Run quest/bootstrap.ps1 first");
@@ -93,9 +100,8 @@ namespace WorldOutLoud.Editor
             session.DetectionOverlay=overlay;
             ConfigurePlayer();
             Directory.CreateDirectory("Assets/Scenes");
-            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), Scene);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
-            AssetDatabase.SaveAssets();
+            if (!EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), destination))
+                throw new InvalidOperationException("Unable to save the Quest build scene");
         }
 
         static void ConfigurePlayer()
@@ -235,8 +241,21 @@ namespace WorldOutLoud.Editor
                 Debug.Log("WOL official scene scripts verified: " + example);
             }
             ValidateOverlayContracts();
-            EditorSceneManager.OpenScene(Scene);
-            ConfigurePlayer();
+            string buildScene = "Assets/Scenes/WorldOutLoudBuild-" + Guid.NewGuid().ToString("N") + ".unity";
+            try { BuildPlayer(buildScene); }
+            finally
+            {
+                if (File.Exists(buildScene))
+                {
+                    EditorSceneManager.OpenScene(Scene);
+                    AssetDatabase.DeleteAsset(buildScene);
+                }
+            }
+        }
+
+        static void BuildPlayer(string buildScene)
+        {
+            GenerateScene(buildScene);
             var session = UnityEngine.Object.FindFirstObjectByType<QuestSession>();
             if (session == null || session.Auth == null || session.Camera == null || session.Streamer == null ||
                 session.DetectionOverlay == null || session.Conversation?.Detector?.Depth == null)
@@ -267,7 +286,7 @@ namespace WorldOutLoud.Editor
                     throw new InvalidOperationException("Production identity boundary contract failed");
                 Debug.Log("WOL production configuration and identity boundary PASS; account values omitted");
             }
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = output, target = BuildTarget.Android,
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { buildScene }, locationPathName = output, target = BuildTarget.Android,
                 options = hil ? BuildOptions.Development : BuildOptions.None, extraScriptingDefines = hil ? new[] { "WORLDOUTLOUD_HIL" } : new[] { "WORLDOUTLOUD_PRODUCTION" } });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Quest build failed; inspect Unity log");
