@@ -1,7 +1,7 @@
 """Fail-closed, server-only eligibility and bounded per-project request accounting.
 Receipt is owner-verified evidence, not an API key presence heuristic.
 """
-import hashlib,json,os,threading,time
+import hashlib,json,os,threading,time,math
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
@@ -96,8 +96,13 @@ def success(selected):observed.setdefault(selected,{}).update(last_success=datet
 
 def quota(kind,retry_after=None):
     selected=model(kind)
-    try:until=time.time()+max(1,float(retry_after)) if retry_after is not None else next_day()
-    except (TypeError,ValueError):until=next_day()
+    # No Retry-After does not establish a daily quota. Numeric RPD stays enforced by reserve.
+    delay=60.0
+    try:
+        candidate=float(retry_after)
+        if math.isfinite(candidate) and candidate>0:delay=max(1,candidate)
+    except (TypeError,ValueError):pass
+    until=time.time()+delay
     observed.setdefault(selected,{}).update(last_error='GEMINI_RATE_OR_QUOTA',blocked_until=until,last_success=None,_key_hash=hashlib.sha256(os.environ['GEMINI_API_KEY'].encode()).hexdigest())
     path=Path(os.getenv('GEMINI_USAGE_FILE','tmp/gemini-usage.json'))
     with lock:
@@ -105,6 +110,23 @@ def quota(kind,retry_after=None):
             data=json.loads(path.read_text());key=hashlib.sha256(os.environ['GEMINI_API_KEY'].encode()).hexdigest()+':'+selected
             data[key]['blocked_until']=until;temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(data));temporary.replace(path)
         except (OSError,ValueError,KeyError):pass
+
+
+def retry_after(kind):
+    """Application retry scheduling, never a fabricated provider quota dimension."""
+    now=time.time();status=eligibility(kind);until=status.get('blocked_until',0)
+    path=Path(os.getenv('GEMINI_USAGE_FILE','tmp/gemini-usage.json'))
+    with lock:
+        try:
+            data=json.loads(path.read_text(encoding='utf-8'))
+            key=hashlib.sha256(os.environ['GEMINI_API_KEY'].encode()).hexdigest()+':'+model(kind)
+            entry=data.get(key,{})
+            until=max(until,entry.get('blocked_until',0))
+            limits=status.get('quotas') or {}
+            if entry.get('day')==datetime.now(ZoneInfo('America/Los_Angeles')).date().isoformat() and reached(entry.get('requests',0),limits.get('rpd')):
+                until=max(until,next_day())
+        except (OSError,ValueError,KeyError,TypeError):pass
+    return max(1,math.ceil(until-now)) if until>now else 60
 
 
 def failure(kind,code):

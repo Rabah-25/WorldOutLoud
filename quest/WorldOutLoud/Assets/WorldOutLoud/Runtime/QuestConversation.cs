@@ -70,12 +70,14 @@ namespace WorldOutLoud
 
         async Task ConnectLoop(CancellationToken token)
         {
-            for (int attempt = 0; attempt < 4 && !token.IsCancellationRequested; attempt++)
+            int failures = 0;
+            while (!token.IsCancellationRequested)
             {
                 var connection = new ClientWebSocket();
                 using var attemptCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
                 var attemptToken = attemptCancellation.Token;
                 Task sending = null;
+                (bool Ready, int RetrySeconds) recovery = (false, 0);
                 try
                 {
                     socket = connection;
@@ -89,12 +91,11 @@ namespace WorldOutLoud
                     var hello = new JObject { ["token"] = session.Auth.AccessToken, ["language"] = session.Config.language,
                         ["resume_id"] = resumeId, ["allow_images"] = session.Config.allow_cloud_images };
 #if WORLDOUTLOUD_HIL
-                    hello["image_budget"] = 1;
                     hello["image_budget_session"] = session.HilRunName;
 #endif
                     await Send(connection, hello, attemptToken); hello.RemoveAll();
                     sending = SendAudio(connection, attemptToken);
-                    await Receive(connection, attemptToken);
+                    recovery = await Receive(connection, attemptToken);
                 }
                 catch (OperationCanceledException)
                 {
@@ -103,7 +104,7 @@ namespace WorldOutLoud
                 catch (Exception)
                 {
                     if (!token.IsCancellationRequested)
-                        notifications.Enqueue("Live disconnected; bounded recovery");
+                        notifications.Enqueue("Live disconnected; automatic recovery");
                 }
                 finally
                 {
@@ -120,12 +121,12 @@ namespace WorldOutLoud
                     if (ReferenceEquals(socket, connection)) socket = null;
                 }
                 if (token.IsCancellationRequested) break;
-                try { await Task.Delay(Math.Min(8000, 1000 * (1 << attempt)), token); }
+                failures = recovery.Ready ? 0 : Math.Min(6, failures + 1);
+                int delay = Math.Max(recovery.RetrySeconds, recovery.Ready ? 1 : Math.Min(60, 1 << failures));
+                if (recovery.Ready || recovery.RetrySeconds == 0)
+                    notifications.Enqueue($"Live reconnecting in {delay}s; camera remains independent");
+                try { await Task.Delay(TimeSpan.FromSeconds(delay), token); }
                 catch (OperationCanceledException) { break; }
-            }
-            if (!token.IsCancellationRequested)
-            {
-                notifications.Enqueue("Gemini Live recovery exhausted; no alternate speech engine");
             }
         }
 
@@ -159,8 +160,9 @@ namespace WorldOutLoud
             }
         }
 
-        async Task Receive(ClientWebSocket connection, CancellationToken token)
+        async Task<(bool Ready, int RetrySeconds)> Receive(ClientWebSocket connection, CancellationToken token)
         {
+            bool ready = false;
             var buffer = new byte[8192];
             while (connection.State == WebSocketState.Open && !token.IsCancellationRequested)
             {
@@ -170,7 +172,7 @@ namespace WorldOutLoud
                 {
                     result = await connection.ReceiveAsync(new ArraySegment<byte>(buffer), token);
                     if (result.MessageType == WebSocketMessageType.Close)
-                        return;
+                        return (ready, 0);
                     if (message.Count + result.Count > 2000000)
                         throw new InvalidOperationException("Message limit");
                     for (int i = 0; i < result.Count; i++)
@@ -182,15 +184,19 @@ namespace WorldOutLoud
                 if (data["resume_id"] != null)
                     resumeId = (string)data["resume_id"];
                 if (data["ready"] != null)
+                {
+                    ready = true;
                     notifications.Enqueue("Live session ready (provider handshake)");
+                }
                 if (data["error"] != null)
                 {
-                        notifications.Enqueue("Gemini Live unavailable: " + (string)data["error"]);
-                    return;
+                    int delay = Math.Clamp((int?)data["retry_after_seconds"] ?? 60, 1, 86400);
+                    notifications.Enqueue($"Gemini Live: {(string)data["error"]}; retry in {delay}s. Camera continues.");
+                    return (false, delay);
                 }
 
                 if (data["reconnect"] != null)
-                    return;
+                    return (ready, 1);
                 var content = data["serverContent"];
                 if ((bool? )content?["interrupted"] == true)
                     ClearPlayback();
@@ -203,6 +209,7 @@ namespace WorldOutLoud
                             lock (playbackGate) { if (!token.IsCancellationRequested) QueueAudio(Convert.FromBase64String((string)inline["data"])); }
                     }
             }
+            return (ready, 0);
         }
 
         IEnumerator Capture()

@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {liveUrl,decodeAudio,geminiLive} from '../web/gemini-live.js';
+import {liveUrl,decodeAudio,geminiLive,recoveryDelay,waitForRetry} from '../web/gemini-live.js';
+test('recovery honors provider cooldown and continues beyond four rotations without a tight loop',async()=>{
+ assert.equal(recoveryDelay(0),1000);assert.equal(recoveryDelay(10),60000);
+ assert.equal(recoveryDelay(2,120),120000);
+ const controller=new AbortController();const pending=waitForRetry(controller.signal,60000);controller.abort();await pending;
+});
 test('Live uses secure app websocket; token is never in URL',()=>{assert.equal(liveUrl('https://demo.test/path'),'wss://demo.test/api/live');assert.throws(()=>liveUrl('http://demo.test'));});
 test('Live validates real provider audio framing and converts signed PCM',()=>{const raw=String.fromCharCode(0,128,255,127);const samples=decodeAudio({mimeType:'audio/pcm;rate=24000',data:btoa(raw)});assert.equal(samples[0],-1);assert.ok(samples[1]>.99);assert.throws(()=>decodeAudio({mimeType:'audio/mp3',data:btoa(raw)}));assert.throws(()=>decodeAudio({mimeType:'audio/pcm',data:btoa('a')}));});
 

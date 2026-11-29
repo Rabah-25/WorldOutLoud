@@ -31,6 +31,14 @@ def test_quota_count_persists_and_reset_recovers_without_retry_storm(gemini_free
     policy.reserve('vision',100);assert next(iter(json.loads(path.read_text()).values()))['requests']==2
 
 
+def test_live_429_without_retry_after_does_not_invent_a_daily_lockout(gemini_free):
+    gemini_free();policy.reserve('live',100);before=time.time();policy.quota('live')
+    status=policy.eligibility('live')
+    assert 59<=status['blocked_until']-before<=61
+    assert 1<=policy.retry_after('live')<=60
+    with pytest.raises(CloudError,match='GEMINI_RATE_OR_QUOTA'):policy.reserve('live',100)
+
+
 def test_health_does_not_claim_key_or_eligibility_as_provider_success(client,gemini_free):
     gemini_free();status=client.get('/api/config').json()
     assert status['gemini_vision']['model']==policy.VISION_MODEL and status['gemini_live']['model']==policy.LIVE_MODEL

@@ -86,4 +86,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
         assert response['serverContent']['interrupted'] is True
         assert 'provider-private-handle' not in json.dumps(response)
         assert 'never-leak-provider-key' not in json.dumps(response)
+        voice=client.get('/api/status',headers={'Authorization':'Bearer user-a'}).json()['pipeline']['voice']
+        assert voice['interrupted_events']==1 and voice['turn_complete_events']==1
+        assert voice['generation_complete_events']==0 and voice['last_turn_output_samples']==0
     assert any('toolResponse' in event for event in sent)

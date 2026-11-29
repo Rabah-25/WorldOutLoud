@@ -8,6 +8,11 @@ from backend import live
 from backend.supabase_repository import SupabaseRepository
 
 
+def test_live_audio_budget_leaves_room_for_complete_speech():
+    # Real provider comparison at 128 exhausted reasoning before any output audio.
+    assert live.setup('gemini-3.8-live', 'en')['setup']['generationConfig']['maxOutputTokens'] == 512
+
+
 def test_audio_is_forwarded_before_slow_history_write(client, monkeypatch, gemini_free):
     gemini_free()
     release = threading.Event()
