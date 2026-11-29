@@ -108,7 +108,7 @@ class UserState:
 def state_for(user):
     if user.user_id not in states:
         for uid, state in list(states.items()):
-            if not state.peers and not state.lock.locked() and time.monotonic()-state.last_activity>300:
+            if not state.peers and not state.voice_active and not state.lock.locked() and time.monotonic()-state.last_activity>300:
                 del states[uid]
         if len(states)>=16:
             raise HTTPException(429,'Transient user capacity reached')

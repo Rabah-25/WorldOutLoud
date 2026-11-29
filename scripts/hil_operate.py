@@ -16,7 +16,8 @@ def main():
     os.chdir(ROOT);(ROOT/'quest/STOCK_DEVICE_POLICY.md').read_text()
     folder=ROOT/'tmp'/('hil-operation-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S'));folder.mkdir()
     run_id='acceptance-'+datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-    report={'utc':datetime.now(timezone.utc).isoformat(),'run_id':run_id,'duration_seconds':args.duration,'language':args.language,'serial':SERIAL,'images_shared':False,'image_sharing_consented':args.images_consented,'operations':[]};port=None;capability=None;grant=None;samples=[];starts=0;original_config=None
+    stop_file=folder/'stop.request'
+    report={'utc':datetime.now(timezone.utc).isoformat(),'run_id':run_id,'stop_file':str(stop_file),'duration_seconds':args.duration,'language':args.language,'serial':SERIAL,'images_shared':False,'image_sharing_consented':args.images_consented,'operations':[]};port=None;capability=None;grant=None;samples=[];starts=0;original_config=None
     def run(cmd):
         r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=40)
         if r.returncode:raise RuntimeError('COMMAND_FAILED_'+Path(str(cmd[0])).name)
@@ -77,12 +78,14 @@ def main():
             if issuer_host(grant['access_token'])!=config['SUPABASE_URL'].split('/')[2]:raise RuntimeError('JWT_PROJECT_MISMATCH')
             command('start')
             started=time.monotonic();restarted=set()
-            while time.monotonic()-started<args.duration:
+            while time.monotonic()-started<args.duration and not stop_file.exists():
                 time.sleep(2)
                 try:
                     adb('pull','/sdcard/Android/data/'+PACKAGE+'/files/diagnostics.json',str(folder/'device-private.json'));d=json.loads((folder/'device-private.json').read_text())
                     keys=('timestamp','active','app_focused','camera_ready','camera_status','camera_fps','copied_frames','capture_timestamp','tracking','completed_inferences','inference_ms','inference_fps','objects','valid_depths','nearest_depth_m','microphone_peak','microphone_rate','microphone_channels','microphone_capture_to_send_ms','output_queue_to_callback_ms','microphone_queue_chunks','microphone_dropped_chunks','speaker_queue_samples','speaker_samples_consumed','speaker_playing','dropped_playback_samples','stream_status','stream_width','stream_height')
                     row={k:d.get(k) for k in keys};row['observed_utc']=datetime.now(timezone.utc).isoformat();status=client.get(endpoint['https_url']+'/api/status',headers={'Authorization':'Bearer '+grant['access_token']});status.raise_for_status();state=status.json()
+                    if state.get('backend_instance')!=endpoint['backend_instance']:
+                        report['fatal_error']='BACKEND_INSTANCE_MISMATCH';break
                     row['pipeline']=state.get('pipeline');row['publisher_state']=state.get('publisher_state');row['rtc']=state.get('rtc');samples.append(row)
                     phase=next((phase for phase in (.6,.8) if phase not in restarted and time.monotonic()-started>=args.duration*phase),None)
                     if not args.single and phase is not None:
@@ -92,9 +95,14 @@ def main():
                         credentials=dotenv_values(ROOT/'.env.hardware-test')
                         refreshed=client.post(endpoint['https_url']+'/api/auth/login',json={'email':credentials['WOL_HIL_EMAIL'],'password':credentials['WOL_HIL_PASSWORD']});credentials.clear();refreshed.raise_for_status();grant.clear();grant=refreshed.json()
                         command('start')
-                except (httpx.HTTPError,RuntimeError):report['sampling_error']='DEVICE_OR_API_REQUEST_FAILED';break
+                except (httpx.HTTPError,RuntimeError) as error:
+                    # An unavailable diagnostic must not stop an otherwise healthy physical conversation.
+                    failure={'observed_utc':datetime.now(timezone.utc).isoformat(),'kind':type(error).__name__}
+                    if isinstance(error,httpx.HTTPStatusError):failure['http_status']=error.response.status_code
+                    report.setdefault('monitor_errors',[]).append(failure)
+                    time.sleep(2)
             command('stop')
-        report['samples']=samples;report['images_shared']=args.images_consented and any((r.get('pipeline') or {}).get('voice',{}).get('images_sent',0)>0 for r in samples);report['status']='MEASURED; acceptance depends on actual counters, labels and witnessed audio'
+        report['samples']=samples;report['images_shared']=args.images_consented and any((r.get('pipeline') or {}).get('voice',{}).get('images_sent',0)>0 for r in samples);report['status']='BLOCKED' if report.get('fatal_error') else 'MEASURED; acceptance depends on actual counters, labels and witnessed audio'
     except Exception as e:report.update(status='BLOCKED',error=str(e) if isinstance(e,RuntimeError) else type(e).__name__)
     finally:
         if port is not None:

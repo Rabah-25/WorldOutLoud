@@ -51,12 +51,41 @@ def runtime_gates(config):
             'gemini':{kind:{'available':status.get('available',False),'error':status.get('error')} for kind,status in providers.items()},'blockers':errors}
 
 
+def reusable_backend(root,port,pin):
+    """Reuse only the recorded, pinned local production instance; never commandeer a port."""
+    local='http://127.0.0.1:'+str(port)
+    with httpx.Client(timeout=3,trust_env=False) as client:
+        try:response=client.get(local+'/api/config')
+        except httpx.RequestError:return None
+        response.raise_for_status();cfg=response.json()
+        receipt=json.loads((Path(root)/'tmp/live-endpoint.json').read_text(encoding='utf-8'))
+        if receipt.get('local_url')!=local or not receipt.get('backend_instance'):raise RuntimeError('UNVERIFIED_EXISTING_BACKEND')
+        public_ready(local,receipt['backend_instance'],pin,client)
+        return receipt
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8003);parser.add_argument('--https-endpoint');parser.add_argument('--check',action='store_true');parser.add_argument('--ready-timeout',type=int,default=180);args=parser.parse_args();root=Path(__file__).resolve().parents[1];os.chdir(root)
     backend=tunnel=None;log=None;report={'recorded_utc':datetime.now(timezone.utc).isoformat(),'environment':'production','provider':'local FastAPI','authenticated_owner_acceptance':'NOT TESTED','physical_quest':'NOT TESTED','data_deletions':0,'schema_changes':0,'system_network_changes':0,'state':'STARTING'}
     folder=root/'tmp'/('live-'+secrets.token_hex(8));folder.mkdir(parents=True)
     try:
         config,pin=production_settings(root);report['supabase_project_ref']=pin
+        existing=reusable_backend(root,args.port,pin)
+        if existing:
+            gates=runtime_gates(config)
+            if gates['blockers']:raise RuntimeError('; '.join(gates['blockers']))
+            if args.check:
+                print('PASS verified existing local production backend; no new process or public tunnel',flush=True)
+                return 0
+            if existing.get('https_url'):
+                try:
+                    wait_ready(existing['https_url'],existing['backend_instance'],timeout=8,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
+                    print('Reusing verified production backend and HTTPS:',existing['https_url'],flush=True)
+                    return 0
+                except RuntimeError:pass
+            from .hil_live_acceptance import main as prepare_https
+            prepare_https(['--prepare-only'])
+            return 0
         failures=[row['name'] for row in check(root) if row['status']=='FAIL']
         if failures:raise RuntimeError('LIVE_PREREQUISITES_FAILED: '+','.join(failures))
         gates=runtime_gates(config);report.update(gates)
@@ -102,13 +131,22 @@ def main():
                 time.sleep(.5)
             if not endpoint:raise RuntimeError('FREE_TUNNEL_NOT_REGISTERED')
         report['https']=wait_ready(endpoint,marker,args.ready_timeout,instance_field='backend_instance',expected_environment='production',expected_project_ref=pin)
-        report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',stop_file=str(stop_file),backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
+        public_stop=folder/'stop-public.request'
+        report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',stop_file=str(stop_file),stop_public_file=str(public_stop),backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
         (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
         print('Production-account local backend:',local,flush=True);print('VERIFIED HTTPS:',endpoint,flush=True);print('Supabase project:',pin,'| existing production accounts only | cleanup OFF',flush=True)
         print('Quest: stop with B, Y sets this current HTTPS URL, select online with right-stick click, X starts email/password login. Normal permission dialogs only.',flush=True)
         print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
         if not args.check:
-            while backend.poll() is None and (tunnel is None or tunnel.poll() is None) and not stop_file.exists():time.sleep(.5)
+            while backend.poll() is None and (tunnel is None or tunnel.poll() is None) and not stop_file.exists():
+                if tunnel is not None and public_stop.exists():
+                    tunnel.terminate();tunnel.wait(timeout=15);tunnel=None
+                    snapshot=json.loads((root/'tmp/live-endpoint.json').read_text(encoding='utf-8'))
+                    if snapshot.get('backend_instance')==marker:
+                        snapshot.update(state='LOCAL_ONLY_PUBLIC_TUNNEL_STOPPED',https_url=None,tunnel_pid=None)
+                        (root/'tmp/live-endpoint.json').write_text(json.dumps(snapshot,indent=2)+'\n',encoding='utf-8')
+                    print('Owned public tunnel stopped; verified local production backend remains running.',flush=True)
+                time.sleep(.5)
             if not stop_file.exists():raise RuntimeError('OWNED_LIVE_SERVICE_EXITED')
     except KeyboardInterrupt:report['stopped']='Ctrl+C'
     except Exception as error:

@@ -2,9 +2,10 @@
 import {createRequire} from 'node:module';import fs from 'node:fs/promises';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright-core');
 let input='';for await(const chunk of process.stdin)input+=chunk;let secrets=JSON.parse(input);input='';
-const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const browser=await chromium.launch({headless:process.env.WOL_HIL_HEADED!=='1',executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+const runId=Date.now();
 let page;
-const report={scope:'actual Chromium and Supabase, no intercepted APIs or fixtures',viewer_origin:secrets.url,network_scope:secrets.url.startsWith('http://127.0.0.1:')?'local laptop viewer; Quest HTTPS signaling verified separately':'public HTTPS viewer',samples:[],failures:[],api_counts:{}};
+const report={run_id:runId,scope:'actual Chromium and Supabase, no intercepted APIs or fixtures',viewer_origin:secrets.url,network_scope:secrets.url.startsWith('http://127.0.0.1:')?'local laptop viewer; Quest HTTPS signaling verified separately':'public HTTPS viewer',samples:[],failures:[],api_counts:{}};
 try{
  const context=await browser.newContext();page=await context.newPage();
  page.on('response',r=>{const path=new URL(r.url()).pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi,':id');if(path.startsWith('/api/'))report.api_counts[path]=(report.api_counts[path]||0)+1;if(path.startsWith('/api/')&&r.status()>=400)report.failures.push({endpoint:path,status:r.status()});});
@@ -22,8 +23,8 @@ try{
   const watch=page.getByRole('button',{name:'Watch live',exact:true});if(i===0)report.watch_enabled=await watch.isEnabled().catch(()=>false);if(!initialWatch&&await watch.isEnabled().catch(()=>false)){await watch.click();initialWatch=true;}
   await page.waitForTimeout(2000);
   report.samples.push(await page.evaluate(()=>{const v=document.querySelector('video'),q=v?.getVideoPlaybackQuality?.();return {utc:new Date().toISOString(),width:v?.videoWidth||0,height:v?.videoHeight||0,time:v?.currentTime||0,decoded:q?.totalVideoFrames??null,dropped:q?.droppedVideoFrames??null,recovery:v?.dataset.viewerRecovery?JSON.parse(v.dataset.viewerRecovery):null,sameElement:v===window.__hilVideo};}));
-  if(i%10===0)await fs.writeFile('tmp/hil-browser-progress-private.json',JSON.stringify(report.samples.at(-1)));
-  if(i===10){report.navigation=[];for(const n of [0,2,3,4,5,1]){await nav.nth(n).click();await page.waitForTimeout(300);report.navigation.push({page:n,videoPreserved:await page.evaluate(()=>document.querySelector('video')===window.__hilVideo)});}}
+  if(i%10===0){await fs.writeFile('tmp/hil-browser-progress-private.json',JSON.stringify(report.samples.at(-1)));await fs.writeFile('tmp/hil-browser-progress-'+runId+'.json',JSON.stringify(report,null,2));}
+  if(i===10&&process.env.WOL_HIL_SKIP_NAV!=='1'){report.navigation=[];for(const n of [0,2,3,4,5,1]){await nav.nth(n).click();await page.waitForTimeout(300);report.navigation.push({page:n,videoPreserved:await page.evaluate(()=>document.querySelector('video')===window.__hilVideo)});}}
  }
  const a=report.samples.filter(x=>x.width>0&&x.decoded!==null);report.decoding=a.length>1&&a.at(-1).decoded>a[0].decoded?'PHYSICAL TEST PASS actual browser decoded frame progression':'BLOCKED';
  report.navigation_preserved_video=report.samples.every(x=>x.sameElement);report.physical_audio='NOT TESTED';

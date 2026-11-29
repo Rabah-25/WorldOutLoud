@@ -62,6 +62,33 @@ def local_ocr_context(image):
 
 active = set()
 AUTH_RECHECK_SECONDS = 30
+AUDIO_WINDOW_BYTES = 3_840_000
+
+
+class AudioIngress:
+    """Limit PCM duration with jitter allowance, not packet arrival count."""
+    def __init__(self,now=None):
+        self.updated=time.monotonic() if now is None else now
+        self.credit=160000.0  # Five seconds of mono PCM16/16kHz network-jitter allowance.
+        self.messages=256.0
+
+    def accept(self,size,now=None):
+        now=time.monotonic() if now is None else now
+        elapsed=max(0,now-self.updated);self.updated=now
+        self.credit=min(160000.0,self.credit+elapsed*32000)
+        self.messages=min(256.0,self.messages+elapsed*60)
+        if size>self.credit or self.messages<1:return False
+        self.credit-=size;self.messages-=1;return True
+
+
+def credential_lifetime(token,now=None):
+    """Scheduling only, after authoritative provider verification; never authenticates a JWT."""
+    import math
+    try:
+        part=token.split('.')[1]
+        expiry=float(json.loads(base64.urlsafe_b64decode(part+'='*(-len(part)%4)))['exp'])
+        return expiry-(time.time() if now is None else now) if math.isfinite(expiry) else None
+    except (ValueError,KeyError,IndexError,TypeError):return None
 
 
 def current_image(state):
@@ -153,6 +180,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
 
             state.voice_metrics={'visual_context':'consent_required' if first.get('allow_images') is not True or os.getenv('ALLOW_CLOUD_IMAGES')!='true' else 'awaiting_visual_question','input_chunks':0,'output_samples':0,'interrupted_events':0,'generation_complete_events':0,'turn_complete_events':0,'last_turn_output_samples':0,'client_queue_chunks':None,'client_dropped_chunks':None,'images_sent':visual['count'],'tool_ms':None,'first_audio_after_last_voice_ms':None}
             turn_samples=[0]
+            state.voice_metrics['image_budget_mode']='quota_guarded' if visual['limit'] is None else 'finite_consent'
             waiting_for_response=[False]
             last_voice=[-10.0]
 
@@ -252,14 +280,9 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             async def outgoing():
                 audio_bytes=0
                 await asyncio.wait_for(ready.wait(), 20)
-                window, count = time.monotonic(), 0
+                ingress=AudioIngress();state.voice_metrics['audio_windows_reserved']=1
                 while True:
                     message = await socket.receive_json()
-                    if time.monotonic() - window >= 1:
-                        window, count = time.monotonic(), 0
-                    count += 1
-                    if count > 60:
-                        raise ValueError('Audio rate limit')
                     state.voice_metrics['input_chunks']+=1
                     for source,dest in [('queue_chunks','client_queue_chunks'),('dropped_audio_chunks','client_dropped_chunks')]:
                         value=message.get(source)
@@ -267,13 +290,18 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     queued=message.get('capture_to_send_ms')
                     if isinstance(queued,(int,float)) and not isinstance(queued,bool) and 0<=queued<=120000:
                         state.voice_metrics['client_reported_capture_to_send_ms']=round(queued,2)
-                    packet=audio_input(message);raw=base64.b64decode(message['audio']);audio_bytes+=len(raw)
+                    packet=audio_input(message);raw=base64.b64decode(message['audio'])
+                    if not ingress.accept(len(raw)):
+                        state.voice_metrics['discarded_excess_audio_bytes']=state.voice_metrics.get('discarded_excess_audio_bytes',0)+len(raw)
+                        continue
+                    audio_bytes+=len(raw)
                     import numpy as np
                     samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
                     if np.mean(samples*samples)>.0004 and not state.voice_busy:last_voice[0]=time.monotonic();waiting_for_response[0]=True
-                    if audio_bytes>3840000:
-                        await socket.send_json({'reconnect':True,'reason':'bounded_audio_window'})
-                        return
+                    if audio_bytes>AUDIO_WINDOW_BYTES:
+                        reserve('live',16000)
+                        audio_bytes-=AUDIO_WINDOW_BYTES
+                        state.voice_metrics['audio_windows_reserved']+=1
                     submitted=time.perf_counter()
                     await provider.send(json.dumps(packet))
                     state.voice_metrics['provider_socket_submit_ms']=round((time.perf_counter()-submitted)*1000,2)
@@ -310,18 +338,23 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
 
             async def authorization():
                 while True:
-                    await asyncio.sleep(AUTH_RECHECK_SECONDS)
+                    remaining=credential_lifetime(user.token)
+                    delay=AUTH_RECHECK_SECONDS if remaining is None else min(AUTH_RECHECK_SECONDS,max(1,remaining-20))
+                    await asyncio.sleep(delay)
                     await get_auth().verify(user.token,force=True)
                     require('live')
+                    remaining=credential_lifetime(user.token)
+                    if remaining is not None and remaining<=20 and (not state.voice_busy or remaining<=5):
+                        # Clients refresh their normal grant before opening a resumed connection.
+                        await socket.send_json({'reconnect':True,'reason':'refresh_credentials'})
+                        return
 
             jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization, announcements)]
             try:
                 # Hard cap, single concurrent session. This does not override provider billing.
-                completed, _ = await asyncio.wait(jobs, timeout=120, return_when=asyncio.FIRST_COMPLETED)
+                completed, _ = await asyncio.wait(jobs, return_when=asyncio.FIRST_COMPLETED)
                 for job in completed:
                     job.result()
-                if not completed:
-                    await socket.send_json({'reconnect': True})
             finally:
                 for job in jobs:
                     job.cancel()

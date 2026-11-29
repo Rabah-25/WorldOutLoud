@@ -7,12 +7,12 @@ from urllib.parse import urlsplit
 from scripts.https_readiness import wait_ready,registered_endpoint
 ROOT=Path(__file__).resolve().parents[1]
 
-def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--prepare-only",action="store_true");args=parser.parse_args()
+def main(argv=None):
+    parser=argparse.ArgumentParser();parser.add_argument("--prepare-only",action="store_true");args=parser.parse_args(argv)
     os.chdir(ROOT)
     credentials=dotenv_values(ROOT/'.env.hardware-test')
     ready=bool(credentials.get('WOL_HIL_EMAIL') and credentials.get('WOL_HIL_PASSWORD'));credentials.clear()
-    if not ready:raise SystemExit('BLOCKED: populate the ignored restricted local credentials file; never send values in chat')
+    if not args.prepare_only and not ready:raise SystemExit('BLOCKED: populate the ignored restricted local credentials file; never send values in chat')
     receipt=json.loads((ROOT/'tmp/live-endpoint.json').read_text())
     local=receipt.get('local_url','http://127.0.0.1:8003');parsed=urlsplit(local)
     if parsed.scheme!='http' or parsed.hostname!='127.0.0.1' or parsed.username or parsed.query or parsed.fragment or parsed.path not in ('','/'):raise SystemExit('Loopback backend URL required')

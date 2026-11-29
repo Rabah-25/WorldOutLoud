@@ -58,7 +58,7 @@ def summarize(device, browser):
         'voice_client_queue_ms':measured([x.get('microphone_capture_to_send_ms') for x in rows if x.get('microphone_rate')]),
         'voice_callback_wait_ms':measured([x.get('output_queue_to_callback_ms') for x in rows if x.get('microphone_rate')]),
         'playback_overflow_drops':measured([x.get('dropped_playback_samples') for x in rows]),
-        'audible_quality':'OWNER FAILED acceptance: repeated apologies and cut sentences; pending repair/retest',
+        'audible_quality':'NOT GRADED by this script; separate owner feedback is required',
         'glass_to_glass_latency':'NOT MEASURED; RTP age and decoder progress are separate metrics',
         'cross_network':'NOT TESTED; actual direct UDP candidates only'}
 

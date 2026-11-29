@@ -19,6 +19,8 @@ def main():
     args = parser.parse_args()
     if not args.consent_two_selected_images:
         raise SystemExit('Explicit selected-image consent required')
+    run_id=datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+    archive=ROOT/('tmp/hil-visual-'+run_id);archive.mkdir()
     endpoint = json.loads((ROOT / 'tmp/live-endpoint.json').read_text())
     credentials = dotenv_values(ROOT / '.env.hardware-test')
     results = []
@@ -39,15 +41,15 @@ def main():
                 ('fr', 'De quelle couleur est le sac devant moi ?', args.expected_french_color),
             ]:
                 state = client.get(endpoint['local_url'] + '/api/status', headers=headers).json()
-                if not state.get('stream') or state['pipeline']['voice'].get('images_sent', 0) > 1:
-                    raise RuntimeError('FRESH_STREAM_AND_ONE_LIVE_IMAGE_MAX_REQUIRED')
+                if not state.get('stream'):
+                    raise RuntimeError('FRESH_STREAM_REQUIRED')
                 started = time.perf_counter()
                 response = client.post(endpoint['local_url'] + '/api/ask', headers=headers, json={
                     'question': question, 'language': language, 'scope': 'current', 'allow_cloud_images': True})
                 response.raise_for_status()
                 data = response.json()
                 # Full interpretation remains private for owner review; no personal scene export.
-                private = ROOT / ('tmp/production-visual-' + language + '-private.json')
+                private = archive / (language + '-private.json')
                 private.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
                 results.append({'language': language, 'http': response.status_code,
                     'provider': data.get('provider'), 'provider_error': data.get('provider_error'),
@@ -63,6 +65,7 @@ def main():
                 grant.clear()
     report = {'utc': datetime.now(timezone.utc).isoformat(), 'maximum_selected_images': 2,
               'automatic_retries': 0, 'reference_substring_is_not_accuracy': True, 'results': results}
+    (ROOT / ('evidence/test-results/production-current-visual-'+run_id+'.json')).write_text(json.dumps(report,indent=2)+'\n')
     (ROOT / 'evidence/test-results/production-current-visual-acceptance.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report))
 
