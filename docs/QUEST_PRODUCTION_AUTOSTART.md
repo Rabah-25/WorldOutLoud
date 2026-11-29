@@ -1,31 +1,14 @@
 # Single-account production Quest application
 
-The owner explicitly selected an embedded account for the private presentation APK.
-This supersedes the earlier X/email/password workflow for **normal production builds**.
-Development and HIL builds retain their separate controls and never package this account.
+The normal release uses the existing production account and stable backend discovery. It asks for a one-time sign-in with the original Meta keyboard. Subsequent launches restore the account automatically while its device session is valid. Development and HIL builds retain their own controls.
 
 ## Private build configuration
 
-Copy `.env.quest-production.example` to `.env.quest-production` locally. Its email and
-password must identify the existing ordinary production account. The owner authorized
-using the same values as the existing `.env.hardware-test`; the populated build file is
-Git-ignored and restricted to the current Windows account. Never paste its values in
-chat, commits, build arguments or diagnostic logs.
+Keep the existing Git-ignored `.env.quest-production` file local and restricted. The build validates the configured project and derives a SHA-256 fingerprint of the normalized email. It stages only that fingerprint and the public project/discovery identity. The release scan checks APK entries for the actual account values and known provider credentials. A fingerprint is an account binding and can be checked against guessed email addresses.
 
-The verified project is `ggwckgaqubsxaztmgian`, host
-`ggwckgaqubsxaztmgian.supabase.co`. The build rejects any other `.env` project.
-Only email/password and the public project/discovery identity are packaged. There is
-no service-role, Supabase secret key, Gemini key or Cloudflare credential in the APK.
-The temporary Unity resource is removed from the source folder after the build,
-including on failure. APKs remain ignored and must not be published with the PR.
+The pinned production project is `ggwckgaqubsxaztmgian`. The Quest checks the JWT issuer, authenticated audience, and account fingerprint after Supabase Auth issues a grant. The backend and Supabase continue verifying authentication and enforcing owner-scoped RLS.
 
-**The email/password are extractable from the APK.** Device storage and compilation
-do not make them secret. Anyone obtaining this APK can potentially sign in as that
-account and access its private observations under its existing permissions. Keep this
-APK private. Its real JWT role was verified as `authenticated`; existing owner-scoped
-RLS remains authoritative. No account privileges or production policies were changed.
-If the APK/account is exposed, the owner must rotate the password normally and rebuild;
-the application cannot revoke a leaked embedded password by itself.
+The Quest encrypts the rotating Supabase refresh token with Android Keystore before saving it to app-private preferences. Access tokens and the initial password are used in memory. Existing older APKs that embedded a production password remain sensitive and must be kept private.
 
 ## Stable discovery, laptop backend
 
@@ -65,22 +48,9 @@ required; cross-network TURN is not asserted.
 
 ## Startup and recovery
 
-Launch WorldOutLoud normally. It selects production online mode, disregards any saved
-test endpoint, resolves discovery, checks the production host/reference/instance,
-authenticates, loads owner memory, and requests any missing permissions normally before
-starting camera, detection, depth, authenticated publishing and configured Live voice.
-Cloud-image consent remains separate and is not silently enabled by account sign-in.
+Launch WorldOutLoud normally. The app checks HTTPS discovery and the pinned production backend. The first launch asks for email and password using the native Meta keyboard. Confirm each field with the keyboard. Use X to retry enrollment if it was canceled or the grant was revoked. Later launches refresh the stored grant and start automatically.
 
-B stops the session; A restarts through automatic authentication. There is no normal
-mode selector or endpoint keyboard. Resuming a session paused by the OS retries
-production startup. Sign-in/refresh failures retry with delays using the predefined
-account; no replacement account/database or offline session is selected. JWT issuer
-checking is an additional assertion, not a substitute for server-side verification.
-The backend and Supabase still verify authentication and ownership on private requests.
-
-Real provider errors and Free-tier limits cannot be promised never to occur. Recovery
-must respect those limits. Supabase new-image capacity is separately blocked at the
-current 200-row owner reservation cap; all existing records are preserved.
+After authentication, camera and microphone permission dialogs remain under normal system control. Cloud-image consent remains a separate opt-in. B stops the session and A starts it again without re-entering credentials while the device session is valid. A temporary backend failure retains the encrypted refresh grant for retry. A rejected grant requires a fresh sign-in.
 
 ## Build and acceptance
 
@@ -88,11 +58,7 @@ current 200-row owner reservation cap; all existing records are preserved.
 .\.venv\Scripts\python.exe -m scripts.build_quest_release
 ```
 
-Normal builds use `WORLDOUTLOUD_PRODUCTION`, ARM64/IL2CPP and non-development player
-options. `--hil` instead uses `WORLDOUTLOUD_HIL` without the embedded account. Old APKs
-are never overwritten. Per-APK JSON receipts record source hashes, package, signer,
-artifact SHA-256 and the intentional account-embedding exception to the secret scan.
-The ordinary source/web secret scan has no such exception.
+Normal builds use `WORLDOUTLOUD_PRODUCTION`, ARM64/IL2CPP and non-development player options. `--hil` uses the distinct hardware-test mode. The build generates a separate temporary scene from the pinned official sample and preserves the saved scene and previous APKs. Per-APK JSON receipts record source hashes, package, signer and artifact SHA-256.
 
 Successful compilation, actual normal-app launch/authentication, real camera capture,
 decoded viewer video and calibrated distance accuracy are distinct acceptance gates.

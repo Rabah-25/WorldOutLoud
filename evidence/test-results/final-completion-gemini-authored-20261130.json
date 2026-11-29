@@ -1,0 +1,19 @@
+{
+  "recorded_utc": "2026-11-29T23:02:09.950904+00:00",
+  "scope": "real provider authored text, no mic, images, speaker or database writes",
+  "turns": [
+    {
+      "language": "en",
+      "turn": 1,
+      "audio_samples": 42721,
+      "first_audio_ms": 485,
+      "first_transcript_ms": 485,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2235
+    }
+  ],
+  "failed_language": "en",
+  "failure": "provider timing deadline"
+}
