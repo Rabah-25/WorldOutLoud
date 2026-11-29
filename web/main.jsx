@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
-import { ViewerRecovery } from "./viewer-recovery";
+import { ViewerRecovery, decoderCounters } from "./viewer-recovery";
 import { geminiLive } from "./gemini-live";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
@@ -412,16 +412,20 @@ function App() {
     async function measure(){
       if(stopped||inFlight)return;inFlight=true;
       try{
+        if(video.current)video.current.dataset.viewerRecovery=JSON.stringify(viewerRecovery.current.snapshot());
         const pc=peer.current;if(!pc){if(!stopped)setViewerStats(null);return;}
-        if(pc!==oldPeer){oldPeer=pc;lastCount=0;lastTime=performance.now();lastAdvance=null;}
+        if(pc!==oldPeer){oldPeer=pc;lastCount=0;lastTime=performance.now();lastAdvance=lastTime;}
         const report=await pc.getStats();if(stopped||pc!==peer.current)return;
         const inbound=[...report.values()].find(row=>row.type==='inbound-rtp'&&(row.kind==='video'||row.mediaType==='video'));
-        if(!inbound)return;
-        const now=performance.now(),count=inbound.framesDecoded;
-        if(typeof count!=='number'){setViewerStats({decoded:null,fps:null,age_ms:null,dropped:inbound.framesDropped??null});return;}
+        // An ended RTP receiver may disappear from getStats while ICE still says connected.
+        // Keep checking the actual video decoder instead of abandoning the stale-frame timer.
+        const quality=video.current?.getVideoPlaybackQuality?.();
+        const counters=decoderCounters(inbound,quality);
+        const now=performance.now(),count=counters.decoded;
+        if(typeof count!=='number'){if(now-lastAdvance>5000)viewerRecovery.current.reconnect();setViewerStats({decoded:null,fps:null,age_ms:Math.round(now-lastAdvance),dropped:null});return;}
         const advanced=Math.max(0,count-lastCount);if(advanced)lastAdvance=now;
         if(lastAdvance!==null&&now-lastAdvance>5000&&viewerRecovery.current.active)viewerRecovery.current.reconnect();
-        setViewerStats({decoded:count,fps:Math.round(advanced*10000/Math.max(1,now-lastTime))/10,age_ms:lastAdvance===null?null:Math.round(now-lastAdvance),dropped:inbound.framesDropped??null,jitter_seconds:inbound.jitter??null});
+        setViewerStats({decoded:count,fps:Math.round(advanced*10000/Math.max(1,now-lastTime))/10,age_ms:Math.round(now-lastAdvance),dropped:counters.dropped,jitter_seconds:inbound?.jitter??null});
         lastCount=count;lastTime=now;
       }catch{/* Availability is unknown when a peer is closing. */}finally{inFlight=false;}
     }

@@ -16,6 +16,7 @@ def intent(question, scope='auto'):
     elif re.search(r'how far|distance|combien de metres|a quelle distance',text):kind='distance'
     elif re.search(r'who is|who are|identify|identity|qui est|identifier|when i entered|before i reached|before.*(?:door|room)|avant.*(?:porte|piece)|most recent warning|derniere alerte|quand je suis entre|avant d.atteindre|open or closed|door open|doing|action|stairs|escalier|porte ouverte|porte fermee|en train de',text):kind='unsupported'
     elif re.search(r'\b(read|sign|written|text|label|lire|lis|ecrit|texte|panneau|etiquette)\b',text):kind='read'
+    elif re.search(r'\b(colou?r|couleur)\b',text):kind='appearance'
     elif re.search(r'\b(where|ou)\b',text):kind='position'
     elif re.search(r'\b(see|objects?|front|chair|bottle|cup|laptop|vois|voyez|devant|objets?|chaise|bouteille)\b',text):kind='objects'
     else:kind='general'

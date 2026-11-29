@@ -1,0 +1,6 @@
+{
+  "scope": "real Chromium native timers; not a physical media test",
+  "retry_fired": true,
+  "cancel_prevented_second": true,
+  "status": "PASS"
+}
