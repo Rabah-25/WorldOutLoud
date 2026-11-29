@@ -1,3 +1,5 @@
+> Operator follow-up29 November: owner confirmed WorldOutLoud had been closed accidentally. Reopened normally using MAIN/LAUNCHER on the verified Quest; Android returned Status:ok, cold launch. This explains that later unavailable-app state, not every earlier network/bridge timeout. No new camera/reconnect PASS is claimed. French UTF8 text corrected and actual browser smoke now asserts translated French text as well as startup.
+
 > Delivery check - 29 November 2026: local backend HTTP200 with the same verified instance; public temporary HTTPS currently ConnectError; new Gemini calls blocked by expired eligibility. Normal APK restored at2026-11-29T07:40:47Z, HIL bridge absent, credentials cleared. See evidence/test-results/hil-delivery-state.json. No new media PASS is inferred from restoration.
 
 # Hardware acceptance update - 28 November 2026
