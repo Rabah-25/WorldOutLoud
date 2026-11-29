@@ -178,3 +178,10 @@ unsuccessful observer report remains archived rather than being rewritten as suc
 Native changes are in APK source commit `5b45b83`; subsequent backend/monitor changes
 have their own commits on the same feature branch. PR #5 remains draft. Current
 delivery state, code commit and test checks are in the dated delivery JSON receipt.
+
+At the final delivery snapshot, trusted HTTPS/discovery remained healthy and private
+reads still rejected anonymous access. The Quest process existed without a fatal
+marker, but it was no longer producing fresh RTP/native diagnostics; pause markers
+were present. This is not a claim of currently active video. Earlier worn-headset
+acceptance remains valid. The owner can resume/reopen WorldOutLoud while wearing it
+for automatic production reconnection. See production-delivery-runtime.json.
