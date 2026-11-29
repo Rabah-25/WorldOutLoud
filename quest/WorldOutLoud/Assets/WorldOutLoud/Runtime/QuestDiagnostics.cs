@@ -42,6 +42,8 @@ namespace WorldOutLoud
             public bool app_focused;
             public double microphone_capture_to_send_ms, output_queue_to_callback_ms;
             public long dropped_playback_samples;
+            public long expired_input_chunks, voice_reconnects, playback_underrun_blocks, invalid_output_chunks;
+            public double audio_input_round_trip_ms;
             public double depth_query_ms;
             public int depth_ray_attempts;
             public string depth_status;
@@ -127,6 +129,11 @@ namespace WorldOutLoud
             metrics.microphone_capture_to_send_ms = Session.Conversation.MicrophoneQueueMs;
             metrics.output_queue_to_callback_ms = Session.Conversation.PlaybackCallbackDelayMs;
             metrics.dropped_playback_samples = Session.Conversation.DroppedPlaybackSamples;
+            metrics.expired_input_chunks = Session.Conversation.ExpiredInputChunks;
+            metrics.voice_reconnects = Session.Conversation.Reconnects;
+            metrics.playback_underrun_blocks = Session.Conversation.UnderrunBlocks;
+            metrics.invalid_output_chunks = Session.Conversation.InvalidOutputChunks;
+            metrics.audio_input_round_trip_ms = Session.Conversation.InputRoundTripMs;
             metrics.microphone_queue_chunks = Session.Conversation.MicrophoneQueuedChunks;
             metrics.microphone_dropped_chunks = Session.Conversation.DroppedMicrophoneChunks;
             metrics.speaker_queue_samples = Session.Conversation.SpeakerQueuedSamples;

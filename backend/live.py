@@ -128,13 +128,17 @@ def setup(model, language, handle=None):
 
 
 def audio_input(message):
+    return pcm_input(message)[0]
+
+
+def pcm_input(message):
     audio = message.get('audio', '')
     if not isinstance(audio, str) or len(audio) > 22000:
         raise ValueError('Audio chunk too large')
     raw = base64.b64decode(audio, validate=True)
     if not raw or len(raw) % 2 or len(raw) > 16000:
         raise ValueError('PCM16 chunk required, maximum 500ms')
-    return {'realtimeInput': {'audio': {'data': audio, 'mimeType': 'audio/pcm;rate=16000'}}}
+    return {'realtimeInput': {'audio': {'data': audio, 'mimeType': 'audio/pcm;rate=16000'}}}, raw
 
 
 async def serve(socket: WebSocket, get_auth, get_repository, get_state):
@@ -172,9 +176,10 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         previous = resumptions.get((user.user_id,session_id))
         transcript = {'question':'','answer':'','evidence':[]}
         visual=image_budget(user.user_id,first.get('image_budget_session') or session_id,first.get('image_budget'))
-        selected=reserve('live',16000)  # Conservative bounded120s audio plus up to3selected images; not a published quota.
+        selected=await asyncio.to_thread(reserve,'live',16000)
         url='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent'
         async with websockets.connect(url,additional_headers={'x-goog-api-key':os.environ['GEMINI_API_KEY']},max_size=2_000_000,open_timeout=15) as provider:
+            setup_started=time.monotonic()
             await provider.send(json.dumps(setup(selected,first['language'],previous[0] if previous else None)))
             ready = asyncio.Event()
 
@@ -183,8 +188,24 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             state.voice_metrics['image_budget_mode']='quota_guarded' if visual['limit'] is None else 'finite_consent'
             waiting_for_response=[False]
             last_voice=[-10.0]
+            generation_started=None
+            history=asyncio.Queue(maxsize=4)
+
+            async def persist_history():
+                while True:
+                    entry=await history.get()
+                    try:
+                        await repo.question(*entry)
+                        state.voice_metrics.pop('history_error',None)
+                    except CloudError as error:
+                        state.voice_metrics['history_error']=error.code
+                        if error.code not in ('SUPABASE_QUOTA','SUPABASE_RATE_LIMIT','SUPABASE_CONNECTION_FAILED','SUPABASE_OPERATION_FAILED'):raise
+                        await socket.send_json({'history_saved':False,'history_error':error.code})
+                    finally:
+                        history.task_done()
 
             async def incoming():
+                nonlocal generation_started
                 async for raw in provider:
                     event = json.loads(raw)
                     usage=event.get('usageMetadata',{})
@@ -200,6 +221,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                         if event['error'].get('code')==429:quota('live');raise CloudError('GEMINI_RATE_OR_QUOTA')
                         raise CloudError('GEMINI_LIVE_PROVIDER_ERROR')
                     if 'setupComplete' in event:
+                        state.voice_metrics['provider_setup_ms']=round((time.monotonic()-setup_started)*1000,1)
                         success(selected);state.voice_active=True;ready.set()
                         await socket.send_json({'ready': True, 'resume_id': session_id})
                     calls = event.get('toolCall', {}).get('functionCalls', [])
@@ -241,12 +263,16 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                             responses.append({'id':call['id'],'name':name,'response':result})
                         await provider.send(json.dumps({'toolResponse': {'functionResponses': responses}}))
                     content = event.get('serverContent', {})
-                    if content.get('modelTurn'):
+                    if content.get('modelTurn') and not content.get('interrupted'):
                         state.voice_busy=True
                         for part in content['modelTurn'].get('parts',[]):
                             inline=part.get('inlineData',{})
-                            if inline.get('mimeType','').startswith('audio/pcm'):
-                                count=len(base64.b64decode(inline['data']))//2
+                            if inline.get('mimeType')=='audio/pcm;rate=24000':
+                                try: pcm=base64.b64decode(inline.get('data',''),validate=True)
+                                except (ValueError,TypeError): continue
+                                if not pcm or len(pcm)%2:continue
+                                if generation_started is None:generation_started=time.monotonic()
+                                count=len(pcm)//2
                                 state.voice_metrics['output_samples']+=count;turn_samples[0]+=count
                                 if waiting_for_response[0]:
                                     state.voice_metrics['first_audio_after_last_voice_ms']=round((time.monotonic()-last_voice[0])*1000,1);waiting_for_response[0]=False
@@ -256,21 +282,25 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     if content.get('turnComplete'):
                         state.voice_metrics['last_turn_output_samples']=turn_samples[0];turn_samples[0]=0
                         state.voice_metrics['last_turn_answer_characters']=len(transcript['answer'])+len(content.get('outputTranscription',{}).get('text',''))
-                    if content.get('interrupted'):transcript.update(question='',answer='',evidence=[])
+                    if content.get('generationComplete') or content.get('turnComplete') or content.get('interrupted'):
+                        if generation_started is not None:state.voice_metrics['first_audio_to_generation_end_ms']=round((time.monotonic()-generation_started)*1000,1)
+                        generation_started=None
+                    if content.get('interrupted'):
+                        transcript.update(question='',answer='',evidence=[])
+                        turn_samples[0]=0
+                        content={key:value for key,value in content.items() if key!='modelTurn'}
                     transcript['question'] = (transcript['question']+content.get('inputTranscription',{}).get('text',''))[:500]
                     transcript['answer'] = (transcript['answer']+content.get('outputTranscription',{}).get('text',''))[:4000]
                     # Deliver response audio before waiting on durable Q&A persistence.
                     if content:
                         await socket.send_json({'serverContent': content})
                     if content.get('turnComplete') and transcript['question'] and transcript['answer']:
-                        try:
-                            await repo.question(transcript['question'][:500],transcript['answer'][:4000],
-                                                first['language'],transcript['evidence'],'gemini-live')
-                            state.voice_metrics.pop('history_error',None)
-                        except CloudError as error:
-                            if error.code not in ('SUPABASE_QUOTA','SUPABASE_RATE_LIMIT','SUPABASE_CONNECTION_FAILED','SUPABASE_OPERATION_FAILED'):raise
-                            state.voice_metrics['history_error']=error.code
-                            await socket.send_json({'history_saved':False,'history_error':error.code})
+                        entry=(transcript['question'],transcript['answer'],first['language'],transcript['evidence'],'gemini-live')
+                        try:history.put_nowait(entry)
+                        except asyncio.QueueFull:
+                            state.voice_metrics['history_error']='LIVE_HISTORY_BACKLOG'
+                            await socket.send_json({'history_saved':False,'history_error':'LIVE_HISTORY_BACKLOG'})
+                    if content.get('turnComplete'):
                         transcript.update(question='',answer='',evidence=[])
                     # Provider session handles and URLs are never forwarded.
                     if 'goAway' in event:
@@ -281,25 +311,32 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                 audio_bytes=0
                 await asyncio.wait_for(ready.wait(), 20)
                 ingress=AudioIngress();state.voice_metrics['audio_windows_reserved']=1
+                last_probe=-10.0
                 while True:
                     message = await socket.receive_json()
                     state.voice_metrics['input_chunks']+=1
-                    for source,dest in [('queue_chunks','client_queue_chunks'),('dropped_audio_chunks','client_dropped_chunks')]:
+                    for source,dest in [('queue_chunks','client_queue_chunks'),('dropped_audio_chunks','client_dropped_chunks'),
+                                        ('expired_audio_chunks','client_expired_chunks'),('underrun_blocks','client_underrun_blocks'),('reconnects','client_reconnects'),('playback_queue_ms','client_playback_queue_ms')]:
                         value=message.get(source)
                         if isinstance(value,int) and not isinstance(value,bool) and 0<=value<=100000000:state.voice_metrics[dest]=value
                     queued=message.get('capture_to_send_ms')
                     if isinstance(queued,(int,float)) and not isinstance(queued,bool) and 0<=queued<=120000:
                         state.voice_metrics['client_reported_capture_to_send_ms']=round(queued,2)
-                    packet=audio_input(message);raw=base64.b64decode(message['audio'])
+                    packet,raw=pcm_input(message)
                     if not ingress.accept(len(raw)):
                         state.voice_metrics['discarded_excess_audio_bytes']=state.voice_metrics.get('discarded_excess_audio_bytes',0)+len(raw)
                         continue
+                    probe=message.get('input_probe')
+                    now=time.monotonic()
+                    if type(probe) is int and 0<probe<2**63 and now-last_probe>=1:
+                        last_probe=now
+                        await socket.send_json({'input_probe':probe})
                     audio_bytes+=len(raw)
                     import numpy as np
                     samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
                     if np.mean(samples*samples)>.0004 and not state.voice_busy:last_voice[0]=time.monotonic();waiting_for_response[0]=True
                     if audio_bytes>AUDIO_WINDOW_BYTES:
-                        reserve('live',16000)
+                        await asyncio.to_thread(reserve,'live',16000)
                         audio_bytes-=AUDIO_WINDOW_BYTES
                         state.voice_metrics['audio_windows_reserved']+=1
                     submitted=time.perf_counter()
@@ -308,7 +345,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
 
             async def send_image(image):
                 digest=hashlib.sha256(image).digest()
-                try:restriction=image_permission(visual,digest)
+                try:restriction=await asyncio.to_thread(image_permission,visual,digest)
                 except CloudError as error:
                     from .gemini_policy import retry_after
                     state.voice_metrics.update(image_error=error.code,image_retry_after_seconds=retry_after('live'))
@@ -349,15 +386,19 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                         await socket.send_json({'reconnect':True,'reason':'refresh_credentials'})
                         return
 
-            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization, announcements)]
+            jobs = [asyncio.create_task(fn()) for fn in (incoming, outgoing, authorization, announcements, persist_history)]
             try:
                 # Hard cap, single concurrent session. This does not override provider billing.
                 completed, _ = await asyncio.wait(jobs, return_when=asyncio.FIRST_COMPLETED)
                 for job in completed:
                     job.result()
             finally:
-                for job in jobs:
+                for job in jobs[:-1]:
                     job.cancel()
+                if not jobs[-1].done():
+                    try:await asyncio.wait_for(history.join(),.5)
+                    except asyncio.TimeoutError:state.voice_metrics['history_error']='LIVE_HISTORY_DISCONNECT_TIMEOUT'
+                jobs[-1].cancel()
                 await asyncio.gather(*jobs, return_exceptions=True)
     except (WebSocketDisconnect, asyncio.TimeoutError):
         pass

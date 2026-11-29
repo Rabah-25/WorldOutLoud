@@ -17,13 +17,15 @@ def test_audio_is_forwarded_before_slow_history_write(client, monkeypatch, gemin
     gemini_free()
     release = threading.Event()
     finished = threading.Event()
+    writes = []
 
     async def persist(*args, **kwargs):
+        writes.append(args)
         await asyncio.to_thread(release.wait, 3)
         finished.set()
 
     class Provider:
-        def __init__(self): self.queue = asyncio.Queue()
+        def __init__(self): self.queue = asyncio.Queue(); self.packets = 0
         async def __aenter__(self): return self
         async def __aexit__(self, *args): pass
         def __aiter__(self): return self
@@ -32,6 +34,11 @@ def test_audio_is_forwarded_before_slow_history_write(client, monkeypatch, gemin
             message = json.loads(raw)
             if 'setup' in message: await self.queue.put({'setupComplete': {}})
             if 'audio' in message.get('realtimeInput', {}):
+                self.packets += 1
+                if self.packets == 2:
+                    await self.queue.put({'serverContent': {'interrupted': True,
+                        'modelTurn': {'parts': [{'inlineData': {'mimeType':'audio/pcm;rate=24000','data':'AAA='}}]}}})
+                    return
                 await self.queue.put({'serverContent': {
                     'inputTranscription': {'text': 'Hello'},
                     'outputTranscription': {'text': 'Bonjour'},
@@ -49,6 +56,12 @@ def test_audio_is_forwarded_before_slow_history_write(client, monkeypatch, gemin
             socket.send_json({'audio': base64.b64encode(b'\x00\x08' * 320).decode()})
             assert socket.receive_json()['serverContent']['modelTurn']
             assert not finished.is_set(), 'Audio waited for the history write'
+            socket.send_json({'audio': base64.b64encode(b'\x00\x08' * 320).decode(), 'input_probe': 27})
+            assert socket.receive_json() == {'input_probe':27}
+            assert socket.receive_json() == {'serverContent':{'interrupted': True}}
+            assert not finished.is_set(), 'An interruption waited for the prior history write'
             release.set()
+            assert finished.wait(1)
+            assert len(writes) == 1
     finally:
         release.set()

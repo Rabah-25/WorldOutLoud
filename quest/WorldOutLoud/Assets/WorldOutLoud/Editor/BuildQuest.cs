@@ -197,9 +197,15 @@ namespace WorldOutLoud.Editor
             typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { pcm });
             var queue = (System.Collections.Concurrent.ConcurrentQueue<float>)typeof(QuestConversation).GetField("playback", flags).GetValue(conversation);
             if (queue.Count != 144000) throw new InvalidOperationException("6 second PCM playback bound invalid");
-            var samples = new float[3];
-            typeof(QuestConversation).GetMethod("FillAudio", flags).Invoke(conversation, new object[] { samples });
-            if (samples[0] != .5f || samples[1] != 0 || queue.Count != 143997) throw new InvalidOperationException("PCM16 decode/drain invalid");
+            typeof(QuestConversation).GetField("outputRate", flags).SetValue(conversation, 48000);
+            var samples = new float[12];
+            var render=typeof(QuestConversation).GetMethod("OnAudioFilterRead", flags);
+            render.Invoke(conversation, new object[] { samples, 2 });
+            if (samples[0] != .5f || samples[3] != .5f || samples[4] != 0 || queue.Count != 143997) throw new InvalidOperationException("PCM16 incremental stereo mixer output invalid");
+            typeof(QuestConversation).GetMethod("ClearPlayback", flags).Invoke(conversation, null);
+            render.Invoke(conversation, new object[] { samples, 2 });
+            if (samples[0] != 0 || !queue.IsEmpty) throw new InvalidOperationException("Interrupted playback retained old audio");
+            typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { new byte[] { 0, 64 } });
             using var cancellation = new System.Threading.CancellationTokenSource();
             typeof(QuestConversation).GetField("cancellation", flags).SetValue(conversation, cancellation);
             var notes = (System.Collections.Concurrent.ConcurrentQueue<string>)typeof(QuestConversation).GetField("notifications", flags).GetValue(conversation);
