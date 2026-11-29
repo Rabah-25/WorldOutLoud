@@ -78,7 +78,8 @@ namespace WorldOutLoud
             Graphics.Blit(texture, snapshot);
             snapshotGeneration = Camera.Generation; snapshotSequence = Camera.Sequence;
             snapshotTimestamp = Camera.Timestamp; snapshotPose = Camera.Pose;
-            snapshotCaptured = Camera.CopiedAt;
+            // Freshness includes sensor-to-copy age, not only work performed after the blit.
+            snapshotCaptured = Camera.CopiedAt-Math.Max(0,(DateTime.UtcNow-snapshotTimestamp.ToUniversalTime()).TotalSeconds);
             snapshotReady = true; snapshotRequested = false;
         }
         IEnumerator Start()
@@ -122,6 +123,7 @@ namespace WorldOutLoud
             var stamp = snapshotTimestamp;
             var pose = snapshotPose;
             double captured = snapshotCaptured;
+            double inferenceStarted = Time.realtimeSinceStartupAsDouble;
             Status = "GPU inference/readback";
             // Frozen texture is independent of the continuously updated video texture.
             using var input = new Tensor<float>(new TensorShape(1, 3, 640, 640));
@@ -145,7 +147,7 @@ namespace WorldOutLoud
             using var classes = classesWait.GetResult();
             using var scores = scoresWait.GetResult();
             Inferences++;
-            LastInferenceMs = (Time.realtimeSinceStartupAsDouble - captured) * 1000;
+            LastInferenceMs = (Time.realtimeSinceStartupAsDouble - inferenceStarted) * 1000;
             if (!Camera.Ready || Camera.Generation != generation || !DetectionMath.Fresh(captured, Time.realtimeSinceStartupAsDouble))
             {
                 Latest = null;
@@ -185,7 +187,7 @@ namespace WorldOutLoud
                 sequence = sequence,
                 camera_timestamp = stamp.ToUniversalTime().ToString("O"),
                 age_ms = (publishedAt - captured) * 1000,
-                inference_ms = (publishedAt - captured) * 1000,
+                inference_ms = (publishedAt - inferenceStarted) * 1000,
                 objects = observations.ToArray()
             };
             Observed?.Invoke(Latest);

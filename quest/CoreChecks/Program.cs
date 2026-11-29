@@ -13,6 +13,7 @@ Check(!b.Valid,"invalid coordinate rejected");
 Check(!DetectionMath.Fresh(1,2),"stale inference rejected");
 Check(!DetectionMath.Fresh(2,1),"future clock rejected");
 Check(DetectionMath.Fresh(1,1.1),"fresh inference accepted");
+Check(!DetectionMath.Fresh(10-.3,10+.2),"sensor age plus inference age rejects an old image despite a recent copy");
 Check(DetectionMath.Distance(new[]{1f,1.1f,1.2f})==1.1f,"median depth");
 Check(DetectionMath.Distance(new[]{float.NaN,1f,1f})==null,"insufficient depth rejected");
 Check(DetectionMath.Distance(new[]{1f,1.1f,4f})==null,"depth discontinuity rejected");
