@@ -155,7 +155,8 @@ namespace WorldOutLoud
             Summary += "\nStream: " + metrics.stream_status;
             Summary += $"\nMaximum model confidence: {metrics.maximum_confidence:F2}";
             // Non-sensitive application health in normal/HIL builds; never persist images,
-            // audio, labels, entered email/password, questions or session tokens.
+            // audio, entered email/password, OCR, questions or session tokens.
+            // COCO class names and numeric per-object depth support owner-measured trials.
             try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "diagnostics.json"), JsonUtility.ToJson(metrics)); }
             catch (IOException) { }
             frames = Session.Camera.Sequence;

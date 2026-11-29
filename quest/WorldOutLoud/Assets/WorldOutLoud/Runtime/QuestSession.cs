@@ -42,7 +42,7 @@ namespace WorldOutLoud
         internal QuestProduction Production { get; private set; }
         internal bool ProductionResolved { get; private set; }
         bool automaticStart;
-        bool resumeProduction;
+        readonly SessionIntent intent = new SessionIntent();
 #if WORLDOUTLOUD_PRODUCTION
         const bool ProductionBuild = true;
 #else
@@ -73,6 +73,7 @@ namespace WorldOutLoud
             Config.server_url = null; // Never trust a surviving test endpoint in app-private session.json.
             Config.enable_live_voice = true;
             automaticStart = true;
+            intent.Request();
 #endif
             Status = Production != null ? "Connecting to production" : "A: camera. B: stop. X: online sign-in. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
             if (HasBackend) StartCoroutine(ProbeBackend());
@@ -86,6 +87,7 @@ namespace WorldOutLoud
                     (!automaticStart && !OVRInput.GetDown(Production != null ? OVRInput.Button.One : NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring))
                     yield return null;
                 automaticStart = false;
+                intent.Request();
                 if (Production != null)
                 {
                     int resolvingGeneration = Generation;
@@ -120,6 +122,7 @@ namespace WorldOutLoud
                 if (!PassthroughCameraAccess.IsSupported)
                 {
                     Status = French ? "Camera non prise en charge; aucun changement systeme." : "Camera API unsupported; no system changes.";
+                    intent.Stop();
                     continue;
                 }
                 // No microphone starts before consent. Internet permission is manifest-only.
@@ -142,6 +145,7 @@ namespace WorldOutLoud
                 if (!Permission.HasUserAuthorizedPermission("horizonos.permission.HEADSET_CAMERA"))
                 {
                     Status = "Camera permission denied. A: retry consent.";
+                    intent.Stop();
                     continue;
                 }
 
@@ -301,7 +305,11 @@ namespace WorldOutLoud
         }
 
         public void StopSession()
+        { StopSessionCore(false); }
+
+        void StopSessionCore(bool preserveIntent)
         {
+            if(!preserveIntent)intent.Stop();
             automaticStart = false;
             Generation++;
             Camera.StopCapture();
@@ -317,11 +325,10 @@ namespace WorldOutLoud
         {
             if (paused && !(starting && Auth.Editing && !Active))
             {
-                resumeProduction = Production != null && (Active || starting);
-                StopSession();
+                intent.Pause(Production != null);
+                StopSessionCore(true);
             }
-            else if (!paused && resumeProduction)
-            { resumeProduction = false; automaticStart = true; }
+            else if (!paused && intent.TakeResume()) automaticStart = true;
         }
     }
 }

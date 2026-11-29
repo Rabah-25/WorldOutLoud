@@ -75,6 +75,16 @@ login.Set(true, "");
 Check(!login.Ready, "clearing password by backspace prevents sign-in");
 
 var camera = new CaptureLifecycle();
+var requested=new SessionIntent();requested.Request();
+camera.Begin();camera.Stop();requested.Pause(true);
+Check(requested.TakeResume(),"camera pausing first cannot erase production resume intent");
+Check(!requested.TakeResume(),"one resume request is consumed once");
+requested.Pause(true);requested.Pause(true);
+Check(requested.TakeResume(),"duplicate pause callbacks preserve an outstanding session request");
+requested.Stop();requested.Pause(true);
+Check(!requested.TakeResume(),"intentional B-stop never automatically restarts");
+requested.Request();requested.Pause(false);
+Check(!requested.TakeResume(),"development local session does not silently auto-resume production");
 camera.Copied();
 Check(camera.Frames == 0 && !camera.Active, "inactive camera ignores frames");
 camera.Begin(); var originalGeneration = camera.Generation; camera.Copied();
