@@ -220,11 +220,13 @@ namespace WorldOutLoud
             }
 
             if (display != null)
+            {
                 var depth = Conversation?.Detector?.FreshObservations?.surface_ahead;
                 string surface = depth?.distance_m is float metres
                     ? (French ? "Surface devant : " : "Surface ahead: ") + $"~{metres:F1} m\n"
                     : "";
                 display.text = (Auth.Editing ? Auth.InputPreview + "\n" : "") + Status + "\n" + (Config?.language ?? "en") + (ProductionBuild ? " | production" : UseBackend ? " | online" : " | local") + "\nCloud images: " + (Config?.allow_cloud_images == true ? "ON" : "OFF (right grip to enable)") + "\n" + surface + (ProductionBuild && !detailedDiagnostics ? "YOLO overlay: " + (DetectionOverlay?.VisibleCount ?? 0) + " | Y: diagnostics" : BackendStatus + "\n" + Diagnostics?.Summary);
+            }
         }
 
         IEnumerator ReportCapture()
