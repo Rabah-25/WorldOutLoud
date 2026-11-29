@@ -122,8 +122,10 @@ def setup(model, language, handle=None):
                 'For a visual question request get_current_context first; an earlier image is not the current scene. '
                 'If that tool reports missing consent, an exhausted image budget, or a stale/missing image, state that specific limitation briefly instead of repeatedly apologizing. Nonvisual questions do not need a camera image. '
                 'Use search_memory for past observations. Give a numeric distance only from a fresh approximate_current_depth measurement. '
-                'A surface_ahead reading describes the surface in the center of the camera, and has no object label. '
-                'Use an object distance only for the specific detection carrying that measurement.'}]},
+                'Use an object distance only for the specific detection carrying that measurement. '
+                'When there is no measured detection for the named object, say you cannot confirm its distance. '
+                'If surface_ahead has a valid distance, also say how far the surface straight ahead is. '
+                'Do not say that surface belongs to the named object.'}]},
               'tools': TOOLS, 'inputAudioTranscription': {}, 'outputAudioTranscription': {},
               'sessionResumption': {'handle': handle} if handle else {}}
     return {'setup': config}
