@@ -1,26 +1,32 @@
 // Real production-account UI. Credentials arrive on a private parent-process pipe only.
 import {createRequire} from 'node:module';import fs from 'node:fs/promises';
-const require=createRequire(import.meta.url);const {chromium}=require('../tmp/live-ui-tools/node_modules/playwright-core');
+const require=createRequire(import.meta.url);const {chromium}=require('playwright-core');
 let input='';for await(const chunk of process.stdin)input+=chunk;let secrets=JSON.parse(input);input='';
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
-const report={scope:'actual Chromium real HTTPS and Supabase, no intercepted APIs or fixtures',samples:[],failures:[]};
+let page;
+const report={scope:'actual Chromium and Supabase, no intercepted APIs or fixtures',viewer_origin:secrets.url,network_scope:secrets.url.startsWith('http://127.0.0.1:')?'local laptop viewer; Quest HTTPS signaling verified separately':'public HTTPS viewer',samples:[],failures:[],api_counts:{}};
 try{
- const context=await browser.newContext();const page=await context.newPage();
- page.on('response',r=>{const path=new URL(r.url()).pathname;if(path.startsWith('/api/')&&r.status()>=400)report.failures.push({endpoint:path,status:r.status()});});
- await page.goto(secrets.url);await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('en');
+ const context=await browser.newContext();page=await context.newPage();
+ page.on('response',r=>{const path=new URL(r.url()).pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi,':id');if(path.startsWith('/api/'))report.api_counts[path]=(report.api_counts[path]||0)+1;if(path.startsWith('/api/')&&r.status()>=400)report.failures.push({endpoint:path,status:r.status()});});
+ for(let attempt=0;;attempt++){try{await page.goto(secrets.url);break;}catch(e){if(attempt>=5)throw e;await page.waitForTimeout(2000);}}await page.getByRole('combobox',{name:'Language / Langue'}).selectOption('en');
  await page.getByLabel('Email',{exact:true}).fill(secrets.email);await page.getByLabel('Password',{exact:true}).fill(secrets.password);secrets.email='';secrets.password='';
- await page.getByRole('button',{name:'Sign in with Supabase'}).click();await page.waitForTimeout(4000);
- report.authentication=report.failures.some(x=>x.endpoint==='/api/auth/login')?'FAILED':'REQUEST_NOT_REJECTED; private API results recorded separately';
- const nav=page.locator('nav').getByRole('button');await nav.nth(1).click();
+ report.form_validity=await page.locator('input[type=email]').evaluate(e=>e.validity.valid);await page.getByRole('button',{name:'Sign in with Supabase'}).click();await page.waitForTimeout(4000);
+ report.authentication=report.api_counts['/api/auth/login']&&!report.failures.some(x=>x.endpoint==='/api/auth/login')?'AUTOMATED PASS real login HTTP success':'BLOCKED login request absent or rejected';
+ report.signed_in_label=await page.getByText('Signed in',{exact:false}).count()>0;
+ await fs.writeFile('tmp/hil-browser-login-state.json',JSON.stringify({authentication:report.authentication,form_validity:report.form_validity,signed_in_label:report.signed_in_label,api_counts:report.api_counts}));
+ report.phase='navigate';const nav=page.locator('nav').getByRole('button');await nav.nth(1).click();report.phase='consent';await page.getByRole('checkbox',{name:/I have consent/}).check();report.phase='watch';
  await page.evaluate(()=>{window.__hilVideo=document.querySelector('video');});
- for(let i=0;i<55;i++){
+ let initialWatch=false;
+ for(let i=0;i<Number(process.env.WOL_HIL_BROWSER_SAMPLES||55);i++){
   const attached=await page.evaluate(()=>document.querySelector('video')?.srcObject?.getVideoTracks().some(t=>t.readyState==='live')||false);
-  const watch=page.getByRole('button',{name:'Watch live',exact:true});if(!attached&&i%5===0&&await watch.isEnabled().catch(()=>false))await watch.click();
+  const watch=page.getByRole('button',{name:'Watch live',exact:true});if(i===0)report.watch_enabled=await watch.isEnabled().catch(()=>false);if(!initialWatch&&await watch.isEnabled().catch(()=>false)){await watch.click();initialWatch=true;}
   await page.waitForTimeout(2000);
   report.samples.push(await page.evaluate(()=>{const v=document.querySelector('video'),q=v?.getVideoPlaybackQuality?.();return {utc:new Date().toISOString(),width:v?.videoWidth||0,height:v?.videoHeight||0,time:v?.currentTime||0,decoded:q?.totalVideoFrames??null,dropped:q?.droppedVideoFrames??null,sameElement:v===window.__hilVideo};}));
   if(i===10){await nav.nth(0).click();await nav.nth(2).click();await nav.nth(1).click();}
  }
  const a=report.samples.filter(x=>x.width>0&&x.decoded!==null);report.decoding=a.length>1&&a.at(-1).decoded>a[0].decoded?'PHYSICAL TEST PASS actual browser decoded frame progression':'BLOCKED';
  report.navigation_preserved_video=report.samples.every(x=>x.sameElement);report.physical_audio='NOT TESTED';
-}catch(e){report.error='BROWSER_STEP_FAILED';report.error_type=e.constructor.name;}
-finally{secrets={};await browser.close();await fs.writeFile('tmp/hil-browser-real-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({decoding:report.decoding,authentication:report.authentication,error:report.error}));}
+}catch(e){report.error='BROWSER_STEP_FAILED';report.error_type=e.constructor.name;report.error_summary=String(e.message).split('\n')[0].slice(0,120);console.log(JSON.stringify({phase:report.phase,error_type:report.error_type,summary:report.error_summary}));}
+finally{secrets={};
+ try{if(page&&report.authentication==='AUTOMATED PASS real login HTTP success'){await page.locator('nav').getByRole('button').nth(5).click({timeout:3000});await page.getByRole('button',{name:'Sign out',exact:true}).click({timeout:3000});report.test_session_signout='UI signout requested';}}catch{report.test_session_signout='NOT CONFIRMED';}
+ await browser.close();await fs.writeFile('tmp/hil-browser-real-'+Date.now()+'.json',JSON.stringify(report,null,2));await fs.writeFile('tmp/hil-browser-real-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify({decoding:report.decoding,authentication:report.authentication,error:report.error}));}

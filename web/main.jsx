@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
+import { ViewerRecovery } from "./viewer-recovery";
 import { geminiLive } from "./gemini-live";
 import { Icon, Signal, Metric, pages } from "./workspace";
 import "./style.css";
@@ -34,30 +35,30 @@ const strings = {
     until: "Until",
   },
   fr: {
-    slogan: "Voyez grâce à l’IA. Comprenez grâce au son.",
+    slogan: "Voyez grÃ¢ce Ã  lâ€™IA. Comprenez grÃ¢ce au son.",
     email: "E-mail",
     password: "Mot de passe",
     signIn: "Connexion Supabase",
-    signOut: "Déconnexion",
+    signOut: "DÃ©connexion",
     join: "Connexion",
-    camera: "Démarrer la caméra",
+    camera: "DÃ©marrer la camÃ©ra",
     view: "Voir le direct",
-    stop: "Arrêter",
+    stop: "ArrÃªter",
     ask: "Demander",
     listen: "Dicter la question",
-    search: "Chercher en mémoire",
-    current: "Scène actuelle",
-    memory: "Observations passées",
-    timeline: "Mémoire visuelle",
-    questions: "Questions et réponses",
+    search: "Chercher en mÃ©moire",
+    current: "ScÃ¨ne actuelle",
+    memory: "Observations passÃ©es",
+    timeline: "MÃ©moire visuelle",
+    questions: "Questions et rÃ©ponses",
     remove: "Supprimer",
-    consent: "Les personnes visibles ont consenti à cette session.",
+    consent: "Les personnes visibles ont consenti Ã  cette session.",
     warning:
-      "Cet assistant ne peut pas évaluer la sécurité et ne remplace pas une canne blanche ou un chien guide.",
-    offline: "Déconnecté",
-    query: "Question ou texte à chercher",
+      "Cet assistant ne peut pas Ã©valuer la sÃ©curitÃ© et ne remplace pas une canne blanche ou un chien guide.",
+    offline: "DÃ©connectÃ©",
+    query: "Question ou texte Ã  chercher",
     since: "Depuis",
-    until: "Jusqu’à",
+    until: "Jusquâ€™Ã ",
   },
 };
 
@@ -122,23 +123,23 @@ function App() {
     "",
     l(
       "Connect a camera or watch a private stream from your Quest.",
-      "Connectez une caméra ou regardez le flux privé de votre Quest.",
+      "Connectez une camÃ©ra ou regardez le flux privÃ© de votre Quest.",
     ),
     l(
       "Find a sign, an object or a moment you saved.",
-      "Retrouvez un panneau, un objet ou un moment enregistré.",
+      "Retrouvez un panneau, un objet ou un moment enregistrÃ©.",
     ),
     l(
       "Ask about what is in front of you or something you saw earlier.",
-      "Posez une question sur la scène actuelle ou un souvenir.",
+      "Posez une question sur la scÃ¨ne actuelle ou un souvenir.",
     ),
     l(
       "Revisit questions and the evidence behind each answer.",
-      "Retrouvez vos questions et les observations associées.",
+      "Retrouvez vos questions et les observations associÃ©es.",
     ),
     l(
       "Manage your account, accessibility and local preferences.",
-      "Gérez votre compte, l’accessibilité et vos préférences locales.",
+      "GÃ©rez votre compte, lâ€™accessibilitÃ© et vos prÃ©fÃ©rences locales.",
     ),
   ];
   const voiceAbort = useRef();
@@ -148,6 +149,10 @@ function App() {
   const video = useRef(),
     peer = useRef(),
     media = useRef();
+  const recoveryAction=useRef();
+  const viewerRecovery=useRef();
+  if(!viewerRecovery.current)viewerRecovery.current=new ViewerRecovery(()=>recoveryAction.current?.());
+  recoveryAction.current=()=>{if(auth.current?.session)run(()=>start('view',true));};
   const t = strings[lang];
   const auth = useRef(null);
   if (!auth.current)
@@ -192,7 +197,7 @@ function App() {
           setEnvironment(config.deployment_environment || "unverified");
         if (active) setReadOnly(config.read_only === true);
         if (active && !config.supabase_configured)
-          setError("Supabase is not configured / Supabase non configuré.");
+          setError("Supabase is not configured / Supabase non configurÃ©.");
       })
       .catch(() => {
         if (active) setError("Backend unavailable / Serveur indisponible.");
@@ -239,6 +244,7 @@ function App() {
     setHistory(await api("/questions"));
   }
   function stop() {
+    viewerRecovery.current.cancel();
     speechGeneration.current++;
     captureGeneration.current++;
     rtcAbort.current?.abort();
@@ -254,8 +260,10 @@ function App() {
     voiceAbort.current?.abort();
     return stopping;
   }
-  async function start(role) {
+  async function start(role,retry=false) {
+    const requested=captureGeneration.current;
     await auth.current.accessToken();
+    if(requested!==captureGeneration.current)return;
     if (!consent)
       throw new Error(
         lang === "en" ? "Confirm consent first." : "Confirmez le consentement.",
@@ -268,6 +276,7 @@ function App() {
         ),
       );
     await stop();
+    if(role==='view')viewerRecovery.current.begin(!retry);
     setRole(role);
     setConnection("connecting");
     const epoch = captureGeneration.current;
@@ -328,7 +337,14 @@ function App() {
       pc.onconnectionstatechange = () => {
         if (peer.current !== pc) return;
         setConnection(pc.connectionState);
-        if (["failed", "closed"].includes(pc.connectionState)) {
+        if(pc.connectionState==='connected')viewerRecovery.current.connected();
+        if (["failed", "closed", "disconnected"].includes(pc.connectionState)) {
+          peer.current=null;
+          video.current?.srcObject?.getTracks().forEach(track=>track.stop());
+          if(video.current)video.current.srcObject=null;
+          setPlaying(false);setViewerStats(null);
+          pc.stopRemote?.().catch(()=>{});pc.close();
+          if(role==='view')viewerRecovery.current.reconnect();
           media.current?.getTracks().forEach((track) => track.stop());
           setError(
             pc.connectionState === "failed"
@@ -346,11 +362,12 @@ function App() {
       if (epoch === captureGeneration.current) stop();
       if (role === "view" && e.message.includes("HTTP 409")) {
         setConnection("waiting");
+        if(auth.current.session){viewerRecovery.current.begin(false);viewerRecovery.current.reconnect();}
         return;
       }
       if (e.name === "NotAllowedError")
         throw Error(
-          l("Camera access was denied.", "Accès à la caméra refusé."),
+          l("Camera access was denied.", "AccÃ¨s Ã  la camÃ©ra refusÃ©."),
         );
       throw e;
     }
@@ -403,6 +420,7 @@ function App() {
         const now=performance.now(),count=inbound.framesDecoded;
         if(typeof count!=='number'){setViewerStats({decoded:null,fps:null,age_ms:null,dropped:inbound.framesDropped??null});return;}
         const advanced=Math.max(0,count-lastCount);if(advanced)lastAdvance=now;
+        if(lastAdvance!==null&&now-lastAdvance>5000&&viewerRecovery.current.active)viewerRecovery.current.reconnect();
         setViewerStats({decoded:count,fps:Math.round(advanced*10000/Math.max(1,now-lastTime))/10,age_ms:lastAdvance===null?null:Math.round(now-lastAdvance),dropped:inbound.framesDropped??null,jitter_seconds:inbound.jitter??null});
         lastCount=count;lastTime=now;
       }catch{/* Availability is unknown when a peer is closing. */}finally{inFlight=false;}
@@ -515,12 +533,12 @@ function App() {
       </aside>
       <main id="workspace">
         <header>
-          <span className="crumb">Studio　/　{names[page]}</span>
+          <span className="crumb">Studioã€€/ã€€{names[page]}</span>
           <label className="language">
             <span className="sr">Language / Langue</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
               <option value="en">English</option>
-              <option value="fr">Français</option>
+              <option value="fr">FranÃ§ais</option>
             </select>
           </label>
         </header>
@@ -538,12 +556,12 @@ function App() {
           <>
             <div className="hero">
               <div>
-                <small>WORLDOUTLOUD　/　VISION + AUDIO</small>
+                <small>WORLDOUTLOUDã€€/ã€€VISION + AUDIO</small>
                 <h2>
-                  {l("See through AI.", "Voyez grâce à l’IA.")}
+                  {l("See through AI.", "Voyez grÃ¢ce Ã  lâ€™IA.")}
                   <br />
                   <em>
-                    {l("Understand through sound.", "Comprenez grâce au son.")}
+                    {l("Understand through sound.", "Comprenez grÃ¢ce au son.")}
                   </em>
                 </h2>
                 <p>
@@ -551,21 +569,21 @@ function App() {
                     ? l("Welcome, ", "Bienvenue, ") + email
                     : l(
                         "Your space for live vision, visual memory and spoken answers.",
-                        "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
+                        "Votre espace de vision en direct, de mÃ©moire visuelle et de rÃ©ponses vocales.",
                       )}
                 </p>
-                <button onClick={() => go(1)}>{names[1]}　→</button>
+                <button onClick={() => go(1)}>{names[1]}ã€€â†’</button>
               </div>
               <Signal />
             </div>
-            <h2>{l("System overview", "État du système")}</h2>
+            <h2>{l("System overview", "Ã‰tat du systÃ¨me")}</h2>
             <div className="metrics">
               {[
                 [
                   names[1],
                   status
                     ? status.stream
-                      ? l("Publisher active", "Caméra active")
+                      ? l("Publisher active", "CamÃ©ra active")
                       : idle
                     : unknown,
                   1,
@@ -578,21 +596,21 @@ function App() {
                 [
                   "Supabase",
                   token
-                    ? l("Signed in", "Connecté")
+                    ? l("Signed in", "ConnectÃ©")
                     : config?.supabase_configured
-                      ? l("Configured", "Configuré")
+                      ? l("Configured", "ConfigurÃ©")
                       : unknown,
                   2,
                 ],
                 [
                   l("AI processing", "Traitement IA"),
                   status
-                    ? `OCR ${status.ocr ? "✓" : "–"} · YOLO ${status.detector ? "✓" : "–"}`
+                    ? `OCR ${status.ocr ? "âœ“" : "â€“"} Â· YOLO ${status.detector ? "âœ“" : "â€“"}`
                     : unknown,
                   3,
                 ],
                 [
-                  l("Media session", "Session média"),
+                  l("Media session", "Session mÃ©dia"),
                   playing ? l("Playing", "Lecture") : idle,
                   4,
                 ],
@@ -606,17 +624,17 @@ function App() {
                 <h3>
                   {latest
                     ? new Date(latest.timestamp).toLocaleString(lang)
-                    : l("No observation loaded", "Aucune observation chargée")}
+                    : l("No observation loaded", "Aucune observation chargÃ©e")}
                 </h3>
                 <p>
-                  {latest?.objects?.map((o) => o.label).join(" · ") ||
+                  {latest?.objects?.map((o) => o.label).join(" Â· ") ||
                     l(
                       "Saved observations appear here when available.",
-                      "Les observations enregistrées apparaîtront ici.",
+                      "Les observations enregistrÃ©es apparaÃ®tront ici.",
                     )}
                 </p>
               </div>
-              <button onClick={() => go(2)}>{names[2]}　→</button>
+              <button onClick={() => go(2)}>{names[2]}ã€€â†’</button>
             </div>
           </>
         )}
@@ -624,21 +642,21 @@ function App() {
           <p className="notice" role="status">
             {environment === "disposable"
               ? lang === "en"
-                ? "Disposable test environment — use a disposable test account. Your production account is separate."
-                : "Environnement de test jetable — utilisez un compte de test. Votre compte de production est distinct."
+                ? "Disposable test environment â€” use a disposable test account. Your production account is separate."
+                : "Environnement de test jetable â€” utilisez un compte de test. Votre compte de production est distinct."
               : environment === "production"
                 ? lang === "en"
-                  ? "Production environment — use your production WorldOutLoud account."
-                  : "Environnement de production — utilisez votre compte WorldOutLoud de production."
+                  ? "Production environment â€” use your production WorldOutLoud account."
+                  : "Environnement de production â€” utilisez votre compte WorldOutLoud de production."
                 : lang === "en"
-                  ? "Account environment unverified — confirm the Supabase project before signing in."
-                  : "Environnement du compte non verifie — verifiez le projet Supabase avant la connexion."}
+                  ? "Account environment unverified â€” confirm the Supabase project before signing in."
+                  : "Environnement du compte non verifie â€” verifiez le projet Supabase avant la connexion."}
           </p>
           {readOnly && (
             <p role="status">
               {lang === "en"
                 ? "Read-only memory: sign-in and search are available; uploads and changes are disabled."
-                : "Mémoire en lecture seule : connexion et recherche disponibles ; envois et modifications desactives."}
+                : "MÃ©moire en lecture seule : connexion et recherche disponibles ; envois et modifications desactives."}
             </p>
           )}
           <p>{t.warning}</p>
@@ -757,15 +775,15 @@ function App() {
                 onChange={event=>run(async()=>{
                   setAlertsEnabled(event.target.checked);setAlertText('');
                 })}/>
-              {l('Experimental camera-view object announcements','Annonces expérimentales des objets visibles')}
+              {l('Experimental camera-view object announcements','Annonces expÃ©rimentales des objets visibles')}
             </label>
-            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','Désactivé par défaut ; chaise, bouteille, sac ou ordinateur confirmés uniquement. Aucune indication de sécurité.')}</p>
+            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','DÃ©sactivÃ© par dÃ©faut ; chaise, bouteille, sac ou ordinateur confirmÃ©s uniquement. Aucune indication de sÃ©curitÃ©.')}</p>
             {alertText && <p role="status">{alertText}</p>}
-            <h2>{l("Display preferences", "Préférences d’affichage")}</h2>
+            <h2>{l("Display preferences", "PrÃ©fÃ©rences dâ€™affichage")}</h2>
             <p>
               {l(
                 "Saved in this browser only.",
-                "Enregistrées dans ce navigateur uniquement.",
+                "EnregistrÃ©es dans ce navigateur uniquement.",
               )}
             </p>
             {[
@@ -774,7 +792,7 @@ function App() {
                 contrast,
                 setContrast,
                 "wol-contrast",
-                l("High contrast", "Contraste élevé"),
+                l("High contrast", "Contraste Ã©levÃ©"),
               ],
             ].map(([v, set, k, label]) => (
               <label className="consent" key={k}>
@@ -790,10 +808,10 @@ function App() {
               </label>
             ))}
             <button onClick={() => go(1)}>
-              {l("Camera preferences", "Préférences caméra")}
+              {l("Camera preferences", "PrÃ©fÃ©rences camÃ©ra")}
             </button>{" "}
             <button onClick={() => go(3)}>
-              {l("Speech preferences", "Préférences vocales")}
+              {l("Speech preferences", "PrÃ©fÃ©rences vocales")}
             </button>
           </section>
         )}
@@ -801,7 +819,7 @@ function App() {
           <p className="notice">
             {l(
               "Production dashboard online. The processing server is offline; live vision, semantic search and AI are unavailable. Private memory supports keyword search.",
-              "Tableau de bord en ligne. Le serveur de traitement est hors ligne ; le direct, la recherche sémantique et l’IA sont indisponibles. La mémoire privée reste consultable par mots-clés.",
+              "Tableau de bord en ligne. Le serveur de traitement est hors ligne ; le direct, la recherche sÃ©mantique et lâ€™IA sont indisponibles. La mÃ©moire privÃ©e reste consultable par mots-clÃ©s.",
             )}
           </p>
         )}
@@ -820,7 +838,7 @@ function App() {
               autoPlay
               playsInline
               muted
-              aria-label={lang === "en" ? "Live camera" : "Caméra en direct"}
+              aria-label={lang === "en" ? "Live camera" : "CamÃ©ra en direct"}
             />
             {!playing && (
               <div className="empty">
@@ -829,16 +847,16 @@ function App() {
                   {connection === "waiting"
                     ? l(
                         "No live camera for this account",
-                        "Aucune caméra pour ce compte",
+                        "Aucune camÃ©ra pour ce compte",
                       )
                     : connection === "connecting"
-                      ? l("Connecting…", "Connexion…")
-                      : l("Waiting for video", "En attente de vidéo")}
+                      ? l("Connectingâ€¦", "Connexionâ€¦")
+                      : l("Waiting for video", "En attente de vidÃ©o")}
                 </strong>
                 <span>
                   {l(
                     "Start a camera or watch your authenticated Quest publisher.",
-                    "Démarrez une caméra ou regardez le flux de votre Quest connecté.",
+                    "DÃ©marrez une camÃ©ra ou regardez le flux de votre Quest connectÃ©.",
                   )}
                 </span>
               </div>
@@ -846,35 +864,35 @@ function App() {
             {playing && (
               <b className="live">
                 {publisher && connection !== "connected"
-                  ? l("LOCAL PREVIEW", "APERÇU LOCAL")
+                  ? l("LOCAL PREVIEW", "APERÃ‡U LOCAL")
                   : l("LIVE", "DIRECT")}
               </b>
             )}
           </div>
           <div className="telemetry">
-            <span>WebRTC · {connection}</span>
+            <span>WebRTC Â· {connection}</span>
             <span>
-              {l("Received frames", "Images reçues")} ·{" "}
-              {status?.metrics?.received ?? "—"}
+              {l("Received frames", "Images reÃ§ues")} Â·{" "}
+              {status?.metrics?.received ?? "â€”"}
             </span>
             <span>
-              {l("Saved frames", "Images enregistrées")} ·{" "}
-              {status?.metrics?.saved ?? "—"}
+              {l("Saved frames", "Images enregistrÃ©es")} Â·{" "}
+              {status?.metrics?.saved ?? "â€”"}
             </span>
           </div>
           <div className="telemetry" role="status">
             <span>{l('Quest capture FPS','FPS capture Quest')}: {status?.pipeline?.capture?.age_ms < 5000 ? status.pipeline.capture.capture_fps : '?'}</span>
             <span>{l('Transport FPS','FPS transport')}: {status?.pipeline?.transport?.fps ?? '?'}</span>
-            <span>{l('Frame age (ms)','?ge image (ms)')}: {status?.frame_age_ms ?? '?'}</span>
-            <span>{l('Stored observations (database)','Observations stock?es (base)')}: {status?.pipeline?.storage?.total_ready ?? '?'}</span>
-            <span>{l('Processed / skipped','Trait?es / ignor?es')}: {status?.pipeline?.processing?.processed ?? '?'} / {status?.pipeline?.processing?.skipped ?? '?'}</span>
-            <span>{l('Viewer decoded / FPS / dropped','Visionneuse d?cod?es / FPS / pertes')}: {viewerStats?.decoded ?? '?'} / {viewerStats?.fps ?? '?'} / {viewerStats?.dropped ?? '?'}</span>
-            <span>{l('Viewer last decoded frame (ms)','Derni?re image d?cod?e (ms)')}: {viewerStats?.age_ms ?? '?'}</span>
+            <span>{l('Frame age (ms)','Âge de l’image (ms)')}: {status?.frame_age_ms ?? '?'}</span>
+            <span>{l('Stored observations (database)','Observations stockées (base)')}: {status?.pipeline?.storage?.total_ready ?? '?'}</span>
+            <span>{l('Processed / skipped','Traitées / ignorées')}: {status?.pipeline?.processing?.processed ?? '?'} / {status?.pipeline?.processing?.skipped ?? '?'}</span>
+            <span>{l('Viewer decoded / FPS / dropped','Images décodées / FPS / pertes')}: {viewerStats?.decoded ?? '?'} / {viewerStats?.fps ?? '?'} / {viewerStats?.dropped ?? '?'}</span>
+            <span>{l('Viewer last decoded frame (ms)','Dernière image décodée (ms)')}: {viewerStats?.age_ms ?? '?'}</span>
             <span>{l('Cloud visual context','Contexte visuel cloud')}: {status?.pipeline?.voice?.visual_context ?? (cloudImages ? 'ready after voice starts' : 'consent required')}</span>
           </div>
           {devices.length > 0 && (
             <label>
-              {l("Camera device", "Appareil caméra")}
+              {l("Camera device", "Appareil camÃ©ra")}
               <select
                 value={device}
                 onChange={(e) => setDevice(e.target.value)}
@@ -891,7 +909,7 @@ function App() {
           {latest?.text && (
             <details>
               <summary>
-                {l("Latest saved OCR", "Dernier texte enregistré")}
+                {l("Latest saved OCR", "Dernier texte enregistrÃ©")}
               </summary>
               <time>{new Date(latest.timestamp).toLocaleString(lang)}</time>
               <p>{latest.text}</p>
@@ -899,8 +917,8 @@ function App() {
           )}
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
-              {o.label} · {Math.round(o.confidence * 100)}%{" "}
-              {o.distance_m != null ? `≈ ${o.distance_m} m` : ""}
+              {o.label} Â· {Math.round(o.confidence * 100)}%{" "}
+              {o.distance_m != null ? `â‰ˆ ${o.distance_m} m` : ""}
             </span>
           ))}
           <label className="consent">
@@ -999,7 +1017,7 @@ function App() {
           </div>
         </section>
         <section hidden={page !== 3}>
-          <h2>{l("Ask WorldOutLoud", "Demander à WorldOutLoud")}</h2>
+          <h2>{l("Ask WorldOutLoud", "Demander Ã  WorldOutLoud")}</h2>
           <label>
             {t.query}
             <input
@@ -1089,11 +1107,11 @@ function App() {
             {answer ||
               l(
                 "Your evidence-based answer will appear here.",
-                "Votre réponse fondée sur des observations apparaîtra ici.",
+                "Votre rÃ©ponse fondÃ©e sur des observations apparaÃ®tra ici.",
               )}
           </p>
-          {answer && ['gemini','gemini-live'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interprétation du modèle ; comparez aux preuves visuelles citées.')}</p>}
-          {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
+          {answer && ['gemini','gemini-live'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','InterprÃ©tation du modÃ¨le ; comparez aux preuves visuelles citÃ©es.')}</p>}
+          {answer && <p role="status">{l("Answer provider: ", "Moteur de rÃ©ponse : ")}{answerProvider || l("not reported", "non indiquÃ©")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul
               aria-label={
@@ -1114,7 +1132,7 @@ function App() {
         </section>
         <section hidden={page !== 2}>
           <h2>{t.search}</h2>
-          {backend && <label>{l("Camera session", "Session caméra")}
+          {backend && <label>{l("Camera session", "Session camÃ©ra")}
             <select value={sessionFilter} onFocus={() => run(async () => setSessions(await api("/sessions")))} onChange={e => {setSessionFilter(e.target.value); setItems([]);}}>
               <option value="">{l("All sessions", "Toutes les sessions")}</option>
               {sessions.map(s => <option key={s.id} value={s.id}>{new Date(s.started_at).toLocaleString(lang)}</option>)}
@@ -1128,7 +1146,7 @@ function App() {
             />
           </label>
           <label>
-            {l("Object label", "Nom d’objet")}
+            {l("Object label", "Nom dâ€™objet")}
             <input value={object} onChange={(e) => setObject(e.target.value)} />
           </label>
           <div className="actions">
@@ -1181,8 +1199,8 @@ function App() {
           </div>
           <p role="status">
             {waiting
-              ? l("Searching…", "Recherche…")
-              : l("Loaded observations: ", "Observations chargées : ") +
+              ? l("Searchingâ€¦", "Rechercheâ€¦")
+              : l("Loaded observations: ", "Observations chargÃ©es : ") +
                 items.length}
           </p>
           <div className="grid">
@@ -1226,7 +1244,7 @@ function App() {
           </label>
           {!history.length && (
             <p>
-              {l("No conversations loaded.", "Aucune conversation chargée.")}
+              {l("No conversations loaded.", "Aucune conversation chargÃ©e.")}
             </p>
           )}
           {history
@@ -1243,7 +1261,7 @@ function App() {
                 <p>{item.answer}</p>
                 {item.evidence?.length > 0 && (
                   <small>
-                    {l("Supporting observations", "Observations sources")} ·{" "}
+                    {l("Supporting observations", "Observations sources")} Â·{" "}
                     {item.evidence.length}
                   </small>
                 )}
@@ -1325,13 +1343,13 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
         </div>
       )}
       <button onClick={() => detail.current.showModal()}>
-        {lang === "en" ? "View details" : "Voir les détails"}
+        {lang === "en" ? "View details" : "Voir les dÃ©tails"}
       </button>
       <dialog ref={detail} aria-label="Observation">
         <h2>Observation</h2>
         {url && <img src={url} alt={item.text || "Observation"} />}
         <p>{item.text}</p>
-        <p>{item.objects.map((o) => o.label).join(" · ")}</p>
+        <p>{item.objects.map((o) => o.label).join(" Â· ")}</p>
         <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
         <form method="dialog">
           <button autoFocus>{lang === "en" ? "Close" : "Fermer"}</button>
@@ -1351,7 +1369,7 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
             window.confirm(
               lang === "en"
                 ? "Delete this private observation?"
-                : "Supprimer cette observation privée ?",
+                : "Supprimer cette observation privÃ©e ?",
             )
           )
             remove();

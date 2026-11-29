@@ -1,0 +1,21 @@
+{
+  "scope": "actual Chromium signed-out runtime against running backend; no physical media acceptance",
+  "checks": [
+    {
+      "width": 390,
+      "startup": "PASS",
+      "language_control": true
+    },
+    {
+      "width": 768,
+      "startup": "PASS",
+      "language_control": true
+    },
+    {
+      "width": 1280,
+      "startup": "PASS",
+      "language_control": true
+    }
+  ],
+  "errors": []
+}

@@ -2,7 +2,7 @@
 import {createRequire} from 'node:module';
 import fs from 'node:fs/promises';
 const require=createRequire(import.meta.url);
-const {chromium}=require('../tmp/live-ui-tools/node_modules/playwright-core');
+const {chromium}=require('playwright-core');
 const url=new URL(process.argv[2]);
 if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw Error('Trusted HTTPS origin required');
 const context=await chromium.launchPersistentContext('tmp/quest-hil-browser-private',{headless:false,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',viewport:{width:1280,height:900}});

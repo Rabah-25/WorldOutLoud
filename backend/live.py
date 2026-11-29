@@ -201,7 +201,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                     packet=audio_input(message);raw=base64.b64decode(message['audio']);audio_bytes+=len(raw)
                     import numpy as np
                     samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
-                    if np.mean(samples*samples)>.0004:last_voice[0]=time.monotonic();waiting_for_response[0]=True
+                    if np.mean(samples*samples)>.0004 and not state.voice_busy:last_voice[0]=time.monotonic();waiting_for_response[0]=True
                     if audio_bytes>3840000:raise CloudError('LIVE_AUDIO_BUDGET_EXHAUSTED')
                     await provider.send(json.dumps(packet))
 
@@ -256,6 +256,11 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         except Exception:
             pass
     except Exception as error:
+        if 'state' in locals():
+            state.voice_metrics['last_exception_type']=type(error).__name__
+            close_code=getattr(error,'code',None)
+            if isinstance(close_code,int):state.voice_metrics['provider_close_code']=close_code
+            if isinstance(error,ValueError) and str(error)=='Audio rate limit':state.voice_metrics['audio_rate_exceeded']=True
         from websockets.exceptions import ConnectionClosed,InvalidStatus
         if isinstance(error,InvalidStatus) and error.response.status_code==429 or isinstance(error,ConnectionClosed) and error.code==1013:
             from .gemini_policy import quota

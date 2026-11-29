@@ -1,3 +1,5 @@
+> Latest actual hardware acceptance (28 November 2026): [physical measurements, repairs and remaining gates](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Real camera/RTP/browser video were observed; presentation readiness remains partial. The Quest is the only native app.
+
 > Latest repair audit (25 November 2026): [presentation status and measured evidence](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Start the production-account laptop backend with `.\scripts\start-worldoutloud-live.ps1`. Post-repair physical acceptance is pending; old temporary links are not permanent endpoints.
 
 > Current verification (24 November2026): [real Gemini Free-tier integration](docs/GEMINI_FREE_TIER_VERIFICATION.md). EN/FR Vision, Live audio/follow-ups, backend PCM, memory and typed interruption passed. Signed APK preserved; physical Quest acceptance remains outstanding.

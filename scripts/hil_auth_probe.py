@@ -31,6 +31,9 @@ def main():
                     if result['jwt_issuer_host']==project:
                         checked=client.get(config['SUPABASE_URL']+'/auth/v1/user',headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+data['access_token']})
                         result['local_project_token_verified']=checked.status_code==200
+                        if checked.status_code==200:
+                            logout=client.post(config['SUPABASE_URL']+'/auth/v1/logout',params={'scope':'local'},headers={'apikey':config['SUPABASE_PUBLISHABLE_KEY'],'Authorization':'Bearer '+data['access_token']})
+                            result['own_test_session_logout_http']=logout.status_code
                     result['status']='AUTOMATED PASS normal real login'
                 else:
                     # Fixed enum only. Never save provider error text, credentials or tokens.

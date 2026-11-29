@@ -1,3 +1,50 @@
+> Delivery check - 29 November 2026: local backend HTTP200 with the same verified instance; public temporary HTTPS currently ConnectError; new Gemini calls blocked by expired eligibility. Normal APK restored at2026-11-29T07:40:47Z, HIL bridge absent, credentials cleared. See evidence/test-results/hil-delivery-state.json. No new media PASS is inferred from restoration.
+
+# Hardware acceptance update - 28 November 2026
+
+**PARTIALLY READY.** This update supersedes the earlier software-only snapshot below. Real hardware testing was performed; the remaining quality and recovery gates are not passed merely because data moved.
+
+| Component | Genuine result | Limit |
+|---|---|---|
+| Production authentication | Worker, laptop FastAPI and direct Supabase each returned200 for the same locally supplied account; issuer host matched the pinned project and each token verified at /auth/v1/user | Earlier manually entered401 was not reproduced; original rejection cause remains unknown |
+| Quest camera | Actual tracked camera frames at approximately28-30FPS; captured counter increased to3173 in one run | Camera requires worn/tracked headset; launch/IsPlaying alone never passed capture |
+| Local inference | Actual GPU inference counter advanced; fresh object count reached2 | Independent label accuracy not scored; counter maximum606 is app-lifetime, not606 in every run |
+| Approximate depth | Current depth values appeared in12 samples in a measured run | Tape-measured range/calibration accuracy NOT TESTED |
+| WebRTC | Actual Quest RTP received, counter reached5667 in observed backend; UDP host/host pair connected | Different-network/TURN connectivity NOT TESTED |
+| Browser video | Real authenticated Chromium decoded1415 frames,640x480, typically22-24FPS, one reported dropped frame; same video element across routes | Later latest-only raw report overwritten by blocked run; observed summary preserved. New observer archives unique reports |
+| Privacy | Real viewer samples had zero face candidates/mask coverage, reported privacy28.8ms | No new screenshot or consenting-person face test; fixture face results remain separate |
+| Persistent memory | Selected actual observations saved; observed owner ready count41; actual memory answer cited3 owner-scoped records | Counts are observations at sampled times; no production deletion/cleanup |
+| Gemini Live | Real mic chunks sent, real returned PCM and Unity output callback consumption; owner confirms audible responses; one selected redacted image transmitted | Owner reports slow speech; semantic current-scene quality not accepted. No exact mic-to-audible latency claimed |
+| Gemini Vision | Actual current Quest images, EN13.375s/FR9.172s, provider=gemini, capture timestamps, history saved | This is real provider generation, not independently graded sign/scene accuracy |
+| Reconnection repair | Added bounded viewer retries, stale-track cleanup, five-second decode freshness recovery, Stop/sign-out cancellation | Post-fix physical reconnect retest remains BLOCKED by inconsistent temporary-host DNS during attempts |
+| Dashboard startup | Missing ViewerRecovery import introduced during repair reproduced in actual browser, corrected, real signed-out startup passes390/768/1280px locally and current HTTPS | Unit/build checks had missed it; new runtime smoke check is required evidence |
+
+Exactly three selected test image requests were used under owner consent: one Live image plus two Vision requests. Sharing is OFF afterward. Test credentials were stored only in the ignored Windows-account-restricted file and RAM, and cleared to empty placeholders after bounded testing. No password/token/image/transcript was committed.
+
+## Automated hardware infrastructure delivered
+
+See [hardware authentication and automation](HARDWARE_AUTH_AND_AUTOMATION.md). PowerShell entry point, authenticated USB loopback bridge excluded from normal builds, verified signed test APK, normal password grants, real browser login/viewing, native/backend sampling, automatic stop/restarts, unique private browser reports and supervised fresh tunnels are implemented. `npm ci` restores pinned playwright-core1.65.1; Chrome is the existing local browser. No phone APK, paid service or replacement AI provider.
+
+The hardware bridge requires explicit build flag + Android + Development, binds only headset loopback, uses a per-launch local capability and verifies a normal JWT against the backend. It cannot be enabled remotely in the normal APK. The normal app was restored using verified install-r, with no data clear; its metadata contains no QuestHardwareTest. All previous APKs/backups were retained. Normal package remains org.worldoutloud.quest, SHA2567d6ba9f7479c6a2ff54bc2397ed2eca4245f1aa63416964cdc4a2ac05f40a923, signer47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5. New HIL-only APK SHA2567010c74b412321d79cb3f19aa510c5d09312cdc86a5739a27ba0b9b0faf29dba was compiled/installed/tested separately and preserved.
+
+## Final observed state and remaining gates
+
+Local production FastAPI remains on127.0.0.1:8004, cleanup OFF. The normal Quest app's final diagnostic timestamp2026-11-28T17:00:22.4571700Z reports HTTPS200, tracking true, capture stopped. This confirms current normal-app backend reachability, not a new video run. Temporary URLs live only in ignored tmp/live-endpoint.json and may expire. Windows/Python DNS readiness did not consistently imply immediate Chromium/Quest DNS readiness. No resolver, headset setting, certificate or TLS verification was modified. The frontend import failure is a distinct confirmed code defect, fixed and checked; it is not blamed on DNS.
+
+Gemini's fingerprint-bound24-hour eligibility receipt is now expired again; new provider calls require fresh legitimate account verification. Earlier real calls occurred under valid owner-attested Free/no-billing evidence with successful metadata access. No timestamp was extended without fresh evidence, no quotas invented and no paid billing enabled. This expiry does not invalidate recorded earlier provider results.
+
+Still required: stable or freshly verified public HTTPS through the actual clients; post-fix physical reconnect; normal interactive Quest keyboard/login acceptance; independently judged scene/sign accuracy in both languages; calibrated depth; satisfactory physical speech latency/quality; actual consenting-person face protection and extended concurrent/network-recovery tests. Provider Vision times9-13seconds are real, not an optimization success. A previous LIVE_UNAVAILABLE report was not assigned an invented root cause; sanitized exception type/close-code instrumentation added, subsequent real audio responses observed, intermittent reliability still needs acceptance.
+
+Physical actions remaining are wearing/positioning the headset, ordinary permission dialogs when requested, speaking/confirming audible output, and judging actual labels/sign text/distances. A future unattended authenticated run needs credentials entered locally again; they were intentionally cleared. Image-sharing consent must be renewed before more test images. No production account/project switch, password reset, policy migration, record deletion, system privilege, firmware/bootloader/partition/Meta-app/settings change was performed.
+
+Validation:180 Python passed/six skipped,28 JavaScript passed, pinned React production build passed, C# syntax12files zero errors, actual Unity ARM64 IL2CPP HIL builds passed, real Chromium startup smoke passed and credential scan passed. Mocks and fixtures remain separate from the physical measurements above.
+
+Start the ordinary production-account laptop service with `.\scripts\start-worldoutloud-live.ps1` after resolving its actual prerequisites; default8003 differs from this already-running8004 service. For a new HIL test use the documented explicit hardware build and supervised runner. Do not run another backend on an occupied port or interpret an old temporary URL as permanent.
+
+---
+
+# Historical 25 November snapshot (superseded by update above)
+
 # WorldOutLoud presentation audit - 25 November 2026
 
 Status: **PARTIALLY READY**. Software repair, Unity compilation, signed ARM64 APK creation and data-preserving installation passed. Post-repair physical camera/labels/depth/video/voice acceptance has NOT passed. No simulated result below establishes headset performance.
