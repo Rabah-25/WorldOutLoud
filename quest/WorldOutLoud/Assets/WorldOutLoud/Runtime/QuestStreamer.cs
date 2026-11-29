@@ -45,6 +45,7 @@ namespace WorldOutLoud
                     if (settings.result != UnityWebRequest.Result.Success)
                     {
                         session.Status = Status = $"ICE configuration: HTTP {settings.responseCode}, {settings.error}";
+                        if (session.Production != null && session.Active) yield return session.ResolveProduction();
                         yield return Delay(++failures);
                         continue;
                     }

@@ -211,8 +211,22 @@ namespace WorldOutLoud.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             Debug.Log("WOL APK output: " + output);
             bool hil = Environment.GetEnvironmentVariable("WORLDOUTLOUD_HIL_BUILD") == "true";
+            if (!hil)
+            {
+                var production = QuestProduction.Load();
+                string fixture = Newtonsoft.Json.JsonConvert.SerializeObject(new {
+                    backend_url = "https://fixture.trycloudflare.com", backend_instance = "fixture-instance",
+                    environment = "production", project_ref = QuestProduction.Project,
+                    expires_at = DateTimeOffset.UtcNow.AddHours(1).ToString("O") });
+                if (!production.ReadDiscovery(fixture, out var resolved) || resolved != "https://fixture.trycloudflare.com" ||
+                    production.ReadDiscovery(fixture.Replace("production", "disposable"), out _) ||
+                    production.ReadDiscovery(fixture.Replace("https://fixture", "http://fixture"), out _) ||
+                    production.CheckBackend("{\"supabase_project_ref\":\"wrong\"}"))
+                    throw new InvalidOperationException("Production identity boundary contract failed");
+                Debug.Log("WOL production configuration and identity boundary PASS; account values omitted");
+            }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = output, target = BuildTarget.Android,
-                options = BuildOptions.Development, extraScriptingDefines = hil ? new[] { "WORLDOUTLOUD_HIL" } : Array.Empty<string>() });
+                options = hil ? BuildOptions.Development : BuildOptions.None, extraScriptingDefines = hil ? new[] { "WORLDOUTLOUD_HIL" } : new[] { "WORLDOUTLOUD_PRODUCTION" } });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Quest build failed; inspect Unity log");
         }

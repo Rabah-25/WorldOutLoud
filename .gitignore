@@ -49,3 +49,5 @@ graphify-out/
 # Server-only Gemini project eligibility and API configuration
 .env.gemini
 .env.hardware-test
+.env.quest-production
+quest/WorldOutLoud/Assets/Resources/WorldOutLoudProduction.json*

@@ -37,6 +37,15 @@ namespace WorldOutLoud
         public string BackendStatus { get; private set; } = "Unconfigured";
 
         public int Generation { get; private set; }
+        internal QuestProduction Production { get; private set; }
+        internal bool ProductionResolved { get; private set; }
+        bool automaticStart;
+        bool resumeProduction;
+#if WORLDOUTLOUD_PRODUCTION
+        const bool ProductionBuild = true;
+#else
+        const bool ProductionBuild = false;
+#endif
 #if WORLDOUTLOUD_HIL
         internal bool HilStart;
         internal string HilRunName { get; private set; } = "HIL";
@@ -55,7 +64,15 @@ namespace WorldOutLoud
                 try { Config = JsonUtility.FromJson<SessionConfig>(File.ReadAllText(path)) ?? new SessionConfig(); }
                 catch (Exception) { Debug.LogWarning("WOL invalid private configuration; local diagnostics available"); }
             if (Config.language != "en" && Config.language != "fr") Config.language = "en";
-            Status = "A: camera. B: stop. X: online sign-in. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
+#if WORLDOUTLOUD_PRODUCTION
+            try { Production = QuestProduction.Load(); }
+            catch (Exception) { Status = "Production configuration invalid; startup blocked."; yield break; }
+            NetworkEnabled = true;
+            Config.server_url = null; // Never trust a surviving test endpoint in app-private session.json.
+            Config.enable_live_voice = true;
+            automaticStart = true;
+#endif
+            Status = Production != null ? "Connecting to production" : "A: camera. B: stop. X: online sign-in. Y: HTTPS. Left stick: EN/FR. Right stick: online/local.";
             if (HasBackend) StartCoroutine(ProbeBackend());
             StartCoroutine(ReportCapture());
             while (enabled)
@@ -64,8 +81,18 @@ namespace WorldOutLoud
 #if WORLDOUTLOUD_HIL
                     !HilStart &&
 #endif
-                    (!OVRInput.GetDown(NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring))
+                    (!automaticStart && !OVRInput.GetDown(Production != null ? OVRInput.Button.One : NetworkEnabled ? OVRInput.Button.Three : OVRInput.Button.One) || configuring))
                     yield return null;
+                automaticStart = false;
+                if (Production != null)
+                {
+                    int resolvingGeneration = Generation;
+                    starting = true;
+                    yield return ResolveProduction();
+                    starting = false;
+                    if (resolvingGeneration != Generation) continue;
+                    if (!HasBackend) { yield return new WaitForSecondsRealtime(5); automaticStart = true; continue; }
+                }
                 if (NetworkEnabled && !HasBackend) { Status = "Configure HTTPS first (Y)."; yield return null; continue; }
                 int generation = ++Generation;
                 starting = true;
@@ -73,10 +100,21 @@ namespace WorldOutLoud
                 bool automated = HilStart; HilStart = false;
                 if (UseBackend && !automated) yield return Auth.SignIn(this);
 #else
-                if (UseBackend) yield return Auth.SignIn(this);
+                if (UseBackend) { if (Production != null) yield return Auth.SignInProduction(this); else yield return Auth.SignIn(this); }
 #endif
                 starting = false;
-                if (generation != Generation || (UseBackend && !Auth.SignedIn)) continue;
+                if (generation != Generation) continue;
+                if (UseBackend && !Auth.SignedIn) { if (Production != null) { yield return new WaitForSecondsRealtime(5); automaticStart = true; } continue; }
+                if (Production != null)
+                {
+                    Status = "Loading production memory";
+                    using var memory = UnityWebRequest.Get(Config.server_url + "/api/observations?limit=1");
+                    memory.timeout = 15; memory.SetRequestHeader("Authorization", "Bearer " + Auth.AccessToken);
+                    yield return memory.SendWebRequest();
+                    if (generation != Generation) continue;
+                    if (memory.result != UnityWebRequest.Result.Success)
+                    { Status = "Production memory unavailable: HTTP " + memory.responseCode; Auth.SignOut(this); yield return new WaitForSecondsRealtime(5); automaticStart = true; continue; }
+                }
                 if (!PassthroughCameraAccess.IsSupported)
                 {
                     Status = French ? "Camera non prise en charge; aucun changement systeme." : "Camera API unsupported; no system changes.";
@@ -105,6 +143,7 @@ namespace WorldOutLoud
                     continue;
                 }
 
+                Status = "Initializing camera";
                 Camera.StartCapture();
                 Conversation.Detector.Depth.enabled = Permission.HasUserAuthorizedPermission("com.oculus.permission.USE_SCENE");
                 Camera.Consented = true;
@@ -143,9 +182,9 @@ namespace WorldOutLoud
                 Config.language = Config.language == "en" ? "fr" : "en";
                 if (Auth.SignedIn) Conversation.RestartLanguage();
             }
-            if (Config != null && !Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.Four))
+            if (!ProductionBuild && Config != null && !Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.Four))
                 StartCoroutine(ConfigureBackend());
-            if (!Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
+            if (!ProductionBuild && !Active && !starting && !configuring && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
             {
                 NetworkEnabled = !NetworkEnabled;
                 Status = NetworkEnabled ? "Online selected. X: sign in and start camera." : "Local selected. A: camera without backend.";
@@ -203,6 +242,27 @@ namespace WorldOutLoud
             Debug.Log("WOL " + BackendStatus);
         }
 
+        internal IEnumerator ResolveProduction()
+        {
+            ProductionResolved = false;
+            if (!Active) Config.server_url = null;
+            Status = "Connecting to production discovery";
+            int generation = Generation;
+            using var discovery = UnityWebRequest.Get(QuestProduction.Discovery);
+            discovery.timeout = 15;
+            yield return discovery.SendWebRequest();
+            if (generation != Generation) yield break;
+            if (discovery.result != UnityWebRequest.Result.Success || !Production.ReadDiscovery(discovery.downloadHandler.text, out var endpoint))
+            { Status = "Production backend unavailable; reconnecting"; yield break; }
+            using var config = UnityWebRequest.Get(endpoint + "/api/config");
+            config.timeout = 15;
+            yield return config.SendWebRequest();
+            if (generation != Generation) yield break;
+            if (config.result != UnityWebRequest.Result.Success || !Production.CheckBackend(config.downloadHandler.text))
+            { Status = "Production backend identity rejected; reconnecting"; yield break; }
+            Config.server_url = endpoint; ProductionResolved = true; BackendStatus = "Production HTTPS identity verified";
+        }
+
         IEnumerator ConfigureBackend()
         {
             configuring = true;
@@ -239,6 +299,7 @@ namespace WorldOutLoud
 
         public void StopSession()
         {
+            automaticStart = false;
             Generation++;
             Camera.StopCapture();
             Conversation.Detector.Depth.enabled = false;
@@ -252,7 +313,12 @@ namespace WorldOutLoud
         void OnApplicationPause(bool paused)
         {
             if (paused && !(starting && Auth.Editing && !Active))
+            {
+                resumeProduction = Production != null && (Active || starting);
                 StopSession();
+            }
+            else if (!paused && resumeProduction)
+            { resumeProduction = false; automaticStart = true; }
         }
     }
 }

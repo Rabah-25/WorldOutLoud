@@ -186,6 +186,7 @@ def configuration():
     return {'supabase_configured':getattr(app.state,'auth',None) is not None,
             'deployment_environment':environment,
             'backend_instance':os.getenv('WOL_BACKEND_INSTANCE') or None,
+            'supabase_host':__import__('urllib.parse',fromlist=['urlsplit']).urlsplit(app.state.auth.config.url).hostname if getattr(app.state,'auth',None) else None,
             'supabase_project_ref':__import__('urllib.parse',fromlist=['urlsplit']).urlsplit(app.state.auth.config.url).hostname.split('.')[0] if getattr(app.state,'auth',None) else None, **({'demo_instance':os.environ['WOL_DEMO_INSTANCE']} if environment=='disposable' and os.getenv('WOL_DEMO_INSTANCE') else {}),
             'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,

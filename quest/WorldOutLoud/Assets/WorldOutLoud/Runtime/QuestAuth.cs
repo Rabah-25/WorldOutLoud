@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 
 namespace WorldOutLoud
 {
-    // Supabase session tokens exist in RAM only. Never save passwords or refresh tokens.
+    // Session tokens exist in RAM only. The owner-selected production APK embeds its account.
     public sealed class QuestAuth : MonoBehaviour
     {
         public string AccessToken { get; private set; }
@@ -82,6 +82,25 @@ namespace WorldOutLoud
 #if WORLDOUTLOUD_HIL
         internal void HilAccept(string json) => Accept(json);
 #endif
+        internal IEnumerator SignInProduction(QuestSession session)
+        {
+            AccessToken = null; refreshToken = null;
+            int generation = session.Generation;
+            session.Status = "Authenticating production account";
+            using var request = Request(session, "/api/auth/login", new { email = session.Production.Email, password = session.Production.Password });
+            yield return request.SendWebRequest();
+            if (generation != session.Generation) yield break;
+            if (request.result != UnityWebRequest.Result.Success)
+            { session.Status = "Production authentication unavailable: HTTP " + request.responseCode; yield break; }
+            AcceptProduction(session, request.downloadHandler.text);
+        }
+        void AcceptProduction(QuestSession session, string json)
+        {
+            bool valid = false;
+            try { Accept(json); valid = QuestProduction.ValidIssuer(AccessToken) && !string.IsNullOrEmpty(refreshToken) && expiresAt > Time.realtimeSinceStartupAsDouble; }
+            catch (Exception) { }
+            if (!valid) { AccessToken = null; refreshToken = null; session.Status = "Production authentication response rejected"; }
+        }
         void Accept(string json)
         {
             var result = JObject.Parse(json);
@@ -99,8 +118,15 @@ namespace WorldOutLoud
 
         IEnumerator Refresh(QuestSession session)
         {
-            while (session.Active && SignedIn)
+            while (session.Active)
             {
+                if (!SignedIn && session.Production != null)
+                {
+                    yield return session.ResolveProduction();
+                    if (session.ProductionResolved) yield return SignInProduction(session);
+                    if (!SignedIn) { yield return new WaitForSecondsRealtime(5); continue; }
+                }
+                if (!SignedIn) yield break;
                 if (expiresAt - Time.realtimeSinceStartupAsDouble < 60)
                 {
                     using (var request = Request(session, "/api/auth/refresh", new { refresh_token = refreshToken }))
@@ -108,12 +134,20 @@ namespace WorldOutLoud
                         yield return request.SendWebRequest();
                         if (request.result != UnityWebRequest.Result.Success)
                         {
+                            if (session.Production != null)
+                            {
+                                AccessToken = null; refreshToken = null;
+                                session.Status = "Production authentication lost; reconnecting";
+                                yield return new WaitForSecondsRealtime(5);
+                                continue;
+                            }
                             session.StopSession();
                             session.Status = "Supabase session expired; sign in again";
                             yield break;
                         }
 
-                        Accept(request.downloadHandler.text);
+                        if (session.Production != null) AcceptProduction(session, request.downloadHandler.text);
+                        else Accept(request.downloadHandler.text);
                     }
                 }
 

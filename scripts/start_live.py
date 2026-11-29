@@ -134,12 +134,23 @@ def main():
         public_stop=folder/'stop-public.request'
         report.update(state='SOFTWARE_READY_OWNER_LOGIN_PENDING',local_url=local,https_url=endpoint,backend_instance=marker,cleanup_enabled=False,storage_interval_seconds=10,streaming='NOT TESTED; signaling readiness does not prove RTP',stop_file=str(stop_file),stop_public_file=str(public_stop),backend_pid=backend.pid,tunnel_pid=tunnel.pid if tunnel else None)
         (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+        from .publish_quest_endpoint import publish
+        try:report['quest_discovery']=publish(root,report)
+        except RuntimeError as error:report['quest_discovery']={'error':str(error)}
+        (root/'tmp/live-endpoint.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
         print('Production-account local backend:',local,flush=True);print('VERIFIED HTTPS:',endpoint,flush=True);print('Supabase project:',pin,'| existing production accounts only | cleanup OFF',flush=True)
         print('Quest: stop with B, Y sets this current HTTPS URL, select online with right-stick click, X starts email/password login. Normal permission dialogs only.',flush=True)
         print('Owner authentication and actual camera/RTP/voice remain pending. No password is collected by this launcher. Ctrl+C stops its owned services.',flush=True)
         if not args.check:
+            renew_discovery=time.monotonic()+6*3600
             while backend.poll() is None and (tunnel is None or tunnel.poll() is None) and not stop_file.exists():
+                if tunnel is not None and time.monotonic()>=renew_discovery:
+                    try:publish(root,report)
+                    except RuntimeError:pass
+                    renew_discovery=time.monotonic()+3600
                 if tunnel is not None and public_stop.exists():
+                    try:publish(root,clear=True)
+                    except RuntimeError:pass
                     tunnel.terminate();tunnel.wait(timeout=15);tunnel=None
                     snapshot=json.loads((root/'tmp/live-endpoint.json').read_text(encoding='utf-8'))
                     if snapshot.get('backend_instance')==marker:
@@ -153,6 +164,11 @@ def main():
         report.update(state='BLOCKED',error=str(error) if isinstance(error,RuntimeError) else type(error).__name__)
         print('BLOCKED:',report['error'],flush=True);return 1
     finally:
+        if report.get('quest_discovery',{}).get('published'):
+            try:
+                from .publish_quest_endpoint import publish
+                publish(root,clear=True)
+            except RuntimeError:pass
         if 'stop_file' in locals():stop_file.touch(exist_ok=True)
         if backend and backend.poll() is None and 'stop_file' in locals():
             try:backend.wait(timeout=20)
