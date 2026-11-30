@@ -66,3 +66,74 @@ These measurements are for the original Windows checkout. Paths are relative to 
 | `quest\WorldOutLoud\Builds` | 1,792,456,123 | Contains signed APKs and records. Keep the verified demo APK and backups. A rebuild cannot recreate their exact release bytes. |
 | `models` | 133,376,375 | Keep pinned local inference assets. Some can be re-fetched where upstream provenance and hashes are available. |
 | `dist` | 261,856 | Regenerable, but the production backend may serve this directory. Keep it while the backend is live. |
+
+## Deep cleanup of the isolated worktree
+
+Worktree: `C:\Users\Lenovo\Documents\VrProject\WorldOutLoud-RepositoryCleanup`.
+Branch: `refactor/worldoutloud-repository-cleanup`. Baseline: `fa7b9e3`.
+
+The recursive inventory included hidden files and skipped the shared
+`node_modules` junction. File sizes below are Windows checkout lengths. They
+exclude filesystem allocation, the common Git object store and the junction's
+target. The 103-byte Git worktree pointer is held separately.
+
+| Inventory | Before | After source cleanup and tests, before writing this entry |
+| --- | ---: | ---: |
+| Tracked files | 661 | 657 |
+| Tracked bytes | 5,690,109 | 5,623,446 |
+| Untracked, nonignored files and bytes | 0 | 0 |
+| Ignored files | 221 | 222 |
+| Ignored bytes | 36,930,981 | 37,026,274 |
+| Real subdirectories | 90 | 90 |
+| Zero-byte files | 3 | 2 |
+| Empty subdirectories | 1 | 1 |
+| Placeholder-only directories or `.gitkeep` files | 0 | 0 |
+| Exact nonempty duplicate groups | 18 | 16 |
+| Shell entry points and support scripts | 73 | 72 |
+| Dependencies removed | 0 | 0 |
+
+| Removed path | Checkout bytes | Reason |
+| --- | ---: | --- |
+| `scripts/capture_browser_evidence.py` | 3,878 | Superseded by the documented dashboard QA procedure. The retired script wrote fixed historical filenames and depended on the old development page and controls. Historical captures and provenance remain. |
+| `evidence/logs/python-compile.txt` | 0 | Empty output. The structured summary retains the original result. Future quiet runs write their actual exit code. |
+| `evidence/test-results/normal-production-device-measurements.json` | 62,220 | Identical Git blob to `normal-production-device-20261129-135953.json`. Links use the dated copy. |
+| `evidence/test-results/production-current-visual-acceptance.json` | 952 | Identical Git blob to `production-current-visual-20261129-090951.json`. |
+
+Files totaling 67,050 logical bytes were removed from the checkout. Future
+rolling hardware reports are ignored at their established paths. Preserve a
+dated snapshot when the results are needed for academic evidence.
+
+The shell execution policy rejected the scoped local cleanup command and the
+individual empty-directory removal. Zero ignored files and zero directories
+were removed. The baseline audit added one ignored scratch inventory. No
+physical free-space gain is claimed. Remaining removable items identified by
+the scan:
+
+| Path | Contents |
+| --- | --- |
+| `docs/evidence` | Empty parent after the earlier evidence move |
+| `.pytest_cache` and `backend/__pycache__`, `scripts/__pycache__`, `tests/__pycache__` | One test cache and three Python bytecode caches |
+| `dist` | Reproducible Vite output, including five duplicate groups with source assets |
+| `quest/CoreChecks/bin`, `quest/CoreChecks/obj`, `quest/SourceChecks/bin`, `quest/SourceChecks/obj` | .NET check output, including 11 duplicate groups and the zero-byte `SourceCh.0ECE7D80.Up2Date` marker |
+| `tmp/check-worklet.mjs`, `tmp/deep-clean-before.json`, `tmp/repair-cleanup-doc-links.py`, `tmp/verify-cleanup.py`, `tmp/frame-path-check/evidence/performance/synthetic-selection.json` | Audited scratch scripts, inventory and synthetic output from the cleanup |
+
+The other zero-byte file, `backend/__init__.py`, marks the regular Python
+package. The 72 remaining scripts are classified in the [script index](../scripts/README.md).
+Explicit operator tools can have no inbound code references. Retained examples
+include model and semantic experiments, per-user embedding backfill, Quest
+authentication expiry and visual checks, viewer recovery and the Gemini output
+budget experiment. No retired speech or phone application implementation
+was found. The legacy speech names in `scripts/env_audit.py` are intentional
+configuration rejection rules. The optional OCR, embedding, vision and test
+requirements serve distinct paths. The protected dependency directories and
+Quest assets were excluded from removal. Three pre-existing Unity folder
+metadata files refer to folders supplied by package or asset setup and retain
+their GUIDs.
+
+### Verification
+
+- Python: 225 passed, 6 opt-in cloud tests skipped. All tracked Python sources compile.
+- JavaScript: 36 passed. Vite built successfully, and local Chromium loaded and registered the emitted PCM AudioWorklet.
+- C#: 53 core checks passed. The source check parsed 16 Unity C# files with zero syntax errors. Full Unity type checking and Android build were not run.
+- Markdown relative targets, Unity asset metadata, Python dependency consistency and credential scan passed. Backend, dashboard, Quest, deploy, Supabase and test source trees were unchanged from the baseline.
+- No headset operation, deployment, cloud test, live service restart or production data access was performed.

@@ -5,8 +5,8 @@ running local application with an isolated Chrome headless profile and CDP mobil
 emulation at 390px. No personal profile, login cookies, camera or microphone was
 used. The frontend renders and language controls are real; the images do not
 establish physical Android/PWA installation, camera capture or Quest execution.
-Reproduce: `python -m scripts.capture_browser_evidence` with backend8001/frontend5173.
-DOM measurements are in ../test-results/mobile-isolated-browser.json.
+The dated capture script is available in Git history. For current screenshots and mobile browser checks, follow the local browser QA procedure in [Production verification](../../docs/PRODUCTION_VERIFICATION.md).
+DOM measurements are in [mobile-isolated-browser.json](../test-results/mobile-isolated-browser.json).
 
 browser-dashboard-en.jpg is an older pre-Auth rendering, retained as historical.
 Earlier failed screenshot attempts are superseded by these actual PNG captures.

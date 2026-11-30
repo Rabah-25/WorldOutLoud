@@ -52,7 +52,7 @@ The latest normal player was observed with production_mode/authenticated/trackin
 true, camera 27.64 FPS, inference 1.97 updates/sec and one valid surface estimate of
 1.71 m. This proves a native estimate was produced; **accuracy is NOT TESTED** without
 an independently measured distance. The final bounded run's full counts and timings
-are in `normal-production-device-measurements.json` and the browser report.
+are in `normal-production-device-20261129-135953.json` and the browser report.
 
 ## Production Supabase capacity and preservation
 

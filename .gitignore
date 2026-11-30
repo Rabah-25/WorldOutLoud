@@ -68,3 +68,7 @@ graphify-out/
 
 # Generated Quest production account binding
 quest/WorldOutLoud/Assets/Resources/WorldOutLoudProduction.json*
+
+# Rolling hardware reports. Keep verified snapshots under dated filenames.
+/evidence/test-results/normal-production-device-measurements.json
+/evidence/test-results/production-current-visual-acceptance.json

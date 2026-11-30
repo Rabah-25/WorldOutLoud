@@ -36,7 +36,7 @@ def main():
         output=result.stdout+result.stderr
         output=output.replace(str(root),'<WORKSPACE>').replace(str(Path.home()),'<USER>')
         output=re.sub(r'(?i)(Bearer\s+)[^\s"\']+',r'\1<REDACTED>',output)
-        (target/(name+'.txt')).write_text(output,encoding='utf-8')
+        (target/(name+'.txt')).write_text(output or f'Exit code: {result.returncode}\n',encoding='utf-8')
         summary['checks'][name]={'exit_code':result.returncode,'wall_seconds':round(time.perf_counter()-start,3)}
         print(name,result.returncode)
     (root/'evidence/test-results/local-summary.json').write_text(json.dumps(summary,indent=2))
