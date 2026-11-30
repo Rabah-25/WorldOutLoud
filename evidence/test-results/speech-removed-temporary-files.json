@@ -1,0 +1,102 @@
+[
+  {
+    "path": "tmp\\gemini-pr-body.md",
+    "bytes": 3385
+  },
+  {
+    "path": "tmp\\integrated-pr-body.md",
+    "bytes": 2663
+  },
+  {
+    "path": "tmp\\pretest-pr-body.md",
+    "bytes": 2579
+  },
+  {
+    "path": "tmp\\browser-scope-e2e-final.log",
+    "bytes": 9652
+  },
+  {
+    "path": "tmp\\browser-scope-e2e.log",
+    "bytes": 5302
+  },
+  {
+    "path": "tmp\\final-config-check.json",
+    "bytes": 2910
+  },
+  {
+    "path": "tmp\\final-demo-completed-console.log",
+    "bytes": 9364
+  },
+  {
+    "path": "tmp\\final-demo-console.log",
+    "bytes": 9372
+  },
+  {
+    "path": "tmp\\final-software-demo-optimized.log",
+    "bytes": 8994
+  },
+  {
+    "path": "tmp\\final-software-demo.log",
+    "bytes": 8868
+  },
+  {
+    "path": "tmp\\integrated-config-check.log",
+    "bytes": 2910
+  },
+  {
+    "path": "tmp\\integrated-evidence-pipeline.log",
+    "bytes": 9828
+  },
+  {
+    "path": "tmp\\integrated-vlm-pipeline-checkpoint.log",
+    "bytes": 5122
+  },
+  {
+    "path": "tmp\\integrated-vlm-pipeline-diagnostic.log",
+    "bytes": 5134
+  },
+  {
+    "path": "tmp\\integrated-vlm-pipeline-run.log",
+    "bytes": 5502
+  },
+  {
+    "path": "tmp\\integrated-vlm-pipeline-single.log",
+    "bytes": 5274
+  },
+  {
+    "path": "tmp\\integrated-vlm-pipeline-speech-diagnostic.log",
+    "bytes": 5430
+  },
+  {
+    "path": "tmp\\pretest-final-preflight.log",
+    "bytes": 11056
+  },
+  {
+    "path": "tmp\\pretest-final-startup.log",
+    "bytes": 14056
+  },
+  {
+    "path": "tmp\\pretest-handoff-preflight.log",
+    "bytes": 11058
+  },
+  {
+    "path": "tmp\\pretest-qualified-speech.log",
+    "bytes": 6386
+  },
+  {
+    "path": "tmp\\pretest-readiness-final.log",
+    "bytes": 10510
+  },
+  {
+    "path": "tmp\\pretest-readiness.log",
+    "bytes": 9890
+  },
+  {
+    "path": "tmp\\pretest-startup-https.log",
+    "bytes": 13488
+  },
+  {
+    "path": "tmp\\release-e2e-final.log",
+    "bytes": 9816
+  }
+]

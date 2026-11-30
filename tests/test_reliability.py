@@ -19,12 +19,13 @@ def test_semantic_provider_failure_preserves_keyword_search(monkeypatch):
     finally:application.states.pop('test-semantic-user',None)
 
 
-def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
+def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch,gemini_free):
     import backend.app as application
     from conftest import USER_A
     from datetime import datetime,timezone
     key='33333333-3333-4333-8333-333333333333'
-    cloud.rows[key]={'id':key,'user_id':USER_A,'status':'ready','text':'SORTIE','info':'','objects':[],
+    sid='44444444-4444-4444-8444-444444444444';cloud.sessions[sid]=USER_A
+    cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','text':'SORTIE','info':'','objects':[],
                      'timestamp':datetime.now(timezone.utc).isoformat(),'image_path':USER_A+'/'+key+'.jpg'}
     import cv2,numpy as np
     cloud.images[USER_A+'/'+key+'.jpg']=cv2.imencode('.jpg',np.zeros((40,40,3),np.uint8))[1].tobytes()
@@ -32,13 +33,14 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch):
     def transport(request):
         if request.url.host=='generativelanguage.googleapis.com':return httpx.Response(429,json={})
         return original(request)
-    for name,value in {'ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true','GEMINI_API_KEY':'test-key','GEMINI_MODEL':'test-model'}.items():monkeypatch.setenv(name,value)
+    for name,value in {'ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true','GEMINI_API_KEY':'test-key','GEMINI_VISION_MODEL':'test-model'}.items():monkeypatch.setenv(name,value)
+    gemini_free()
     async def scenario():
         async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
             monkeypatch.setattr(application.app.state,'http',http)
             from backend.supabase_repository import Config,Principal,SupabaseRepository
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
-            result=await application.answer_question(application.Question(question='read',language='fr'),repo)
+            result=await application.answer_question(application.Question(question='read',language='fr',scope='memory',session_id=sid,allow_cloud_images=True),repo)
             assert result['answer']=='Texte reconnu : SORTIE'
             assert result['provider']=='evidence-only' and result['provider_error']=='GEMINI_RATE_OR_QUOTA'
             assert result['supporting_observations'][0]['id']==key

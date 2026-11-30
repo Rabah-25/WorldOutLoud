@@ -1,0 +1,32 @@
+{
+  "scope": "real current Quest RTP images through privacy and Gemini vision; no fixtures",
+  "tests": [
+    {
+      "language": "en",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-27T06:28:54.830749+00:00",
+      "response_ms": 13375.0,
+      "answer_present": true,
+      "history_saved": true
+    },
+    {
+      "language": "fr",
+      "http": 200,
+      "provider": "gemini",
+      "provider_error": null,
+      "current_frame_timestamp": "2026-11-27T06:29:08.150309+00:00",
+      "response_ms": 9172.0,
+      "answer_present": true,
+      "history_saved": true
+    }
+  ],
+  "selected_image_requests_budget": 2,
+  "memory": {
+    "http": 200,
+    "history_saved": true,
+    "evidence_count": 3,
+    "provider": "evidence-only"
+  }
+}

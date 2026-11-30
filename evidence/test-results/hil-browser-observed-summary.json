@@ -1,0 +1,17 @@
+{
+  "scope": "actual completed Chromium observer 27 November; observed run measurements recorded before later blocked runs overwrote the latest-only private report",
+  "decoded_frames": 1415,
+  "width": 640,
+  "height": 480,
+  "positive_interval_fps_range": [
+    11.95,
+    23.96
+  ],
+  "typical_steady_interval_fps": "22-24",
+  "dropped_browser_frames": 1,
+  "navigation_preserved_video_element": true,
+  "authentication": "real production password login HTTP200",
+  "transport": "real Quest RTP through redacted backend track",
+  "reconnection_after_fix": "BLOCKED by later temporary endpoint DNS failure; no physical PASS claimed",
+  "raw_report_limitation": "Latest-only private report was overwritten by a later failed run; observer now archives unique timestamped reports"
+}

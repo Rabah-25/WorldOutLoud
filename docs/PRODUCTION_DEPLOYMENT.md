@@ -1,5 +1,28 @@
 # Production deployment
 
+## Current production discovery update — 29 November 2026
+
+The permanent Workers hostname below is unchanged. The normal Quest application
+resolves `/api/quest/discovery` there. After enrollment on the original Meta keyboard,
+the Quest restores its session with an Android Keystore-protected refresh grant.
+See [production startup](QUEST_PRODUCTION_AUTOSTART.md)
+and [November 30 verification](FINAL_PRODUCTION_COMPLETION_20261130.md).
+
+An authenticated launcher publication (`QUEST_PRODUCTION_ENDPOINT`) enables the
+Worker to proxy API/WebSocket traffic to the verified, expiring production laptop
+tunnel. This is an explicit discovery mechanism, **not** a permanent Quick Tunnel
+hostname or cloud-hosted FastAPI. No public update endpoint or new paid resource
+was created. If the publication is absent/expired, the limited read-only account
+adapter below remains available. The legacy BACKEND_ORIGIN configuration still
+rejects temporary tunnel addresses. WebRTC media still requires an actual ICE route.
+
+The owner authorized keeping the current live session running until they stop it.
+The unchanged URL served the polished assets and actual authenticated decoded
+Quest video. Source deployment version was `6fb61252-263d-450b-a93a-5049a0d8c2b5`;
+subsequent authenticated discovery updates create their own Worker versions.
+
+## Earlier deployment record
+
 Production: https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev (Workers Free confirmed by owner). Three deployments kept the hostname. Current Worker version: 3b817e15-1fde-418c-a265-aef06ba0374a, source 4ff8b3b. Public TLS and asset bytes verified; six views at five widths passed, as did the signed-out accessibility checks. Private reads reject anonymous requests (401); invalid production sign-in now returns 401 instead of 503 after the provider redirect fix. On 19 November 2026 the account owner confirmed successful sign-in on the permanent dashboard using their existing production account. FastAPI is not deployed.
 
 ## What runs where

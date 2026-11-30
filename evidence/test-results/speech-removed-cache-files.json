@@ -1,0 +1,146 @@
+[
+  {
+    "path": "backend\\__pycache__\\speech.cpython-312.pyc",
+    "bytes": 3327
+  },
+  {
+    "path": "scripts\\__pycache__\\evaluate_speech.cpython-312.pyc",
+    "bytes": 3327
+  },
+  {
+    "path": "scripts\\__pycache__\\fetch_speech_assets.cpython-312.pyc",
+    "bytes": 8720
+  },
+  {
+    "path": "tests\\__pycache__\\test_range_download.cpython-312-pytest-9.2.0.pyc",
+    "bytes": 12816
+  },
+  {
+    "path": "tests\\__pycache__\\test_speech_memory.cpython-312-pytest-8.3.5.pyc",
+    "bytes": 6118
+  },
+  {
+    "path": "tests\\__pycache__\\test_speech_memory.cpython-312-pytest-9.2.0.pyc",
+    "bytes": 6118
+  },
+  {
+    "path": "tmp\\final-offline-03\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\gemini-pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\gemini-pytest-2\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\gemini-pytest-3\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\gemini-pytest-4\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\pretest-ice\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\pretest-unit\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\pretest-unit-final\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\pretest-unit-fixed\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\release-security-regression\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\restored-tests\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-174302\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-175753\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-183251\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-192724\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-195037\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261121-195605\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-001244\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-005513\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-010048\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-010320\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-011422\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-103919\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-104248\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-114447\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-120854\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-121541\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-124705\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-125306\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  },
+  {
+    "path": "tmp\\verify-20261122-125847\\pytest\\test_generated_speech_uses_std0\\voice.onnx.json",
+    "bytes": 55
+  }
+]

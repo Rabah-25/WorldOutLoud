@@ -1,0 +1,35 @@
+{
+  "key_present": true,
+  "project_id_expected": "gen-lang-client-0825900537",
+  "project_binding_verified": true,
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "http": 200,
+      "name": "models/gemini-3.5-flash-lite",
+      "methods": [
+        "generateContent",
+        "countTokens",
+        "createCachedContent",
+        "batchGenerateContent"
+      ],
+      "error_status": null
+    },
+    "gemini-3.8-live": {
+      "http": 200,
+      "name": "models/gemini-3.8-live",
+      "methods": [
+        "bidiGenerateContent"
+      ],
+      "error_status": null
+    }
+  },
+  "provider_generation_requests": 0,
+  "owner_masked_identifier_matches": true,
+  "project_binding_method": "Owner normal-browser project/tier/quota statement plus masked last-four comparison and authenticated Models.get; not OAuth key lookup",
+  "tier": "Free",
+  "billing_attached": false,
+  "account_evidence": "owner normal-browser observation; not automated billing/OAuth lookup",
+  "receipt": "private ignored tmp/gemini-free-tier.json; expires24h",
+  "automated_signin": "blocked by Google; no bypass or retry",
+  "generation_requests_authorized_after_masked_comparison": true
+}

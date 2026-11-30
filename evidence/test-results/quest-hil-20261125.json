@@ -1,0 +1,202 @@
+{
+  "started_utc": "2026-11-25T14:06:30.659793+00:00",
+  "finished_utc": "2026-11-25T14:06:45.240558+00:00",
+  "serial": "340YC20G7L00MF",
+  "checks": {
+    "usb": {
+      "status": "AUTOMATED PASS",
+      "model": "Quest 3S"
+    },
+    "apk": {
+      "status": "AUTOMATED PASS",
+      "sha256": "7d6ba9f7479c6a2ff54bc2397ed2eca4245f1aa63416964cdc4a2ac05f40a923",
+      "certificate_sha256": "47c1ab1ee12d0a405951b7bf4771183c199ec14de2f4125ae00a3147f9e88eb5",
+      "version": "0.1",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.BLUETOOTH",
+        "android.permission.INTERNET",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.RECORD_AUDIO",
+        "com.oculus.permission.USE_ANCHOR_API",
+        "com.oculus.permission.USE_SCENE",
+        "horizonos.permission.HEADSET_CAMERA",
+        "org.worldoutloud.quest.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    "installed_revision": {
+      "status": "AUTOMATED PASS"
+    },
+    "launch": {
+      "status": "AUTOMATED PASS",
+      "scope": "Intent launch; camera remains unverified"
+    },
+    "camera": {
+      "status": "BLOCKED",
+      "fresh_samples": 5,
+      "frame_delta": 0,
+      "scope": "actual device capture counters only; not labels, depth accuracy or visual quality"
+    },
+    "lifecycle": {
+      "status": "AUTOMATED PASS",
+      "running_samples": 5,
+      "fatal_log_markers": 0
+    },
+    "labels_accuracy": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "depth_accuracy": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "ocr": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "gemini_actual_image": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "english_french_conversation": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "audible_playback": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "interruption_quality": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "production_dashboard_login": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "dashboard_decoded_frames": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    },
+    "cross_network_ice": {
+      "status": "NOT TESTED",
+      "reason": "Requires authenticated active session and physical or browser evidence; no fixtures used"
+    }
+  },
+  "samples": [
+    {
+      "timestamp": "2026-11-25T14:06:33.0818610Z",
+      "active": false,
+      "camera_ready": false,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 58.711585998535156,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "detections_received": 0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "microphone_queue_chunks": 0,
+      "microphone_dropped_chunks": 0,
+      "speaker_samples_consumed": 0,
+      "speaker_queue_samples": 0
+    },
+    {
+      "timestamp": "2026-11-25T14:06:35.1161040Z",
+      "active": false,
+      "camera_ready": false,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 71.70024871826172,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "detections_received": 0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "microphone_queue_chunks": 0,
+      "microphone_dropped_chunks": 0,
+      "speaker_samples_consumed": 0,
+      "speaker_queue_samples": 0
+    },
+    {
+      "timestamp": "2026-11-25T14:06:37.1327720Z",
+      "active": false,
+      "camera_ready": false,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 71.9191665649414,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "detections_received": 0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "microphone_queue_chunks": 0,
+      "microphone_dropped_chunks": 0,
+      "speaker_samples_consumed": 0,
+      "speaker_queue_samples": 0
+    },
+    {
+      "timestamp": "2026-11-25T14:06:39.1464240Z",
+      "active": false,
+      "camera_ready": false,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 71.93254089355469,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "detections_received": 0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "microphone_queue_chunks": 0,
+      "microphone_dropped_chunks": 0,
+      "speaker_samples_consumed": 0,
+      "speaker_queue_samples": 0
+    },
+    {
+      "timestamp": "2026-11-25T14:06:41.1607980Z",
+      "active": false,
+      "camera_ready": false,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "copied_frames": 0,
+      "camera_fps": 0.0,
+      "render_fps": 72.11630249023438,
+      "completed_inferences": 0,
+      "inference_ms": 0.0,
+      "inference_fps": 0.0,
+      "detections_received": 0,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "microphone_queue_chunks": 0,
+      "microphone_dropped_chunks": 0,
+      "speaker_samples_consumed": 0,
+      "speaker_queue_samples": 0
+    }
+  ],
+  "system_changes": false,
+  "images_shared": false,
+  "scope": "actual connected Quest; no fixtures in this acceptance run",
+  "backend_attempt": "BLOCKED: LIVE_FREE_RAM_BELOW_3GIB; separate real startup attempt recorded privately"
+}

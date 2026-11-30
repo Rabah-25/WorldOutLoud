@@ -40,6 +40,13 @@ namespace WorldOutLoud.Editor
         [MenuItem("WorldOutLoud/Generate Quest Scene")]
         public static void Generate()
         {
+            GenerateScene(Scene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+            AssetDatabase.SaveAssets();
+        }
+
+        static void GenerateScene(string destination)
+        {
             var upstream = Official + "CameraViewer/CameraViewer.unity";
             if (!File.Exists(upstream))
                 throw new InvalidOperationException("Run quest/bootstrap.ps1 first");
@@ -88,6 +95,17 @@ namespace WorldOutLoud.Editor
             session.Auth = root.AddComponent<QuestAuth>();
             session.Diagnostics = root.AddComponent<QuestDiagnostics>();
             session.Diagnostics.Session = session;
+            var overlay=root.AddComponent<QuestDetectionOverlay>();
+            overlay.Detector=detector;overlay.Session=session;
+            session.DetectionOverlay=overlay;
+            ConfigurePlayer();
+            Directory.CreateDirectory("Assets/Scenes");
+            if (!EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), destination))
+                throw new InvalidOperationException("Unable to save the Quest build scene");
+        }
+
+        static void ConfigurePlayer()
+        {
             PlayerSettings.companyName = "WorldOutLoud";
             PlayerSettings.productName = "WorldOutLoud";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "org.worldoutloud.quest");
@@ -116,24 +134,96 @@ namespace WorldOutLoud.Editor
             projectConfig.sceneSupport = OVRProjectConfig.FeatureSupport.Required;
             projectConfig.requiresSystemKeyboard = true;
             OVRProjectConfig.CommitProjectConfig(projectConfig);
-            Directory.CreateDirectory("Assets/Scenes");
-            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), Scene);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(Scene, true)
-            };
             AssetDatabase.SaveAssets();
         }
 
+        [Serializable]
+        sealed class BuildEnvironment
+        {
+            public string editorVersion, activeTarget, scriptingBackend, playbackEngine;
+            public bool batchMode, androidSupported, windowsSupported, customKeystore;
+            public int androidArchitectures;
+        }
+
+        public static void DiagnoseEnvironment()
+        {
+            var report = new BuildEnvironment {
+                editorVersion = Application.unityVersion,
+                batchMode = Application.isBatchMode,
+                activeTarget = EditorUserBuildSettings.activeBuildTarget.ToString(),
+                androidSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android),
+                windowsSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64),
+                scriptingBackend = PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android).ToString(),
+                androidArchitectures = (int)PlayerSettings.Android.targetArchitectures,
+                customKeystore = PlayerSettings.Android.useCustomKeystore,
+                playbackEngine = BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.Android, BuildOptions.None)
+            };
+            var path = Environment.GetEnvironmentVariable("WORLDOUTLOUD_BUILD_DIAGNOSTICS");
+            if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("Diagnostic output path required");
+            File.WriteAllText(path, JsonUtility.ToJson(report, true));
+            Debug.Log("WOL build environment diagnostic written; no account or device settings changed");
+        }
+
         [MenuItem("WorldOutLoud/Build Quest APK")]
+        public static void ValidateOverlayContracts()
+        {
+            var root=new GameObject("Overlay contract fixture");root.SetActive(false);
+            try
+            {
+                var detector=root.AddComponent<QuestDetector>();
+                detector.Camera=root.AddComponent<QuestCamera>();
+                var overlay=root.AddComponent<QuestDetectionOverlay>();overlay.Detector=detector;
+                overlay.Bind();overlay.Bind();
+                var field=typeof(QuestDetector).GetField("Observed",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                var callback=(Action<DetectionBatch>)field.GetValue(detector);
+                if(callback==null || callback.GetInvocationList().Length!=1)throw new InvalidOperationException("Overlay event subscription duplicated/missing");
+                callback(new DetectionBatch {objects=new[]{
+                    new ObjectObservation{label="chair",confidence=.9f,box=new[]{.1f,.1f,.3f,.3f},distance_status="depth_not_ready"},
+                    new ObjectObservation{label="chair",confidence=.8f,box=new[]{.1f,.1f,.3f,.3f},distance_status="depth_not_ready"},
+                    new ObjectObservation{label="bottle",confidence=.8f,box=new[]{.6f,.1f,.8f,.3f},distance_status="depth_low_confidence"}}});
+                if(overlay.TrackedCount!=2)throw new InvalidOperationException("Missing depth or duplicate boxes corrupted overlay entries");
+                overlay.Unbind();
+                if(field.GetValue(detector)!=null || overlay.TrackedCount!=0)throw new InvalidOperationException("Overlay event cleanup failed");
+                Debug.Log("WOL overlay event lifecycle/missing-depth/multiple-object contract PASS; synthetic metadata, no hardware rendering claim");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         public static void Build()
         {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WORLDOUTLOUD_BUILD_DIAGNOSTICS"))) DiagnoseEnvironment();
             ValidateLocalModel();
             foreach (var url in new[] { null, "", "http://example.test", "https://user:password@example.test", "https://example.test?token=secret", "https://example.test#fragment" })
                 if (new SessionConfig { server_url = url }.HasBackend) throw new InvalidOperationException("Unsafe backend URL accepted");
             if (!new SessionConfig { server_url = "https://example.test" }.HasBackend || new SessionConfig().allow_cloud_images)
                 throw new InvalidOperationException("Session defaults invalid");
             Debug.Log("WOL local session defaults and HTTPS URL validation PASS");
+            var audioObject = new GameObject("WOL simulated PCM contract");
+            audioObject.SetActive(false);
+            var conversation = audioObject.AddComponent<QuestConversation>();
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var pcm = new byte[960100]; pcm[1] = 64;
+            typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { pcm });
+            var queue = (System.Collections.Concurrent.ConcurrentQueue<float>)typeof(QuestConversation).GetField("playback", flags).GetValue(conversation);
+            if (queue.Count != 144000) throw new InvalidOperationException("6 second PCM playback bound invalid");
+            typeof(QuestConversation).GetField("outputRate", flags).SetValue(conversation, 48000);
+            var samples = new float[12];
+            var render=typeof(QuestConversation).GetMethod("OnAudioFilterRead", flags);
+            render.Invoke(conversation, new object[] { samples, 2 });
+            if (samples[0] != .5f || samples[3] != .5f || samples[4] != 0 || queue.Count != 143997) throw new InvalidOperationException("PCM16 incremental stereo mixer output invalid");
+            typeof(QuestConversation).GetMethod("ClearPlayback", flags).Invoke(conversation, null);
+            render.Invoke(conversation, new object[] { samples, 2 });
+            if (samples[0] != 0 || !queue.IsEmpty) throw new InvalidOperationException("Interrupted playback retained old audio");
+            typeof(QuestConversation).GetMethod("QueueAudio", flags).Invoke(conversation, new object[] { new byte[] { 0, 64 } });
+            using var cancellation = new System.Threading.CancellationTokenSource();
+            typeof(QuestConversation).GetField("cancellation", flags).SetValue(conversation, cancellation);
+            var notes = (System.Collections.Concurrent.ConcurrentQueue<string>)typeof(QuestConversation).GetField("notifications", flags).GetValue(conversation);
+            notes.Enqueue("previous fixture session");
+            conversation.StopConversation();
+            if (!queue.IsEmpty || !notes.IsEmpty || !cancellation.IsCancellationRequested)
+                throw new InvalidOperationException("Stop did not cancel Live and clear playback");
+            UnityEngine.Object.DestroyImmediate(audioObject);
+            Debug.Log("WOL simulated PCM bounds, decode, drain and stop generation PASS (no microphone/speaker execution)");
             var ice = Newtonsoft.Json.JsonConvert.DeserializeObject<Unity.WebRTC.RTCConfiguration>("{\"iceServers\":[{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]}");
             if (ice.iceServers.Length != 1 || ice.iceServers[0].urls[0] != "stun:stun.cloudflare.com:3478")
                 throw new InvalidOperationException("Authenticated ICE configuration contract invalid");
@@ -141,7 +231,7 @@ namespace WorldOutLoud.Editor
             if (relay.iceServers[0].username != "fixture" || relay.iceServers[0].credential != "fixture-password")
                 throw new InvalidOperationException("Authenticated TURN deserialization contract invalid");
             Debug.Log("WOL shared ICE configuration contract PASS");
-            foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity" })
+            foreach (var example in new[] { "CameraViewer/CameraViewer.unity", "MultiObjectDetection/MultiObjectDetection.unity", "CameraToWorld/CameraToWorld.unity" })
             {
                 var scene = EditorSceneManager.OpenScene(Official + example);
                 foreach (var root in scene.GetRootGameObjects())
@@ -150,7 +240,26 @@ namespace WorldOutLoud.Editor
                             throw new InvalidOperationException("Missing script in official example: " + example + " / " + child.name);
                 Debug.Log("WOL official scene scripts verified: " + example);
             }
-            Generate();
+            ValidateOverlayContracts();
+            string buildScene = "Assets/Scenes/WorldOutLoudBuild-" + Guid.NewGuid().ToString("N") + ".unity";
+            try { BuildPlayer(buildScene); }
+            finally
+            {
+                if (File.Exists(buildScene))
+                {
+                    EditorSceneManager.OpenScene(Scene);
+                    AssetDatabase.DeleteAsset(buildScene);
+                }
+            }
+        }
+
+        static void BuildPlayer(string buildScene)
+        {
+            GenerateScene(buildScene);
+            var session = UnityEngine.Object.FindFirstObjectByType<QuestSession>();
+            if (session == null || session.Auth == null || session.Camera == null || session.Streamer == null ||
+                session.DetectionOverlay == null || session.Conversation?.Detector?.Depth == null)
+                throw new InvalidOperationException("WorldOutLoud scene references are incomplete");
             if (UnityEngine.Object.FindObjectsByType<PassthroughCameraAccess>(FindObjectsInactive.Include,FindObjectsSortMode.None).Length != 0)
                 throw new InvalidOperationException("Camera SDK components must be created only by app consent");
             Debug.Log("WOL consent-owned camera scene check PASS");
@@ -162,7 +271,23 @@ namespace WorldOutLoud.Editor
             if (File.Exists(output)) throw new InvalidOperationException("Refusing to replace an existing APK: " + output);
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             Debug.Log("WOL APK output: " + output);
-            var report = BuildPipeline.BuildPlayer(new[] { Scene }, output, BuildTarget.Android, BuildOptions.Development);
+            bool hil = Environment.GetEnvironmentVariable("WORLDOUTLOUD_HIL_BUILD") == "true";
+            if (!hil)
+            {
+                var production = QuestProduction.Load();
+                string fixture = Newtonsoft.Json.JsonConvert.SerializeObject(new {
+                    backend_url = "https://fixture.trycloudflare.com", backend_instance = "fixture-instance",
+                    environment = "production", project_ref = QuestProduction.Project,
+                    expires_at = DateTimeOffset.UtcNow.AddHours(1).ToString("O") });
+                if (!production.ReadDiscovery(fixture, out var resolved) || resolved != "https://fixture.trycloudflare.com" ||
+                    production.ReadDiscovery(fixture.Replace("production", "disposable"), out _) ||
+                    production.ReadDiscovery(fixture.Replace("https://fixture", "http://fixture"), out _) ||
+                    production.CheckBackend("{\"supabase_project_ref\":\"wrong\"}"))
+                    throw new InvalidOperationException("Production identity boundary contract failed");
+                Debug.Log("WOL production configuration and identity boundary PASS; account values omitted");
+            }
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { buildScene }, locationPathName = output, target = BuildTarget.Android,
+                options = hil ? BuildOptions.Development : BuildOptions.None, extraScriptingDefines = hil ? new[] { "WORLDOUTLOUD_HIL" } : new[] { "WORLDOUTLOUD_PRODUCTION" } });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Quest build failed; inspect Unity log");
         }

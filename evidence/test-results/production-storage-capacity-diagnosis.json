@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-29T13:37:58.435267+00:00",
+  "scope": "Supabase CLI explicit production reference; read-only SQL transactions; aggregate counts and pg_get_functiondef only",
+  "project_ref": "ggwckgaqubsxaztmgian",
+  "schema_changes": 0,
+  "data_changes": 0,
+  "function_sha256": "f599df3e7e51f639ce8350d56561e45321f5b216c8720fa65b25cb8cf14c4313",
+  "reservation_owner_cap": 200,
+  "reservation_global_cap": 1000,
+  "counts": {
+    "metadata_image_bytes": 5606908,
+    "observations_all": 200,
+    "questions_all": 105,
+    "ready_unexpired": 121,
+    "largest_owner_total": 200,
+    "owners": 1
+  },
+  "root_cause": "One owner has 200 total observations, reaching the deployed per-owner cap. Ready/unexpired reads show 121; expired/non-ready rows still count toward reservation capacity.",
+  "resolution": "BLOCKED for new saves: preserving all records and unchanged quotas leaves no free reservation slots. Live video, vision and speech continue. No cleanup, deletion or quota change performed."
+}

@@ -1,7 +1,6 @@
 {
   "server_url":"https://YOUR-TRUSTED-LAN-SERVER:8001",
   "language":"en",
-  "enable_live_voice":false,
-  "enable_fallback_voice":false,
+  "enable_live_voice":true,
   "allow_cloud_images":false
 }

@@ -1,0 +1,44 @@
+{"name": "configuration", "status": "PASS", "ok": true, "checks": [{"name": "SUPABASE_URL", "status": "PASS"}, {"name": "SUPABASE_PUBLISHABLE_KEY", "status": "PASS"}, {"name": "WEBRTC_CONFIGURATION", "status": "PASS"}, {"name": "DISPOSABLE_TARGET", "status": "PASS"}, {"name": "YOLO_MODEL", "status": "PASS"}, {"name": "YOLO_LABELS", "status": "PASS"}, {"name": "TESSDATA_DIR", "status": "PASS"}, {"name": "EMBEDDING_MODEL_DIR", "status": "PASS"}, {"name": "OCR_eng", "status": "PASS"}, {"name": "OCR_fra", "status": "PASS"}, {"name": "module:httpx", "status": "PASS"}, {"name": "module:cv2", "status": "PASS"}, {"name": "module:aiortc", "status": "PASS"}, {"name": "module:numpy", "status": "PASS"}, {"name": "module:fastapi", "status": "PASS"}, {"name": "FACE_MODEL:haarcascade_frontalface_default.xml", "status": "PASS"}, {"name": "FACE_MODEL:haarcascade_profileface.xml", "status": "PASS"}, {"name": "GEMINI_VISION_MODEL_SELECTION", "status": "PASS"}, {"name": "GEMINI_LIVE_MODEL_SELECTION", "status": "PASS"}, {"name": "dashboard_build", "status": "PASS"}]}
+{"name": "free_memory", "status": "PASS", "ok": true, "available_gib": 3.59, "minimum_gib": 3, "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"}
+{"name": "disposable_auth_capacity", "status": "PASS", "ok": true, "account": "B", "capacity": {"observations": {"used": 138, "remaining": 62}, "questions": {"used": 31, "remaining": 469}}, "minimum_free": {"observations": 60, "questions": 20}, "writes": 0}
+{"name": "quest_apk", "status": "PASS", "ok": true, "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Integrated-20261121-230622.apk", "sha256": "9902c0f744eddc95a7c33ab9af4f4272f5b92e30d3253725c1373ce6ea1af871", "package": "org.worldoutloud.quest", "installed": false}
+{"name": "network_and_port", "status": "PASS", "ok": true, "usable_interfaces": 4, "hotspot": "no usable hotspot IPv4 detected", "quest_association": "NOT TESTED", "network_changes": 0}
+{"name": "https_prerequisites", "status": "PASS", "ok": true, "endpoint": "created and TLS/auth checked by startup; no OS certificate changes"}
+{"name": "vision_memory_engines", "status": "PASS", "ok": true, "yolo_ocr_embeddings": "actual engines", "voice": "Gemini Live primary; real provider test requires verified project evidence", "microphone": "NOT TESTED"}
+{"name": "gemini_vision", "status": "PASS", "ok": true, "provider_status": {"model": "gemini-3.5-flash-lite", "available": false, "status": "BLOCKED", "account_tier": "unverified", "billing_attached": "unverified", "quotas": null, "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"}, "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"}
+{"name": "gemini_live", "status": "PASS", "ok": true, "provider_status": {"model": "gemini-3.1-flash-live-preview", "available": false, "status": "BLOCKED", "account_tier": "unverified", "billing_attached": "unverified", "quotas": null, "error": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED"}, "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"}
+STARTUP PREREQUISITES PASS; see Gemini provider status
+
+alias                         kind    IPv4         Gateway     profile
+-----                         ----    ----         -------     -------
+VMware Network Adapter VMnet8 virtual 192.168.6.1
+VMware Network Adapter VMnet1 virtual 192.168.15.1
+vEthernet (Default Switch)    virtual 172.25.176.1
+Wi-Fi                         uplink  192.168.1.2  192.168.1.1 Public
+Local Area Connection* 10     hotspot
+Local Area Connection* 9      hotspot
+Ethernet                      lan
+Bluetooth Network Connection  lan
+
+
+Hotspot: no usable hotspot IPv4 detected
+
+powershell.exe : INFO:     Started server process [27360]
+At line:2 char:144
++ ...  -First 35; powershell.exe -NoProfile -File scripts/start-worldoutlou ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [27360]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+Gemini vision: BLOCKED; GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED
+Gemini live: BLOCKED; GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED
+Laptop dashboard: http://127.0.0.1:8002
+READY: verified Quest/dashboard HTTPS endpoint: https://TEMPORARY-EXPIRED.trycloudflare.com
+Quest stopped/online: Y sets this HTTPS origin; X starts native email/password login. Use the same selected disposable account in the dashboard. No headset settings changes.
+Streaming state (disposable account B): waiting or stale; publisher=none; received=0
+INFO:     WOL signout: closing user peers
+INFO:     WOL signout: provider request after 0.00s
+INFO:     WOL signout: complete after 0.22s

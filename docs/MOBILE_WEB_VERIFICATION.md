@@ -11,9 +11,8 @@ The sole native target is Quest3S. The existing React dashboard is the Android p
 | Responsive six views, EN/FR | PASS local Chromium five widths, authored signed-out/account fixtures, axe and focus; no physical phone claim |
 | Authentication/private API | PASS actual disposable Supabase login and owner RLS/software tests; production environment unchanged |
 | Quest live viewer | SOFTWARE-VERIFIED actual encoded generated video through FastAPI into browser; genuine Quest RTP/hotspot NOT-RUN |
-| Visual memory, session recall, AI, history, settings | Existing shared React/Supabase functionality; mobile-emulation real-path result in `evidence/test-results/offline-browser.json`; typed answers use real saved evidence |
+| Visual memory, session recall, AI, history, settings | Existing shared React/Supabase functionality; mobile-emulation real-path result in `evidence/archive/unagreed-local-provider/test-results/offline-browser.json`; typed answers use real saved evidence |
 | Browser camera publishing | Preserved getUserMedia + authenticated WebRTC, existing backend protocol; physical phone permissions/orientation/background behavior NOT-RUN |
-| Local speech | Actual EN/FR Vosk/Piper synthesized roundtrips PASS; physical browser microphone/speaker NOT-RUN |
 | Optional PWA | Existing manifest/icons verified; no offline private cache/service worker; installation unnecessary and physical install NOT-RUN |
 | Secure laptop connection | Standard trusted HTTPS and same owner account required; public tunnel DNS and cross-network media remain separate blockers |
 

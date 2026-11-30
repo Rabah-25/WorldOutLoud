@@ -2,8 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { connect } from "./rtc";
 import { AuthSession, requestError } from "./auth";
-import { localSpeechTurn } from "./local-speech";
+import { ViewerRecovery, decoderCounters } from "./viewer-recovery";
+import { geminiLive } from "./gemini-live";
 import { Icon, Signal, Metric, pages } from "./workspace";
+import { cameraPhase, viewerPhase, savedCount } from "./pipeline-status";
+import { detectionSource } from "./detection-source";
 import "./style.css";
 
 const strings = {
@@ -68,6 +71,8 @@ function App() {
     [token, setToken] = useState(""),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
+    [loginError, setLoginError] = useState(""),
+    [signingIn, setSigningIn] = useState(false),
     [environment, setEnvironment] = useState("unverified"),
     [readOnly, setReadOnly] = useState(false),
     [status, setStatus] = useState(null),
@@ -91,8 +96,7 @@ function App() {
     [previewMirrored, setPreviewMirrored] = useState(false),
     [connection, setConnection] = useState("idle"),
     [conversation, setConversation] = useState("idle"),
-    [speechConsent, setSpeechConsent] = useState(false),
-    [speechEngine, setSpeechEngine] = useState("browser");
+    [speechConsent, setSpeechConsent] = useState(false);
   const [page, setPage] = useState(0),
     [config, setConfig] = useState(null),
     [backend, setBackend] = useState(false),
@@ -104,9 +108,13 @@ function App() {
       localStorage.getItem("wol-contrast") === "true",
     ),
     [waiting, setWaiting] = useState(false);
+  const [cloudImages,setCloudImages]=useState(false);
+  const [alertsEnabled,setAlertsEnabled]=useState(false), [alertText,setAlertText]=useState('');
+  const alertAbort=useRef(null);
   const l = (en, fr) => (lang === "en" ? en : fr);
   const unknown = l("Unavailable", "Indisponible");
   const [latest, setLatest] = useState(null);
+  const [viewerStats,setViewerStats]=useState(null);
   const [playing, setPlaying] = useState(false),
     [role, setRole] = useState(null),
     [devices, setDevices] = useState([]),
@@ -136,14 +144,17 @@ function App() {
       "Gérez votre compte, l’accessibilité et vos préférences locales.",
     ),
   ];
-  const localSpeechAbort = useRef();
+  const voiceAbort = useRef();
   const speechGeneration = useRef(0);
   const captureGeneration = useRef(0);
   const rtcAbort = useRef();
   const video = useRef(),
     peer = useRef(),
-    media = useRef(),
-    recognition = useRef();
+    media = useRef();
+  const recoveryAction=useRef();
+  const viewerRecovery=useRef();
+  if(!viewerRecovery.current)viewerRecovery.current=new ViewerRecovery(()=>recoveryAction.current?.());
+  recoveryAction.current=()=>{if(auth.current?.session)run(()=>start('view',true));};
   const t = strings[lang];
   const auth = useRef(null);
   if (!auth.current)
@@ -174,7 +185,9 @@ function App() {
     });
   useEffect(() => {
     let active = true;
-    fetch("/api/config")
+    let timer;
+    const controller = new AbortController();
+    const refresh = () => fetch("/api/config", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw Error();
         return response.json();
@@ -187,15 +200,24 @@ function App() {
         if (active)
           setEnvironment(config.deployment_environment || "unverified");
         if (active) setReadOnly(config.read_only === true);
-        if (active && config.local_speech_enabled) setSpeechEngine("local");
         if (active && !config.supabase_configured)
           setError("Supabase is not configured / Supabase non configuré.");
       })
       .catch(() => {
-        if (active) setError("Backend unavailable / Serveur indisponible.");
+        if (active) {
+          setBackend(false);
+          setReadOnly(true);
+          setStatus(null);
+        }
+      })
+      .finally(() => {
+        if (active) timer = setTimeout(refresh, 15000);
       });
+    refresh();
     return () => {
       active = false;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, []);
   async function api(path, options = {}) {
@@ -236,6 +258,7 @@ function App() {
     setHistory(await api("/questions"));
   }
   function stop() {
+    viewerRecovery.current.cancel();
     speechGeneration.current++;
     captureGeneration.current++;
     rtcAbort.current?.abort();
@@ -248,13 +271,13 @@ function App() {
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     if (video.current) video.current.srcObject = null;
-    recognition.current?.abort();
-    localSpeechAbort.current?.abort();
-    window.speechSynthesis?.cancel();
+    voiceAbort.current?.abort();
     return stopping;
   }
-  async function start(role) {
+  async function start(role,retry=false) {
+    const requested=captureGeneration.current;
     await auth.current.accessToken();
+    if(requested!==captureGeneration.current)return;
     if (!consent)
       throw new Error(
         lang === "en" ? "Confirm consent first." : "Confirmez le consentement.",
@@ -267,6 +290,7 @@ function App() {
         ),
       );
     await stop();
+    if(role==='view')viewerRecovery.current.begin(!retry);
     setRole(role);
     setConnection("connecting");
     const epoch = captureGeneration.current;
@@ -327,7 +351,14 @@ function App() {
       pc.onconnectionstatechange = () => {
         if (peer.current !== pc) return;
         setConnection(pc.connectionState);
-        if (["failed", "closed"].includes(pc.connectionState)) {
+        if(pc.connectionState==='connected')viewerRecovery.current.connected();
+        if (["failed", "closed", "disconnected"].includes(pc.connectionState)) {
+          peer.current=null;
+          video.current?.srcObject?.getTracks().forEach(track=>track.stop());
+          if(video.current)video.current.srcObject=null;
+          setPlaying(false);setViewerStats(null);
+          pc.stopRemote?.().catch(()=>{});pc.close();
+          if(role==='view')viewerRecovery.current.reconnect();
           media.current?.getTracks().forEach((track) => track.stop());
           setError(
             pc.connectionState === "failed"
@@ -345,6 +376,7 @@ function App() {
       if (epoch === captureGeneration.current) stop();
       if (role === "view" && e.message.includes("HTTP 409")) {
         setConnection("waiting");
+        if(auth.current.session){viewerRecovery.current.begin(false);viewerRecovery.current.reconnect();}
         return;
       }
       if (e.name === "NotAllowedError")
@@ -356,108 +388,63 @@ function App() {
   }
   async function ask(question = query) {
     const epoch = ++speechGeneration.current;
-    localSpeechAbort.current?.abort();
-    recognition.current?.abort();
+    alertAbort.current?.abort();
+    voiceAbort.current?.abort();
     setAsked(question);
     setAnswer("");
     setSupporting([]);
     setAnswerProvider("");
     setAnswerProviderError("");
     setConversation("thinking");
+    const controller = new AbortController();
+    voiceAbort.current = controller;
     const result = await api("/ask", {
-      method: "POST",
-      body: JSON.stringify({ question, language: lang, scope, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
+      method: "POST", signal: controller.signal,
+      body: JSON.stringify({ question, language: lang, scope, allow_cloud_images:cloudImages, ...(scope === "memory" && sessionFilter ? {session_id: sessionFilter} : {}) }),
     });
     if (epoch !== speechGeneration.current) return;
     setAnswer(result.answer);
     setAnswerProvider(result.provider || "not-reported");
-    setAnswerProviderError(result.provider_error || "");
+    setAnswerProviderError(result.provider_error || result.history_error || "");
     setSupporting(result.supporting_observations || []);
-    window.speechSynthesis?.cancel();
-    if (!window.speechSynthesis) {
-      setHistory(await api("/questions"));
-      setConversation("idle");
-      return;
-    }
-    const voice = new SpeechSynthesisUtterance(result.answer);
-    setConversation("speaking");
-    voice.onend = () => {
-      if (epoch === speechGeneration.current) setConversation("idle");
-    };
-    voice.onerror = () => {
-      if (epoch === speechGeneration.current) setConversation("idle");
-    };
-    voice.lang = lang === "fr" ? "fr-FR" : "en-US";
-    speechSynthesis.speak(voice);
     setHistory(await api("/questions"));
+    setConversation("idle");
   }
   async function listen() {
-    const epoch = ++speechGeneration.current;
-    if (!speechConsent)
-      throw Error(
-        "Microphone consent required / Consentement du microphone requis",
-      );
-    localSpeechAbort.current?.abort();
-    recognition.current?.abort();
-    window.speechSynthesis?.cancel();
-    if (speechEngine === "local") {
-      const controller = new AbortController();
-      localSpeechAbort.current = controller;
-      await localSpeechTurn(
-        api,
-        lang,
-        controller.signal,
-        setConversation,
-        (result) => {
-          setAsked(result.question);
-          setQuery(result.question);
-          setAnswer(result.answer);
-          setAnswerProvider(result.provider || "not-reported");
-          setAnswerProviderError(result.provider_error || "");
-          setSupporting(result.supporting_observations || []);
-          run(async () => setHistory(await api("/questions")));
-        },
-      );
-      return;
-    }
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech)
-      throw new Error(
-        lang === "en"
-          ? "Speech recognition unavailable; type your question."
-          : "Reconnaissance vocale indisponible ; saisissez votre question.",
-      );
-    if (!speechConsent)
-      throw new Error(
-        lang === "en"
-          ? "Consent to browser speech processing first."
-          : "Autorisez le traitement vocal du navigateur.",
-      );
-    recognition.current?.abort();
-    window.speechSynthesis?.cancel();
-    recognition.current = new Speech();
-    setConversation("listening");
-    recognition.current.lang = lang === "fr" ? "fr-FR" : "en-US";
-    recognition.current.onresult = (e) => {
-      if (epoch !== speechGeneration.current) return;
-      const question = e.results[0][0].transcript;
-      setQuery(question);
-      run(() => ask(question));
-    };
-    recognition.current.onerror = (e) => {
-      if (epoch === speechGeneration.current) {
-        setError(e.error);
-        setConversation("idle");
-      }
-    };
-    recognition.current.onend = () => {
-      if (epoch === speechGeneration.current)
-        setConversation((current) =>
-          current === "listening" ? "idle" : current,
-        );
-    };
-    recognition.current.start();
+    const epoch=++speechGeneration.current;
+    if(!speechConsent)throw Error("Microphone consent required / Consentement du microphone requis");
+    voiceAbort.current?.abort();
+    const controller=new AbortController();voiceAbort.current=controller;
+    await geminiLive(auth.current,lang,controller.signal,setConversation,(result)=>{
+      if(epoch!==speechGeneration.current)return;
+      setAsked(result.question);setAnswer(result.answer);setAnswerProvider(result.provider);setAnswerProviderError("");
+      run(async()=>setHistory(await api("/questions")));
+    },cloudImages,scope === "memory" ? sessionFilter || null : null);
   }
+  useEffect(()=>{
+    let stopped=false,inFlight=false,lastCount=0,lastTime=performance.now(),lastAdvance=null,oldPeer=null;
+    async function measure(){
+      if(stopped||inFlight)return;inFlight=true;
+      try{
+        if(video.current)video.current.dataset.viewerRecovery=JSON.stringify(viewerRecovery.current.snapshot());
+        const pc=peer.current;if(!pc){if(!stopped)setViewerStats(null);return;}
+        if(pc!==oldPeer){oldPeer=pc;lastCount=0;lastTime=performance.now();lastAdvance=lastTime;}
+        const report=await pc.getStats();if(stopped||pc!==peer.current)return;
+        const inbound=[...report.values()].find(row=>row.type==='inbound-rtp'&&(row.kind==='video'||row.mediaType==='video'));
+        // An ended RTP receiver may disappear from getStats while ICE still says connected.
+        // Keep checking the actual video decoder instead of abandoning the stale-frame timer.
+        const quality=video.current?.getVideoPlaybackQuality?.();
+        const counters=decoderCounters(inbound,quality);
+        const now=performance.now(),count=counters.decoded;
+        if(typeof count!=='number'){if(now-lastAdvance>5000)viewerRecovery.current.reconnect();setViewerStats({decoded:null,fps:null,age_ms:Math.round(now-lastAdvance),dropped:null});return;}
+        const advanced=Math.max(0,count-lastCount);if(advanced)lastAdvance=now;
+        if(lastAdvance!==null&&now-lastAdvance>5000&&viewerRecovery.current.active)viewerRecovery.current.reconnect();
+        setViewerStats({decoded:count,fps:Math.round(advanced*10000/Math.max(1,now-lastTime))/10,age_ms:Math.round(now-lastAdvance),dropped:counters.dropped,jitter_seconds:inbound?.jitter??null});
+        lastCount=count;lastTime=now;
+      }catch{/* Availability is unknown when a peer is closing. */}finally{inFlight=false;}
+    }
+    const timer=setInterval(measure,1000);return()=>{stopped=true;clearInterval(timer);};
+  },[]);
   useEffect(() => {
     document.documentElement.lang = lang;
     localStorage.setItem("wol-language", lang);
@@ -465,28 +452,22 @@ function App() {
   useEffect(() => () => stop(), []);
   useEffect(() => {
     if (!token || !backend) return;
-    let disposed = false,
-      timer;
+    let disposed = false, timer, inFlight=false;
+    const controller=new AbortController();
     async function poll() {
+      if(disposed || inFlight)return;
+      inFlight=true;
       try {
         if (!document.hidden) {
-          const next = await api("/status");
+          const next = await api("/status",{signal:controller.signal});
           if (!disposed) setStatus(next);
-          if (
-            !disposed &&
-            (page === 0 ||
-              page === 1 ||
-              (page === 2 && !term && !since && !until && !object && !sessionFilter))
-          ) {
-            const rows = await api("/observations");
-            if (!disposed) {
-              setLatest(rows[0] ?? null);
-              if (page === 2 || (!term && !since && !until && !object && !sessionFilter))
-                setItems(rows);
-            }
+          if (!disposed && [0,1,2].includes(page)) {
+            const params = page===2 ? new URLSearchParams({...(term?{q:term}:{}),...(since?{since:new Date(since).toISOString()}:{}),...(until?{until:new Date(until).toISOString()}:{}),...(object?{label:object}:{}),...(sessionFilter?{session_id:sessionFilter}:{})}) : new URLSearchParams();
+            const rows=await api('/observations'+(params.size?'?'+params.toString():''),{signal:controller.signal});
+            if (!disposed) {setItems(rows);if(page!==2 || !params.size)setLatest(rows[0]??null);}
           }
           if (!disposed && page === 4) {
-            const rows = await api("/questions");
+            const rows = await api("/questions",{signal:controller.signal});
             if (!disposed) setHistory(rows);
           }
         }
@@ -496,17 +477,48 @@ function App() {
           setError(e.message);
         }
       } finally {
-        if (!disposed) timer = setTimeout(poll, 10000);
+        inFlight=false;
+        if (!disposed) timer = setTimeout(poll, 3000);
       }
     }
-    timer = setTimeout(poll, 10000);
+    timer=setTimeout(poll,page===2?250:0);
+    const visible=()=>{if(!document.hidden){clearTimeout(timer);timer=setTimeout(poll,0);}};
+    document.addEventListener('visibilitychange',visible);
     return () => {
       disposed = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange',visible);
+      controller.abort();
     };
   }, [token, page, backend, term, since, until, object, sessionFilter]);
+  useEffect(()=>{
+    if(!alertsEnabled || !token || !backend || readOnly)return;
+    let stopped=false,timer;
+    const controller=new AbortController();alertAbort.current=controller;
+    async function poll(){
+      try{
+        if(!document.hidden){
+          const data=await api('/alerts',{method:'POST',signal:controller.signal,body:JSON.stringify({enabled:true,language:lang,audio:true})});
+          if(!stopped && data.event){
+            setAlertText(data.event.text+(data.event.audio_status ? ` (${data.event.audio_status})` : ''));
+          }
+        }
+      }catch(error){if(!stopped && error.name!=='AbortError')setAlertText(error.message);}
+      finally{if(!stopped)timer=setTimeout(poll,500);}
+    }
+    poll();return()=>{stopped=true;controller.abort();clearTimeout(timer);};
+  },[alertsEnabled,token,backend,readOnly,lang,conversation]);
+  useEffect(()=>{
+    if(!alertsEnabled || !token){if(!token){setAlertsEnabled(false);setCloudImages(false);}alertAbort.current?.abort();}
+  },[alertsEnabled,token]);
+  useEffect(()=>()=>{alertAbort.current?.abort();},[]);
   const names = pages[lang];
   const idle = l("Standby", "En attente");
+  const phase = cameraPhase(status);
+  const cameraLabel = {live:l('Receiving video','Vidéo reçue'), connecting:l('Connecting','Connexion'), stale:l('Video stale','Vidéo périmée'), idle, unknown}[phase];
+  const viewing = viewerPhase(connection, viewerStats);
+  const viewerLabel = {live:l('Playing live','Lecture en direct'), stale:l('Playback stale','Lecture périmée'), waiting_frames:l('Waiting for frames','En attente des images'), connecting:l('Connecting','Connexion'), idle}[viewing];
+  const totalSaved = savedCount(status);
   const go = (i) => {
     setPage(i);
     requestAnimationFrame(() => document.querySelector("main h1")?.focus());
@@ -544,7 +556,7 @@ function App() {
       </aside>
       <main id="workspace">
         <header>
-          <span className="crumb">Studio　/　{names[page]}</span>
+          <span className="crumb">Studio / {names[page]}</span>
           <label className="language">
             <span className="sr">Language / Langue</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
@@ -563,11 +575,17 @@ function App() {
             {error}
           </p>
         )}
+        {status?.metrics?.memory_error === 'SUPABASE_QUOTA' && (
+          <p className="notice storage-warning" role="status">
+            <strong>{l('New memory saves are paused.','Les nouveaux enregistrements sont suspendus.')}</strong>{' '}
+            {l('Supabase rejected a storage reservation. Existing memories remain available; live video and voice can continue. No records have been deleted.', 'Supabase a refusé une réservation de stockage. Les souvenirs existants restent disponibles ; la vidéo et la voix peuvent continuer. Aucun enregistrement n’a été supprimé.')}
+          </p>
+        )}
         {page === 0 && (
           <>
             <div className="hero">
               <div>
-                <small>WORLDOUTLOUD　/　VISION + AUDIO</small>
+                <small>WORLDOUTLOUD / VISION + AUDIO</small>
                 <h2>
                   {l("See through AI.", "Voyez grâce à l’IA.")}
                   <br />
@@ -583,7 +601,7 @@ function App() {
                         "Votre espace de vision en direct, de mémoire visuelle et de réponses vocales.",
                       )}
                 </p>
-                <button onClick={() => go(1)}>{names[1]}　→</button>
+                <button onClick={() => go(1)}>{names[1]} →</button>
               </div>
               <Signal />
             </div>
@@ -592,16 +610,14 @@ function App() {
               {[
                 [
                   names[1],
-                  status
-                    ? status.stream
-                      ? l("Publisher active", "Caméra active")
-                      : idle
-                    : unknown,
+                  cameraLabel,
                   1,
+                  status ? `${status.pipeline?.transport?.fps ?? 0} FPS · ${status.metrics?.received ?? 0} ${l('received','reçues')}` : l('Awaiting camera status','En attente de la caméra'),
+                  phase === 'live' ? 'live' : phase === 'stale' ? 'warning' : 'neutral',
                 ],
                 [
                   l("Processing server", "Serveur de traitement"),
-                  backend ? l("Reachable", "Accessible") : unknown,
+                  status ? l("Connected", "Connecté") : backend ? l('Awaiting status','En attente') : l('Laptop required','Ordinateur requis'),
                   0,
                 ],
                 [
@@ -621,12 +637,16 @@ function App() {
                   3,
                 ],
                 [
-                  l("Media session", "Session média"),
-                  playing ? l("Playing", "Lecture") : idle,
+                  l("Live viewer", "Lecteur en direct"),
+                  viewerLabel,
                   4,
+                  viewing === 'live' ? `${viewerStats?.fps ?? '—'} FPS` : l('Decoded frames confirm playback','Les images décodées confirment la lecture'),
+                  viewing === 'live' ? 'live' : viewing === 'stale' ? 'warning' : 'neutral',
                 ],
-              ].map(([name, value, id]) => (
-                <Metric key={name} {...{ name, value, id }} />
+                [names[2], totalSaved ?? '—', 2, l('Saved observations in your account','Observations enregistrées dans votre compte')],
+                [l('Voice conversation','Conversation vocale'), status?.pipeline?.voice?.active ? l('Active','Active') : idle, 3],
+              ].map(([name, value, id, detail, tone]) => (
+                <Metric key={name} {...{ name, value, id, detail, tone }} />
               ))}
             </div>
             <div className="summary">
@@ -645,7 +665,7 @@ function App() {
                     )}
                 </p>
               </div>
-              <button onClick={() => go(2)}>{names[2]}　→</button>
+              <button onClick={() => go(2)}>{names[2]} →</button>
             </div>
           </>
         )}
@@ -682,11 +702,18 @@ function App() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (signingIn) return;
+                  setLoginError("");
+                  setSigningIn(true);
                   run(async () => {
                     try {
                       await auth.current.signIn(email, password);
                       await refresh();
+                    } catch (failure) {
+                      setLoginError(failure.message);
+                      throw failure;
                     } finally {
+                      setSigningIn(false);
                       setPassword("");
                     }
                   });
@@ -707,12 +734,15 @@ function App() {
                   <input
                     type="password"
                     autoComplete="current-password"
+                    aria-describedby={loginError ? "login-error" : undefined}
+                    aria-invalid={Boolean(loginError)}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
                 </label>
-                <button type="submit" disabled={!config?.supabase_configured}>
+                {loginError && <p id="login-error" role="alert" className="error">{loginError}</p>}
+                <button type="submit" disabled={signingIn || !config?.supabase_configured}>
                   {t.signIn}
                 </button>
               </form>
@@ -771,6 +801,15 @@ function App() {
         </div>
         {page === 5 && (
           <section>
+            <label className="consent">
+              <input type="checkbox" checked={alertsEnabled} disabled={!token || !backend || readOnly}
+                onChange={event=>run(async()=>{
+                  setAlertsEnabled(event.target.checked);setAlertText('');
+                })}/>
+              {l('Experimental camera-view object announcements','Annonces expérimentales des objets visibles')}
+            </label>
+            <p>{l('Off by default; confirmed chair, bottle, backpack or laptop only. No navigation or safety advice.','Désactivé par défaut ; chaise, bouteille, sac ou ordinateur confirmés uniquement. Aucune indication de sécurité.')}</p>
+            {alertText && <p role="status">{alertText}</p>}
             <h2>{l("Display preferences", "Préférences d’affichage")}</h2>
             <p>
               {l(
@@ -872,6 +911,16 @@ function App() {
               {status?.metrics?.saved ?? "—"}
             </span>
           </div>
+          <div className="telemetry" role="status">
+            <span>{l('Quest capture FPS','FPS capture Quest')}: {status?.pipeline?.capture?.age_ms < 5000 ? status.pipeline.capture.capture_fps : '?'}</span>
+            <span>{l('Transport FPS','FPS transport')}: {status?.pipeline?.transport?.fps ?? '?'}</span>
+            <span>{l('Frame age (ms)','Âge de l’image (ms)')}: {status?.frame_age_ms ?? '?'}</span>
+            <span>{l('Stored observations (database)','Observations stockées (base)')}: {status?.pipeline?.storage?.total_ready ?? '?'}</span>
+            <span>{l('Processed / skipped','Traitées / ignorées')}: {status?.pipeline?.processing?.processed ?? '?'} / {status?.pipeline?.processing?.skipped ?? '?'}</span>
+            <span>{l('Viewer decoded / FPS / dropped','Images décodées / FPS / pertes')}: {viewerStats?.decoded ?? '?'} / {viewerStats?.fps ?? '?'} / {viewerStats?.dropped ?? '?'}</span>
+            <span>{l('Viewer last decoded frame (ms)','Dernière image décodée (ms)')}: {viewerStats?.age_ms ?? '?'}</span>
+            <span>{l('Cloud visual context','Contexte visuel cloud')}: {status?.pipeline?.voice?.visual_context ?? (cloudImages ? 'ready after voice starts' : 'consent required')}</span>
+          </div>
           {devices.length > 0 && (
             <label>
               {l("Camera device", "Appareil caméra")}
@@ -897,10 +946,19 @@ function App() {
               <p>{latest.text}</p>
             </details>
           )}
+          {status?.quest_observation && <p className="intro">Quest YOLOv9t · {new Date(status.quest_observation.camera_timestamp).toLocaleTimeString(lang)} · {l('Headset snapshot; not aligned to this viewer frame','Capture du casque ; non alignée sur cette image du lecteur')}</p>}
+          {status?.quest_observation?.surface_ahead && (
+            <p>
+              {status.quest_observation.surface_ahead.distance_m == null
+                ? l("Surface ahead: distance unavailable", "Surface devant vous : distance indisponible")
+                : l("Surface ahead", "Surface devant vous") + " · ≈ " +
+                  new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(status.quest_observation.surface_ahead.distance_m) + " m"}
+            </p>
+          )}
           {status?.quest_observation?.objects?.map((o, i) => (
             <span className="chip" key={i}>
-              {o.label} · {Math.round(o.confidence * 100)}%{" "}
-              {o.distance_m != null ? `≈ ${o.distance_m} m` : ""}
+              {detectionSource(o.source,lang)} · {o.label} · {Math.round(o.confidence * 100)}%{" "}
+              {o.distance_m != null ? l(`surface ~${o.distance_m} m`, `surface ~${o.distance_m} m`) : o.distance_status === 'camera_moved_since_capture' ? l('hold still','restez immobile') : l('distance uncertain','distance incertaine')}
             </span>
           ))}
           <label className="consent">
@@ -1020,30 +1078,16 @@ function App() {
               <option value="memory">{t.memory}</option>
             </select>
           </label>
-          <label>
-            {lang === "en" ? "Speech processing" : "Traitement vocal"}
-            <select
-              value={speechEngine}
-              onChange={(e) => {
-                speechGeneration.current++;
-                localSpeechAbort.current?.abort();
-                recognition.current?.abort();
-                setSpeechConsent(false);
-                setSpeechEngine(e.target.value);
-              }}
-            >
-              <option value="browser">
-                {lang === "en"
-                  ? "Browser recognition (may use vendor service)"
-                  : "Reconnaissance navigateur (service externe possible)"}
-              </option>
-              <option value="local">
-                {lang === "en"
-                  ? "Local Vosk and Piper on the server"
-                  : "Vosk et Piper locaux sur le serveur"}
-              </option>
-            </select>
+          <label className="consent">
+            <input type="checkbox" checked={cloudImages} disabled={!token || readOnly || !status?.gemini_vision || !!status.gemini_vision.error}
+              onChange={event=>setCloudImages(event.target.checked)}/>
+            {l('Allow redacted images for this configured cloud AI; off by default.','Autoriser les images masquees pour cette IA distante configuree ; desactive par defaut.')}
           </label>
+          <p role="status">
+            Gemini vision: {status?.gemini_vision?.model || config?.gemini_vision?.model || "gemini-3.5-flash-lite"} - {status?.gemini_vision?.status || config?.gemini_vision?.status || "UNVERIFIED"} {status?.gemini_vision?.error || config?.gemini_vision?.error || ""}
+            <br />Gemini Live: {status?.gemini_live?.model || config?.gemini_live?.model || "gemini-3.8-live"} - {status?.gemini_live?.status || config?.gemini_live?.status || "UNVERIFIED"} {status?.gemini_live?.error || config?.gemini_live?.error || ""}
+          </p>
+          <p>{l("Speech: Gemini Live only (EN / FR)","Voix : Gemini Live uniquement (EN / FR)")}</p>
           <label className="consent">
             <input
               type="checkbox"
@@ -1052,18 +1096,12 @@ function App() {
                 setSpeechConsent(e.target.checked);
                 if (!e.target.checked) {
                   speechGeneration.current++;
-                  recognition.current?.abort();
-                  localSpeechAbort.current?.abort();
+                  voiceAbort.current?.abort();
                 }
               }}
             />
-            {speechEngine === "local"
-              ? lang === "en"
-                ? "Allow up to six seconds of microphone audio for local server processing."
-                : "Autoriser six secondes d\u2019audio pour le traitement local du serveur."
-              : lang === "en"
-                ? "Allow browser speech recognition; it may send audio to the browser vendor."
-                : "Autoriser la reconnaissance vocale du navigateur ; l\u2019audio peut \u00eatre envoy\u00e9 \u00e0 son fournisseur."}
+            {l("Allow microphone audio to Gemini Live through the authenticated server; free-tier content may improve Google products.","Autoriser le microphone vers Gemini Live via le serveur authentifi\u00e9 ; les donn\u00e9es gratuites peuvent am\u00e9liorer les produits Google.")}
+
           </label>
           <p role="status">
             {{
@@ -1098,9 +1136,7 @@ function App() {
           <button
             onClick={() => {
               speechGeneration.current++;
-              recognition.current?.abort();
-              localSpeechAbort.current?.abort();
-              window.speechSynthesis?.cancel();
+              voiceAbort.current?.abort();
               setConversation("idle");
             }}
           >
@@ -1114,6 +1150,7 @@ function App() {
                 "Votre réponse fondée sur des observations apparaîtra ici.",
               )}
           </p>
+          {answer && ['gemini','gemini-live'].includes(answerProvider) && <p>{l('Model interpretation; compare with the cited visual evidence.','Interprétation du modèle ; comparez aux preuves visuelles citées.')}</p>}
           {answer && <p role="status">{l("Answer provider: ", "Moteur de réponse : ")}{answerProvider || l("not reported", "non indiqué")}{answerProviderError ? ` (${answerProviderError})` : ""}</p>}
           {supporting.length > 0 && (
             <ul
@@ -1352,7 +1389,7 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
         <h2>Observation</h2>
         {url && <img src={url} alt={item.text || "Observation"} />}
         <p>{item.text}</p>
-        <p>{item.objects.map((o) => o.label).join(" · ")}</p>
+        <p>{item.objects.map((o) => `${o.label} (${detectionSource(o.source,lang)})`).join(" · ")}</p>
         <time>{new Date(item.timestamp).toLocaleString(lang)}</time>
         <form method="dialog">
           <button autoFocus>{lang === "en" ? "Close" : "Fermer"}</button>
@@ -1362,7 +1399,7 @@ function Observation({ item, token, remove, text, lang, readOnly }) {
       <p>{item.text}</p>
       <p>
         {item.objects
-          .map((o) => `${o.label} (${Math.round(o.confidence * 100)}%)`)
+          .map((o) => `${o.label} (${Math.round(o.confidence * 100)}%; ${detectionSource(o.source,lang)})`)
           .join(", ")}
       </p>
       <button

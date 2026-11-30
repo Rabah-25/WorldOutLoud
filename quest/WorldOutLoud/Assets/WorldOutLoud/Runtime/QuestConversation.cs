@@ -22,45 +22,76 @@ namespace WorldOutLoud
         ClientWebSocket socket;
         CancellationTokenSource cancellation;
         readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
-        readonly ConcurrentQueue<byte[]> microphoneChunks = new ConcurrentQueue<byte[]>();
+        readonly struct MicrophonePacket
+        {
+            public readonly byte[] Bytes; public readonly long Captured;
+            public MicrophonePacket(byte[] bytes) { Bytes = bytes; Captured = System.Diagnostics.Stopwatch.GetTimestamp(); }
+        }
+        readonly ConcurrentQueue<MicrophonePacket> microphoneChunks = new ConcurrentQueue<MicrophonePacket>();
+        long microphoneQueueUs, callbackDelayUs = -1000, pendingPlaybackStamp, droppedPlaybackSamples;
+        long expiredInputChunks, reconnects, underrunBlocks, invalidOutputChunks, inputRoundTripUs = -1000;
+        volatile bool microphoneReady;
+        int outputRate, outputPhase;
+        float heldOutput;
+        bool hasOutput, turnPlaying;
+        public float MicrophonePeak { get; private set; }
+        public int MicrophoneRate { get; private set; }
+        public int MicrophoneChannels { get; private set; }
+        public double MicrophoneQueueMs => Interlocked.Read(ref microphoneQueueUs) / 1000.0;
+        public double PlaybackCallbackDelayMs => Interlocked.Read(ref callbackDelayUs) / 1000.0;
+        public long DroppedPlaybackSamples => Interlocked.Read(ref droppedPlaybackSamples);
+        public long ExpiredInputChunks => Interlocked.Read(ref expiredInputChunks);
+        public long Reconnects => Interlocked.Read(ref reconnects);
+        public long UnderrunBlocks => Interlocked.Read(ref underrunBlocks);
+        public long InvalidOutputChunks => Interlocked.Read(ref invalidOutputChunks);
+        public double InputRoundTripMs => Interlocked.Read(ref inputRoundTripUs) / 1000.0;
         readonly ConcurrentQueue<string> notifications = new ConcurrentQueue<string>();
         readonly ConcurrentQueue<float> playback = new ConcurrentQueue<float>();
         AudioClip microphoneClip, outputClip;
         Coroutine capture;
         int readPosition;
         string resumeId;
-        bool fallback;
         bool telemetryBusy;
-        readonly List<byte> utterance = new List<byte>();
         double lastVoice;
-        bool fallbackBusy;
+        long droppedAudioChunks;
+        long outputSamplesConsumed;
+        public int MicrophoneQueuedChunks => microphoneChunks.Count;
+        public long DroppedMicrophoneChunks => Interlocked.Read(ref droppedAudioChunks);
+        public int SpeakerQueuedSamples => playback.Count;
+        public long OutputSamplesConsumed => Interlocked.Read(ref outputSamplesConsumed);
+        readonly object playbackGate = new object();
         readonly HashSet<UnityWebRequest> requests = new HashSet<UnityWebRequest>();
         public void Begin(QuestSession owner)
         {
             StopConversation();
             session = owner;
             Detector.Observed += SendTelemetry;
-            if (!session.Config.enable_live_voice && !session.Config.enable_fallback_voice)
-                return;
             cancellation = new CancellationTokenSource();
-            fallback = !session.Config.enable_live_voice;
-            outputClip = AudioClip.Create("WOL output", 24000, 1, 24000, true, FillAudio);
+            outputRate = AudioSettings.outputSampleRate;
+            // A silent carrier keeps the AudioSource running. Mix PCM at DSP-block cadence,
+            // avoiding the streaming clip's much larger read-ahead buffer.
+            outputClip = AudioClip.Create("WOL output carrier", 1024, 1, outputRate, false);
             Speaker.clip = outputClip;
             Speaker.loop = true;
             Speaker.Play();
+            StartCoroutine(AlertLoop());
+            if (!session.Config.enable_live_voice) return;
             capture = StartCoroutine(Capture());
-            if (!fallback)
-                _ = ConnectLoop(cancellation.Token);
+            var connectionToken = cancellation.Token;
+            _ = Task.Run(() => ConnectLoop(connectionToken));
         }
 
         async Task ConnectLoop(CancellationToken token)
         {
-            for (int attempt = 0; attempt < 4 && !token.IsCancellationRequested; attempt++)
+            int failures = 0;
+            while (!token.IsCancellationRequested)
             {
                 var connection = new ClientWebSocket();
                 using var attemptCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
                 var attemptToken = attemptCancellation.Token;
                 Task sending = null;
+                (bool Ready, int RetrySeconds) recovery = (false, 0);
+                var readySignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 try
                 {
                     socket = connection;
@@ -70,10 +101,17 @@ namespace WorldOutLoud
                     }.Uri;
                     attemptCancellation.CancelAfter(TimeSpan.FromSeconds(20));
                     await connection.ConnectAsync(uri, attemptToken);
-                    attemptCancellation.CancelAfter(Timeout.InfiniteTimeSpan);
-                    await Send(connection, new { token = session.Auth.AccessToken, language = session.Config.language, resume_id = resumeId, allow_images = session.Config.allow_cloud_images }, attemptToken);
-                    sending = SendAudio(connection, attemptToken);
-                    await Receive(connection, attemptToken);
+                    attemptCancellation.CancelAfter(TimeSpan.FromSeconds(25));
+                    var hello = new JObject { ["token"] = session.Auth.AccessToken, ["language"] = session.Config.language,
+                        ["resume_id"] = resumeId, ["allow_images"] = session.Config.allow_cloud_images };
+#if WORLDOUTLOUD_HIL
+                    hello["image_budget_session"] = session.HilRunName;
+#endif
+                    await Send(connection, hello, attemptToken); hello.RemoveAll();
+                    sending = SendAudio(connection, readySignal.Task, attemptToken);
+                    var receiving = Receive(connection, attemptCancellation, readySignal);
+                    if (await Task.WhenAny(sending, receiving) == sending) attemptCancellation.Cancel();
+                    recovery = await receiving;
                 }
                 catch (OperationCanceledException)
                 {
@@ -82,13 +120,20 @@ namespace WorldOutLoud
                 catch (Exception)
                 {
                     if (!token.IsCancellationRequested)
-                        notifications.Enqueue("Live disconnected; bounded recovery");
+                        notifications.Enqueue("Live disconnected; automatic recovery");
                 }
                 finally
                 {
                     // Drain the sender for THIS connection before another attempt starts.
                     // A previous session must never abort or send through a new socket.
                     attemptCancellation.Cancel();
+                    if (!token.IsCancellationRequested)
+                    {
+                        microphoneReady = false;
+                        while (microphoneChunks.TryDequeue(out _)) Interlocked.Increment(ref expiredInputChunks);
+                        // A transport close does not invalidate audio already received.
+                        lock (playbackGate) turnPlaying = false;
+                    }
                     connection.Abort();
                     if (sending != null)
                     {
@@ -98,12 +143,15 @@ namespace WorldOutLoud
                     connection.Dispose();
                     if (ReferenceEquals(socket, connection)) socket = null;
                 }
-                if (fallback || token.IsCancellationRequested) break;
-                try { await Task.Delay(Math.Min(8000, 1000 * (1 << attempt)), token); }
+                if (token.IsCancellationRequested) break;
+                Interlocked.Increment(ref reconnects);
+                failures = recovery.Ready ? 0 : Math.Min(6, failures + 1);
+                int delay = Math.Max(recovery.RetrySeconds, recovery.Ready ? 1 : Math.Min(60, 1 << failures));
+                if (recovery.Ready || recovery.RetrySeconds == 0)
+                    notifications.Enqueue($"Live reconnecting in {delay}s; camera remains independent");
+                try { await Task.Delay(TimeSpan.FromSeconds(delay), token); }
                 catch (OperationCanceledException) { break; }
             }
-            if (!token.IsCancellationRequested && !fallback)
-                notifications.Enqueue("Live recovery exhausted; stop/start required");
         }
 
         async Task Send(ClientWebSocket connection, object message, CancellationToken token)
@@ -120,19 +168,32 @@ namespace WorldOutLoud
             }
         }
 
-        async Task SendAudio(ClientWebSocket connection, CancellationToken token)
+        async Task SendAudio(ClientWebSocket connection, Task ready, CancellationToken token)
         {
-            while (!token.IsCancellationRequested && connection.State == WebSocketState.Open && !fallback)
+            int packets = 0;
+            await Task.WhenAny(ready, Task.Delay(Timeout.Infinite, token));
+            while (!token.IsCancellationRequested && connection.State == WebSocketState.Open)
             {
                 if (microphoneChunks.TryDequeue(out var chunk))
-                    await Send(connection, new { audio = Convert.ToBase64String(chunk) }, token);
+                {
+                    double queued = (System.Diagnostics.Stopwatch.GetTimestamp() - chunk.Captured) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                    if (queued > 160) { Interlocked.Increment(ref expiredInputChunks); continue; }
+                    Interlocked.Exchange(ref microphoneQueueUs, (long)(queued * 1000));
+                    await Send(connection, new { audio = Convert.ToBase64String(chunk.Bytes), queue_chunks = microphoneChunks.Count,
+                        dropped_audio_chunks = Interlocked.Read(ref droppedAudioChunks), expired_audio_chunks = ExpiredInputChunks,
+                        playback_queue_ms = SpeakerQueuedSamples / 24, underrun_blocks = UnderrunBlocks, reconnects = Reconnects,
+                        input_probe = ++packets % 50 == 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L,
+                        capture_to_send_ms = queued }, token);
+                }
                 else
                     await Task.Delay(10, token);
             }
         }
 
-        async Task Receive(ClientWebSocket connection, CancellationToken token)
+        async Task<(bool Ready, int RetrySeconds)> Receive(ClientWebSocket connection, CancellationTokenSource attempt, TaskCompletionSource<bool> signal)
         {
+            var token = attempt.Token;
+            bool ready = false;
             var buffer = new byte[8192];
             while (connection.State == WebSocketState.Open && !token.IsCancellationRequested)
             {
@@ -142,7 +203,7 @@ namespace WorldOutLoud
                 {
                     result = await connection.ReceiveAsync(new ArraySegment<byte>(buffer), token);
                     if (result.MessageType == WebSocketMessageType.Close)
-                        return;
+                        return (ready, 0);
                     if (message.Count + result.Count > 2000000)
                         throw new InvalidOperationException("Message limit");
                     for (int i = 0; i < result.Count; i++)
@@ -151,31 +212,44 @@ namespace WorldOutLoud
                 while (!result.EndOfMessage);
                 token.ThrowIfCancellationRequested();
                 var data = JObject.Parse(Encoding.UTF8.GetString(message.ToArray()));
+                long probe = (long?)data["input_probe"] ?? 0;
+                if (probe > 0 && probe <= System.Diagnostics.Stopwatch.GetTimestamp())
+                    Interlocked.Exchange(ref inputRoundTripUs, (long)((System.Diagnostics.Stopwatch.GetTimestamp() - probe) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
                 if (data["resume_id"] != null)
                     resumeId = (string)data["resume_id"];
                 if (data["ready"] != null)
+                {
+                    ready = true;
+                    attempt.CancelAfter(Timeout.InfiniteTimeSpan);
+                    microphoneReady = true;
+                    signal.TrySetResult(true);
                     notifications.Enqueue("Live session ready (provider handshake)");
+                }
                 if (data["error"] != null)
                 {
-                    fallback = session.Config.enable_fallback_voice;
-                    notifications.Enqueue("Live unavailable; fallback " + (fallback ? "enabled" : "disabled"));
-                    return;
+                    int delay = Math.Clamp((int?)data["retry_after_seconds"] ?? 60, 1, 86400);
+                    notifications.Enqueue($"Gemini Live: {(string)data["error"]}; retry in {delay}s. Camera continues.");
+                    return (false, delay);
                 }
 
-                if (data["reconnect"] != null)
-                    return;
                 var content = data["serverContent"];
                 if ((bool? )content?["interrupted"] == true)
                     ClearPlayback();
-                var parts = content?["modelTurn"]?["parts"] as JArray;
-                if (parts != null)
+                else if (content?["modelTurn"]?["parts"] is JArray parts)
                     foreach (var part in parts)
                     {
                         var inline = part["inlineData"];
-                        if (inline != null && ((string)inline["mimeType"]).StartsWith("audio/pcm"))
-                            QueueAudio(Convert.FromBase64String((string)inline["data"]));
+                        if (inline == null || !((string)inline["mimeType"] ?? "").StartsWith("audio/pcm")) continue;
+                        if (!TryDecodeAudio((string)inline["mimeType"], (string)inline["data"], out var pcm))
+                        { Interlocked.Increment(ref invalidOutputChunks); continue; }
+                        lock (playbackGate) { if (!token.IsCancellationRequested) { QueueAudio(pcm); turnPlaying = true; } }
                     }
+                if ((bool?)content?["generationComplete"] == true || (bool?)content?["turnComplete"] == true)
+                    lock (playbackGate) turnPlaying = false;
+                if (data["reconnect"] != null)
+                    return (ready, 1);
             }
+            return (ready, 0);
         }
 
         IEnumerator Capture()
@@ -201,47 +275,52 @@ namespace WorldOutLoud
                 yield break;
             }
 
-            var samples = new float[1600];
+            MicrophoneRate = microphoneClip.frequency; MicrophoneChannels = microphoneClip.channels;
+            const int framesPerChunk = 640;
+            if (MicrophoneChannels < 1) yield break;
+            var samples = new float[framesPerChunk * MicrophoneChannels];
+            double lastCaptureTick = Time.realtimeSinceStartupAsDouble;
             while (session.Active)
             {
                 int write = Microphone.GetPosition(null);
+                if (write < 0) { yield return null; continue; }
                 int available = (write - readPosition + microphoneClip.samples) % microphoneClip.samples;
-                if (available >= samples.Length)
+                if (!microphoneReady) { readPosition = write; lastCaptureTick = Time.realtimeSinceStartupAsDouble; }
+                else if (available > framesPerChunk * 4 || Time.realtimeSinceStartupAsDouble - lastCaptureTick > .3)
                 {
-                    microphoneClip.GetData(samples, readPosition);
-                    readPosition = (readPosition + samples.Length) % microphoneClip.samples;
-                    var bytes = new byte[samples.Length * 2];
-                    float energy = 0;
-                    for (int i = 0; i < samples.Length; i++)
+                    readPosition = (write - framesPerChunk + microphoneClip.samples) % microphoneClip.samples;
+                    available = framesPerChunk;
+                    Interlocked.Increment(ref droppedAudioChunks);
+                }
+                lastCaptureTick = Time.realtimeSinceStartupAsDouble;
+                if (microphoneReady && available >= framesPerChunk && microphoneClip.GetData(samples, readPosition))
+                {
+                    readPosition = (readPosition + framesPerChunk) % microphoneClip.samples;
+                    var bytes = new byte[framesPerChunk * 2];
+                    float energy = 0, peak = 0;
+                    for (int i = 0; i < framesPerChunk; i++)
                     {
-                        short pcm = (short)(Mathf.Clamp(samples[i], -1f, 1f) * 32767);
+                        float sample = 0;
+                        for (int channel = 0; channel < MicrophoneChannels; channel++) sample += samples[i * MicrophoneChannels + channel];
+                        sample /= MicrophoneChannels;
+                        short pcm = (short)(Mathf.Clamp(sample, -1f, 1f) * 32767);
                         bytes[i * 2] = (byte)pcm;
                         bytes[i * 2 + 1] = (byte)(pcm >> 8);
-                        energy += samples[i] * samples[i];
+                        energy += sample * sample; peak = Mathf.Max(peak, Mathf.Abs(sample));
                     }
 
-                    bool voiced = energy / samples.Length > .0004f;
+                    MicrophonePeak = peak;
+                    bool voiced = energy / framesPerChunk > .0004f;
                     if (voiced)
                     {
                         lastVoice = Time.realtimeSinceStartupAsDouble;
-                        ClearPlayback();
+                        // Gemini interruption events, not room noise or speaker echo, clear playback.
+
                     }
 
-                    if (!fallback)
-                    {
-                        if (microphoneChunks.Count < 8)
-                            microphoneChunks.Enqueue(bytes);
-                    }
-                    else if (session.Config.enable_fallback_voice && !fallbackBusy)
-                    {
-                        if (voiced || utterance.Count > 0)
-                            utterance.AddRange(bytes);
-                        if (utterance.Count > 0 && (Time.realtimeSinceStartupAsDouble - lastVoice > .7 || utterance.Count >= 192000))
-                        {
-                            StartCoroutine(Fallback(utterance.ToArray()));
-                            utterance.Clear();
-                        }
-                    }
+                    while (microphoneChunks.Count >= 4 && microphoneChunks.TryDequeue(out _)) Interlocked.Increment(ref droppedAudioChunks);
+                    microphoneChunks.Enqueue(new MicrophonePacket(bytes));
+
                 }
 
                 while (notifications.TryDequeue(out var note))
@@ -250,26 +329,27 @@ namespace WorldOutLoud
             }
         }
 
-        IEnumerator Fallback(byte[] pcm)
+        IEnumerator AlertLoop()
         {
-            fallbackBusy = true;
-            var json = JsonConvert.SerializeObject(new { audio = Convert.ToBase64String(pcm), language = session.Config.language });
-            using (var request = Post("/api/speech", json))
+            while (session.Active)
             {
-                yield return request.SendWebRequest();
-                if (request.result == UnityWebRequest.Result.Success)
+                if (session.Config.enable_proactive_alerts && playback.IsEmpty)
                 {
-                    var result = JObject.Parse(request.downloadHandler.text);
-                    // Fallback server resamples its output to the same 24kHz playback contract.
-                    QueueAudio(Convert.FromBase64String((string)result["audio"]));
-                    session.Status = ((string)result["provider"] ?? "provider not reported") + " / local speech: " + (string)result["answer"];
+                    using (var request = Post("/api/alerts", JsonConvert.SerializeObject(new { enabled = true, language = session.Config.language, audio = true })))
+                    {
+                        request.timeout = 10;
+                        yield return request.SendWebRequest();
+                        requests.Remove(request);
+                        if (request.result == UnityWebRequest.Result.Success && session.Active && session.Config.enable_proactive_alerts && Time.realtimeSinceStartupAsDouble - lastVoice > 1)
+                        {
+                            var item = JObject.Parse(request.downloadHandler.text)["event"] as JObject;
+                            // Announcements are spoken only by the active Gemini Live socket.
+                            if (item?["text"] != null) session.Status = "Experimental alert: " + (string)item["text"] + (item["audio_status"] != null ? " / " + (string)item["audio_status"] : "");
+                        }
+                    }
                 }
-                else
-                    session.Status = "Fallback unavailable: " + request.responseCode;
-                requests.Remove(request);
+                yield return new WaitForSeconds(.5f);
             }
-
-            fallbackBusy = false;
         }
 
         void SendTelemetry(DetectionBatch batch)
@@ -301,22 +381,78 @@ namespace WorldOutLoud
             return request;
         }
 
-        void FillAudio(float[] samples)
+        void OnAudioFilterRead(float[] samples, int channels)
         {
-            for (int i = 0; i < samples.Length; i++)
-                samples[i] = playback.TryDequeue(out var value) ? value : 0;
+            Array.Clear(samples, 0, samples.Length);
+            if (outputRate <= 0 || channels <= 0 || !Monitor.TryEnter(playbackGate)) return;
+            long consumed = 0;
+            bool missing = false;
+            try
+            {
+                // Integer phase preserves duration at any mixer rate. At 48 kHz each
+                // 24 kHz speech sample is played for two mixer frames.
+                for (int i = 0; i < samples.Length; i += channels)
+                {
+                    if (!hasOutput)
+                    {
+                        if (!playback.TryDequeue(out heldOutput)) { missing = true; break; }
+                        hasOutput = true;
+                        consumed++;
+                    }
+                    for (int channel = 0; channel < channels; channel++) samples[i + channel] = heldOutput;
+                    outputPhase += 24000;
+                    while (outputPhase >= outputRate)
+                    {
+                        outputPhase -= outputRate;
+                        if (!hasOutput && playback.TryDequeue(out _)) consumed++;
+                        hasOutput = false;
+                    }
+                }
+                if (missing && turnPlaying) Interlocked.Increment(ref underrunBlocks);
+                RecordPlayback(consumed);
+            }
+            finally { Monitor.Exit(playbackGate); }
+        }
+
+        static bool TryDecodeAudio(string mime, string encoded, out byte[] pcm)
+        {
+            pcm = null;
+            if (mime != "audio/pcm;rate=24000" || string.IsNullOrEmpty(encoded)) return false;
+            try { pcm = Convert.FromBase64String(encoded); }
+            catch (FormatException) { return false; }
+            return pcm.Length > 0 && pcm.Length % 2 == 0;
+        }
+
+        void RecordPlayback(long consumed)
+        {
+            Interlocked.Add(ref outputSamplesConsumed, consumed);
+            if (consumed > 0)
+            {
+                long stamp = Interlocked.Exchange(ref pendingPlaybackStamp, 0);
+                if (stamp > 0) Interlocked.Exchange(ref callbackDelayUs,
+                    (long)((System.Diagnostics.Stopwatch.GetTimestamp() - stamp) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
+            }
         }
 
         void QueueAudio(byte[] bytes)
         {
-            for (int i = 0; i + 1 < bytes.Length && playback.Count < 240000; i += 2)
+            if (playback.IsEmpty) Interlocked.Exchange(ref pendingPlaybackStamp, System.Diagnostics.Stopwatch.GetTimestamp());
+            int count = Math.Min(bytes.Length / 2, Math.Max(0, 144000 - playback.Count));
+            Interlocked.Add(ref droppedPlaybackSamples, bytes.Length / 2 - count);
+            for (int sample = 0; sample < count; sample++)
+            {
+                int i = sample * 2;
                 playback.Enqueue((short)(bytes[i] | bytes[i + 1] << 8) / 32768f);
+            }
         }
 
         void ClearPlayback()
         {
-            while (playback.TryDequeue(out _))
+            lock (playbackGate)
             {
+                while (playback.TryDequeue(out _)) { }
+                hasOutput = false; heldOutput = 0; outputPhase = 0; turnPlaying = false;
+                Interlocked.Exchange(ref pendingPlaybackStamp, 0);
             }
         }
 
@@ -331,30 +467,32 @@ namespace WorldOutLoud
 
         public void StopConversation()
         {
-            Detector.Observed -= SendTelemetry;
+            microphoneReady = false;
+            if (Detector != null) Detector.Observed -= SendTelemetry;
             cancellation?.Cancel();
             socket?.Abort();
             StopAllCoroutines();
             foreach (var request in requests) request.Abort();
             requests.Clear();
             telemetryBusy = false;
-            fallbackBusy = false;
             if (capture != null)
                 StopCoroutine(capture);
             capture = null;
-            Microphone.End(null);
+            if (microphoneClip != null) Microphone.End(null);
             while (microphoneChunks.TryDequeue(out _))
             {
             }
 
+            while (notifications.TryDequeue(out _)) { }
+
             ClearPlayback();
-            utterance.Clear();
             if (Speaker != null)
                 Speaker.Stop();
             if (microphoneClip != null)
                 Destroy(microphoneClip);
             if (outputClip != null)
                 Destroy(outputClip);
+            MicrophonePeak = 0; MicrophoneRate = 0; MicrophoneChannels = 0;
             readPosition = 0;
             resumeId = null;
         }

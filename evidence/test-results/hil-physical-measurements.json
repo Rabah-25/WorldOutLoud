@@ -1,0 +1,92 @@
+{
+  "scope": "actual Quest and real backend only; no synthetic video or provider mocks",
+  "runs": [
+    {
+      "run": "hil-operation-20261127-061342",
+      "samples": 18,
+      "native_frames_max": 0,
+      "native_fps_max": 0,
+      "native_inferences_max": 0,
+      "objects_max": 0,
+      "samples_with_depth": 0,
+      "speaker_samples_consumed_max": 0,
+      "rtp_received_max": 0,
+      "saved_this_backend_max": 0,
+      "persisted_owner_count_max": 0,
+      "live_images_sent_max": 0,
+      "voice_output_samples_max": 0
+    },
+    {
+      "run": "hil-operation-20261127-061512",
+      "samples": 50,
+      "native_frames_max": 3173,
+      "native_fps_max": 29.999467849731445,
+      "native_inferences_max": 220,
+      "objects_max": 2,
+      "samples_with_depth": 12,
+      "speaker_samples_consumed_max": 19201,
+      "rtp_received_max": 3187,
+      "saved_this_backend_max": 15,
+      "persisted_owner_count_max": 15,
+      "live_images_sent_max": 0,
+      "voice_output_samples_max": 34081
+    },
+    {
+      "run": "hil-operation-20261127-061950",
+      "samples": 50,
+      "native_frames_max": 1941,
+      "native_fps_max": 29.885141372680664,
+      "native_inferences_max": 380,
+      "objects_max": 2,
+      "samples_with_depth": 7,
+      "speaker_samples_consumed_max": 302163,
+      "rtp_received_max": 2271,
+      "saved_this_backend_max": 11,
+      "persisted_owner_count_max": 26,
+      "live_images_sent_max": 1,
+      "voice_output_samples_max": 151441
+    },
+    {
+      "run": "hil-operation-20261127-062322",
+      "samples": 36,
+      "native_frames_max": 2041,
+      "native_fps_max": 29.92763900756836,
+      "native_inferences_max": 497,
+      "objects_max": 2,
+      "samples_with_depth": 12,
+      "speaker_samples_consumed_max": 546009,
+      "rtp_received_max": 3922,
+      "saved_this_backend_max": 19,
+      "persisted_owner_count_max": 34,
+      "live_images_sent_max": 0,
+      "voice_output_samples_max": 243846
+    },
+    {
+      "run": "hil-operation-20261127-062822",
+      "samples": 25,
+      "native_frames_max": 1586,
+      "native_fps_max": 29.981409072875977,
+      "native_inferences_max": 606,
+      "objects_max": 2,
+      "samples_with_depth": 2,
+      "speaker_samples_consumed_max": 810495,
+      "rtp_received_max": 5667,
+      "saved_this_backend_max": 25,
+      "persisted_owner_count_max": 41,
+      "live_images_sent_max": 0,
+      "voice_output_samples_max": 276007
+    }
+  ],
+  "latest_reconnect_retest": "BLOCKED by temporary HTTPS DNS loss and app USB test socket unavailable; earlier streaming measurement preserved",
+  "owner_feedback": {
+    "audible_responses": true,
+    "speech_latency": "owner reports slow",
+    "live_current_scene": "owner reports cannot see during image-OFF video test; one image transfer verified during image-ON test, semantic quality not accepted"
+  },
+  "image_consent": {
+    "selected_test_images_sent": 3,
+    "live_images": 1,
+    "vision_requests": 2,
+    "further_image_sharing": false
+  }
+}

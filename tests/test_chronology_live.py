@@ -39,4 +39,5 @@ def test_real_stored_english_french_chronology_and_deleted_evidence(monkeypatch)
             finally:
                 for key in keys:await repo.delete(key)
                 await repo.end_session(session)
+                await repo.end_session(session)
     asyncio.run(scenario())

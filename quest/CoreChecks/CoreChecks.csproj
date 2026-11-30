@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
   <ItemGroup><Compile Include="Program.cs"/><Compile Include="../WorldOutLoud/Assets/WorldOutLoud/Core/CaptureLifecycle.cs" Link="CaptureLifecycle.cs"/><Compile Include="../WorldOutLoud/Assets/WorldOutLoud/Core/DetectionMath.cs" Link="DetectionMath.cs"/><Compile Include="../WorldOutLoud/Assets/WorldOutLoud/Core/LoginDraft.cs" Link="LoginDraft.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../WorldOutLoud/Assets/WorldOutLoud/Core/OverlayState.cs" Link="OverlayState.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../WorldOutLoud/Assets/WorldOutLoud/Core/SessionIntent.cs" Link="SessionIntent.cs"/></ItemGroup>
 </Project>

@@ -1,0 +1,23 @@
+{
+  "utc": "2026-11-29T14:12:46.825558+00:00",
+  "head": "3d90849d10b82926611739c5ce26845f285f35dc",
+  "branch": "feature/final-ai-network-integration",
+  "tracking_difference": "0\t0",
+  "permanent_dashboard": "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev",
+  "https_config_http": 200,
+  "anonymous_private_http": 401,
+  "discovery_http": 200,
+  "backend_instance_matched": true,
+  "server_receiving_now": false,
+  "last_rtp_age_ms": 360578.0,
+  "voice_active_now": false,
+  "device_timestamp": "2026-11-29T14:07:20.2752230Z",
+  "device_snapshot_age_seconds": 359.977884,
+  "device_snapshot_is_current": false,
+  "owner_authorized_live_services_kept_running": true,
+  "temporary_source_credential_asset_exists": false,
+  "application_process_running": true,
+  "fatal_app_marker_present": false,
+  "pause_markers_present": true,
+  "interpretation": "Backend/discovery are running. No fresh media at this snapshot; last device diagnostic is stale. Earlier normal-app physical acceptance is separate. Reopen/resume WorldOutLoud while worn; no system changes are required."
+}

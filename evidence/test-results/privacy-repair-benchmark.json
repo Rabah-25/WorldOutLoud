@@ -1,0 +1,55 @@
+{
+  "scope": "real local CPU runs on authored face-free and public-domain face fixtures; not owner screenshot or physical acceptance",
+  "checks": [
+    {
+      "fixture": "authored monitor and chair, no faces",
+      "implementation": "six_cascade_baseline",
+      "median_ms": 62.45,
+      "mask_coverage": 0.0
+    },
+    {
+      "fixture": "authored monitor and chair, no faces",
+      "implementation": "validated_yunet",
+      "median_ms": 17.82,
+      "mask_coverage": 0.0
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "implementation": "six_cascade_baseline",
+      "median_ms": 222.7,
+      "mask_coverage": 0.0977
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "implementation": "validated_yunet",
+      "median_ms": 18.64,
+      "mask_coverage": 0.0599
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "rotation_degrees": 0,
+      "faces_detected": 1,
+      "coverage": 0.0599
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "rotation_degrees": 90,
+      "faces_detected": 1,
+      "coverage": 0.0599
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "rotation_degrees": 180,
+      "faces_detected": 1,
+      "coverage": 0.0599
+    },
+    {
+      "fixture": "NASA public-domain astronaut",
+      "rotation_degrees": 270,
+      "faces_detected": 1,
+      "coverage": 0.0599
+    }
+  ],
+  "production_images_used": false,
+  "screenshot_available": false
+}

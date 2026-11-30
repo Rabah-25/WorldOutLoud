@@ -81,8 +81,16 @@ class AuthService:
         cached = self.cache.get(fingerprint)
         if not force and cached and now-cached[1] < 5:
             return Principal(cached[0], token)
-        response = await checked(self.client, 'GET', self.config.url+'/auth/v1/user',
-                                 headers={'apikey': self.config.public_key, 'Authorization': 'Bearer '+token})
+        try:
+            response = await checked(self.client, 'GET', self.config.url+'/auth/v1/user',
+                                     headers={'apikey': self.config.public_key, 'Authorization': 'Bearer '+token})
+        except CloudError as error:
+            # Auth's user endpoint may reject an expired JWT with 403. Normalize only
+            # this identity check to 401 so clients refresh; keep database/RLS 403s intact.
+            if error.status in (401,403):
+                self.cache.pop(fingerprint,None)
+                raise CloudError('AUTH_INVALID',401) from None
+            raise
         user = response.json()
         try:
             uid = str(UUID(user['id']))
@@ -155,6 +163,12 @@ class SupabaseRepository:
     async def search(self, query='', since=None, until=None, label='', limit=50):
         return await self.rpc('search_observations', {'p_query':query,'p_since':since,'p_until':until,
                                                      'p_label':label,'p_limit':min(limit,50)})
+
+    async def storage_summary(self):
+        # Exact owner/RLS-scoped ready, unexpired count; never replace an unknown count with zero.
+        response=await checked(self.client,'GET',self.config.url+'/rest/v1/observations',headers={**self.headers,'Prefer':'count=exact'},params={'select':'id','user_id':'eq.'+self.principal.user_id,'status':'eq.ready','expires_at':'gt.'+datetime.now(timezone.utc).isoformat(),'limit':1})
+        count=response.headers.get('content-range','').rsplit('/',1)[-1]
+        return int(count) if count.isdigit() else None
 
     async def sessions(self):
         response=await checked(self.client,'GET',self.config.url+'/rest/v1/camera_sessions',headers=self.headers,

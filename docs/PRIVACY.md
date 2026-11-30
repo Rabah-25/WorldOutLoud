@@ -7,11 +7,7 @@ timestamps and Q&A are stored in an authorized Supabase project. Profiles refer 
 Supabase Auth identities; each user owns devices/sessions/observations/history.
 Only useful selected frames are uploaded. No face recognition is implemented.
 
-Private Storage, PostgreSQL RLS and authenticated backend routes restrict access.
-Service-role cleanup credentials never reach clients. Tokens remain in browser or
-headset RAM; credentials are not placed in URLs or logs. Tesseract and Piper use
-stdin/stdout, so frame/audio scratch files are not retained on the development computer.
-Only model assets, source code and sanitized technical evidence are local files.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Camera frames, selected image bytes during upload, audio and native current context
 are transient bounded RAM buffers. They are not a separate persistent memory system.
@@ -23,7 +19,7 @@ operations, reconcile abandoned uploads/orphans, and safely update evidence refe
 Offline time delays physical deletion and must be reported, not described as completed cleanup.
 
 Gemini selected-image upload requires separate explicit consent and free-account
-configuration. Browser speech recognition may use a vendor service. Native Live sends
+configuration. Gemini Live is the sole speech recognition/generation provider. Native Live sends
 consented microphone audio and optional selected images via the authenticated backend.
 No raw audio archive is created. Review provider terms before sending sensitive data.
 

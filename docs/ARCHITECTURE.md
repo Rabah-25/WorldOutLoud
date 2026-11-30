@@ -20,8 +20,11 @@ flowchart LR
   I --> S[Private Supabase Storage JPEG]
   S --> D[Finalize metadata / objects in PostgreSQL]
   D --> H[Owner-scoped FTS / label / time search]
-  H --> G[Gemini / Live memory tool]
-  G --> T[EN-FR voice output]
+  H --> G[Gemini 3.5 Flash-Lite vision]
+  R <-->|authenticated microphone / generated audio| GL[Gemini 3.8 Live]
+  GL -->|owner-scoped memory / selected current-context tools| R
+  G --> T[EN-FR text answers]
+  GL --> AU[EN-FR generated voice]
   G --> P[Supabase Q-and-A + evidence references]
   D --> J[PostgreSQL cleanup jobs / leases]
   J --> C[Storage API delete then metadata finalize]
@@ -121,7 +124,6 @@ without vectors. Vector errors preserve keyword search; image confirmation is se
 from optional embedding confirmation. See FINAL_INTEGRATION.md for actual local
 inference results and the production migration verification. Default semantic mode stays off for new installs; the validated local configuration enables it.
 
-Current scene reasoning uses the latest bounded RAM frame only while fresh and
-streaming, independently of the archive selector. Historical evidence and Q&A live
-only in Supabase. Local speech sends bounded PCM16 to Vosk and returns Piper PCM;
-cloud generation is optional and was disabled in the recorded integration trial.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
+
+Primary voice is Gemini Live, gated by verified account-specific Free eligibility and normal microphone consent. Original local speech remains opt-in fallback only. Selected images are redacted and requested on demand, never continuously uploaded to Gemini. See [restoration and quota controls](GEMINI_ARCHITECTURE_RESTORATION.md).

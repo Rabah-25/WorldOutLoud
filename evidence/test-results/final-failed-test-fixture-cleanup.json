@@ -1,0 +1,7 @@
+{
+  "scope": "only generated semantic fixtures from this exact failed integration run",
+  "queued_observations": 2,
+  "ended_sessions": 2,
+  "old_records_modified": 0,
+  "production_operations": 0
+}

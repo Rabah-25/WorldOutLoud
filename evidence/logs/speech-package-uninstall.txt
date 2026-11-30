@@ -1,0 +1,21 @@
+Found existing installation: vosk 0.3.45
+Uninstalling vosk-0.3.45:
+  Successfully uninstalled vosk-0.3.45
+Found existing installation: piper-tts 1.8.0
+Uninstalling piper-tts-1.8.0:
+  Successfully uninstalled piper-tts-1.8.0
+Found existing installation: srt 3.5.3
+Uninstalling srt-3.5.3:
+  Successfully uninstalled srt-3.5.3
+Found existing installation: pathvalidate 3.3.1
+Uninstalling pathvalidate-3.3.1:
+  Successfully uninstalled pathvalidate-3.3.1
+Found existing installation: requests 2.34.2
+Uninstalling requests-2.34.2:
+  Successfully uninstalled requests-2.34.2
+Found existing installation: charset-normalizer 3.5.2
+Uninstalling charset-normalizer-3.5.2:
+  Successfully uninstalled charset-normalizer-3.5.2
+Found existing installation: urllib3 2.8.0
+Uninstalling urllib3-2.8.0:
+  Successfully uninstalled urllib3-2.8.0

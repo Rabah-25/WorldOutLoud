@@ -1,0 +1,18 @@
+.\.venv\Scripts\python.exe : INFO:     Started server process [3032]
+At line:2 char:1
++ .\.venv\Scripts\python.exe -m scripts.start_demo . --check --account  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:     Started server process [3032]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+Gemini vision: BLOCKED; GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED
+Gemini live: BLOCKED; GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED
+Laptop dashboard: http://127.0.0.1:8002
+Quest HTTPS endpoint: unavailable until an authorized trusted HTTPS proxy forwards to this instance.
+Streaming state (disposable account B): waiting or stale; publisher=none; received=0
+INFO:     WOL signout: closing user peers
+INFO:     WOL signout: provider request after 0.00s
+INFO:     WOL signout: complete after 0.14s
+PASS: dashboard, disposable config, anonymous denial, authenticated status.

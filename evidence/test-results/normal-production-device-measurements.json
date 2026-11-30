@@ -1,0 +1,1814 @@
+{
+  "started_utc": "2026-11-29T13:59:53.972451+00:00",
+  "scope": "actual normal production APK; no HIL bridge, injected grant or synthetic video",
+  "serial": "340YC20G7L00MF",
+  "project_ref": "ggwckgaqubsxaztmgian",
+  "samples": [
+    {
+      "timestamp": "2026-11-29T13:59:56.1552300Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 5681,
+      "camera_fps": 26.651674270629883,
+      "render_fps": 66.19627380371094,
+      "completed_inferences": 408,
+      "inference_ms": 223.2793426513672,
+      "inference_fps": 1.9741981029510498,
+      "maximum_confidence": 0.8532021045684814,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.5559576749801636,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.4721,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1329370,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T13:59:57.008944+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 5709,
+          "capture_fps": 26.5260983,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T13:59:57.174860Z",
+          "completed_inferences": 410,
+          "reported_at": "2026-11-29T13:59:56.073429+00:00",
+          "age_ms": 797.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 4809,
+          "fps": 23.9,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T13:59:56.849713+00:00",
+          "age_ms": 15.0
+        },
+        "processing": {
+          "processed": 7,
+          "skipped": 0,
+          "selector_checks": 7,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 58.98,
+            "detection_ms": 214.16,
+            "privacy_ms": 25.03
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5224,
+          "output_samples": 1378331,
+          "interrupted_events": 2,
+          "generation_complete_events": 21,
+          "turn_complete_events": 23,
+          "last_turn_output_samples": 75360,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1422.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 3.16,
+          "provider_socket_submit_ms": 0.14,
+          "provider_responseTokenCount": 85,
+          "provider_thoughtsTokenCount": 191,
+          "provider_totalTokenCount": 6031,
+          "last_turn_answer_characters": 65,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4609,
+          "privacy_ms": 30.7,
+          "mask_coverage": 0.015540364583333334,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:00.1829290Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 5792,
+      "camera_fps": 27.646413803100586,
+      "render_fps": 65.76874542236328,
+      "completed_inferences": 416,
+      "inference_ms": 223.305908203125,
+      "inference_fps": 1.9747438430786133,
+      "maximum_confidence": 0.8559287190437317,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.5578726530075073,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.2785,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1367770,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T13:59:59.238677+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 5769,
+          "capture_fps": 28.2298489,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T13:59:59.285971Z",
+          "completed_inferences": 414,
+          "reported_at": "2026-11-29T13:59:58.196535+00:00",
+          "age_ms": 985.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 4865,
+          "fps": 24.4,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T13:59:59.172449+00:00",
+          "age_ms": 16.0
+        },
+        "processing": {
+          "processed": 7,
+          "skipped": 0,
+          "selector_checks": 7,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 58.98,
+            "detection_ms": 214.16,
+            "privacy_ms": 25.03
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5282,
+          "output_samples": 1421292,
+          "interrupted_events": 2,
+          "generation_complete_events": 22,
+          "turn_complete_events": 23,
+          "last_turn_output_samples": 75360,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1266.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 1.31,
+          "provider_socket_submit_ms": 0.15,
+          "provider_responseTokenCount": 85,
+          "provider_thoughtsTokenCount": 191,
+          "provider_totalTokenCount": 6031,
+          "last_turn_answer_characters": 65,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4664,
+          "privacy_ms": 28.3,
+          "mask_coverage": 0.016927083333333332,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8559287,
+          "distance_m": 1.55787265,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:02.1973260Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 5848,
+      "camera_fps": 28.986745834350586,
+      "render_fps": 66.82245635986328,
+      "completed_inferences": 420,
+      "inference_ms": 178.05418395996094,
+      "inference_fps": 1.9990859031677246,
+      "maximum_confidence": 0.8279865384101868,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.5789241790771484,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.28340000000000004,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1372331,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:01.816574+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 5827,
+          "capture_fps": 27.1382618,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:01.410972Z",
+          "completed_inferences": 418,
+          "reported_at": "2026-11-29T14:00:00.326459+00:00",
+          "age_ms": 1438.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 4926,
+          "fps": 24.2,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:01.717729+00:00",
+          "age_ms": 47.0
+        },
+        "processing": {
+          "processed": 7,
+          "skipped": 0,
+          "selector_checks": 7,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 58.98,
+            "detection_ms": 214.16,
+            "privacy_ms": 25.03
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5347,
+          "output_samples": 1421292,
+          "interrupted_events": 2,
+          "generation_complete_events": 22,
+          "turn_complete_events": 24,
+          "last_turn_output_samples": 42961,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1266.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 9.95,
+          "provider_socket_submit_ms": 0.22,
+          "provider_responseTokenCount": 51,
+          "provider_thoughtsTokenCount": 72,
+          "provider_totalTokenCount": 6195,
+          "last_turn_answer_characters": 23,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4725,
+          "privacy_ms": 30.7,
+          "mask_coverage": 0.016927083333333332,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.856301069,
+          "distance_m": 1.66886187,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:04.2252110Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 5902,
+      "camera_fps": 26.615385055541992,
+      "render_fps": 57.89804458618164,
+      "completed_inferences": 424,
+      "inference_ms": 208.8687744140625,
+      "inference_fps": 1.9715100526809692,
+      "maximum_confidence": 0.8639101386070251,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.5159672498703003,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.36200000000000004,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1372331,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:04.365431+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 5886,
+          "capture_fps": 27.7121162,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:03.535972Z",
+          "completed_inferences": 422,
+          "reported_at": "2026-11-29T14:00:02.463877+00:00",
+          "age_ms": 1766.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 4986,
+          "fps": 24.4,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:04.215182+00:00",
+          "age_ms": 16.0
+        },
+        "processing": {
+          "processed": 7,
+          "skipped": 0,
+          "selector_checks": 7,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 58.98,
+            "detection_ms": 214.16,
+            "privacy_ms": 25.03
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5400,
+          "output_samples": 1421292,
+          "interrupted_events": 2,
+          "generation_complete_events": 22,
+          "turn_complete_events": 24,
+          "last_turn_output_samples": 42961,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1266.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 2.79,
+          "provider_socket_submit_ms": 0.13,
+          "provider_responseTokenCount": 51,
+          "provider_thoughtsTokenCount": 72,
+          "provider_totalTokenCount": 6195,
+          "last_turn_answer_characters": 23,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4785,
+          "privacy_ms": 30.3,
+          "mask_coverage": 0.02021484375,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:07.2400340Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 5984,
+      "camera_fps": 25.987411499023438,
+      "render_fps": 59.90926742553711,
+      "completed_inferences": 430,
+      "inference_ms": 191.36512756347656,
+      "inference_fps": 1.999031662940979,
+      "maximum_confidence": 0.8644971251487732,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.567987322807312,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.2775,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1372331,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:08.484969+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6032,
+          "capture_fps": 26.5074863,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:08.980420Z",
+          "completed_inferences": 433,
+          "reported_at": "2026-11-29T14:00:07.912774+00:00",
+          "age_ms": 516.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5085,
+          "fps": 24.5,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:08.341462+00:00",
+          "age_ms": 94.0
+        },
+        "processing": {
+          "processed": 7,
+          "skipped": 0,
+          "selector_checks": 7,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 58.98,
+            "detection_ms": 214.16,
+            "privacy_ms": 25.03
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5514,
+          "output_samples": 1513932,
+          "interrupted_events": 2,
+          "generation_complete_events": 23,
+          "turn_complete_events": 24,
+          "last_turn_output_samples": 42961,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1453.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 6.35,
+          "provider_socket_submit_ms": 0.17,
+          "provider_responseTokenCount": 51,
+          "provider_thoughtsTokenCount": 72,
+          "provider_totalTokenCount": 6195,
+          "last_turn_answer_characters": 23,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4883,
+          "privacy_ms": 29.1,
+          "mask_coverage": 0.017138671875,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8332839,
+          "distance_m": 1.55201709,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:11.2810020Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6092,
+      "camera_fps": 26.960107803344727,
+      "render_fps": 58.0399169921875,
+      "completed_inferences": 438,
+      "inference_ms": 196.5644989013672,
+      "inference_fps": 1.9970450401306152,
+      "maximum_confidence": 0.8473301529884338,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.5747897624969482,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 1.7149,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1458731,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:10.647573+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6088,
+          "capture_fps": 26.2523174,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:11.077643Z",
+          "completed_inferences": 437,
+          "reported_at": "2026-11-29T14:00:10.048218+00:00",
+          "age_ms": 547.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5138,
+          "fps": 23.8,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:10.571960+00:00",
+          "age_ms": 16.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 1078.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 1078.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 7
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5567,
+          "output_samples": 1513932,
+          "interrupted_events": 2,
+          "generation_complete_events": 23,
+          "turn_complete_events": 25,
+          "last_turn_output_samples": 92640,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1453.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 2.94,
+          "provider_socket_submit_ms": 0.14,
+          "provider_responseTokenCount": 103,
+          "provider_thoughtsTokenCount": 51,
+          "provider_totalTokenCount": 6414,
+          "last_turn_answer_characters": 68,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4933,
+          "privacy_ms": 29.6,
+          "mask_coverage": 0.01513671875,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.847330153,
+          "distance_m": 1.57478976,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:13.3081900Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6147,
+      "camera_fps": 28.599252700805664,
+      "render_fps": 54.05409622192383,
+      "completed_inferences": 442,
+      "inference_ms": 210.33631896972656,
+      "inference_fps": 1.9723622798919678,
+      "maximum_confidence": 0.7982641458511353,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.6148021221160889,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.34650000000000003,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1464971,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:13.253533+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6147,
+          "capture_fps": 27.6822433,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:13.258197Z",
+          "completed_inferences": 442,
+          "reported_at": "2026-11-29T14:00:12.691349+00:00",
+          "age_ms": 500.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5201,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:13.173974+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5634,
+          "output_samples": 1513932,
+          "interrupted_events": 2,
+          "generation_complete_events": 23,
+          "turn_complete_events": 25,
+          "last_turn_output_samples": 92640,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1453.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 0.92,
+          "provider_socket_submit_ms": 0.16,
+          "provider_responseTokenCount": 103,
+          "provider_thoughtsTokenCount": 51,
+          "provider_totalTokenCount": 6414,
+          "last_turn_answer_characters": 68,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 4995,
+          "privacy_ms": 29.2,
+          "mask_coverage": 0.0,
+          "candidates": 0
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8168119,
+          "distance_m": 1.63690054,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:16.3437360Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6229,
+      "camera_fps": 27.468679428100586,
+      "render_fps": 42.2066650390625,
+      "completed_inferences": 447,
+      "inference_ms": 206.55679321289062,
+      "inference_fps": 1.9620484113693237,
+      "maximum_confidence": 0.8647819757461548,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.44220000000000004,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1484171,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:15.400106+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6222,
+          "capture_fps": 27.8371029,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:15.966630Z",
+          "completed_inferences": 447,
+          "reported_at": "2026-11-29T14:00:14.858302+00:00",
+          "age_ms": 484.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5253,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:15.338095+00:00",
+          "age_ms": 0.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5687,
+          "output_samples": 1563373,
+          "interrupted_events": 3,
+          "generation_complete_events": 24,
+          "turn_complete_events": 26,
+          "last_turn_output_samples": 49441,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1593.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 5.2,
+          "provider_socket_submit_ms": 0.23,
+          "provider_responseTokenCount": 58,
+          "provider_thoughtsTokenCount": 59,
+          "provider_totalTokenCount": 6527,
+          "last_turn_answer_characters": 0,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5045,
+          "privacy_ms": 28.4,
+          "mask_coverage": 0.0,
+          "candidates": 0
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8532571,
+          "distance_m": 1.54884219,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:18.3691730Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6283,
+      "camera_fps": 25.843225479125977,
+      "render_fps": 50.48846435546875,
+      "completed_inferences": 451,
+      "inference_ms": 210.9180908203125,
+      "inference_fps": 1.9879403114318848,
+      "maximum_confidence": 0.09265311807394028,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "depth_status": "no_detected_target",
+      "depth_query_ms": 0.0526,
+      "depth_ray_attempts": 0,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1493771,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:17.572898+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6278,
+          "capture_fps": 26.533926,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:18.077905Z",
+          "completed_inferences": 451,
+          "reported_at": "2026-11-29T14:00:16.973917+00:00",
+          "age_ms": 515.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5304,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:17.461960+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5740,
+          "output_samples": 1563373,
+          "interrupted_events": 3,
+          "generation_complete_events": 24,
+          "turn_complete_events": 26,
+          "last_turn_output_samples": 49441,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1593.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 1.59,
+          "provider_socket_submit_ms": 0.17,
+          "provider_responseTokenCount": 58,
+          "provider_thoughtsTokenCount": 59,
+          "provider_totalTokenCount": 6527,
+          "last_turn_answer_characters": 0,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5096,
+          "privacy_ms": 35.2,
+          "mask_coverage": 0.0,
+          "candidates": 0
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:20.3856300Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6337,
+      "camera_fps": 27.810890197753906,
+      "render_fps": 53.366004943847656,
+      "completed_inferences": 455,
+      "inference_ms": 177.62283325195312,
+      "inference_fps": 1.9864921569824219,
+      "maximum_confidence": 0.8669548034667969,
+      "objects": 2,
+      "valid_depths": 2,
+      "nearest_depth_m": 0.7226375937461853,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.5836,
+      "depth_ray_attempts": 18,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1493771,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:22.203492+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6392,
+          "capture_fps": 27.1367836,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:22.299923Z",
+          "completed_inferences": 459,
+          "reported_at": "2026-11-29T14:00:21.234313+00:00",
+          "age_ms": 718.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5411,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:21.919855+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5846,
+          "output_samples": 1679294,
+          "interrupted_events": 4,
+          "generation_complete_events": 24,
+          "turn_complete_events": 27,
+          "last_turn_output_samples": 22560,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 2.84,
+          "provider_socket_submit_ms": 0.23,
+          "provider_responseTokenCount": 29,
+          "provider_thoughtsTokenCount": 77,
+          "provider_totalTokenCount": 6662,
+          "last_turn_answer_characters": 0,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5199,
+          "privacy_ms": 36.0,
+          "mask_coverage": 0.018102213541666665,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:24.4309610Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6448,
+      "camera_fps": 25.82522964477539,
+      "render_fps": 57.94257354736328,
+      "completed_inferences": 463,
+      "inference_ms": 215.1621551513672,
+      "inference_fps": 1.986556053161621,
+      "maximum_confidence": 0.708590567111969,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 2.920815944671631,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.3331,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1541771,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:24.421689+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6449,
+          "capture_fps": 26.9185581,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:24.397089Z",
+          "completed_inferences": 463,
+          "reported_at": "2026-11-29T14:00:23.373422+00:00",
+          "age_ms": 985.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5469,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:24.338724+00:00",
+          "age_ms": 16.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5912,
+          "output_samples": 1713854,
+          "interrupted_events": 4,
+          "generation_complete_events": 25,
+          "turn_complete_events": 27,
+          "last_turn_output_samples": 22560,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 4.38,
+          "provider_socket_submit_ms": 0.21,
+          "provider_responseTokenCount": 29,
+          "provider_thoughtsTokenCount": 77,
+          "provider_totalTokenCount": 6662,
+          "last_turn_answer_characters": 0,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5252,
+          "privacy_ms": 32.9,
+          "mask_coverage": 0.0,
+          "candidates": 0
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:27.4811820Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6531,
+      "camera_fps": 29.351085662841797,
+      "render_fps": 46.76860427856445,
+      "completed_inferences": 469,
+      "inference_ms": 195.26393127441406,
+      "inference_fps": 1.956739068031311,
+      "maximum_confidence": 0.38273999094963074,
+      "objects": 0,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "depth_status": "no_detected_target",
+      "depth_query_ms": 0.019100000000000002,
+      "depth_ray_attempts": 0,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1618571,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:27.127638+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6508,
+          "capture_fps": 27.2982388,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:26.619309Z",
+          "completed_inferences": 468,
+          "reported_at": "2026-11-29T14:00:25.513160+00:00",
+          "age_ms": 1547.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5534,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:27.045934+00:00",
+          "age_ms": 16.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 5980,
+          "output_samples": 1713854,
+          "interrupted_events": 4,
+          "generation_complete_events": 25,
+          "turn_complete_events": 28,
+          "last_turn_output_samples": 127921,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 2,
+          "client_reported_capture_to_send_ms": 0.55,
+          "provider_socket_submit_ms": 0.2,
+          "provider_responseTokenCount": 139,
+          "provider_thoughtsTokenCount": 64,
+          "provider_totalTokenCount": 6861,
+          "last_turn_answer_characters": 88,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5316,
+          "privacy_ms": 29.9,
+          "mask_coverage": 0.0,
+          "candidates": 0
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": []
+    },
+    {
+      "timestamp": "2026-11-29T14:00:29.4899810Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6585,
+      "camera_fps": 26.831377029418945,
+      "render_fps": 66.41153717041016,
+      "completed_inferences": 473,
+      "inference_ms": 180.3142852783203,
+      "inference_fps": 1.9875094890594482,
+      "maximum_confidence": 0.7836763262748718,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.649064064025879,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.383,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1631292,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:29.307799+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6567,
+          "capture_fps": 27.7640076,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:28.717078Z",
+          "completed_inferences": 472,
+          "reported_at": "2026-11-29T14:00:28.119981+00:00",
+          "age_ms": 1125.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5585,
+          "fps": 24.3,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:29.170297+00:00",
+          "age_ms": 78.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 6035,
+          "output_samples": 1713854,
+          "interrupted_events": 4,
+          "generation_complete_events": 25,
+          "turn_complete_events": 28,
+          "last_turn_output_samples": 127921,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 3,
+          "client_reported_capture_to_send_ms": 6.68,
+          "provider_socket_submit_ms": 0.2,
+          "provider_responseTokenCount": 139,
+          "provider_thoughtsTokenCount": 64,
+          "provider_totalTokenCount": 6861,
+          "last_turn_answer_characters": 88,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5364,
+          "privacy_ms": 30.6,
+          "mask_coverage": 0.00751953125,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8017136,
+          "distance_m": 1.64473045,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:32.5084920Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6664,
+      "camera_fps": 24.938594818115234,
+      "render_fps": 60.484153747558594,
+      "completed_inferences": 479,
+      "inference_ms": 201.54673767089844,
+      "inference_fps": 1.9950876235961914,
+      "maximum_confidence": 0.8490723371505737,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.6304681301116943,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.4092,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1631292,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:31.512474+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6637,
+          "capture_fps": 26.9579086,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:31.341536Z",
+          "completed_inferences": 477,
+          "reported_at": "2026-11-29T14:00:30.239689+00:00",
+          "age_ms": 1203.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5639,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:31.419352+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 6090,
+          "output_samples": 1713854,
+          "interrupted_events": 4,
+          "generation_complete_events": 25,
+          "turn_complete_events": 28,
+          "last_turn_output_samples": 127921,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 5,
+          "tool_ms": 48.9,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 3,
+          "client_reported_capture_to_send_ms": 1.19,
+          "provider_socket_submit_ms": 0.02,
+          "provider_responseTokenCount": 139,
+          "provider_thoughtsTokenCount": 64,
+          "provider_totalTokenCount": 6861,
+          "last_turn_answer_characters": 88,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5416,
+          "privacy_ms": 28.9,
+          "mask_coverage": 0.00755859375,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.849072337,
+          "distance_m": 1.63046813,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:34.5183950Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6720,
+      "camera_fps": 27.997390747070312,
+      "render_fps": 73.7419662475586,
+      "completed_inferences": 483,
+      "inference_ms": 196.55007934570312,
+      "inference_fps": 1.9998135566711426,
+      "maximum_confidence": 0.8081871271133423,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.633263349533081,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.34850000000000003,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1631292,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:35.061095+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6750,
+          "capture_fps": 27.3346577,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:35.591534Z",
+          "completed_inferences": 486,
+          "reported_at": "2026-11-29T14:00:34.968668+00:00",
+          "age_ms": 31.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5724,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:34.962839+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 6179,
+          "output_samples": 1713854,
+          "interrupted_events": 4,
+          "generation_complete_events": 25,
+          "turn_complete_events": 28,
+          "last_turn_output_samples": 127921,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 6,
+          "tool_ms": 38.8,
+          "first_audio_after_last_voice_ms": 1281.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 3,
+          "client_reported_capture_to_send_ms": 6.36,
+          "provider_socket_submit_ms": 0.17,
+          "provider_responseTokenCount": 139,
+          "provider_thoughtsTokenCount": 64,
+          "provider_totalTokenCount": 6861,
+          "last_turn_answer_characters": 88,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5499,
+          "privacy_ms": 28.9,
+          "mask_coverage": 0.00853515625,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.726367652,
+          "distance_m": 1.60805893,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:37.5286790Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6802,
+      "camera_fps": 26.953693389892578,
+      "render_fps": 62.65069580078125,
+      "completed_inferences": 489,
+      "inference_ms": 223.6359100341797,
+      "inference_fps": 1.9965698719024658,
+      "maximum_confidence": 0.8202580213546753,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.6356779336929321,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.2846,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1650492,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:37.240113+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6822,
+          "capture_fps": 27.85924,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:38.188759Z",
+          "completed_inferences": 491,
+          "reported_at": "2026-11-29T14:00:37.075026+00:00",
+          "age_ms": 94.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5776,
+          "fps": 24.0,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:37.131445+00:00",
+          "age_ms": 31.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 6233,
+          "output_samples": 1789694,
+          "interrupted_events": 4,
+          "generation_complete_events": 26,
+          "turn_complete_events": 28,
+          "last_turn_output_samples": 127921,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 6,
+          "tool_ms": 38.8,
+          "first_audio_after_last_voice_ms": 2546.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 3,
+          "client_reported_capture_to_send_ms": 5.7,
+          "provider_socket_submit_ms": 0.15,
+          "provider_responseTokenCount": 139,
+          "provider_thoughtsTokenCount": 64,
+          "provider_totalTokenCount": 6861,
+          "last_turn_answer_characters": 88,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5551,
+          "privacy_ms": 28.4,
+          "mask_coverage": 0.0073828125,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.8154949,
+          "distance_m": 1.61902726,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-11-29T14:00:39.5396840Z",
+      "session_status": "Camera video connected (WebRTC)",
+      "production_mode": true,
+      "authenticated": true,
+      "active": true,
+      "tracking": true,
+      "camera_ready": true,
+      "copied_frames": 6859,
+      "camera_fps": 27.865795135498047,
+      "render_fps": 63.749019622802734,
+      "completed_inferences": 493,
+      "inference_ms": 179.95663452148438,
+      "inference_fps": 1.9904139041900635,
+      "maximum_confidence": 0.814871072769165,
+      "objects": 1,
+      "valid_depths": 1,
+      "nearest_depth_m": 1.6299017667770386,
+      "depth_status": "approximate_current_depth",
+      "depth_query_ms": 0.3148,
+      "depth_ray_attempts": 9,
+      "stream_status": "Camera video connected (WebRTC)",
+      "backend_host": "outside-healthcare-instrument-kijiji.trycloudflare.com",
+      "last_error": "",
+      "speaker_samples_consumed": 1698492,
+      "dropped_playback_samples": 0,
+      "utc": "2026-11-29T14:00:39.885053+00:00",
+      "pipeline": {
+        "capture": {
+          "frame_count": 6882,
+          "capture_fps": 28.4220371,
+          "camera_ready": true,
+          "latest_capture_utc": "2026-11-29T14:00:40.299869Z",
+          "completed_inferences": 495,
+          "reported_at": "2026-11-29T14:00:39.188991+00:00",
+          "age_ms": 625.0,
+          "fresh": true
+        },
+        "transport": {
+          "received": 5840,
+          "fps": 24.3,
+          "dropped_frames": null,
+          "drop_metric": "packet loss is reported separately in rtc stats",
+          "latest_timestamp": "2026-11-29T14:00:39.804074+00:00",
+          "age_ms": 0.0
+        },
+        "processing": {
+          "processed": 8,
+          "skipped": 0,
+          "selector_checks": 8,
+          "errors": 0,
+          "last_selected_total_ms": 781.0,
+          "timings": {
+            "ocr_ms": 70.98,
+            "detection_ms": 209.54,
+            "privacy_ms": 29.21
+          },
+          "latency_ms": 781.0
+        },
+        "storage": {
+          "saved_this_process": 0,
+          "total_ready": 121,
+          "latest": {
+            "timestamp": "2026-11-29T09:42:56.646547+00:00"
+          },
+          "errors": 8
+        },
+        "voice": {
+          "visual_context": "selected_image_supplied",
+          "input_chunks": 6298,
+          "output_samples": 1789694,
+          "interrupted_events": 4,
+          "generation_complete_events": 26,
+          "turn_complete_events": 29,
+          "last_turn_output_samples": 75840,
+          "client_queue_chunks": 0,
+          "client_dropped_chunks": 1,
+          "images_sent": 6,
+          "tool_ms": 38.8,
+          "first_audio_after_last_voice_ms": 2546.0,
+          "image_budget_mode": "quota_guarded",
+          "audio_windows_reserved": 3,
+          "client_reported_capture_to_send_ms": 7.95,
+          "provider_socket_submit_ms": 0.15,
+          "provider_responseTokenCount": 93,
+          "provider_thoughtsTokenCount": 241,
+          "provider_totalTokenCount": 14151,
+          "last_turn_answer_characters": 56,
+          "active": true
+        },
+        "viewer_privacy": {
+          "frames": 5613,
+          "privacy_ms": 29.3,
+          "mask_coverage": 0.008020833333333333,
+          "candidates": 1
+        }
+      },
+      "publisher_state": "connected",
+      "stream": true,
+      "native_objects": [
+        {
+          "label": "person",
+          "confidence": 0.827803433,
+          "distance_m": 1.63604116,
+          "distance_status": "approximate_current_depth"
+        }
+      ]
+    }
+  ],
+  "diagnostic_errors": [],
+  "device_minus_host_seconds": 1.571,
+  "clock_uncertainty_seconds": 0.516,
+  "clock_modified": false,
+  "observer_logout_http": 200,
+  "ended_utc": "2026-11-29T14:00:42.641271+00:00",
+  "automatic_production_authentication": true,
+  "actual_rtp_received": true,
+  "camera_fps_median": 26.960107803344727,
+  "depth_accuracy": "NOT TESTED; no measured reference distance supplied",
+  "status": "MEASURED",
+  "sanitization": "Observation identifiers removed; numeric/timing/health fields retained. No images, tokens or speech content."
+}

@@ -1,0 +1,61 @@
+{
+  "recorded_utc": "2026-11-29T23:04:25.997692+00:00",
+  "scope": "real provider authored text, no mic, images, speaker or database writes",
+  "turns": [
+    {
+      "language": "en",
+      "turn": 1,
+      "audio_samples": 42480,
+      "first_audio_ms": 516,
+      "first_transcript_ms": 516,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2250
+    },
+    {
+      "language": "en",
+      "turn": 2,
+      "audio_samples": 48240,
+      "first_audio_ms": 610,
+      "first_transcript_ms": 610,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2547
+    },
+    {
+      "language": "en",
+      "turn": 3,
+      "audio_samples": 42001,
+      "first_audio_ms": 485,
+      "first_transcript_ms": 485,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2266
+    },
+    {
+      "language": "en",
+      "turn": 4,
+      "audio_samples": 50881,
+      "first_audio_ms": 484,
+      "first_transcript_ms": 484,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2641
+    },
+    {
+      "language": "en",
+      "turn": 5,
+      "audio_samples": 46081,
+      "first_audio_ms": 484,
+      "first_transcript_ms": 484,
+      "generation_complete": true,
+      "complete": true,
+      "interrupted": false,
+      "elapsed_ms": 2328
+    }
+  ]
+}

@@ -23,6 +23,8 @@ namespace WorldOutLoud
         [Serializable] sealed class Metrics
         {
             public string timestamp, status, last_error, error_stack, language, backend_host, backend_status;
+            public string session_status;
+            public bool production_mode, authenticated;
             public bool online;
             public bool camera_permission;
             public bool scene_permission;
@@ -31,10 +33,31 @@ namespace WorldOutLoud
             public float maximum_confidence;
             public long completed_inferences;
             public bool active, camera_ready, tracking, microphone_permission, speaker_playing;
-            public long copied_frames;
+            public long copied_frames, microphone_dropped_chunks, speaker_samples_consumed;
+            public int microphone_queue_chunks, speaker_queue_samples;
             public float camera_fps, render_fps, inference_ms, microphone_peak;
             public int detections_received, objects, valid_depths;
+            public int stream_width, stream_height, microphone_rate, microphone_channels;
+            public string capture_timestamp;
+            public bool app_focused;
+            public double microphone_capture_to_send_ms, output_queue_to_callback_ms;
+            public long dropped_playback_samples;
+            public long expired_input_chunks, voice_reconnects, playback_underrun_blocks, invalid_output_chunks;
+            public double audio_input_round_trip_ms;
+            public double depth_query_ms;
+            public int depth_ray_attempts;
+            public string depth_status;
             public float nearest_depth_m = -1;
+            public int overlay_visible, overlay_world, overlay_fallback;
+            public long depth_motion_rejected, depth_reprojected;
+            public float depth_motion_metres,depth_motion_degrees,projection_error_pixels;
+            public string depth_failure_counts;
+            public MeasuredObject[] detected_objects;
+        }
+        [Serializable] sealed class MeasuredObject
+        {
+            public string label,distance_status,depth_association;
+            public float confidence,range_m,normal_confidence;
         }
 
         void OnEnable() => Application.logMessageReceived += CaptureError;
@@ -49,16 +72,19 @@ namespace WorldOutLoud
 
         void Update()
         {
-            if (Session == null || !Debug.isDebugBuild) return;
+            if (Session == null) return;
             var detector = Session.Conversation.Detector;
             if (detector.Latest != null && detector.Latest.sequence != detectionSequence)
             { detectionSequence = detector.Latest.sequence; detections++; }
-            if (Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
+            if (Debug.isDebugBuild && Session.Production == null && Session.Active && !Session.Auth.SignedIn && audioTest == null && OVRInput.GetDown(OVRInput.Button.SecondaryThumbstick))
                 audioTest = StartCoroutine(TestAudio());
             double now = Time.realtimeSinceStartupAsDouble;
             if (now - last < 1) return;
             metrics.timestamp = DateTime.UtcNow.ToString("O");
             metrics.status = Session.Active ? "running" : Session.Auth != null && Session.Auth.SignedIn ? "authenticated" : "stopped";
+            metrics.session_status = Session.Status;
+            metrics.production_mode = Session.Production != null;
+            metrics.authenticated = Session.Auth != null && Session.Auth.SignedIn;
             metrics.language = Session.Config?.language;
             metrics.active = Session.Active;
             metrics.camera_ready = Session.Camera.Ready;
@@ -81,9 +107,39 @@ namespace WorldOutLoud
             metrics.inference_fps = (float)((detector.Inferences - inferences) / (now - last));
             metrics.inference_ms = (float)detector.LastInferenceMs;
             metrics.maximum_confidence = detector.MaxConfidence;
+            metrics.depth_query_ms = detector.DepthQueryMs;
+            metrics.depth_ray_attempts = detector.DepthAttempts;
+            metrics.depth_status = detector.DepthStatus;
+            metrics.overlay_visible=Session.DetectionOverlay?.VisibleCount ?? 0;
+            metrics.overlay_world=Session.DetectionOverlay?.WorldCount ?? 0;
+            metrics.overlay_fallback=Session.DetectionOverlay?.FallbackCount ?? 0;
+            metrics.depth_motion_rejected=detector.MotionRejected;metrics.depth_reprojected=detector.ReprojectedDepths;
+            metrics.depth_motion_metres=detector.MotionMetres;metrics.depth_motion_degrees=detector.MotionDegrees;
+            metrics.projection_error_pixels=detector.ProjectionErrorPixels;
+            metrics.depth_failure_counts=string.Join(";",detector.DepthFailures);
             metrics.microphone_permission = Permission.HasUserAuthorizedPermission(Permission.Microphone);
             metrics.speaker_playing = Session.Conversation.Speaker.isPlaying;
+            metrics.app_focused = Application.isFocused;
+            metrics.capture_timestamp = Session.Camera.Timestamp == default ? null : Session.Camera.Timestamp.ToUniversalTime().ToString("O");
+            metrics.stream_width = Session.Camera.Video != null ? Session.Camera.Video.width : 0;
+            metrics.stream_height = Session.Camera.Video != null ? Session.Camera.Video.height : 0;
+            metrics.microphone_peak = Session.Conversation.MicrophonePeak;
+            metrics.microphone_rate = Session.Conversation.MicrophoneRate;
+            metrics.microphone_channels = Session.Conversation.MicrophoneChannels;
+            metrics.microphone_capture_to_send_ms = Session.Conversation.MicrophoneQueueMs;
+            metrics.output_queue_to_callback_ms = Session.Conversation.PlaybackCallbackDelayMs;
+            metrics.dropped_playback_samples = Session.Conversation.DroppedPlaybackSamples;
+            metrics.expired_input_chunks = Session.Conversation.ExpiredInputChunks;
+            metrics.voice_reconnects = Session.Conversation.Reconnects;
+            metrics.playback_underrun_blocks = Session.Conversation.UnderrunBlocks;
+            metrics.invalid_output_chunks = Session.Conversation.InvalidOutputChunks;
+            metrics.audio_input_round_trip_ms = Session.Conversation.InputRoundTripMs;
+            metrics.microphone_queue_chunks = Session.Conversation.MicrophoneQueuedChunks;
+            metrics.microphone_dropped_chunks = Session.Conversation.DroppedMicrophoneChunks;
+            metrics.speaker_queue_samples = Session.Conversation.SpeakerQueuedSamples;
+            metrics.speaker_samples_consumed = Session.Conversation.OutputSamplesConsumed;
             var batch = detector.FreshObservations;
+            metrics.detected_objects=batch==null ? Array.Empty<MeasuredObject>() : Array.ConvertAll(batch.objects,obj=>new MeasuredObject {label=obj.label,confidence=obj.confidence,range_m=obj.distance_m ?? -1,normal_confidence=obj.depth_normal_confidence,distance_status=obj.distance_status,depth_association=obj.depth_association});
             metrics.objects = batch?.objects.Length ?? 0;
             metrics.valid_depths = 0;
             metrics.nearest_depth_m = -1;
@@ -99,13 +155,15 @@ namespace WorldOutLoud
                         if (metrics.nearest_depth_m < 0 || obj.distance_m.Value < metrics.nearest_depth_m)
                             metrics.nearest_depth_m = obj.distance_m.Value;
                     }
-                    if (labels.Length < 110) labels += $"\n{obj.label} {obj.confidence:F2}" + (obj.distance_m.HasValue ? $" ~{obj.distance_m:F1}m" : " ?m");
+                    if (labels.Length < 160) labels += $"\n{obj.label} {obj.confidence:P0}" + (obj.distance_m.HasValue ? $" | surface ~{obj.distance_m:F1}m" : obj.distance_status == "camera_moved_since_capture" ? " | hold still" : " | depth uncertain");
                 }
             }
             Summary = $"Camera permission: {(metrics.camera_permission ? "granted" : "denied")}\nCamera: {metrics.camera_status} | frames {metrics.copied_frames}\nCamera {metrics.camera_fps:F1} fps | render {metrics.render_fps:F1}\nYOLO: {metrics.yolo_status}\nInference {metrics.inference_fps:F1} fps / {metrics.inference_ms:F1}ms\nDepth: {metrics.valid_depths}" + labels + "\nError: " + (error ?? "none");
             Summary += "\nStream: " + metrics.stream_status;
             Summary += $"\nMaximum model confidence: {metrics.maximum_confidence:F2}";
-            // Development metrics only; never persist images, audio, labels, questions or tokens.
+            // Non-sensitive application health in normal/HIL builds; never persist images,
+            // audio, entered email/password, OCR, questions or session tokens.
+            // COCO class names and numeric per-object depth support owner-measured trials.
             try { File.WriteAllText(Path.Combine(Application.persistentDataPath, "diagnostics.json"), JsonUtility.ToJson(metrics)); }
             catch (IOException) { }
             frames = Session.Camera.Sequence;

@@ -1,0 +1,812 @@
+{
+  "scope": "exact project-owned files only",
+  "files": [
+    {
+      "path": "models\\speech\\en.zip",
+      "bytes": 41205931,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low-MODEL_CARD",
+      "bytes": 263,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx",
+      "bytes": 63104526,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk0",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk1",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk10",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk11",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk12",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk13",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk14",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk15",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk16",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk17",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk18",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk19",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk2",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk20",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk21",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk22",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk23",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk24",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk25",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk26",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk27",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk28",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk29",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk3",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk30",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk31",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk32",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk33",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk34",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk35",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk36",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk37",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk38",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk39",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk4",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk40",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk41",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk42",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk43",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk44",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk45",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk46",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk47",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk48",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk49",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk5",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk50",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk51",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk52",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk53",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk54",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk55",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk56",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk57",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk58",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk59",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk6",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk60",
+      "bytes": 189966,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk7",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk8",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.chunk9",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.json",
+      "bytes": 4165,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\en_US-ryan-low.onnx.part",
+      "bytes": 44171264,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr.zip",
+      "bytes": 42233323,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium-MODEL_CARD",
+      "bytes": 502,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx",
+      "bytes": 63221984,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk0",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk1",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk10",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk11",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk12",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk13",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk14",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk15",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk16",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk17",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk18",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk19",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk2",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk20",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk21",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk22",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk23",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk24",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk25",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk26",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk27",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk28",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk29",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk3",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk30",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk31",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk32",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk33",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk34",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk35",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk36",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk37",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk38",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk39",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk4",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk40",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk41",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk42",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk43",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk44",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk45",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk46",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk47",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk48",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk49",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk5",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk50",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk51",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk52",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk53",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk54",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk55",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk56",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk57",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk58",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk59",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk6",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk60",
+      "bytes": 307424,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk7",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk8",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.chunk9",
+      "bytes": 1048576,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.json",
+      "bytes": 5458,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\fr_FR-siwis-medium.onnx.part",
+      "bytes": 45875200,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\provenance.json",
+      "bytes": 452,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\README",
+      "bytes": 199,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\README",
+      "bytes": 354,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\am\\final.mdl",
+      "bytes": 15962575,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\conf\\mfcc.conf",
+      "bytes": 131,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\conf\\model.conf",
+      "bytes": 290,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\graph\\disambig_tid.int",
+      "bytes": 102,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\graph\\Gr.fst",
+      "bytes": 24013795,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\graph\\HCLr.fst",
+      "bytes": 22416994,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\final.dubm",
+      "bytes": 168048,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\final.ie",
+      "bytes": 8288887,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\final.mat",
+      "bytes": 44975,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\global_cmvn.stats",
+      "bytes": 1080,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\online_cmvn.conf",
+      "bytes": 95,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\ivector\\splice.conf",
+      "bytes": 35,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-en-us-0.15\\graph\\phones\\word_boundary.int",
+      "bytes": 1761,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\am\\final.mdl",
+      "bytes": 15978979,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\conf\\mfcc.conf",
+      "bytes": 153,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\conf\\model.conf",
+      "bytes": 289,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\graph\\disambig_tid.int",
+      "bytes": 380,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\graph\\Gr.fst",
+      "bytes": 24029163,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\graph\\HCLr.fst",
+      "bytes": 18331442,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\final.dubm",
+      "bytes": 168048,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\final.ie",
+      "bytes": 9927287,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\final.mat",
+      "bytes": 44975,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\global_cmvn.stats",
+      "bytes": 1076,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\online_cmvn.conf",
+      "bytes": 0,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\ivector\\splice.conf",
+      "bytes": 35,
+      "deleted": true
+    },
+    {
+      "path": "models\\speech\\vosk-model-small-fr-0.22\\graph\\phones\\word_boundary.int",
+      "bytes": 1626,
+      "deleted": true
+    }
+  ],
+  "total_bytes": 565532352,
+  "all_deleted": true
+}

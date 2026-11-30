@@ -1,0 +1,256 @@
+{
+  "recorded_utc": "2026-11-24T19:30:06.233095+00:00",
+  "verdict": "NOT READY \u2014 SOFTWARE BLOCKERS REMAIN",
+  "checks": [
+    {
+      "name": "environment_file_consistency",
+      "status": "PASS",
+      "ok": true,
+      "actual_private_env_inspected": true,
+      "files": [
+        {
+          "file": ".env",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        },
+        {
+          "file": ".env.disposable",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.disposable.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": false
+        },
+        {
+          "file": ".env.example",
+          "inspected": true,
+          "obsolete_fields": [],
+          "model_fields_not_matching": [],
+          "model_declarations_required": true
+        }
+      ],
+      "optional_or_required_absent": [
+        ".env.local",
+        ".env.development",
+        ".env.production",
+        ".env.gemini"
+      ],
+      "retired_environment_overrides": [],
+      "values_reported": false,
+      "persistent_environment_modified": false
+    },
+    {
+      "name": "configuration",
+      "status": "PASS",
+      "ok": true,
+      "checks": [
+        {
+          "name": "SUPABASE_URL",
+          "status": "PASS"
+        },
+        {
+          "name": "SUPABASE_PUBLISHABLE_KEY",
+          "status": "PASS"
+        },
+        {
+          "name": "WEBRTC_CONFIGURATION",
+          "status": "PASS"
+        },
+        {
+          "name": "DISPOSABLE_TARGET",
+          "status": "PASS"
+        },
+        {
+          "name": "YOLO_MODEL",
+          "status": "PASS"
+        },
+        {
+          "name": "YOLO_LABELS",
+          "status": "PASS"
+        },
+        {
+          "name": "TESSDATA_DIR",
+          "status": "PASS"
+        },
+        {
+          "name": "EMBEDDING_MODEL_DIR",
+          "status": "PASS"
+        },
+        {
+          "name": "OCR_eng",
+          "status": "PASS"
+        },
+        {
+          "name": "OCR_fra",
+          "status": "PASS"
+        },
+        {
+          "name": "module:httpx",
+          "status": "PASS"
+        },
+        {
+          "name": "module:cv2",
+          "status": "PASS"
+        },
+        {
+          "name": "module:aiortc",
+          "status": "PASS"
+        },
+        {
+          "name": "module:numpy",
+          "status": "PASS"
+        },
+        {
+          "name": "module:fastapi",
+          "status": "PASS"
+        },
+        {
+          "name": "FACE_MODEL:haarcascade_frontalface_default.xml",
+          "status": "PASS"
+        },
+        {
+          "name": "FACE_MODEL:haarcascade_profileface.xml",
+          "status": "PASS"
+        },
+        {
+          "name": "GEMINI_VISION_MODEL_SELECTION",
+          "status": "PASS"
+        },
+        {
+          "name": "GEMINI_LIVE_MODEL_SELECTION",
+          "status": "PASS"
+        },
+        {
+          "name": "dashboard_build",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "free_memory",
+      "status": "BLOCKED",
+      "ok": false,
+      "available_gib": 1.79,
+      "minimum_gib": 3,
+      "note": "Practical desktop guard; actual vision and embedding probes must pass; no local VLM server"
+    },
+    {
+      "name": "disposable_auth_capacity",
+      "status": "PASS",
+      "ok": true,
+      "account": "B",
+      "capacity": {
+        "observations": {
+          "used": 147,
+          "remaining": 53
+        },
+        "questions": {
+          "used": 41,
+          "remaining": 459
+        }
+      },
+      "minimum_free": {
+        "observations": 31,
+        "questions": 20
+      },
+      "demo_plan": {
+        "duration_seconds": 300,
+        "selection_interval_seconds": 10,
+        "observations": 31,
+        "questions": 20
+      },
+      "writes": 0
+    },
+    {
+      "name": "quest_apk",
+      "status": "PASS",
+      "ok": true,
+      "apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Gemini-Only.apk",
+      "sha256": "d5de5c48434769412a79b0d93b149d891d86afde3db9ab6c695f584f2f50ade2",
+      "package": "org.worldoutloud.quest",
+      "installed": false
+    },
+    {
+      "name": "network_and_port",
+      "status": "PASS",
+      "ok": true,
+      "usable_interfaces": 4,
+      "hotspot": "no usable hotspot IPv4 detected",
+      "quest_association": "NOT TESTED",
+      "network_changes": 0
+    },
+    {
+      "name": "https_prerequisites",
+      "status": "PASS",
+      "ok": true,
+      "endpoint": "created and TLS/auth checked by startup; no OS certificate changes"
+    },
+    {
+      "name": "vision_memory_engines",
+      "status": "PASS",
+      "ok": true,
+      "yolo_ocr_embeddings": "actual engines",
+      "voice": "Gemini Live primary; real provider test requires verified project evidence",
+      "microphone": "NOT TESTED"
+    },
+    {
+      "name": "gemini_vision",
+      "status": "PASS",
+      "ok": true,
+      "provider_status": {
+        "model": "gemini-3.5-flash-lite",
+        "available": false,
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 generateContent",
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
+      },
+      "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
+    },
+    {
+      "name": "gemini_live",
+      "status": "PASS",
+      "ok": true,
+      "provider_status": {
+        "model": "gemini-3.8-live",
+        "available": false,
+        "status": "ELIGIBLE_NOT_TESTED",
+        "account_tier": "Free",
+        "billing_attached": false,
+        "quotas": {
+          "available": true,
+          "availability_evidence": "authenticated Models.get200 bidiGenerateContent",
+          "rpm": "unlimited",
+          "tpm": 65000,
+          "rpd": null,
+          "concurrent_sessions": null
+        },
+        "eligibility_checked_at": "2026-11-24T19:15:26.559027+00:00",
+        "error": null
+      },
+      "note": "Backend can start for evidence-only diagnostics; provider success is never inferred from configuration"
+    },
+    {
+      "name": "physical_quest_camera_depth_keyboard_audio_hotspot",
+      "status": "NOT TESTED"
+    }
+  ],
+  "data_writes": 0,
+  "device_operations": 0
+}

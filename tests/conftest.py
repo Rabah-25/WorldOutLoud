@@ -145,3 +145,25 @@ def isolate_optional_local_assets(monkeypatch):
     monkeypatch.setattr(application.model_template,'model',None)
     monkeypatch.setattr(application,'embedder',None)
     monkeypatch.setattr(application,'embedding_error',None)
+
+
+@pytest.fixture(autouse=True)
+def isolate_gemini_account(monkeypatch,tmp_path):
+    from backend import gemini_policy,reasoning
+    gemini_policy.observed.clear();reasoning.duplicate_cache.clear()
+    monkeypatch.setenv('GEMINI_FREE_TIER_RECEIPT',str(tmp_path/'missing-proof.json'))
+    monkeypatch.setenv('GEMINI_USAGE_FILE',str(tmp_path/'usage.json'))
+
+@pytest.fixture
+def gemini_free(monkeypatch,tmp_path):
+    """Synthetic eligibility ONLY for transport contract tests; no real provider calls."""
+    import hashlib
+    from backend.gemini_policy import VISION_MODEL,LIVE_MODEL
+    def configure():
+        monkeypatch.setenv('GEMINI_VISION_MODEL',VISION_MODEL);monkeypatch.setenv('GEMINI_LIVE_MODEL',LIVE_MODEL)
+        key=__import__('os').getenv('GEMINI_API_KEY','contract-only-key');monkeypatch.setenv('GEMINI_API_KEY',key)
+        monkeypatch.setenv('ALLOW_CLOUD_IMAGES','true');monkeypatch.setenv('ALLOW_GEMINI_LIVE','true');monkeypatch.setenv('FREE_TIER_CONFIRMED','true')
+        path=tmp_path/'contract-proof.json'
+        path.write_text(json.dumps({'checked_at':datetime.now(timezone.utc).isoformat(),'tier':'Free','billing_attached':False,'project_id':'gen-lang-client-0825900537','key_project_verified':True,'key_sha256':hashlib.sha256(key.encode()).hexdigest(),'models':{m:{'available':True,'rpm':50,'rpd':100,'tpm':100000,'concurrent_sessions':2} for m in (VISION_MODEL,LIVE_MODEL)}}))
+        monkeypatch.setenv('GEMINI_FREE_TIER_RECEIPT',str(path));return path
+    return configure

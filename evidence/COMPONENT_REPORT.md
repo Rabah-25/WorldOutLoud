@@ -8,7 +8,6 @@
 | Multimedia memory | Private images, metadata, Q&A, FTS and normalized vector hybrid | Contract tests plus actual SQL execution PASS | Real disposable Auth/vector/RLS/private Storage PASS |
 | Retention | Durable jobs, byte deletion, metadata finalize, retry/orphans | Mocks plus real cloud tests PASS | Actual disposable byte/metadata deletion PASS; production disabled |
 | Evidence answers | EN/FR current/history intents, freshness, uncertainty | Python regressions and real cloud Q&A PASS | No broad human correctness study |
-| Local speech | Worklet PCM, Vosk/Piper, Stop/cancellation | JS tests; actual EN/FR model round trips PASS | Synthesized input/output only; physical audio NOT-RUN |
 | Gemini regular/Live | Auth proxy, evidence/tool context, interruption/recovery source | Python protocol mocks PASS | Catalog HTTP 200 only; no generation/Live entitlement proof |
 | Mobile dashboard/PWA | EN/FR installable frontend, camera/speech consent | Production build, JS and actual 390px renders PASS | No phone attached, no APK or physical PWA trial |
 | Evidence/academic delivery | Reports, logs, public-image and synthetic experiments | Reproducible harness and credential checks | No fabricated participants/hardware outcomes |
@@ -29,3 +28,5 @@ CPU tensor. Physical Quest tests remain NOT-RUN. The dated
 [build report](../docs/QUEST_BUILD_20261116.md) and quest-apk-20261116.json supersede
 earlier toolchain/APK blockers; they do not establish camera, depth, GPU or audio
 runtime success.
+
+Current voice: Gemini Live only. Local engines and assets are removed. Contract transport/audio/interrupt tests pass; real provider and physical audio remain blocked. See docs/VOSK_PIPER_REMOVAL_REPORT.md for current checks and the new-player entitlement blocker.

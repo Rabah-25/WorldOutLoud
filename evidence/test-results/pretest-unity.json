@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "editor": "6000.3.0f1",
+  "target": "Android",
+  "mode": "batch compile/load only",
+  "exit_code": 0,
+  "csharp_errors": 0,
+  "nonfatal_headless_entitlement_warnings": true,
+  "new_player_build": false,
+  "license_changes": 0,
+  "sdk_changes": 0,
+  "evidence": "evidence/logs/pretest-unity.txt"
+}

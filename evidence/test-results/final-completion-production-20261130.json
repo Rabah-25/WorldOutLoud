@@ -1,0 +1,200 @@
+{
+  "recorded_utc": "2026-11-29T23:13:10.491611+00:00",
+  "database": {
+    "exact_observation_rows_deleted": 200,
+    "exact_live_evidence_links_detached": 3,
+    "question_rows_before": 179,
+    "question_rows_after": 179,
+    "answers_before": 179,
+    "answers_after": 179,
+    "all_question_and_answer_fields_match_in_transaction": true,
+    "storage_objects_before": 0,
+    "storage_objects_after": 0,
+    "headroom_after": 200,
+    "orphan_object_metadata_preserved_in_encrypted_archive": 212,
+    "subsequent_real_capture_snapshot": {
+      "image_objects": 35,
+      "owner_reservations": 35,
+      "headroom": 165
+    },
+    "latest_real_capture_snapshot": {
+      "image_objects": 74,
+      "owner_reservations": 74,
+      "headroom": 126,
+      "questions_and_answers": 217
+    }
+  },
+  "production_dashboard": {
+    "form_login_http": 200,
+    "private_reads_http": 200,
+    "jwt_issuer_pinned": true,
+    "jwt_audience_authenticated": true,
+    "new_dashboard_revision_deployed_to_worker": false
+  },
+  "restarted_backend": {
+    "trusted_tunnel": "https://healthy-yards-viewed-levy.trycloudflare.com",
+    "same_production_project": true,
+    "startup_uses_single_owned_backend": true,
+    "quest_discovery_matches": true,
+    "stages": {
+      "received": 311,
+      "saved": 2,
+      "memory_error": null
+    },
+    "observed_surface": {
+      "distance_m": 0.5999354,
+      "distance_status": "approximate_current_depth",
+      "measured_at": "2026-11-29T23:12:27.042160Z",
+      "camera_timestamp": "2026-11-29T23:12:27.006929Z",
+      "source": "meta_environment_raycast",
+      "valid_samples": 5
+    },
+    "native_objects_in_surface_sample": 0
+  },
+  "physical_chrome": {
+    "origin": "https://healthy-yards-viewed-levy.trycloudflare.com",
+    "authentication": "AUTOMATED PASS real login HTTP success",
+    "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+    "decoded_max": 397,
+    "surface_label_samples": 11,
+    "navigation_preserved_video": true,
+    "endpoint_errors": [],
+    "phase": "watch"
+  },
+  "physical_quest": {
+    "package": "org.worldoutloud.quest",
+    "apk_readback_sha256": "7ea222ddc91c97911a458dcae1546bc0df31ae0ffd65fd1c75d9d987fc07a549",
+    "prior_and_new_permissions_equal": true,
+    "normal_data_preserving_install": true,
+    "normal_cold_launch": "OK",
+    "camera_counter_advanced": true,
+    "latest_sample": {
+      "timestamp": "2026-11-29T23:12:28.877195+00:00",
+      "age_seconds": 0.12,
+      "fresh": true,
+      "error_present": false,
+      "copied_frames": 7695,
+      "camera_fps": 27.99317741394043,
+      "render_fps": 71.74858856201172,
+      "completed_inferences": 548,
+      "inference_fps": 1.9995126724243164,
+      "inference_ms": 207.84950256347656,
+      "maximum_confidence": 0.28523001074790955,
+      "detections_received": 547,
+      "valid_depths": 0,
+      "nearest_depth_m": -1.0,
+      "active": true,
+      "camera_ready": true,
+      "tracking": true,
+      "camera_permission": true,
+      "scene_permission": true,
+      "microphone_permission": true,
+      "speaker_playing": true,
+      "online": true
+    },
+    "earlier_accepted_object_depth_before_backend_rotation": {
+      "metres": 0.3953872621,
+      "query_ms": 0.7123,
+      "world_overlay_count": 1,
+      "tape_reference": null
+    },
+    "wearer_reported_surface_hud_and_spoken_door_reply": true,
+    "wearer_confirmed_complete_playback": false
+  },
+  "second_recovery_and_grounded_transport": {
+    "normal_cold_launch": "OK",
+    "automatic_production_sign_in_after_enrollment": true,
+    "native_restart_during_laptop_rotation": true,
+    "browser": {
+      "origin": "https://prisoners-explain-equilibrium-jews.trycloudflare.com",
+      "authentication": "AUTOMATED PASS real login HTTP success",
+      "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+      "decoded_max": 408,
+      "surface_label_samples": 10,
+      "navigation_preserved_video": true,
+      "endpoint_errors": [],
+      "phase": "watch"
+    },
+    "status": {
+      "capture": null,
+      "metrics": {
+        "received": 1067,
+        "saved": 4,
+        "memory_error": null
+      },
+      "native_objects": 0,
+      "surface_ahead": null,
+      "voice": {
+        "visual_context": "selected_image_supplied",
+        "input_chunks": 1160,
+        "output_samples": 274082,
+        "interrupted_events": 0,
+        "turn_complete_events": 4,
+        "images_sent": 1,
+        "first_audio_after_last_voice_ms": 1000.0,
+        "provider_setup_ms": 359.0,
+        "provider_socket_submit_ms": 0.14
+      }
+    },
+    "physical_scene_identification": "OBSERVED-PASS: wearer confirmed physical door and surface retest",
+    "later_physical_session": {
+      "provider_completed_turns": 7,
+      "output_pcm_samples": 593043,
+      "quest_mixer_consumed_samples": 593043,
+      "transport_frame_count": 2432,
+      "latest_first_audio_from_last_voice_ms": 1094,
+      "voice_reconnects": 0
+    },
+    "mobile_browser_emulation": {
+      "origin": "https://prisoners-explain-equilibrium-jews.trycloudflare.com",
+      "authentication": "AUTOMATED PASS real login HTTP success",
+      "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+      "decoded_max": 407,
+      "surface_label_samples": 12,
+      "navigation_preserved_video": true,
+      "endpoint_errors": [],
+      "phase": "watch"
+    }
+  },
+  "dashboard_recovery": {
+    "checked_utc": "2026-11-30T17:39:36.783655+00:00",
+    "previous_quick_tunnel_public_dns": "NXDOMAIN",
+    "gemini_free_receipt_renewed_with_owner_confirmation": true,
+    "backend_reused": true,
+    "private_reads": [
+      {
+        "origin": "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev",
+        "backend_match": true,
+        "login_http": 200,
+        "status_http": 200,
+        "observations_http": 200,
+        "stored_jpeg_http": 200,
+        "valid_jpeg_signature": true,
+        "sessions_http": 200,
+        "questions_http": 200
+      },
+      {
+        "origin": "https://coated-initiated-mediterranean-faq.trycloudflare.com",
+        "backend_match": true,
+        "login_http": 200,
+        "status_http": 200,
+        "observations_http": 200,
+        "stored_jpeg_http": 200,
+        "valid_jpeg_signature": true,
+        "sessions_http": 200,
+        "questions_http": 200
+      }
+    ],
+    "permanent_browser_after_recovery": {
+      "origin": "https://worldoutloud-production-dashboard.all-rights-reserved.workers.dev",
+      "authentication": "AUTOMATED PASS real login HTTP success",
+      "decoding": "PHYSICAL TEST PASS actual browser decoded frame progression",
+      "decoded_max": 220,
+      "surface_label_samples": 0,
+      "navigation_preserved_video": true,
+      "endpoint_errors": [],
+      "phase": "watch"
+    },
+    "quest_tracked_camera_fps": 28.6233
+  }
+}

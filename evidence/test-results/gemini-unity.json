@@ -1,0 +1,10 @@
+{
+  "editor": "6000.3.0f1",
+  "target": "Android",
+  "mode": "compile/load; no player build",
+  "exit_code": 0,
+  "csharp_errors": 0,
+  "successful_batch_exit": true,
+  "installed": false,
+  "device_operations": 0
+}

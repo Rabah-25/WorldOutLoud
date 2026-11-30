@@ -1,0 +1,19 @@
+{
+  "attempts": [
+    {
+      "log": "release-unity-20261122-151312.log",
+      "exit_code": 1,
+      "new_apk": false
+    },
+    {
+      "log": "release-unity-20261122-151457.log",
+      "exit_code": 1,
+      "new_apk": false
+    }
+  ],
+  "csharp_compilation": "PASS actual Editor compilation and executed model/PCM checks",
+  "player_build": "BLOCKED headless entitlement404 and unsupported Android target",
+  "installed": false,
+  "license_resets": 0,
+  "original_six_apks": "PRESERVED hash verified"
+}

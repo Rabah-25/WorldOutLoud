@@ -3,8 +3,12 @@
 Open **WorldOutLoud/** as a Unity project. It contains native camera, inference,
 depth, continuous WebRTC, microphone/audio and conversation source and a scene/APK
 generator. **Unity Android compilation and APK creation passed on 2026-11-16;
-physical camera capture and GPU execution were verified on 2026-11-17. Native
-sign-in and real Quest streaming remain pending.** See
+physical camera capture and GPU execution were verified on 2026-11-17. Automatic
+production sign-in and actual Quest-to-permanent-dashboard video were verified on
+2026-11-29.** Normal releases now use the owner's explicitly selected embedded
+production account and stable endpoint discovery; no login/mode buttons are needed.
+See [production startup and its security limitation](../docs/QUEST_PRODUCTION_AUTOSTART.md)
+and [dated acceptance results](../docs/FINAL_PRODUCTION_ACCEPTANCE_REPORT.md). See
 [the camera report](../docs/QUEST_CAMERA_REPAIR_20261117.md) and
 [the sign-in history](../docs/QUEST_SIGNIN_20261118.md).
 The legacy snapshot uploader has been removed; this app uses continuous WebRTC.
@@ -94,6 +98,12 @@ No paid TURN/tunnel is configured. Cross-NAT reachability is not guaranteed.
 Authenticated `/api/rtc/config` now supplies shared free STUN settings to all three
 peers. `WEBRTC_STUN_URL=` on the backend keeps host-only ICE. STUN is not a relay.
 
+### Development/HIL manual configuration and controls
+
+The following manual endpoint/login/local diagnostics flow applies to development
+and HIL builds only. Normal production builds use automatic account authentication
+and stable discovery described above, and have no local-mode or endpoint selector.
+
 Copy session.example.json to a private file outside Git. Set server URL, language
 en/fr and opt-in voice/image flags. It contains no authentication secret. Provision as session.json under
 Application.persistentDataPath, normally Android's app-specific files directory:
@@ -170,11 +180,7 @@ Selected server-side stream frames go to Gemini only if both server and headset
 opt in to cloud images. Fresh native estimates are separate context, not a claimed
 exact match to a particular RTP frame. Historical questions use search_memory.
 
-Fallback: enable_fallback_voice, install requirements-speech.txt and configure local
-Vosk EN/FR models and Piper executable/voice paths; set ALLOW_LOCAL_SPEECH=true.
-Silence-segmented <=6s turns use Vosk → regular Gemini/evidence response → Piper →
-24kHz headset playback. Missing models/services return 503. This is turn-based and
-not equivalent to Live. Check each downloaded model/voice license.
+Voice uses Gemini Live only; see the speech documentation for verified-free provider access and normal microphone permission requirements.
 
 ## Device gates
 

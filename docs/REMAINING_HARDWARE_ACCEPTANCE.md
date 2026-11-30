@@ -1,4 +1,8 @@
+> Software is ready for the first controlled physical test. Use the new preflight/startup commands and exact checklist in [FINAL_PRETEST_READINESS.md](FINAL_PRETEST_READINESS.md). Every hardware gate below remains NOT TESTED; no installation or launch was performed. Existing signed APK retained because native source is unchanged.
+
 # Remaining acceptance gates
+
+Current integration update: the new signed ARM64 candidate is `Builds/Release/WorldOutLoud-Final-Integrated-20261121-230622.apk`, built from `69766abebcdd7f54aca69e0b764c7cb2c6ce8806`. SHA-256 `9902c0f744eddc95a7c33ab9af4f4272f5b92e30d3253725c1373ce6ea1af871`. Installation remains APPROVAL-PENDING. No ADB commands, installation, launch or headset interaction were performed in this integration task. Read-only device inspection described below belongs to the previous release task. The new simulated PCM Editor contract and actual signed build are software evidence only. See [current functional report](FINAL_FUNCTIONAL_COMPLETION.md).
 
 No user interaction is requested during the autonomous completion run. These are later acceptance tests, not completed demonstrations. Preserve the installed Quest app/data and read `quest/STOCK_DEVICE_POLICY.md` before any later operation. A new APK installation needs the owner's separate approval for this run; none was installed here.
 

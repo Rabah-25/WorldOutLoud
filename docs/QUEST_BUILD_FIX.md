@@ -1,3 +1,5 @@
+> Current integration (22 November 2026): [functional completion](FINAL_FUNCTIONAL_COMPLETION.md) supersedes the dated release snapshot below. PASS122 Python/26 JavaScript/25 Quest core checks, actual Unity ARM64 build, signed Integrated APK; physical acceptance remains pending. Real model results are tracked separately from evidence-only and mocked-provider tests.
+
 > Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
 
 Final build PASS: Unity6000.3.0f1, actual player exit0, unique Release APK, signer matched installed original. See release-quest-apk.json and FINAL_RELEASE_REPORT.md. No license reset/upgrade was needed; existing Hub client1.19 licensing works. Deprecated Inference Engine dimensions warnings remain nonfatal.

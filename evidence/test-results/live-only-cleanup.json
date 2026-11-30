@@ -1,0 +1,28 @@
+{
+  "status": "COMPLETE_ACTIVE_ENGINE_REMOVAL",
+  "model_voice_files_removed": 161,
+  "model_voice_bytes_removed": 565532352,
+  "project_modules_present": {
+    "vosk": false,
+    "piper": false
+  },
+  "speech_model_directory_present": false,
+  "shared_dependencies_retained": [
+    "onnxruntime",
+    "cffi",
+    "tqdm",
+    "websockets",
+    "httpx",
+    "certifi",
+    "idna"
+  ],
+  "python_passed": 143,
+  "python_skipped": 5,
+  "javascript_passed": 26,
+  "quest_core_passed": 25,
+  "new_native_player": "BLOCKED entitlement404 and unsupported Android build target",
+  "actual_gemini_audio": "BLOCKED actual Free eligibility unverified",
+  "provider_requests": 0,
+  "physical_quest_operations": 0,
+  "production_data_operations": 0
+}

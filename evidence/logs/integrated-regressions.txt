@@ -1,0 +1,30 @@
+python-contracts: exit 0
+  <WORKSPACE>\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+122 passed, 5 skipped, 3 warnings in 6.95s
+javascript: exit 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.524
+dashboard-build: exit 0
+dist/index.html                        0.56 kB │ gzip:  0.33 kB
+dist/assets/pcm-worklet-BbEI7r7T.js    0.72 kB
+dist/assets/index-BLHMJMfg.css         7.10 kB │ gzip:  2.52 kB
+dist/assets/index-WM8Y7B3H.js        226.02 kB │ gzip: 72.14 kB
+✓ built in 619ms
+quest-core: exit 0
+PASS inactive camera ignores frames
+PASS consented camera records current frames
+PASS stop invalidates pending inference and frames
+PASS restart cannot publish previous-session frame
+PASS restarted camera accepts fresh frames
+quest-syntax: exit 0
+C#9 syntax checked: 11 files; errors: 0. Unity API type checking NOT-RUN.
+secrets: exit 0
+Private credential scan: PASS files: 446
+Verification report: <WORKSPACE>\tmp\verify-20261122-104248/results.json
+Hardware, real microphones, Gemini provider, cross-network ICE and production deployment: NOT-RUN by this script. Unity/demo only run with their explicit switches.

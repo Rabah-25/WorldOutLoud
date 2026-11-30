@@ -1,0 +1,10 @@
+{
+  "tls_verified": true,
+  "public_dashboard_http": 200,
+  "config_http": 200,
+  "processing_status_http": 503,
+  "read_only": true,
+  "environment": "production",
+  "processing_available": false,
+  "production_mutations": false
+}

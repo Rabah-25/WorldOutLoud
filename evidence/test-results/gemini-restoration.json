@@ -1,0 +1,19 @@
+{
+  "implementation_commit": "d045485",
+  "branch": "feature/final-ai-network-integration",
+  "draft_pr": 5,
+  "status": "SOURCE_RESTORED_PROVIDER_ACCEPTANCE_BLOCKED",
+  "python_passed": 141,
+  "python_skipped": 5,
+  "javascript_passed": 29,
+  "quest_core_passed": 25,
+  "csharp_syntax_files": 11,
+  "unity_compile_exit": 0,
+  "real_provider_requests": 0,
+  "real_provider_tests": "BLOCKED Gemini project-specific Free eligibility not verified; AI Studio requires sign-in",
+  "physical_quest": "NOT TESTED",
+  "device_operations": 0,
+  "production_operations": 0,
+  "owned_model_cleanup": "BLOCKED automatic approval review; inactive ignored assets remain",
+  "temporary_tunnel": "stopped"
+}

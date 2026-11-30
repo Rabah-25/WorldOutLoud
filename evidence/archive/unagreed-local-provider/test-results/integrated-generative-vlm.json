@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "runtime": "llama.cpp b12608 CPU",
+  "model": "Qwen3-VL-2B-Instruct",
+  "input": "two authored sign images with different numbers and no OCR hints; public OpenCV fruit photograph",
+  "results": [
+    {
+      "language": "en",
+      "question": "Read the visible text.",
+      "input_sha256": "8431cd039d64e9765522d2308f64a3e026726607475db946b12e9063d0281982",
+      "answer": "EXIT ROOM 204",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "latency_ms": 6025.93,
+      "expected_keyword": "204",
+      "keyword_present": true,
+      "ocr_context": ""
+    },
+    {
+      "language": "fr",
+      "question": "Lis le texte visible.",
+      "input_sha256": "a759cd4616c49db7c81f177b3dd3461d61ec44f752c89ae576d63ebf8869e052",
+      "answer": "Texte reconnu : EXIT ROOM 305",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "latency_ms": 7582.29,
+      "expected_keyword": "305",
+      "keyword_present": true,
+      "ocr_context": ""
+    },
+    {
+      "language": "en",
+      "question": "Describe only the detected orange.",
+      "input_sha256": "99ae291da29ed8dd0dfad531c8458b78ffe57a4c37421be499669ff5fefa6237",
+      "answer": "There is one detected orange in the image.",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "latency_ms": 11916.66,
+      "expected_keyword": "orange",
+      "keyword_present": true,
+      "ocr_context": ""
+    },
+    {
+      "language": "fr",
+      "question": "Decris uniquement cette orange detectee.",
+      "input_sha256": "99ae291da29ed8dd0dfad531c8458b78ffe57a4c37421be499669ff5fefa6237",
+      "answer": "L'orange d\u00e9tect\u00e9e est une orange coup\u00e9e en deux.",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "latency_ms": 10109.79,
+      "expected_keyword": "orange",
+      "keyword_present": true,
+      "ocr_context": ""
+    }
+  ],
+  "physical_camera": "NOT-RUN",
+  "independent_language_quality_review": "NOT-RUN",
+  "load_ms": 2406.0,
+  "asset_verification_ms": 969.0,
+  "loaded_process": {
+    "WorkingSet64": 2769354752,
+    "PeakWorkingSet64": 2769354752,
+    "CPU": 3.125
+  },
+  "unauthenticated_model_api_denied": true,
+  "absent_object_probe": {
+    "answer": null,
+    "provider": "evidence-only",
+    "error": "UNSUPPORTED_MODEL_OBJECT",
+    "note": "A filtered fallback is not successful model refusal; inspect actual wording"
+  },
+  "after_inference_process": {
+    "WorkingSet64": 3007897600,
+    "PeakWorkingSet64": 3026632704,
+    "CPU": 173.21875
+  },
+  "inference_cpu_percent_single_core_basis": 353.02,
+  "peak_model_working_set_mib": 2886.42,
+  "first_whole_answer_ms": 6025.93,
+  "first_token_latency": "NOT-RUN: non-streaming provider",
+  "owned_model_shutdown": true,
+  "elapsed_seconds": 52.86
+}

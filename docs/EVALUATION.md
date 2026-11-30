@@ -6,19 +6,7 @@ execution and untested hardware. No human feedback has been invented.
 
 ## Executed experiments
 
-- `python -m scripts.evaluate_frames`: repeatable authored sharp/blur/dark/changed
-  frames; saves decisions and timing, not physical-camera accuracy.
-- `python -m scripts.evaluate_detector`: actual pinned YOLO on three public OpenCV
-  images at four confidence thresholds. Provisional AI-assisted class-presence
-  annotations; no box mAP or independent human labels. Public-image provenance and
-  hashes are in the script/report. A false laptop label on a CRT scene is recorded.
-- `python -m scripts.evaluate_speech`: real EN/FR Piper -> Vosk round trips from
-  synthesized voices. This is not noise/accent/microphone evaluation.
-- `python -m scripts.run_disposable_checks`: real two-user Supabase contracts,
-  semantic SQL/RLS, private Storage and retention against authorized test data.
-- Add `--pipeline`: actual encoded synthetic RTP -> local vision -> real cloud
-  image/vector save -> French retrieval -> EN/FR text/synthesized speech answers.
-  Reports matching-PTS loopback median/p95, CPU and Python process memory limits.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 The four-pair local semantic test and authored real-cloud fixtures establish working
 cross-language machinery. They do not establish general search relevance or answer

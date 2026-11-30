@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 
-from scripts.fetch_speech_assets import ranged_fetch
+from scripts.range_download import ranged_fetch
 
 
 def main():

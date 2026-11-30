@@ -1,0 +1,34 @@
+{
+  "recorded_utc": "2026-11-29T22:41:37.374182+00:00",
+  "operations": [
+    "read-only production Supabase aggregate queries",
+    "normal WorldOutLoud force-stop and cold launch on authorized Quest",
+    "real authenticated production Chrome dashboard viewer"
+  ],
+  "production_storage": {
+    "bucket_exists": true,
+    "image_objects": 0,
+    "observation_rows": 200,
+    "ready_observation_rows": 198,
+    "ready_unexpired_rows": 116,
+    "pending_rows": 2,
+    "owner_count": 1,
+    "live_evidence_links": 3,
+    "existing_cleanup_jobs": 0,
+    "quota_still_blocking": true,
+    "database_changes_by_agent": 0
+  },
+  "voice": {
+    "fresh_provider_turns_observed": 5,
+    "provider_pcm_samples_at_initial_post_restart_check": 370801,
+    "headset_mixer_samples_at_later_post_restart_check": 1480087,
+    "last_observed_mixer_queue_delay_ms": 22.431,
+    "wearer_audibility": "PENDING"
+  },
+  "browser": {
+    "login_http": 200,
+    "decoded_frames_max": 193,
+    "source_sha256": "5105e694a276affe6e53e52340211e43a8ddbeb255f174d5653334e0d7c287af"
+  },
+  "storage_remediation": "Prepared owner-scoped deletion of exactly 200 old orphaned rows. Awaiting explicit approval. No image or record deletion performed by agent."
+}

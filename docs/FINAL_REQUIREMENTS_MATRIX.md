@@ -1,3 +1,5 @@
+> Current integration (22 November 2026): [functional completion](FINAL_FUNCTIONAL_COMPLETION.md) supersedes the dated release snapshot below. PASS122 Python/26 JavaScript/25 Quest core checks, actual Unity ARM64 build, signed Integrated APK; physical acceptance remains pending. Real model results are tracked separately from evidence-only and mocked-provider tests.
+
 # Final requirements matrix - 21 November 2026
 
 PASS means executed against the stated real component; SOFTWARE-VERIFIED means executed software with physical acceptance pending. BLOCKED identifies a prerequisite; NOT-RUN is unexecuted; APPROVAL-PENDING needs authorization. No completion percentage is implied. Final report links the actual build/hash and test evidence.
@@ -20,7 +22,6 @@ PASS means executed against the stated real component; SOFTWARE-VERIFIED means e
 | Sessions / time / last-seen | backend/answers.py and app.py; chronological before-object filter | PASS real disposable EN/FR time/session/sign/backpack/before-chair/delete scenarios | Selected observations are not a full recording or physical location trace |
 | Retention / deletion | backend/cleanup.py, owner queue, bounded claims and retry | PASS scoped real disposable row+Storage purge after grace | Production cleanup deployment APPROVAL-PENDING; globally disabled |
 | Gemini regular / Live | backend/live.py, QuestConversation/Live; mock protocol tests | SOFTWARE-VERIFIED; real provider BLOCKED free-account verification | Legitimate no-billing access, minimal separate model tests |
-| Local speech | Vosk/Piper EN/FR, browser local-speech.js | PASS actual generated-speech round trips; provider visible | NOT-RUN real headset/phone microphone and audible output |
 | Mobile dashboard | six React pages, touch controls, auth/memory/assistant/settings, optional PWA | PASS Chrome Android emulation, 5 widths, EN/FR and axe checks | NOT-RUN physical browser capture/mic/PWA and mobile interruption |
 | Worker production | deploy/cloudflare-worker.mjs + account-api.mjs | PASS public HTTPS/config/root; processing unavailable as advertised | No deployment needed/performed; real processing needs FastAPI |
 | Research evidence | evidence/comparisons, experiments, logs, TEST_MATRIX.csv, PROFESSOR_DEFENSE | PASS reproducible software measures; provisional tiny detector annotations | Human feedback, physical accuracy and alternatives field study NOT-RUN |

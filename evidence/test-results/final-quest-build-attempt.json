@@ -1,0 +1,20 @@
+{
+  "status": "BLOCKED",
+  "source_commit": "9efe33a29f1f455d886625bbc8224e7aa243163a",
+  "requested_apk": "quest/WorldOutLoud/Builds/Release/WorldOutLoud-Final-Gemini-Only.apk",
+  "apk_created": false,
+  "unity_exit_code": 1,
+  "log": "tmp/release-unity-20261122-155409.log",
+  "environment": {
+    "editorVersion": "6000.3.0f1",
+    "activeTarget": "StandaloneWindows64",
+    "scriptingBackend": "IL2CPP",
+    "playbackEngine": "C:/Program Files/Unity/Hub/Editor/6000.3.0f1/Editor/Data/PlaybackEngines/AndroidPlayer",
+    "batchMode": true,
+    "androidSupported": false,
+    "windowsSupported": true,
+    "customKeystore": false,
+    "androidArchitectures": 2
+  },
+  "installed": false
+}

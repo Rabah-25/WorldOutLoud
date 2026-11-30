@@ -8,14 +8,16 @@ MODEL_HASH='98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f'
 
 def fetch(url,path,digest=None):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    if path.exists() and (digest is None or hashlib.sha256(path.read_bytes()).hexdigest()==digest):return
+    def checksum(file):
+        with file.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+    if path.exists() and (digest is None or checksum(path)==digest):return
     part=path.with_suffix(path.suffix+'.partial')
     with urllib.request.urlopen(url,timeout=60) as source,part.open('wb') as target:
         while chunk:=source.read(65536):target.write(chunk)
         expected=source.headers.get('Content-Length')
         if expected and target.tell()!=int(expected):
             raise ValueError('Incomplete asset download: '+path.name)
-    if digest and hashlib.sha256(part.read_bytes()).hexdigest()!=digest:
+    if digest and checksum(part)!=digest:
         raise ValueError('Asset hash mismatch: '+path.name)
     part.replace(path)
     print('Fetched',path.name,flush=True)

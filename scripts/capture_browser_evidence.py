@@ -35,7 +35,7 @@ async def main():
                 if language=='fr':
                     await command('Runtime.evaluate',{'expression':"var select=document.querySelector('header select');select.value='fr';select.dispatchEvent(new Event('change',{bubbles:true}));"})
                     await asyncio.sleep(.3)
-                result=await command('Runtime.evaluate',{'expression':"JSON.stringify({language:document.documentElement.lang,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth,localSpeechOption:[...document.querySelectorAll('option')].some(x=>x.value==='local'),localSpeechSelected:!!document.querySelector('option[value=local]')?.selected,cameraDisabled:[...document.querySelectorAll('button')].filter(x=>x.textContent.toLowerCase().includes('cam'))[0]?.disabled})",'returnByValue':True})
+                result=await command('Runtime.evaluate',{'expression':"JSON.stringify({language:document.documentElement.lang,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:document.documentElement.scrollWidth>innerWidth,geminiLiveOnly:document.body.innerText.includes('Gemini Live'),cameraDisabled:[...document.querySelectorAll('button')].filter(x=>x.textContent.toLowerCase().includes('cam'))[0]?.disabled})",'returnByValue':True})
                 report['results'].append(json.loads(result['result']['value']))
                 layout=await command('Page.getLayoutMetrics');height=min(6000,layout['cssContentSize']['height'])
                 capture=await command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True,'clip':{'x':0,'y':0,'width':390,'height':height,'scale':1}})

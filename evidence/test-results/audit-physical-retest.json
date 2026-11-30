@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-11-25T13:35:10.4989060Z",
+  "status": "stopped",
+  "backend_status": "HTTPS /api/config: ConnectionError, HTTP 0, Cannot resolve destination host",
+  "camera_permission": true,
+  "scene_permission": true,
+  "microphone_permission": true,
+  "camera_status": "Stopped",
+  "yolo_status": "GPUCompute ready",
+  "completed_inferences": 0,
+  "copied_frames": 0,
+  "render_fps": 72.09313201904297,
+  "acceptance": "BLOCKED: temporary endpoint DNS unavailable; no post-repair camera or provider acceptance",
+  "image_sharing_restored_off": true,
+  "system_settings_changed": false
+}

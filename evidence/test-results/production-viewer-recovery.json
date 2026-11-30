@@ -1,0 +1,116 @@
+{
+  "scope": "real serial-targeted Quest and real authenticated Chromium; not synthetic RTP",
+  "run_id": "acceptance-20261129-085720",
+  "started_utc": "2026-11-29T08:57:31.053149+00:00",
+  "ended_utc": "2026-11-29T08:59:29.383143+00:00",
+  "camera_fps": {
+    "min": 1.56,
+    "median": 27.5,
+    "max": 30.72,
+    "samples": 48
+  },
+  "native_inference_counter": {
+    "min": 0,
+    "median": 76.0,
+    "max": 148,
+    "samples": 48
+  },
+  "detected_object_count": {
+    "min": 0,
+    "median": 0.0,
+    "max": 3,
+    "samples": 48
+  },
+  "valid_depth_count": {
+    "min": 0,
+    "median": 0.0,
+    "max": 3,
+    "samples": 48
+  },
+  "depth_accuracy": "NOT TESTED; no independently measured distance supplied",
+  "transport_received_counter": {
+    "min": 10642,
+    "median": 11952.5,
+    "max": 12805,
+    "samples": 48
+  },
+  "transport_fps": {
+    "min": 9.3,
+    "median": 24.0,
+    "max": 24.6,
+    "samples": 40
+  },
+  "backend_latest_rtp_age_ms": {
+    "min": 0.0,
+    "median": 31.5,
+    "max": 30672.0,
+    "samples": 48
+  },
+  "saved_this_process_counter": {
+    "min": 48,
+    "median": 54.0,
+    "max": 59,
+    "samples": 48
+  },
+  "storage_errors": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "samples": 48
+  },
+  "processing_errors": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "samples": 48
+  },
+  "viewer_decoded_fps": {
+    "min": 1.5,
+    "median": 23.3,
+    "max": 24.41,
+    "samples": 43
+  },
+  "viewer_dimensions": [
+    "640x480"
+  ],
+  "viewer_reported_drop_counter": {
+    "min": 0,
+    "median": 1,
+    "max": 2,
+    "samples": 75
+  },
+  "viewer_recovery": [
+    {
+      "start_utc": "2026-11-29T08:58:45.364753+00:00",
+      "actual_decode_resumed": true,
+      "seconds_start_to_observed_progress": 11.08
+    },
+    {
+      "start_utc": "2026-11-29T08:59:07.827337+00:00",
+      "actual_decode_resumed": true,
+      "seconds_start_to_observed_progress": 10.74
+    }
+  ],
+  "navigation_preserved_video": true,
+  "voice_output_callback_samples": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "samples": 48
+  },
+  "voice_client_queue_ms": null,
+  "voice_callback_wait_ms": null,
+  "playback_overflow_drops": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0,
+    "samples": 48
+  },
+  "audible_quality": "OWNER FAILED acceptance: repeated apologies and cut sentences; pending repair/retest",
+  "glass_to_glass_latency": "NOT MEASURED; RTP age and decoder progress are separate metrics",
+  "cross_network": "NOT TESTED; actual direct UDP candidates only",
+  "source_report_sha256": {
+    "device": "1410a6a8e79375b512499029c1467a43f965f25203f6f3bc474e74d70c54d914",
+    "browser": "75b7148a4008acf1ba5b0bab72e685adcd5020eb9e01019218591ae4a41afa23"
+  }
+}

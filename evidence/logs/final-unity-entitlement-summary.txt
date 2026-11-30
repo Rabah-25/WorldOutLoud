@@ -1,0 +1,2 @@
+batch: headless entitlement references=85; UI entitlement references=0; diagnostic generated=True
+normal Editor: headless entitlement references=0; UI entitlement references=4; diagnostic generated=False

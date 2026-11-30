@@ -1,0 +1,35 @@
+{
+  "deleted_sources": [
+    "backend/speech.py",
+    "scripts/evaluate_speech.py",
+    "scripts/fetch_speech_assets.py",
+    "requirements-speech.txt",
+    "tests/test_speech_memory.py",
+    "web/local-speech.js",
+    "tests/local-speech.test.js"
+  ],
+  "updated_configuration": [
+    {
+      "file": ".env.example",
+      "removed_keys": [
+        "ALLOW_LOCAL_SPEECH",
+        "VOSK_MODEL_EN",
+        "VOSK_MODEL_FR",
+        "PIPER_EXECUTABLE",
+        "PIPER_MODEL_EN",
+        "PIPER_MODEL_FR"
+      ]
+    },
+    {
+      "file": ".env",
+      "removed_keys": [
+        "ALLOW_LOCAL_SPEECH",
+        "VOSK_MODEL_EN",
+        "VOSK_MODEL_FR",
+        "PIPER_EXECUTABLE",
+        "PIPER_MODEL_EN",
+        "PIPER_MODEL_FR"
+      ]
+    }
+  ]
+}

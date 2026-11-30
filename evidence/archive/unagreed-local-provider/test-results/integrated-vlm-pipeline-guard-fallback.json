@@ -1,0 +1,90 @@
+{
+  "status": "FAIL",
+  "kind": "real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence",
+  "recorded_utc": "2026-11-21T23:46:31.280416+00:00",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "cleanup_enabled": false,
+  "cloud_reasoning_invoked": false,
+  "viewer_dimensions": [
+    640,
+    360
+  ],
+  "anonymous_and_cross_user_stream_denial": true,
+  "vision_and_save_metrics": {
+    "received": 245,
+    "saved": 2,
+    "duplicates": 0,
+    "processing_ms": 15.0,
+    "memory_error": null,
+    "dropped_processing": 173,
+    "save_ms": 939.37,
+    "upload_ms": 449.06,
+    "embedding_ms": 7.51,
+    "vector_save_ms": 296.48,
+    "embedding_error": null
+  },
+  "local_inference_ms": {
+    "ocr_ms": 70.17,
+    "detection_ms": 199.48
+  },
+  "synthetic_received_fps": 29.59,
+  "loopback_rtp_latency": {
+    "kind": "same-process synthetic capture-to-received-frame using matching media PTS; not phone or Quest transport",
+    "samples": 13,
+    "median_ms": 47.0,
+    "p95_ms": 63.0
+  },
+  "semantic_query_ms": 828.51,
+  "retrieved_frame_text": "EXIT ROOM 204",
+  "retrieved_by_french_query": true,
+  "typed_answers": [
+    {
+      "language": "en",
+      "answer": "The sign said EXIT ROOM 204.",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 17288.39,
+      "provider": "local-vlm"
+    },
+    {
+      "language": "fr",
+      "answer": "Le panneau indiquait \"EXIT ROOM 204\".",
+      "intent": "read",
+      "scope": "memory",
+      "response_ms": 26480.98,
+      "provider": "local-vlm"
+    }
+  ],
+  "synthesized_speech_roundtrips": [
+    {
+      "language": "en",
+      "transcript": "read the sign",
+      "answer": "EXIT ROOM 204",
+      "provider": "local-vlm",
+      "provider_error": null,
+      "stt_ms": 1938.18,
+      "tts_ms": 2279.53,
+      "speech_response_ms": 19279.61,
+      "output_seconds": 1.44
+    },
+    {
+      "language": "fr",
+      "transcript": "lit le panneau",
+      "answer": "Texte reconnu : EXIT ROOM 204",
+      "provider": "evidence-only",
+      "provider_error": "UNSUPPORTED_MODEL_OBJECT",
+      "stt_ms": 1590.01,
+      "tts_ms": 2386.4,
+      "speech_response_ms": 15761.21,
+      "output_seconds": 3.13
+    }
+  ],
+  "failed_generation": {
+    "stage": "speech",
+    "language": "fr",
+    "provider": "evidence-only",
+    "provider_error": "UNSUPPORTED_MODEL_OBJECT"
+  },
+  "error": "RuntimeError"
+}

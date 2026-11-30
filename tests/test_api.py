@@ -71,7 +71,7 @@ def test_auth_and_evidence_flow(client,cloud,monkeypatch):
     assert client.get('/api/observations/'+key+'/image',headers=HEADERS).status_code==200
     assert client.get('/api/observations/'+key+'/image',headers={'Authorization':'Bearer user-b'}).status_code==404
     assert client.post('/api/ask',headers=HEADERS,json={'question':'hello','language':'ar'}).status_code==422
-    result=client.post('/api/ask',headers=HEADERS,json={'question':'What is here?','language':'fr'}).json()
+    result=client.post('/api/ask',headers=HEADERS,json={'question':'What is here?','language':'fr','scope':'memory'}).json()
     assert 'pas assez' in result['answer'] and result['history_saved']
     assert result['evidence']==[key]
     assert len(client.get('/api/questions',headers=HEADERS).json())==1

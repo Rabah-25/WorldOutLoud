@@ -1,0 +1,59 @@
+{
+  "verdict": "READY FOR PHYSICAL QUEST TESTING",
+  "recorded_date": "2026-11-22",
+  "checks": [
+    {
+      "name": "python-contracts",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    },
+    {
+      "name": "javascript",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    },
+    {
+      "name": "dashboard-build",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    },
+    {
+      "name": "quest-core",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    },
+    {
+      "name": "quest-syntax",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    },
+    {
+      "name": "secrets",
+      "status": "PASS",
+      "exit_code": 0,
+      "log": "evidence/logs/pretest-verification.txt"
+    }
+  ],
+  "python": {
+    "passed": 128,
+    "skipped": 5
+  },
+  "javascript_passed": 26,
+  "quest_core_passed": 25,
+  "unity_compile_exit": 0,
+  "new_apk_built": false,
+  "apk_unchanged_verified": true,
+  "physical_quest": "NOT TESTED",
+  "device_operations": 0,
+  "production_operations": 0,
+  "tunnels": "stopped",
+  "live_gemini": "NOT TESTED; optional disabled",
+  "different_network_media": "NOT TESTED; HTTPS does not relay UDP",
+  "implementation_commit": "777b3673bc4f4413ccb9bf491bc80f903391d4f9",
+  "draft_pr": "https://github.com/Rabah-25/WorldOutLoud/pull/5"
+}

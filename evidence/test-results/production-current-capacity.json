@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2026-11-29T12:50:35.662741+00:00",
+  "scope": "read-only production owner JWT; no admin key, no data or quota changes",
+  "counts": {
+    "observations": {
+      "used": 121,
+      "remaining": 79
+    },
+    "questions": {
+      "used": 75,
+      "remaining": 425
+    }
+  }
+}

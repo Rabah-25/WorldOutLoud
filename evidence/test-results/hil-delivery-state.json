@@ -1,0 +1,13 @@
+{
+  "local_backend": {
+    "http": 200,
+    "same_instance": true
+  },
+  "public_https": {
+    "error": "ConnectError"
+  },
+  "cleanup_enabled": false,
+  "new_gemini_calls_gate": "GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED",
+  "normal_app_restore_utc": "2026-11-29T07:40:47.936489+00:00",
+  "credentials_empty": true
+}

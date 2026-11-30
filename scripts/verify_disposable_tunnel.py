@@ -13,17 +13,7 @@ class ConsentedSynthetic(VideoStreamTrack):
         pts,base=await self.next_timestamp()
         image=np.zeros((240,320,3),np.uint8); image[:,(pts//3000)%250:(pts//3000)%250+40]=255
         f=VideoFrame.from_ndarray(image,format='bgr24');f.pts=pts;f.time_base=base;return f
-async def transport_evidence(pc):
-    stats=await pc.getStats()
-    trans=[{'dtls_state':x.dtlsState,'bytes_received':x.bytesReceived,'bytes_sent':x.bytesSent} for x in stats.values() if x.type=='transport']
-    pairs=[]
-    for t in pc.getTransceivers():
-        # aiortc 1.14 has no public selected-pair stats; this is read-only diagnostic introspection.
-        nominated=getattr(t.receiver.transport.transport._connection,'_nominated',{})
-        for pair in nominated.values():
-            value={'local_type':pair.local_candidate.type,'remote_type':pair.remote_candidate.type,'protocol':pair.local_candidate.transport}
-            if value not in pairs:pairs.append(value)
-    return {'transport':trans,'selected_pairs':pairs,'inbound_rtp_packets':sum(x.packetsReceived for x in stats.values() if x.type=='inbound-rtp')}
+from backend.rtc_stats import transport_evidence
 
 async def main():
     root=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path.cwd()

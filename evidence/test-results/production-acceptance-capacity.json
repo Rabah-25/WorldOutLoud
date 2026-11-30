@@ -1,0 +1,13 @@
+{
+  "scope": "production owner-JWT RLS read-only count; no admin key, deletes or quota changes",
+  "capacity": {
+    "observations": {
+      "used": 85,
+      "remaining": 115
+    },
+    "questions": {
+      "used": 38,
+      "remaining": 462
+    }
+  }
+}

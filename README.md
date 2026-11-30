@@ -1,8 +1,18 @@
+> Production update, 30 November 2026. The Quest release uses a single production account with one-time native sign-in and automatic session renewal. Production Visual Memory capacity was restored by removing 200 image-less records. See the [run guide](docs/RUN_WORLDOUTLOUD.md), [production setup](docs/QUEST_PRODUCTION_AUTOSTART.md) and [completion evidence](docs/FINAL_PRODUCTION_COMPLETION_20261130.md).
+
+> Latest actual hardware acceptance (28 November 2026): [physical measurements, repairs and remaining gates](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Real camera/RTP/browser video were observed; presentation readiness remains partial. The Quest is the only native app.
+
+> Latest repair audit (25 November 2026): [presentation status and measured evidence](docs/FINAL_WORLDOUTLOUD_PRESENTATION_AUDIT.md). Start the production-account laptop backend with `.\scripts\start-worldoutloud-live.ps1`. Post-repair physical acceptance is pending; old temporary links are not permanent endpoints.
+
+> Current verification (24 November2026): [real Gemini Free-tier integration](docs/GEMINI_FREE_TIER_VERIFICATION.md). EN/FR Vision, Live audio/follow-ups, backend PCM, memory and typed interruption passed. Signed APK preserved; physical Quest acceptance remains outstanding.
+
 # WorldOutLoud
 
 **See through AI. Understand through sound.** EN/FR university visual assistant.
 
-[Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (21 November 2026).
+**Pre-test handoff:** [Software prerequisites and hardware acceptance](docs/FINAL_PRETEST_READINESS.md). Run `.\scripts\preflight-worldoutloud.ps1`, then `.\scripts\start-worldoutloud.ps1`. Startup owns the backend/dashboard and temporary HTTPS tunnel; Ctrl+C stops them. It reports actual Gemini eligibility/provider status and blocks expired or invalid account evidence. No local vision-language server, headset installation or system changes are automated.
+
+[Final requirements matrix](docs/FINAL_REQUIREMENTS_MATRIX.md), [final release and verification report](docs/FINAL_RELEASE_REPORT.md) and [remaining hardware gates](docs/REMAINING_HARDWARE_ACCEPTANCE.md) (22 November 2026).
 
 From this permanent folder, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-project.ps1`. The separate `scripts/run-end-to-end-demo.ps1` exercises real encoded synthetic video, models, disposable Supabase and Chrome; it is not physical camera verification. The Quest is the only native application target. Android phones use this same responsive dashboard directly in Chrome or another supported browser; no phone APK or installation is required. Optional PWA installation is a convenience. See [mobile browser use and verification](docs/MOBILE.md).
 
@@ -14,7 +24,7 @@ offline image memory, sync database or storage fallback is implemented.
 
 Camera â†’ actual WebRTC â†’ FastAPI/OpenCV â†’ useful-frame selection â†’ OCR/YOLO â†’
 Supabase Storage + PostgreSQL. Questions â†’ owner-scoped Supabase full-text/time/label
-search â†’ evidence/images â†’ Gemini/evidence response â†’ spoken output; Q&A is saved
+search â†’ evidence/images â†’ Gemini/evidence-only response â†’ spoken output; Q&A is saved
 in Supabase with supporting observation references. Keyword search is complemented by optional normalized multilingual embeddings and Supabase pgvector; both paths have real disposable-project tests.
 
 Final candidate: Unity6000.3.0f1 compilation and ARM64 IL2CPP build passed on21 November2026; the separate Release APK is signature/package/hash verified and not installed. Current HTTPS/software media tests passed; final hardware acceptance remains pending. See [release details and exact local APK path](docs/FINAL_RELEASE_REPORT.md).
@@ -85,17 +95,7 @@ connectivity is not promised.
 
 ## Optional vision and reasoning capabilities
 
-- Tesseract plus **eng/fra** language data on PATH enables real local OCR. Input/output
-  is piped in memory. Missing OCR is shown in status, never replaced by fake text.
-- Install requirements-vision.txt and set YOLO_MODEL to licensed local pretrained
-  server weights. Native Quest inference uses the separately pinned official model.
-- Set GEMINI_API_KEY/GEMINI_MODEL and ALLOW_CLOUD_IMAGES=true only for a verified
-  free-only project and consented images. No paid fallback or billing activation.
-- Gemini Live also requires ALLOW_GEMINI_LIVE=true, FREE_TIER_CONFIRMED=true and an
-  actually accessible GEMINI_LIVE_MODEL. No real Live handshake is claimed here.
-- Local speech fallback requires requirements-speech.txt, Vosk EN/FR models and a
-  Piper executable/voices. Generated audio remains in memory. Missing services fail clearly.
-- Optional local multilingual ONNX embeddings and an additive Supabase pgvector migration are implemented. The configured development environment now enables semantic search after actual disposable-project validation. New installations should validate their model/migration first. See docs/FINAL_INTEGRATION.md.
+Voice uses Gemini Live only; see the speech documentation for verified-free provider access and normal microphone permission requirements.
 
 ## Retention and privacy
 
@@ -138,7 +138,7 @@ students must review, explain and record their real contributions. PR #1 stays d
 ## November integration update
 
 See [final integration and verification](docs/FINAL_INTEGRATION.md) for the completion
-matrix, exact local model configuration, phone browser use and measured evidence.
+matrix, exact Gemini configuration, phone browser use and measured evidence.
 The [mobile guide](docs/MOBILE.md) reuses this frontend as a standalone PWA.
 Run `python -m scripts.fetch_local_assets` after installing requirements-ocr.txt to
 obtain the hash-checked free English/French Tesseract language data. The existing

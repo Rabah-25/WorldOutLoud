@@ -82,7 +82,8 @@ export async function checkPrivateViews(p, origin, assert) {
   p.once("dialog", (d) => d.dismiss());
   await p.getByRole("button", { name: "Delete" }).click();
   assert.equal(deleted, 0);
-  assert.equal(searches, 1);
+  await p.waitForTimeout(3300);
+  assert.ok(searches >= 2, "Filtered memory must auto-refresh without a manual reload");
   await p.locator("nav button").nth(3).click();
   await p.getByLabel("Question or search text").fill("Read the sign");
   await p.getByRole("button", { name: "Ask", exact: true }).click();

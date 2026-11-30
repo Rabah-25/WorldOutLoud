@@ -1,4 +1,4 @@
-"""Actual encoded synthetic video -> real cloud memory -> semantic answer -> local speech.
+"""Actual encoded synthetic video -> real cloud memory -> semantic text answer.
 Run only via run_disposable_checks.py. This is NOT physical camera/microphone evidence.
 """
 import asyncio,base64,json,os,time,platform,ctypes,secrets,socket
@@ -13,7 +13,6 @@ from av import VideoFrame
 from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
 from backend.app import app,model_template,embedder,states
 from backend.supabase_repository import Config
-from backend.speech import synthesize
 
 
 class SignSource(VideoStreamTrack):
@@ -30,7 +29,7 @@ class SignSource(VideoStreamTrack):
         pts,base=await self.next_timestamp()
         self.captured[pts]=time.monotonic()
         if len(self.captured)>512:self.captured.pop(next(iter(self.captured)))
-        picture=self.image.copy();x=(pts//3000*9)%560;picture[310:335,x:x+30]=0
+        picture=self.image.copy();x=(pts//3000*9)%560;picture[0:12,x:x+30]=0
         frame=VideoFrame.from_ndarray(picture,format='bgr24');frame.pts=pts;frame.time_base=base
         return frame
 
@@ -67,7 +66,6 @@ async def running_server():
 
 
 async def main():
-    import vosk;vosk.SetLogLevel(-1)
     from dotenv import dotenv_values
     prod=dotenv_values('.env').get('SUPABASE_URL')
     from pathlib import Path
@@ -75,8 +73,10 @@ async def main():
     if not ref or ref==Path('supabase/.temp/project-ref').read_text().strip() or Config.environment().url!='https://'+ref+'.supabase.co' or os.getenv('DISPOSABLE_AUTHORIZED')!='true' or Config.environment().url==prod or os.getenv('CLEANUP_ENABLED')!='false':raise RuntimeError('Separate authorized disposable project with cleanup disabled required')
     if model_template.model is None or embedder is None:raise RuntimeError('Real YOLO and embedding assets required')
     started=time.perf_counter();cpu_start=time.process_time()
-    report={'status':'RUNNING','kind':'real encoded SYNTHETIC video and synthesized speech, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
-    Path('evidence/test-results/offline-software-demo.json').write_text(json.dumps(report,indent=2))
+    expected_provider='evidence-only'
+    output_report=Path('evidence/test-results/offline-software-demo.json')
+    report={'status':'RUNNING','kind':'real encoded SYNTHETIC video, actual local models and disposable Supabase; not physical-device evidence','recorded_utc':datetime.now(timezone.utc).isoformat(),'platform':platform.system(),'python':platform.python_version(),'cleanup_enabled':False,'cloud_reasoning_invoked':False}
+    output_report.write_text(json.dumps(report,indent=2))
     async with running_server() as origin:
         async with httpx.AsyncClient(base_url=origin,timeout=40) as api:
             login=await api.post('/api/auth/login',json={'email':os.environ['SUPABASE_TEST_EMAIL_A'],'password':os.environ['SUPABASE_TEST_PASSWORD_A']})
@@ -87,13 +87,14 @@ async def main():
             other_token=other.json()['access_token']
             producer=RTCPeerConnection(RTCConfiguration(iceServers=[]))
             published=None
-            viewer=RTCPeerConnection(RTCConfiguration(iceServers=[]));seen_frame=asyncio.Future()
+            viewer=RTCPeerConnection(RTCConfiguration(iceServers=[]));seen_frame=asyncio.Future();reader_tasks=[]
             @viewer.on('track')
             def got_track(track):
                 async def receive():
-                    frame=await track.recv()
-                    if not seen_frame.done():seen_frame.set_result((frame.width,frame.height))
-                asyncio.create_task(receive())
+                    while True:
+                        frame=await track.recv()
+                        if not seen_frame.done():seen_frame.set_result((frame.width,frame.height))
+                reader_tasks.append(asyncio.create_task(receive()))
             try:
                 source=SignSource();producer.addTrack(source);await producer.setLocalDescription(await producer.createOffer())
                 response=await api.post('/api/rtc',json={'sdp':producer.localDescription.sdp,'type':'offer','role':'publish','platform':'web','device_name':'Explicit synthetic end-to-end test'})
@@ -111,9 +112,13 @@ async def main():
                 state=None
                 while time.monotonic()<deadline:
                     state=next(iter(states.values()),None)
-                    if state and state.metrics['saved'] and not state.lock.locked():break
+                    # Continuous analysis need not become idle after a successful durable vector write.
+                    if state and state.metrics['saved'] and state.metrics.get('vector_save_ms',0)>0:break
                     await asyncio.sleep(.15)
-                if not state or not state.metrics['saved'] or state.lock.locked():raise RuntimeError('Real stream processing/save did not complete')
+                if not state or not state.metrics['saved'] or not state.metrics.get('vector_save_ms',0):
+                    report['failed_save_metrics']=dict(state.metrics) if state else None
+                    output_report.write_text(json.dumps(report,indent=2))
+                    raise RuntimeError('Real stream processing/save did not complete')
                 if state.metrics.get('embedding_error'):raise RuntimeError('Actual selected-frame embedding save failed')
                 report['vision_and_save_metrics']=dict(state.metrics);report['local_inference_ms']=dict(state.vision.timings)
                 before=state.metrics['received'];sample_start=time.perf_counter();latencies=[];seen=set()
@@ -130,25 +135,20 @@ async def main():
                 report['semantic_query_ms']=round((time.perf_counter()-query_start)*1000,2)
                 report['retrieved_frame_text']='EXIT ROOM 204';report['retrieved_by_french_query']=True
                 replies=[]
+                report['typed_answers']=replies
                 for lang,text in [('en','What did the sign say?'),('fr',"Qu'est-ce qui \u00e9tait \u00e9crit sur le panneau ?")]:
                     result=await api.post('/api/ask',json={'question':text,'language':lang,'scope':'auto'})
                     if result.status_code!=200 or '204' not in result.json()['answer']:raise RuntimeError(f'Real sign recall failed ({lang}, HTTP {result.status_code})')
-                    data=result.json();replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
+                    data=result.json()
+                    if data['provider']!=expected_provider:
+                        report['failed_generation']={'stage':'typed','language':lang,'provider':data['provider'],'provider_error':data.get('provider_error')}
+                        output_report.write_text(json.dumps(report,indent=2))
+                        raise RuntimeError('Expected actual '+expected_provider+' generation; fallback is not a model pass')
+                    replies.append({'language':lang,'answer':data['answer'],'intent':data['intent'],'scope':data['scope'],'response_ms':data['response_ms'],'provider':data['provider']})
+                    output_report.write_text(json.dumps(report,indent=2))
                 report['typed_answers']=replies
-                speech=[]
-                for lang,text in [('en','Read the sign.'),('fr','Lis le panneau.')]:
-                    generated=await asyncio.to_thread(synthesize,text,lang)
-                    values=np.frombuffer(base64.b64decode(generated),dtype='<i2')
-                    samples=np.interp(np.arange(0,len(values),24000/16000),np.arange(len(values)),values).astype('<i2')
-                    if len(samples)>96000:raise RuntimeError('Test utterance exceeds six-second speech contract')
-                    result=await api.post('/api/speech',json={'audio':base64.b64encode(samples.tobytes()).decode(),'language':lang})
-                    if result.status_code!=200:raise RuntimeError('Real local speech route failed: HTTP '+str(result.status_code))
-                    data=result.json();pcm=base64.b64decode(data['audio'])
-                    if '204' not in data['answer'] or len(pcm)<4800:raise RuntimeError('Speech evidence/output missing')
-                    speech.append({'language':lang,'transcript':data['question'],'answer':data['answer'],'stt_ms':data['stt_ms'],'tts_ms':data['tts_ms'],'speech_response_ms':data['speech_response_ms'],'output_seconds':round(len(pcm)/48000,2)})
-                report['synthesized_speech_roundtrips']=speech
                 history=await api.get('/api/questions')
-                if history.status_code!=200 or len(history.json())<4:raise RuntimeError('Actual Supabase Q&A history missing')
+                if history.status_code!=200 or len(history.json())<2:raise RuntimeError('Actual Supabase Q&A history missing')
                 report['questions_persisted_in_supabase']=True
                 sid=published['session_id']
                 scoped=await api.get('/api/observations',params={'session_id':sid,'q':'204'});scoped.raise_for_status()
@@ -156,7 +156,7 @@ async def main():
                 report['session_scoped_recall']=True
                 report['detected_labels']=sorted({obj['label'] for row in scoped.json() for obj in row.get('objects',[])})
                 if os.getenv('WOL_DEMO_BROWSER')=='true':
-                    env={**os.environ,'WOL_DEMO_URL':origin,'WOL_DEMO_SESSION':sid}
+                    env={**os.environ,'WOL_DEMO_URL':origin,'WOL_DEMO_SESSION':sid,'WOL_EXPECTED_PROVIDER':expected_provider}
                     browser=await asyncio.create_subprocess_exec('node','scripts/demo-browser.mjs',env=env,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
                     try:stdout,stderr=await asyncio.wait_for(browser.communicate(),90)
                     except asyncio.TimeoutError:
@@ -179,12 +179,14 @@ async def main():
                         report['authenticated_logout']=True
                 finally:
                     await asyncio.gather(viewer.close(),producer.close(),return_exceptions=True)
+                    for task in reader_tasks:task.cancel()
+                    await asyncio.gather(*reader_tasks,return_exceptions=True)
 
     elapsed=time.perf_counter()-started;cpu=time.process_time()-cpu_start
     report['wall_seconds']=round(elapsed,2);report['cpu_seconds']=round(cpu,2);report['process_cpu_percent_single_core_basis']=round(100*cpu/elapsed,2);report['peak_working_set_mib']=memory_mib()
     report['status']='PASS'
-    report['limitations']=['synthetic video is not physical camera capture','synthesized speech is not microphone accuracy or audible-device playback','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
-    Path('evidence/test-results/offline-software-demo.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+    report['limitations']=['synthetic video is not physical camera capture','Gemini Live audio requires separate legitimate provider tests','no Gemini generation','no physical Quest/Android execution','no human accuracy or feedback study']
+    output_report.write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 
 if __name__=='__main__':
     try:asyncio.run(main())

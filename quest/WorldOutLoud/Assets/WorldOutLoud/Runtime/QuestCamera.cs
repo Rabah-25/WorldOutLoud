@@ -61,7 +61,7 @@ namespace WorldOutLoud
         public event Action FrameCopied;
         IEnumerator Start()
         {
-            Video = new RenderTexture(960, 720, 0)
+            Video = new RenderTexture(640, 480, 0)
             {
                 graphicsFormat = Unity.WebRTC.WebRTC.GetSupportedGraphicsFormat(SystemInfo.graphicsDeviceType)
             };
@@ -83,8 +83,8 @@ namespace WorldOutLoud
                 if (Sequence == 0 && Video.width * texture.height != Video.height * texture.width)
                 {
                     Video.Release();
-                    Video.width = 960;
-                    Video.height = Mathf.RoundToInt(960f * texture.height / texture.width);
+                    Video.width = 640;
+                    Video.height = Mathf.RoundToInt(640f * texture.height / texture.width);
                     Video.Create();
                 }
 

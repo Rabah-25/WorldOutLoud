@@ -1,4 +1,4 @@
-﻿param([switch]$WithoutBrowser)
+param([switch]$WithoutBrowser,[ValidateSet('A','B')][string]$Account='A')
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $python=Join-Path $PWD '.venv/Scripts/python.exe'
@@ -11,5 +11,5 @@ if(!$WithoutBrowser){
  if(!$env:WOL_QA_MODULES){throw 'Install playwright-core in tmp/ui-tools; or run -WithoutBrowser and report browser NOT-RUN.'}
  if(!$env:WOL_CHROME){$env:WOL_CHROME=@('C:\Program Files\Google\Chrome\Application\chrome.exe','C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe') | Where-Object {Test-Path $_} | Select-Object -First 1}
 }else{$env:WOL_DEMO_BROWSER='false'}
-& $python -m scripts.run_disposable_checks --pipeline
+& $python -m scripts.run_disposable_checks --pipeline --account $Account
 exit $LASTEXITCODE

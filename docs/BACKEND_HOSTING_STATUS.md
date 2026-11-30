@@ -1,0 +1,11 @@
+> Current AI architecture and provider gates supersede earlier readiness/provider claims: [Gemini restoration](GEMINI_ARCHITECTURE_RESTORATION.md). Preserved measurements below are historical unless explicitly rerun.
+
+# Backend hosting feasibility
+
+Current implemented architecture remains laptop processing plus the existing permanent read-only Worker dashboard. The deployed production Worker was not replaced, reconfigured or connected to the disposable Supabase project. An online dashboard is not an always-on media/AI backend. No accounts, payment methods, paid services or cloud resources were created.
+
+Measured previous full software pipeline required peak1590.92MiB RAM and197.26% single-core CPU basis; models/OCR/YOLO/speech run native Python and subprocesses, while aiortc needs reachable ICE media transport. Add the local VLM's actual measured RAM/CPU from integrated-generative-vlm.json when available. Model files and existing speech/vision assets require local disk, with bounded background work throughout a session. These are runtime requirements, not a static frontend.
+
+Sources inspected22November2026: [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Render free](https://render.com/docs/free), [Render compute](https://render.com/docs/compute-plans), [Spaces overview](https://huggingface.co/docs/hub/spaces-overview), [Spaces app-port configuration](https://huggingface.co/docs/hub/spaces-config-reference), [Oracle free FAQ](https://www.oracle.com/cloud/free/faq/). Public resource offers do not establish account eligibility or an authorized deployed host. The assessment is a runtime compatibility inference from documented limits and measured usage, not a deployed benchmark of these vendors.
+
+Reliable zero-additional-cost solution: laptop-hosted isolated FastAPI with the verified temporary HTTPS launcher, model child on authenticated loopback and direct same-LAN/hotspot UDP when physically verified. The laptop must stay running. Worker production account features remain separately accessible; media/AI correctly report unavailable without a separately authorized permanent FastAPI origin. No stable24/7processing URL is claimed. A future production processor/deployment needs explicit authorization, project-identity separation and real media tests.

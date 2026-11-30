@@ -22,8 +22,6 @@
 | Supabase Free limits | https://supabase.com/pricing | Verified limits recorded in docs/COST_AND_PRIVACY.md |
 | OpenCV | https://docs.opencv.org/4.x/d5/daf/tutorial_py_histogram_equalization.html | CLAHE contrast enhancement |
 | Tesseract | https://tesseract-ocr.github.io/tessdoc/ | Local OCR and language data |
-| Vosk models | https://alphacephei.com/vosk/models | Optional EN/FR local STT, model-specific licenses |
-| Piper | https://github.com/OHF-Voice/piper1-gpl | Optional local TTS; GPL engine, check voice licenses separately |
 
 Sources justify implementation choices. They do not prove this application compiled,
 ran on Quest or outperformed an alternative. Model/provider names in online examples
@@ -44,16 +42,9 @@ The fetcher checks known model/language hashes; no paid inference API is involve
 
 ## Local speech and tooling sources
 
-- Pinned speech voices/model cards: https://huggingface.co/rhasspy/piper-voices/tree/6b9cfaacb4fb2e02a9621227e3c1a48bec9710c3 (Ryan CC BY-NC-SA4.0, Siwis CC BY4.0).
-- Vosk official models: https://alphacephei.com/vosk/models
-- Android official platform-tools: https://developer.android.com/tools/releases/platform-tools
-- Unity Editor archive: https://unity.com/releases/editor/archive
-- Unity Hub command line: https://docs.unity3d.com/hub/manual/HubCLI.html
-- Gemini model catalog: https://ai.google.dev/api/models (metadata is not generation entitlement).
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
-Runtime pins and hashes are enforced by scripts/fetch_speech_assets.py. Free-plan
-verification used the signed-in Supabase organization dashboard, not API-key
-extraction. User screenshots do not expose billing/account identifiers.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 2026-11-16 native recovery sources: Meta Core85 release notes at
 https://developers.meta.com/vr/downloads/package/meta-xr-core-sdk/85.0/ and

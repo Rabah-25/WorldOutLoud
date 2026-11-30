@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from .privacy import redact
+from .detection import OnnxDetector
 
 # Bound the shared OpenCV pool while inference and privacy viewers run concurrently.
 cv2.setNumThreads(2)
@@ -23,6 +24,8 @@ def orient_image(image, rotation=0, mirrored=False):
 
 class Vision:
     def __init__(self, model=None, load_model=True):
+        from .selection_policy import selection_interval
+        self.selection_interval=selection_interval()
         self.previous = None
         self.last_saved = 0
         self.model = model
@@ -34,7 +37,6 @@ class Vision:
             try:
                 if not Path(weights).is_file():raise FileNotFoundError()
                 if weights.lower().endswith('.onnx'):
-                    from .detection import OnnxDetector
                     self.model=OnnxDetector(weights,os.environ['YOLO_LABELS'])
                 else:
                     from ultralytics import YOLO
@@ -48,7 +50,7 @@ class Vision:
         sharpness = float(cv2.Laplacian(gray, cv2.CV_64F).var())
         thumb = cv2.resize(cv2.GaussianBlur(gray,(5,5),0), (64,64)).astype(float)
         now=time.monotonic()
-        if sharpness < 40 or (self.last_saved and now-self.last_saved < 5):
+        if sharpness < 40 or (self.last_saved and now-self.last_saved < self.selection_interval):
             return None
         # A bounded recent-scene buffer rejects repeats even after looking elsewhere.
         # Compare lighting-normalized pixels and the most changed 8x8 patch, so a
@@ -92,7 +94,10 @@ class Vision:
                                 'confidence': float(box.conf.item()),
                                 'box': box.xyxy[0].tolist(), 'distance_m': None})
         self.timings['detection_ms']=round((time.perf_counter()-detection_start)*1000,2)
+        objects=[{**item,'source':'backend_yolov9t' if isinstance(self.model,OnnxDetector) else 'backend_yolo','coordinate_space':'analysis_image_pixels'} for item in objects]
+        privacy_start=time.perf_counter()
         enhanced=redact(enhanced)
+        self.timings['privacy_ms']=round((time.perf_counter()-privacy_start)*1000,2)
         for quality in (70,50,35):
             ok, jpg = cv2.imencode('.jpg', enhanced, [cv2.IMWRITE_JPEG_QUALITY, quality])
             if ok and len(jpg)<=150000:

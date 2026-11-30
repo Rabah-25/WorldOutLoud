@@ -1,0 +1,5 @@
+{
+  "scope": "HEAD aggregate only; no rows read and no mutation",
+  "http": 206,
+  "project_observation_count": 200
+}

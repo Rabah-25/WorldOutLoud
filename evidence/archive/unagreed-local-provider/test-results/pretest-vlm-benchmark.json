@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "input": "identical authored204/305 signs, no OCR hints",
+  "physical": "NOT TESTED",
+  "runs": [
+    {
+      "threads": 4,
+      "free_memory_before_gib": 4.24,
+      "load_ms": 2594.0,
+      "results": [
+        {
+          "repeat": 0,
+          "language": "en",
+          "answer": "Recognized text: EXIT ROOM 204",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2830.21
+        },
+        {
+          "repeat": 0,
+          "language": "fr",
+          "answer": "Texte reconnu : EXIT ROOM 305",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2790.02
+        },
+        {
+          "repeat": 1,
+          "language": "en",
+          "answer": "Recognized text: EXIT ROOM 204",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 3063.88
+        },
+        {
+          "repeat": 1,
+          "language": "fr",
+          "answer": "Texte reconnu : EXIT ROOM 305",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 3225.29
+        }
+      ],
+      "median_ms": 2947.045,
+      "abort_and_next_answer_ms": 5329.32,
+      "peak_model_mib": 2775.96
+    },
+    {
+      "threads": 8,
+      "free_memory_before_gib": 3.7,
+      "load_ms": 1703.0,
+      "results": [
+        {
+          "repeat": 0,
+          "language": "en",
+          "answer": "Recognized text: EXIT ROOM 204",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2487.52
+        },
+        {
+          "repeat": 0,
+          "language": "fr",
+          "answer": "Texte reconnu : EXIT ROOM 305",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2964.5
+        },
+        {
+          "repeat": 1,
+          "language": "en",
+          "answer": "Recognized text: EXIT ROOM 204",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2546.95
+        },
+        {
+          "repeat": 1,
+          "language": "fr",
+          "answer": "Texte reconnu : EXIT ROOM 305",
+          "provider": "local-vlm",
+          "error": null,
+          "ms": 2789.18
+        }
+      ],
+      "median_ms": 2668.0649999999996,
+      "abort_and_next_answer_ms": 5641.17,
+      "peak_model_mib": 2778.6
+    }
+  ]
+}

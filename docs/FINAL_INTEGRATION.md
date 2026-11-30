@@ -15,7 +15,6 @@ The original phone requirement remains until the professor explicitly changes it
 | Supabase Auth, private images, Q&A and vector search | VERIFIED in disposable Free project | Two real users, direct RLS/Storage isolation, actual retention deletes; production backfill not run |
 | Browser continuous WebRTC/backend | VERIFIED synthetic integration | Actual encoded RTP, OCR/vector save/retrieve/Q&A; physical Android transport not tested |
 | EN/FR evidence answers and intent routing | VERIFIED automated/integrated | Current/memory routing, OCR, position, supported objects, safety/uncertainty; no general scene reasoning claim |
-| Local Vosk/Piper speech | PARTIAL | Actual synthesized-input STT/TTS and persisted Q&A; physical mic, speaker and noise testing NOT-RUN |
 | EN/FR mobile dashboard/PWA | PARTIAL | Production bundle, JS tests, 390px screenshots; physical installation/accessibility study NOT-RUN |
 | Quest PCA/YOLO/depth/WebRTC/audio source | IMPLEMENTED BUT UNVERIFIED | Native core compiled and source syntax checked; Unity API compilation, APK and device BLOCKED |
 | Gemini regular/Live | BLOCKED | Models.list HTTP 200 only; free-tier entitlement/model generation and conversation not tested |
@@ -35,11 +34,7 @@ image. Historical memory remains in Supabase only. HTTP API responses use no-sto
 Semantic retrieval combines model vectors and keyword evidence, deduplicates IDs,
 and retains searchability of old records without embeddings. No silent backfill.
 
-Local browser speech uses an audio worklet, 16 kHz bounded PCM capture, Vosk,
-evidence/optional regular Gemini and 24 kHz Piper playback. Stop aborts capture,
-requests and playback. Late permission/answer callbacks cannot restart a stopped turn.
-Quest source now isolates reconnect tasks and cancels stale session work; permission
-logic waits for camera/microphone decisions. These changes still need Unity/device tests.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 ## Real Supabase tests and data preservation
 
@@ -79,10 +74,7 @@ read that actual stored text; Q&A was persisted. Gemini was disabled.
 | Wall / process CPU time | 30.35 / 16.25 s |
 | Peak Python worker working set | 902.39 MiB |
 
-Loopback transport is not phone/Quest glass-to-glass latency. Memory/CPU excludes
-Piper child processes, whole-system/GPU usage and headset thermals. French Vosk
-returned ?lit le panneau? for synthesized ?Lis le panneau? (homophone). No physical
-microphone accuracy or human listening score is inferred.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 The tiny three-public-image detector experiment gives class-presence precision .8,
 recall 1.0 at .3/.45 thresholds; precision 1.0, recall .5 at .6/.8. These are

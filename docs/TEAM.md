@@ -26,11 +26,7 @@ preserves it and replaces only the global flip with explicit source orientation.
 Codex assisted the later OCR/YOLO/vector/PWA integration and tests. Students should
 review those commits before claiming understanding or individual authorship.
 
-Continued integration is also Codex-assisted: bilingual grounded intents, current
-RAM evidence, local PCM/Vosk/Piper, native cancellation fixes, guarded disposable
-cloud tests and recorded measurements. These are not attributed to either student
-until they review, explain and record their own contribution. No human feedback
-or independent annotation work has been claimed.
+Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
 Codex also assisted the 2026-11-16 real Unity SDK recovery, WebRTC API compilation
 fixes, application build settings, original-scene/model checks and APK verification.

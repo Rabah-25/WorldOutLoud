@@ -43,6 +43,22 @@ def test_live_protocol_audio_and_language():
     assert 'fr' in config['systemInstruction']['parts'][0]['text']
 
 
+@pytest.mark.parametrize('reason',['camera_moved_since_capture','depth_not_ready','depth_unsupported','depth_center_unavailable','depth_discontinuous','depth_outside_range','depth_low_confidence','depth_outside_frustum','depth_occluded','depth_no_hit','depth_reprojection_inconsistent'])
+def test_depth_unavailable_reasons_never_claim_a_numeric_distance(reason):
+    data=batch();data['objects'][0].update(distance_m=None,distance_status=reason)
+    assert NativeBatch(**data).objects[0].distance_m is None
+    data['objects'][0]['distance_m']=1.2
+    with pytest.raises(ValidationError):NativeBatch(**data)
+
+def test_native_provenance_and_surface_confidence_are_not_gemini_interpretations():
+    data=batch();data['objects'][0].update(source='quest_yolov9t',depth_normal_confidence=.8,depth_association='current_view_reprojection_verified')
+    assert NativeBatch(**data).objects[0].source=='quest_yolov9t'
+    data['objects'][0]['depth_normal_confidence']=.2
+    with pytest.raises(ValidationError):NativeBatch(**data)
+    data['objects'][0].update(source='gemini',depth_normal_confidence=.8)
+    with pytest.raises(ValidationError):NativeBatch(**data)
+
+
 def test_live_disabled_without_cloud_access(monkeypatch,client):
     monkeypatch.delenv('ALLOW_GEMINI_LIVE',raising=False)
     with client.websocket_connect('/api/live') as socket:
@@ -54,7 +70,7 @@ def test_live_disabled_without_cloud_access(monkeypatch,client):
     assert client.get('/api/quest/observations',headers={'Authorization':'Bearer user-b'}).json()['observation'] is None
 
 
-def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch,client):
+def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypatch,client,gemini_free):
     """Protocol simulation only; does not establish actual Gemini compatibility."""
     sent=[]
     class Provider:
@@ -75,6 +91,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
     for name,value in {'ALLOW_GEMINI_LIVE':'true',
                        'FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'test-model','GEMINI_API_KEY':'never-leak-provider-key'}.items():
         monkeypatch.setenv(name,value)
+    gemini_free()
     monkeypatch.setattr('backend.live.websockets.connect',lambda *a,**k:Provider())
     with client.websocket_connect('/api/live') as socket:
         socket.send_json({'token':'user-a','language':'fr'})
@@ -85,15 +102,23 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
         assert response['serverContent']['interrupted'] is True
         assert 'provider-private-handle' not in json.dumps(response)
         assert 'never-leak-provider-key' not in json.dumps(response)
+        voice=client.get('/api/status',headers={'Authorization':'Bearer user-a'}).json()['pipeline']['voice']
+        assert voice['interrupted_events']==1 and voice['turn_complete_events']==1
+        assert voice['generation_complete_events']==0 and voice['last_turn_output_samples']==0
     assert any('toolResponse' in event for event in sent)
+def test_surface_ahead_without_yolo_detections():
+    from datetime import datetime, timedelta, timezone
+    from pydantic import ValidationError
+    from backend.quest import NativeBatch
+    import pytest
 
-
-def test_speech_fallback_uses_separate_local_services(monkeypatch,client):
-    monkeypatch.setenv('ALLOW_LOCAL_SPEECH','true')
-    monkeypatch.delenv('GEMINI_API_KEY',raising=False)
-    monkeypatch.setattr('backend.speech.transcribe',lambda raw,lang:'what was here before')
-    monkeypatch.setattr('backend.speech.synthesize',lambda text,lang:base64.b64encode(b'\0\0'*240).decode())
-    result=client.post('/api/speech',headers={'Authorization':'Bearer user-a'},
-                       json={'language':'en','audio':base64.b64encode(b'\0\0'*320).decode()})
-    assert result.status_code==200
-    assert result.json()['sample_rate']==24000
+    now = datetime.now(timezone.utc)
+    payload = dict(sequence=1, camera_timestamp=now, age_ms=20, inference_ms=15, eye='left', objects=[])
+    surface = dict(distance_m=1.25, distance_status='approximate_current_depth',
+                   source='meta_environment_raycast', measured_at=now,
+                   camera_timestamp=now, valid_samples=5)
+    assert NativeBatch(**payload, surface_ahead=surface).surface_ahead.distance_m == 1.25
+    for invalid in (dict(valid_samples=2), dict(camera_timestamp=now-timedelta(seconds=.3)),
+                    dict(distance_status='depth_no_hit')):
+        with pytest.raises(ValidationError):
+            NativeBatch(**payload, surface_ahead=surface | invalid)

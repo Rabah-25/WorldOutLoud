@@ -1,0 +1,35 @@
+{
+  "recorded_utc": "2026-11-29T22:34:04.879620+00:00",
+  "scope": "production normal APK on authorized Quest and real authenticated Chrome; no browser route fixtures in the physical media check",
+  "installed_sha256": "95bc5116df2163ec38062f22b539401f4dce9c2c530264caa5326130981f83fe",
+  "quest": {
+    "snapshots": 32,
+    "camera_fps_median": 27.69,
+    "inference_fps_median": 1.98,
+    "mic_rate_hz": 16000,
+    "mic_channels": 1,
+    "mic_packet_queue_ms_median": 4.89,
+    "audio_probe_rtt_ms_median": 173.4,
+    "pcm_to_dsp_callback_ms_median": 20.66,
+    "previous_pcm_to_callback_ms_median": 308.85,
+    "output_samples_delta": 248162,
+    "deltas": {
+      "playback_underrun_blocks": 4,
+      "microphone_dropped_chunks": 0,
+      "expired_input_chunks": 0,
+      "dropped_playback_samples": 0,
+      "voice_reconnects": 0,
+      "invalid_output_chunks": 0
+    }
+  },
+  "browser": {
+    "login_http": 200,
+    "decoded_frames_max": 344,
+    "navigation_preserved_video": true
+  },
+  "audible_quality_and_barge_in": "Awaiting wearer confirmation. Mixer telemetry cannot establish audibility or intentional interruption.",
+  "source_sha256": {
+    "device": "9c343eaf8301a8c2dc7665f0708193f30fa488a090682ed1f509c66d9a64c259",
+    "browser": "97f7794f675bb2e7bf84cee8bbfcd672e4402dc73a2300f3fd22c97507b5c0bb"
+  }
+}

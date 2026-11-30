@@ -1,0 +1,21 @@
+{
+  "active_implementation": "removed",
+  "physical_artifact_deletion": "PASS",
+  "remaining_ignored_inactive_paths": [],
+  "removed_files": 6093,
+  "removed_bytes": 3381709037,
+  "manifest": "final-retired-local-model-removal.json",
+  "previous_attempt": {
+    "active_implementation": "removed; no runtime paths or startup references",
+    "physical_artifact_deletion": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+    "reason": "blocked by policy; exact verified literal path removal also rejected",
+    "remaining_ignored_inactive_paths": [
+      "models/vlm",
+      "tools/llama"
+    ],
+    "global_caches_touched": false,
+    "quest_assets_apks_touched": false
+  },
+  "global_caches_touched": false,
+  "quest_assets_apks_touched": false
+}
