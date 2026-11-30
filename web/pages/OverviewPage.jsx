@@ -1,6 +1,23 @@
 import React from "react";
 import { Metric, Signal } from "../components/common/WorkspaceGraphics";
-export function OverviewPage({ l, lang, names, token, email, config, backend, status, latest, go, cameraLabel, phase, viewerLabel, viewing, viewerStats, totalSaved, idle, unknown }) {
+import { cameraPhase, savedCount, viewerPhase } from "../pipeline-status.js";
+
+export function OverviewPage({ preferences, account, connection, camera, data, go }) {
+  const { l, lang, names } = preferences;
+  const { token, email } = account;
+  const { config, backend } = connection;
+  const { status, latest } = data;
+  const { viewerStats } = camera;
+  const idle = l("Standby", "En attente");
+  const unknown = l("Unavailable", "Indisponible");
+  const phase = cameraPhase(status);
+  const cameraLabel = { live: l("Receiving video", "Vidéo reçue"),
+    connecting: l("Connecting", "Connexion"), stale: l("Video stale", "Vidéo périmée"), idle, unknown }[phase];
+  const viewing = viewerPhase(camera.connection, viewerStats);
+  const viewerLabel = { live: l("Playing live", "Lecture en direct"), stale: l("Playback stale", "Lecture périmée"),
+    waiting_frames: l("Waiting for frames", "En attente des images"), connecting: l("Connecting", "Connexion"), idle }[viewing];
+  const totalSaved = savedCount(status);
+
   return (
     <>
       <div className="hero">

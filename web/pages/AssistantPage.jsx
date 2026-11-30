@@ -1,6 +1,12 @@
 import React from "react";
 import { observationHref } from "../app/router.js";
-export function AssistantPage({ active, l, lang, t, query, setQuery, scope, setScope, cloudImages, setCloudImages, token, readOnly, status, config, speechConsent, changeSpeechConsent, conversation, backend, run, listen, ask, stopVoice, asked, answer, answerProvider, answerProviderError, supporting }) {
+export function AssistantPage({ active, preferences, connection, assistant, token, status, run }) {
+  const { l, lang, t } = preferences;
+  const { backend, readOnly, config } = connection;
+  const { query, setQuery, scope, setScope, cloudImages, changeCloudImages,
+    speechConsent, changeSpeechConsent, conversation, listen, ask, stopVoice,
+    asked, answer, answerProvider, answerProviderError, supporting } = assistant;
+
   return (
     <section hidden={!active}>
       <h2>{l("Ask WorldOutLoud", "Demander à WorldOutLoud")}</h2>
@@ -26,7 +32,7 @@ export function AssistantPage({ active, l, lang, t, query, setQuery, scope, setS
       </label>
       <label className="consent">
         <input type="checkbox" checked={cloudImages} disabled={!token || readOnly || !status?.gemini_vision || !!status.gemini_vision.error}
-          onChange={event=>setCloudImages(event.target.checked)}/>
+          onChange={(event) => changeCloudImages(event.target.checked)} />
         {l('Allow redacted images for this configured cloud AI; off by default.','Autoriser les images masquees pour cette IA distante configuree ; desactive par defaut.')}
       </label>
       <p role="status">

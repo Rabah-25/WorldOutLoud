@@ -1,6 +1,9 @@
 import React from "react";
 
-export function AccountPanel({ lang, l, t, hidden, environment, readOnly, token, email, password, loginError, signingIn, setEmail, setPassword, signIn, signOut, refresh, config, connection, status }) {
+export function AccountPanel({ preferences, account, connection, hidden, cameraConnection, status, signIn, signOut, refresh }) {
+  const { lang, l, t } = preferences;
+  const { token, email, password, loginError, signingIn, setEmail, setPassword } = account;
+  const { environment, readOnly, config } = connection;
   return (
     <div hidden={hidden}>
       <p className="notice" role="status">
@@ -78,7 +81,7 @@ export function AccountPanel({ lang, l, t, hidden, environment, readOnly, token,
                 ? "Signed in"
                 : "Connect\u00e9"
               : t.offline}{" "}
-            / {connection}
+            / {cameraConnection}
           </p>
           {status && (
             <p>

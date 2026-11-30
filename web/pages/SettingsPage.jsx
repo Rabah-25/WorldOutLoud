@@ -1,6 +1,10 @@
 import React from "react";
 
-export function SettingsPage({ l, token, backend, readOnly, alertsEnabled, setAnnouncements, alertText, large, setLarge, contrast, setContrast, go }) {
+export function SettingsPage({ preferences, token, connection, assistant, go }) {
+  const { l, large, setLarge, contrast, setContrast } = preferences;
+  const { backend, readOnly } = connection;
+  const { alertsEnabled, setAnnouncements, alertText } = assistant;
+
   return (
     <section>
       <label className="consent">
@@ -30,10 +34,7 @@ export function SettingsPage({ l, token, backend, readOnly, alertsEnabled, setAn
           <input
             type="checkbox"
             checked={v}
-            onChange={(e) => {
-              set(e.target.checked);
-              localStorage.setItem(k, String(e.target.checked));
-            }}
+            onChange={(e) => set(e.target.checked)}
           />
           {label}
         </label>

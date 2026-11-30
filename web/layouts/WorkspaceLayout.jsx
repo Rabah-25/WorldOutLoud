@@ -1,6 +1,12 @@
 import React from "react";
 import { WorkspaceSidebar } from "../components/navigation/WorkspaceSidebar";
-export function WorkspaceLayout({ l, lang, setLang, names, page, go, intros, large, contrast, error, status, skipToWorkspace, children }) {
+export function WorkspaceLayout({ preferences, page, go, error, status, children }) {
+  const { l, lang, setLang, names, intros, large, contrast } = preferences;
+  function skipToWorkspace(event) {
+    event.preventDefault();
+    document.getElementById("workspace")?.focus();
+  }
+
   return (
     <div
       className={

@@ -1,6 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import { Observation } from "../components/memory/Observation";
-export function VisualMemoryPage({ active, observation, l, lang, t, backend, sessionFilter, setSessionFilter, run, setSessions, api, sessions, setItems, term, setTerm, object, setObject, since, setSince, until, setUntil, token, waiting, setWaiting, items, readOnly, refresh }) {
+export function VisualMemoryPage({ active, observation, preferences, connection, data, token, loadImage, run }) {
+  const { l, lang, t } = preferences;
+  const { backend, readOnly } = connection;
+  const { sessionFilter, changeSession, refreshSessions, sessions, term, setTerm, object,
+    setObject, since, setSince, until, setUntil, waiting, items, search, remove } = data;
   const focused = useRef(null);
   useEffect(() => {
     if (!active || !observation) {
@@ -19,7 +23,7 @@ export function VisualMemoryPage({ active, observation, l, lang, t, backend, ses
     <section hidden={!active}>
       <h2>{t.search}</h2>
       {backend && <label>{l("Camera session", "Session caméra")}
-        <select value={sessionFilter} onFocus={() => run(async () => setSessions(await api("/sessions")))} onChange={e => {setSessionFilter(e.target.value); setItems([]);}}>
+        <select value={sessionFilter} onFocus={() => run(refreshSessions)} onChange={(e) => changeSession(e.target.value)}>
           <option value="">{l("All sessions", "Toutes les sessions")}</option>
           {sessions.map(s => <option key={s.id} value={s.id}>{new Date(s.started_at).toLocaleString(lang)}</option>)}
         </select></label>}
@@ -54,31 +58,7 @@ export function VisualMemoryPage({ active, observation, l, lang, t, backend, ses
         </label>
         <button
           disabled={!token || waiting}
-          onClick={() =>
-            run(async () => {
-              setWaiting(true);
-              try {
-                setItems(
-                  await api(
-                    "/observations?" +
-                      new URLSearchParams({
-                        ...(sessionFilter ? {session_id: sessionFilter} : {}),
-                        q: term,
-                        label: object,
-                        ...(since
-                          ? { since: new Date(since).toISOString() }
-                          : {}),
-                        ...(until
-                          ? { until: new Date(until).toISOString() }
-                          : {}),
-                      }),
-                  ),
-                );
-              } finally {
-                setWaiting(false);
-              }
-            })
-          }
+          onClick={() => run(search)}
         >
           {t.search}
         </button>
@@ -104,15 +84,9 @@ export function VisualMemoryPage({ active, observation, l, lang, t, backend, ses
               item={item}
               lang={lang}
               token={token}
+              loadImage={loadImage}
               readOnly={readOnly}
-              remove={() =>
-                run(async () => {
-                  await api("/observations/" + item.id, {
-                    method: "DELETE",
-                  });
-                  await refresh();
-                })
-              }
+              remove={() => run(() => remove(item.id))}
               text={t.remove}
             />
           ))}

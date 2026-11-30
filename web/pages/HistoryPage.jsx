@@ -1,6 +1,9 @@
 import React from "react";
 
-export function HistoryPage({ active, l, lang, t, historyTerm, setHistoryTerm, history }) {
+export function HistoryPage({ active, preferences, data }) {
+  const { l, lang, t } = preferences;
+  const { historyTerm, setHistoryTerm, history } = data;
+
   return (
     <section hidden={!active}>
       <h2>{t.questions}</h2>

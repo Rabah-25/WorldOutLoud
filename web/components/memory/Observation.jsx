@@ -1,33 +1,30 @@
 import React, { useEffect, useRef, useState } from "react";
 import { detectionSource } from "../../detection-source";
 
-export function Observation({ item, token, remove, text, lang, readOnly }) {
+export function Observation({ item, token, loadImage, remove, text, lang, readOnly }) {
   const detail = useRef(null);
   const [url, setUrl] = useState("");
   const [imageError, setImageError] = useState(false);
   useEffect(() => {
-    let active = true,
-      objectUrl;
-    fetch("/api/observations/" + item.id + "/image", {
-      headers: { Authorization: "Bearer " + token },
-    })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.blob();
-      })
+    if (!token) return;
+    const controller = new AbortController();
+    let objectUrl;
+    setUrl("");
+    setImageError(false);
+    loadImage(item.id, controller.signal)
       .then((blob) => {
+        if (controller.signal.aborted) return;
         objectUrl = URL.createObjectURL(blob);
-        if (active) setUrl(objectUrl);
-        else URL.revokeObjectURL(objectUrl);
+        setUrl(objectUrl);
       })
       .catch(() => {
-        if (active) setImageError(true);
+        if (!controller.signal.aborted) setImageError(true);
       });
     return () => {
-      active = false;
+      controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [item.id, token]);
+  }, [item.id, token, loadImage]);
   return (
     <article id={"observation-" + item.id} tabIndex="-1">
       {imageError && (

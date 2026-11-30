@@ -1,7 +1,14 @@
 import React from "react";
 import { Icon } from "../components/common/WorkspaceGraphics";
 import { detectionSource } from "../detection-source";
-export function LiveVisionPage({ active, l, lang, t, video, role, playing, setPlaying, previewMirrored, connection, status, viewerStats, cloudImages, devices, device, setDevice, latest, consent, setConsent, stop, facing, setFacing, rotation, setRotation, setPreviewMirrored, sourceMirrored, setSourceMirrored, token, backend, readOnly, run, start, refresh, publisher }) {
+export function LiveVisionPage({ active, preferences, camera, connection: backendConnection, data, token, cloudImages, run }) {
+  const { l, lang, t } = preferences;
+  const { backend, readOnly } = backendConnection;
+  const { status, latest, refresh } = data;
+  const { video, playing, setPlaying, previewMirrored, connection, viewerStats, devices, device,
+    setDevice, consent, changeConsent, stop, facing, setFacing, rotation, setRotation,
+    setPreviewMirrored, sourceMirrored, setSourceMirrored, start, publisher } = camera;
+
   return (
     <section hidden={!active}>
       <h2>
@@ -114,10 +121,7 @@ export function LiveVisionPage({ active, l, lang, t, video, role, playing, setPl
         <input
           type="checkbox"
           checked={consent}
-          onChange={(e) => {
-            setConsent(e.target.checked);
-            if (!e.target.checked) stop();
-          }}
+          onChange={(e) => changeConsent(e.target.checked)}
         />
         {t.consent}
       </label>
