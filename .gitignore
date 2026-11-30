@@ -4,10 +4,18 @@ dist/
 __pycache__/
 .pytest_cache/
 .env
+.env.*
+!.env.example
+!.env.*.example
 data/
 *.pt
 *.onnx
 *.log
+*.private.json
+*.private.jsonl
+*-private.json
+*-private.jsonl
+*-private.txt
 *.sqlite
 *.sqlite3
 *.db
@@ -28,6 +36,19 @@ quest/WorldOutLoud/Assets/Resources/PerformanceTestRun*.json*
 **/bin/
 **/obj/
 *.apk
+*.aab
+*.apks
+
+# Local signing material and encrypted private exports
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.dpapi
+*.pem
+*.key
+*.dump
+*.sql.gz
 
 .venv-broken/
 
@@ -35,7 +56,6 @@ models/
 supabase/.temp/
 
 tools/
-.env.disposable
 .wrangler/
 
 # Unity local crash and generated Android input artifacts
@@ -46,8 +66,5 @@ quest/WorldOutLoud/Assets/StreamingAssets/RuntimeActionBindings.json*
 # Local generated code graph
 graphify-out/
 
-# Server-only Gemini project eligibility and API configuration
-.env.gemini
-.env.hardware-test
-.env.quest-production
+# Generated Quest production account binding
 quest/WorldOutLoud/Assets/Resources/WorldOutLoudProduction.json*
