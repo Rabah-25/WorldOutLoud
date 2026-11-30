@@ -16,7 +16,10 @@ key = prod.get('SUPABASE_PUBLISHABLE_KEY', '')
 if not (re.fullmatch(r'https://[a-z0-9]+\.supabase\.co', url) and key.startswith('sb_publishable_') and test.get('SUPABASE_URL') and test['SUPABASE_URL'] != url):
     raise SystemExit('Production and disposable project identities must be verified first.')
 sha = subprocess.check_output(['git','rev-parse','HEAD'], cwd=root, text=True).strip()
-if subprocess.run(['git','diff','--quiet','HEAD','--','web','public','deploy','wrangler.jsonc','index.html'],cwd=root).returncode:
+dashboard_paths = ['dashboard', 'vite.config.js', 'wrangler.jsonc', 'package.json', 'package-lock.json']
+if subprocess.check_output(
+    ['git', 'status', '--porcelain', '--untracked-files=all', '--', *dashboard_paths], cwd=root
+):
     raise SystemExit('Commit reviewed dashboard source before deploying.')
 subprocess.run(['npm.cmd' if os.name=='nt' else 'npm','run','build'],cwd=root,check=True)
 with tempfile.TemporaryDirectory() as directory:

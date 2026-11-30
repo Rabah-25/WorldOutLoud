@@ -137,3 +137,224 @@ their GUIDs.
 - C#: 53 core checks passed. The source check parsed 16 Unity C# files with zero syntax errors. Full Unity type checking and Android build were not run.
 - Markdown relative targets, Unity asset metadata, Python dependency consistency and credential scan passed. Backend, dashboard, Quest, deploy, Supabase and test source trees were unchanged from the baseline.
 - No headset operation, deployment, cloud test, live service restart or production data access was performed.
+
+## Final repository reorganization
+
+Baseline: `c4dfbb175d1fd3738b0143595315358fa58cb104`. Branch:
+`refactor/worldoutloud-repository-cleanup`. The local and remote branch tips
+matched before the moves.
+
+### Final tracked directory tree
+
+```text
+WorldOutLoud/
+|-- .github/
+|   +-- workflows/
+|-- backend/
+|-- dashboard/
+|   |-- deploy/
+|   |-- public/
+|   +-- src/
+|-- docs/
+|   +-- archive/
+|-- evidence/
+|   |-- archive/
+|   |   |-- initial-frame-selection/
+|   |   +-- unagreed-local-provider/
+|   |       |-- logs/
+|   |       +-- test-results/
+|   |-- comparisons/
+|   |-- dashboard/
+|   |   +-- recovery/
+|   |-- experiments/
+|   |-- hardware/
+|   |-- logs/
+|   |-- performance/
+|   |-- references/
+|   |-- screenshots/
+|   +-- test-results/
+|-- quest/
+|   |-- CoreChecks/
+|   |-- SourceChecks/
+|   +-- WorldOutLoud/
+|       |-- Assets/
+|       |   |-- Oculus/
+|       |   |-- Plugins/
+|       |   |   +-- Android/
+|       |   |-- Resources/
+|       |   |-- Scenes/
+|       |   |-- WorldOutLoud/
+|       |   |   |-- Core/
+|       |   |   |-- Editor/
+|       |   |   +-- Runtime/
+|       |   +-- XR/
+|       |-- Packages/
+|       +-- ProjectSettings/
+|           +-- Packages/
+|               |-- com.unity.dedicated-server/
+|               +-- com.unity.testtools.codecoverage/
+|-- scripts/
+|-- supabase/
+|   +-- migrations/
++-- tests/
+```
+
+### Moves and reference updates
+
+| From | To | Moved files |
+| --- | --- | --- |
+| `web/` | `dashboard/src/` | `audio.js`, `auth.js`, `detection-source.js`, `gemini-live.js`, `main.jsx`, `pcm-worklet.js`, `pipeline-status.js`, `rtc.js`, `style.css`, `viewer-recovery.js`, `workspace.jsx` |
+| `public/` | `dashboard/public/` | `_headers`, `icon-192.png`, `icon-512.png`, `manifest.webmanifest` |
+| `deploy/` | `dashboard/deploy/` | `account-api.mjs`, `cloudflare-worker.mjs`, `quest-discovery.mjs` |
+| `index.html` | `dashboard/index.html` | `index.html` |
+
+Git detected all 19 moves. Eighteen kept the original file contents. The HTML
+entry point now loads `/src/main.jsx`. Root `vite.config.js` resolves the source,
+public and build paths from its own location and rejects an indirect `dist`
+target before allowing a build to empty it. The local Vite cache lives in
+`tmp/vite-cache`. `wrangler.jsonc` still uses the existing Worker name, asset
+binding, Worker-first API paths and root `dist/`. It points at the relocated Worker.
+
+The three updated scripts are `dashboard-qa.mjs`, `publish-dashboard.py` and
+`verify-viewer-browser.mjs`. The publish guard checks the relocated dashboard
+and the root build configuration, including untracked changes. The publish
+command was never run. The updated tests are `account-api.test.js`,
+`architecture.test.js`, `audio.test.js`, `auth.test.js`, `deployment.test.js`,
+`detection-source.test.js`, `gemini-live.test.js`, `mobile.test.js`,
+`pipeline-status.test.js`, `quest-discovery.test.js`, `rtc.test.js` and
+`viewer-recovery.test.js`. The architecture regression checks the new layout
+and runs an in-memory Vite build to verify the root output destination, HTML
+entry and separate AudioWorklet. The existing startup and shutdown procedures
+and their commands still apply.
+
+### Verification and preservation
+
+- Python: 225 passed and 6 opt-in Supabase tests skipped. JavaScript: 37 passed.
+  Coverage includes the Cloudflare Worker, auth, WebRTC and Gemini Live contracts.
+- C#: 53 core checks passed. The source check parsed 16 Unity C# files without
+  syntax errors. No Unity build, APK install, headset test, or Gemini provider
+  call was performed.
+- Chromium opened both the Vite dev server and the compiled FastAPI dashboard.
+  The language switch, API forwarding, manifest and PNG icons passed.
+  FastAPI served built JS and CSS, returned 401 for anonymous private status
+  and returned 404 for checked source and configuration paths.
+- Chromium fixtures passed sign-in, consent gating, unavailable viewer status,
+  memory search and refresh, detail viewing, cancelled deletion, typed
+  assistance and sign-out. A separate Chromium check registered the emitted
+  PCM AudioWorklet from the built output.
+- The existing demonstration APK was read for SHA-256 verification only.
+  Its hash remains
+  `7ea222ddc91c97911a458dcae1546bc0df31ae0ffd65fd1c75d9d987fc07a549`.
+  The original worktree, protected branch, frontend branch, recovery refs and
+  stash were checked. Supabase, the deployed Worker and the installed Quest
+  application were outside the test scope. Depth calibration, extended French
+  interruption testing and cross-network streaming remain unverified by this work.
+
+### Local inventory and remaining cleanup
+
+Git still tracks 657 files. Tracked directories went from 48 to 49 because
+`dashboard/` now contains three relocated directories. The physical scan
+counted 90 subdirectories before and 93 after, excluding the shared
+`node_modules` junction. The three additions were the dashboard parent and
+two local Vite cache directories. The two zero-byte files are
+`backend/__init__.py` (the package marker) and the generated
+`quest/SourceChecks/obj/Debug/net10.0/SourceCh.0ECE7D80.Up2Date` marker.
+`docs/evidence` was the only empty directory in the final scan.
+
+No source file was deleted. The former top-level `web/`, `public/` and
+`deploy/` directories were moved. The execution host rejected the scoped
+`Remove-Item` command for the empty directory as **blocked by policy**.
+The remaining cleanup was left pending, and zero bytes of local disk space
+were recovered by deletion. The 261,856-byte `dist/` directory was
+intentionally retained as the verified build. The commands below leave it,
+the shared dependency junction, private files and Quest build artifacts alone.
+
+#### Manual removal of the remaining local artifacts
+
+Run this in a local PowerShell after closing servers, test runners and
+editors using this cleanup worktree. Each target is explicitly named.
+The helper checks the Git branch, repository boundary, tracked files,
+reparse points and process command lines before removing items.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = 'C:\Users\Lenovo\Documents\VrProject\WorldOutLoud-RepositoryCleanup'
+Set-Location -LiteralPath $root
+$rootItem = Get-Item -LiteralPath $root -Force
+if ($rootItem.FullName -ne $root -or ($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+    (git branch --show-current) -ne 'refactor/worldoutloud-repository-cleanup') {
+    throw 'Unexpected cleanup worktree'
+}
+$active = @(Get-CimInstance Win32_Process | Where-Object {
+    $_.ProcessId -ne $PID -and $_.CommandLine -and
+    $_.CommandLine.IndexOf($root, [StringComparison]::OrdinalIgnoreCase) -ge 0
+})
+if ($active.Count) { throw 'Close processes using this worktree first' }
+$tracked = @(git -c core.quotepath=false ls-files)
+if ($LASTEXITCODE -ne 0) { throw 'Could not read tracked files' }
+$prefix = $root + '\'
+
+function Get-SafeItem([string]$relative) {
+    $path = [IO.Path]::GetFullPath((Join-Path $root $relative))
+    if (!$path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Outside the worktree: $relative"
+    }
+    for ($ancestor = $path; $ancestor -ne $root; $ancestor = Split-Path -Parent $ancestor) {
+        $entry = Get-Item -LiteralPath $ancestor -Force -ErrorAction SilentlyContinue
+        if ($entry -and ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Reparse point: $ancestor"
+        }
+    }
+    $entry = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    if ($entry) {
+        $repoPath = $path.Substring($prefix.Length).Replace('\', '/')
+        if ($tracked -contains $repoPath) { throw "Tracked path: $repoPath" }
+        $entry
+    }
+}
+
+function Get-RemovalList([string]$relative, [switch]$GeneratedTree) {
+    $entry = Get-SafeItem $relative
+    if (!$entry) { return }
+    if ($entry.PSIsContainer) {
+        $children = @(Get-ChildItem -LiteralPath $entry.FullName -Force)
+        if (!$GeneratedTree -and $children.Count) {
+            throw "Unexpected content: $relative"
+        }
+        foreach ($child in $children) {
+            Get-RemovalList "$relative/$($child.Name)" -GeneratedTree
+        }
+    }
+    $relative
+}
+
+function Remove-CleanupItem([string]$relative, [switch]$GeneratedTree) {
+    foreach ($name in @(Get-RemovalList $relative -GeneratedTree:$GeneratedTree)) {
+        $entry = Get-SafeItem $name
+        if ($entry.PSIsContainer -and @(Get-ChildItem -LiteralPath $entry.FullName -Force).Count) {
+            throw "Directory is not empty: $name"
+        }
+        Remove-Item -LiteralPath $entry.FullName -Force
+    }
+}
+
+Remove-CleanupItem 'docs/evidence'
+Remove-CleanupItem '.pytest_cache' -GeneratedTree
+Remove-CleanupItem 'backend/__pycache__' -GeneratedTree
+Remove-CleanupItem 'scripts/__pycache__' -GeneratedTree
+Remove-CleanupItem 'tests/__pycache__' -GeneratedTree
+Remove-CleanupItem 'quest/CoreChecks/bin' -GeneratedTree
+Remove-CleanupItem 'quest/CoreChecks/obj' -GeneratedTree
+Remove-CleanupItem 'quest/SourceChecks/bin' -GeneratedTree
+Remove-CleanupItem 'quest/SourceChecks/obj' -GeneratedTree
+Remove-CleanupItem 'tmp/vite-cache' -GeneratedTree
+Remove-CleanupItem 'tmp/check-worklet.mjs'
+Remove-CleanupItem 'tmp/deep-clean-before.json'
+Remove-CleanupItem 'tmp/repair-cleanup-doc-links.py'
+Remove-CleanupItem 'tmp/verify-cleanup.py'
+Remove-CleanupItem 'tmp/frame-path-check/evidence/performance/synthetic-selection.json'
+Remove-CleanupItem 'tmp/frame-path-check/evidence/performance'
+Remove-CleanupItem 'tmp/frame-path-check/evidence'
+Remove-CleanupItem 'tmp/frame-path-check'
+Remove-CleanupItem 'tmp'
+```

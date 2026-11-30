@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {questEndpoint,productionProject} from '../deploy/quest-discovery.mjs';
-import worker from '../deploy/cloudflare-worker.mjs';
+import {questEndpoint,productionProject} from '../dashboard/deploy/quest-discovery.mjs';
+import worker from '../dashboard/deploy/cloudflare-worker.mjs';
 const now=Date.now();
 const data={backend_url:'https://verified-fixture.trycloudflare.com',backend_instance:'a'.repeat(24),environment:'production',project_ref:productionProject,expires_at:new Date(now+3600000).toISOString()};
 const env=entry=>({PRODUCTION_SUPABASE_URL:`https://${productionProject}.supabase.co`,QUEST_PRODUCTION_ENDPOINT:JSON.stringify(entry)});

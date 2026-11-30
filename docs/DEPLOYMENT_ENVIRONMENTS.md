@@ -22,7 +22,7 @@ were independently verified over HTTPS. Never use production data as test fixtur
 
 ## Stable address preparation (not deployed)
 
-`wrangler.jsonc` and `deploy/cloudflare-worker.mjs` prepare a named Cloudflare Workers
+`wrangler.jsonc` and `dashboard/deploy/cloudflare-worker.mjs` prepare a named Cloudflare Workers
 Free dashboard with static assets and an HTTPS API proxy. Its `BACKEND_ORIGIN` is
 intentionally empty, causing API requests to fail closed with 503. The proxy forwards
 the existing bearer authentication and does not follow redirects with credentials.

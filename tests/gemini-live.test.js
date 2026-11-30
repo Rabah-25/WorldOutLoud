@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {liveUrl,decodeAudio,geminiLive,recoveryDelay,waitForRetry} from '../web/gemini-live.js';
+import {liveUrl,decodeAudio,geminiLive,recoveryDelay,waitForRetry} from '../dashboard/src/gemini-live.js';
 test('recovery honors provider cooldown and continues beyond four rotations without a tight loop',async()=>{
  assert.equal(recoveryDelay(0),1000);assert.equal(recoveryDelay(10),60000);
  assert.equal(recoveryDelay(2,120),120000);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cameraPhase, viewerPhase, savedCount} from '../web/pipeline-status.js';
+import {cameraPhase, viewerPhase, savedCount} from '../dashboard/src/pipeline-status.js';
 test('saved observations never imply a live camera', () => {
   const historical = {stream:false, publisher_state:'none', pipeline:{storage:{total_ready:121}}};
   assert.equal(cameraPhase(historical),'idle');

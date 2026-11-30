@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../deploy/cloudflare-worker.mjs";
+import worker from "../dashboard/deploy/cloudflare-worker.mjs";
 
 test("static dashboard uses only compiled assets", async () => {
   const response = await worker.fetch(

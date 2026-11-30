@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../deploy/cloudflare-worker.mjs";
+import worker from "../dashboard/deploy/cloudflare-worker.mjs";
 const env = {
   PRODUCTION_SUPABASE_URL: "https://example.supabase.co",
   PRODUCTION_PUBLISHABLE_KEY: "sb_publishable_fixture",

@@ -1,6 +1,6 @@
 {
   "name": "worldoutloud-production-dashboard",
-  "main": "deploy/cloudflare-worker.mjs",
+  "main": "dashboard/deploy/cloudflare-worker.mjs",
   "compatibility_date": "2026-11-18",
   "workers_dev": true,
   "assets": {

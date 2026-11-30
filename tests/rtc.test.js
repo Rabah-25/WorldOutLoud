@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { connect } from "../web/rtc.js";
+import { connect } from "../dashboard/src/rtc.js";
 
 test("viewer negotiates a real receive-only video track and closes on rejection", async () => {
   let closed = false,

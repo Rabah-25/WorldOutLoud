@@ -13,15 +13,18 @@ WorldOutLoud is an English/French university project for describing a scene and 
 
 Quest passthrough or browser camera → WebRTC → laptop FastAPI/OpenCV → face redaction and frame selection → YOLO/Tesseract → private Supabase Storage and PostgreSQL. Supabase Auth and ownership checks protect streams, observations, and conversation history. Gemini runs through the backend under the verified Free-tier guard. The headset also runs YOLO and projects camera coordinates into Meta environment depth. [Architecture](docs/ARCHITECTURE.md)
 
-| Folder | Purpose |
+## Repository structure
+
+| Application component | Purpose |
 | --- | --- |
-| `backend/` | FastAPI, WebRTC processing, privacy, OCR, vision, and Gemini |
-| `web/`, `public/` | React dashboard, browser media code, and PWA assets |
 | `quest/` | Unity project, Meta dependencies, bootstrap and .NET checks |
-| `supabase/` | Schema, owner-scoped policies, and retention procedures |
-| `deploy/` | Cloudflare Worker and account adapter |
-| `scripts/`, `tests/` | Operator tools, diagnostics, experiments, and regressions |
-| `docs/`, `evidence/` | Setup, presentation instructions, measurements, and historical records |
+| `supabase/` | Schema migrations, owner-scoped policies, and retention procedures |
+| `backend/` | FastAPI, WebRTC processing, privacy, OCR, vision, and Gemini |
+| `dashboard/` | React and browser media code in `src/`, PWA assets in `public/`, and Cloudflare Worker modules in `deploy/` |
+
+`scripts/` contains operator commands, diagnostics and experiments. `tests/`
+and `.github/` contain regressions and CI. `docs/` contains setup and presentation
+guides, and `evidence/` holds measurements and archived results.
 
 ## Install for local development
 
@@ -36,6 +39,10 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Configure an authorized Supabase project and account using [Supabase setup](supabase/README.md). For local OCR, install `requirements-ocr.txt` and run `python -m scripts.fetch_local_assets` to fetch the checksum-pinned English/French language files. Follow [the Quest guide](quest/README.md) for the pinned Meta and YOLO assets, Unity compilation, and signed APK instructions. Install only a verified WorldOutLoud APK under the [stock-device policy](quest/STOCK_DEVICE_POLICY.md).
+
+Run `npm.cmd run build` from the repository root. Vite builds
+`dashboard/index.html` into the repository-root `dist/` directory, which
+FastAPI and Cloudflare serve. Rebuild after changing dashboard sources.
 
 ## Start and stop
 
@@ -62,6 +69,7 @@ $pytestTemp = Join-Path $env:TEMP ("WorldOutLoud-pytest-" + [guid]::NewGuid().To
 npm.cmd test
 npm.cmd run build
 dotnet run --project quest/CoreChecks
+dotnet run --project quest/SourceChecks
 ```
 
 Cloud integration tests are opt-in. Use a disposable project for authorized fixture writes. See the [docs index](docs/README.md), [script guide](scripts/README.md), [acceptance report](docs/FINAL_PRODUCTION_COMPLETION_20261130.md), and [academic evidence](evidence/README.md).

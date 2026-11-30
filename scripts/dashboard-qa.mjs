@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import worker from "../deploy/cloudflare-worker.mjs";
+import worker from "../dashboard/deploy/cloudflare-worker.mjs";
 const require = createRequire(import.meta.url);
 const tool = process.env.WOL_QA_MODULES || "../tmp/ui-tools/node_modules";
 const { chromium } = require(tool + "/playwright-core");
