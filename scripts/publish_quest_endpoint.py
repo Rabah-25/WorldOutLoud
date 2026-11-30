@@ -1,5 +1,5 @@
 """Publish a verified, expiring laptop endpoint through existing Cloudflare OAuth only."""
-import argparse,json,os,re,shutil,subprocess
+import argparse,json,os,re,shutil,subprocess,time
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import httpx
@@ -36,10 +36,13 @@ def _publish(root, receipt, clear):
             cwd=root,input=json.dumps(value),text=True,encoding='utf-8',errors='replace',capture_output=True,timeout=90,
             env={**os.environ,'WRANGLER_SEND_METRICS':'false'})
         if result.returncode:raise RuntimeError('CLOUDFLARE_ENDPOINT_PUBLICATION_FAILED')
-        response=client.get(DISCOVERY)
-        if clear:
-            if response.status_code!=503:raise RuntimeError('DISCOVERY_CLEAR_NOT_YET_VISIBLE')
-        elif response.status_code!=200 or response.json()!=value:raise RuntimeError('DISCOVERY_PUBLICATION_NOT_YET_VISIBLE')
+        for attempt in range(12):
+            response=client.get(DISCOVERY)
+            if clear and response.status_code==503:break
+            if not clear and response.status_code==200 and response.json()==value:break
+            if attempt<11:time.sleep(1)
+        else:
+            raise RuntimeError('DISCOVERY_CLEAR_NOT_YET_VISIBLE' if clear else 'DISCOVERY_PUBLICATION_NOT_YET_VISIBLE')
     return {'published':not clear,'cleared':clear,'project_ref':PROJECT,'discovery_url':DISCOVERY,'credentials_published':False}
 
 def main():
