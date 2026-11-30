@@ -30,8 +30,9 @@ def main():
               'selector_median_ms':float(np.median(latencies)),
               'selector_p95_ms':float(np.percentile(latencies,95)),
               'resolution':'320x240','seed':42}
-    Path('docs/evidence').mkdir(parents=True, exist_ok=True)
-    Path('docs/evidence/synthetic-selection.json').write_text(json.dumps(result,indent=2))
+    output=Path('evidence/performance/synthetic-selection.json')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result,indent=2),encoding='utf-8')
     print(json.dumps(result,indent=2))
 
 

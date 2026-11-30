@@ -13,7 +13,7 @@ The reported deletion was not reproduced at `C:\Users\Lenovo\Documents\VrProject
 
 Only C: was available as a restore destination. A linked worktree and a Git bundle on C: are not protection against physical disk failure. Keep the verified bundle and separate encrypted private backups on another physical medium. Do not add environment files, signing credentials, recordings or old databases to the bundle/repository. If a specific unique file is subsequently identified as deleted, stop writing to the disk and use a different physical destination for recovery.
 
-See [current checklist](PROJECT_COMPLETION_STATUS.md), [Quest/backup manifest](QUEST_APK_RECOVERY_AND_BUILD.md), [network](LAPTOP_HOTSPOT_DEMO.md), [privacy and memory](SESSION_MEMORY_AND_PRIVACY.md), and [demo](FINAL_PRESENTATION_DEMO.md). Use `git log --oneline c01b254..HEAD` for exact change IDs. Recovery branch: `recovery/full-project-restoration`.
+See [current checklist](../PROJECT_COMPLETION_STATUS.md), [Quest/backup manifest](../QUEST_APK_RECOVERY_AND_BUILD.md), [network](../LAPTOP_HOTSPOT_DEMO.md), [privacy and memory](../SESSION_MEMORY_AND_PRIVACY.md), and [demo](../FINAL_PRESENTATION_DEMO.md). Use `git log --oneline c01b254..HEAD` for exact change IDs. Recovery branch: `recovery/full-project-restoration`.
 
 Published review: https://github.com/Rabah-25/WorldOutLoud/pull/2 (draft, base feature/initial-build). Source milestones: `13de18d` privacy/memory, `dbf0fb4` phone/demo, `e27f5af` evidence/handoff. PR #1 verified OPEN and draft. No merge.
 

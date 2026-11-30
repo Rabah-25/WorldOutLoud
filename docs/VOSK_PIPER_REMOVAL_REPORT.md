@@ -76,7 +76,7 @@ The explicit-path repository-wide reference audit (including hidden configuratio
 
 ## Final private-environment and build audit, 22 November 2026
 
-[Final Gemini-only APK status](FINAL_GEMINI_ONLY_APK_STATUS.md) supersedes earlier counts/readiness above:146 Python passed,6 skipped;26 JavaScript;25 Quest core checks;11 syntax files; React build, credential scan and pip consistency PASS. The actual private environment was already free of retired keys; only the two explicit public Gemini model declarations needed correction after a verified encrypted backup outside Git. Unrelated credentials/values were preserved. New environment validators reject obsolete settings rather than silently ignoring them.
+[Final Gemini-only APK status](archive/FINAL_GEMINI_ONLY_APK_STATUS.md) supersedes earlier counts/readiness above:146 Python passed,6 skipped;26 JavaScript;25 Quest core checks;11 syntax files; React build, credential scan and pip consistency PASS. The actual private environment was already free of retired keys; only the two explicit public Gemini model declarations needed correction after a verified encrypted backup outside Git. Unrelated credentials/values were preserved. New environment validators reject obsolete settings rather than silently ignoring them.
 
 The additional inactive project-owned local-provider downloads were removed file by file:6,093 files /3,381,709,037 bytes; `models/vlm` and `tools/llama` are now absent. This resolves the earlier blocked directory-cleanup item without changing global/shared resources.
 

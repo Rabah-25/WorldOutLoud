@@ -1,6 +1,6 @@
 # Current software pre-test readiness - 24 November 2026
 
-Software preflight passed: actual private environment, verified owner-observed Gemini Free eligibility, accountB bounded-demo capacity, existing signed Gemini-only APK, actual OCR/YOLO/embedding engines and local backend prerequisites. [Full real-provider completion evidence](GEMINI_FREE_TIER_VERIFICATION.md).
+Software preflight passed: actual private environment, verified owner-observed Gemini Free eligibility, accountB bounded-demo capacity, existing signed Gemini-only APK, actual OCR/YOLO/embedding engines and local backend prerequisites. [Full real-provider completion evidence](../GEMINI_FREE_TIER_VERIFICATION.md).
 
 English/French Vision, Live follow-ups/audio, authenticated FastAPI PCM loopback, real Supabase memory and typed interruption passed. Regression:162 Python/26 JavaScript, React build, Quest core and source syntax checks PASS. This is not physical Quest acceptance.
 

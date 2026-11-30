@@ -1,4 +1,4 @@
-> Current final verification (21 November 2026): [release report](FINAL_RELEASE_REPORT.md) and [complete requirements matrix](FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
+> Current final verification (21 November 2026): [release report](../FINAL_RELEASE_REPORT.md) and [complete requirements matrix](../FINAL_REQUIREMENTS_MATRIX.md) supersede earlier snapshots below. Final hardware acceptance is pending; historical success does not verify the new APK.
 
 # Final software integration and browser-only mobile scope
 
@@ -12,7 +12,7 @@ Voice uses Gemini Live exclusively. Earlier engine-specific setup and results ar
 
 ## Verification
 
-Current scope regression:86 Python passed/3 opt-in skipped;25 JavaScript passed (includes sole-native-target guard);25 Quest core checks,11 C# source files with zero syntax errors; Vite production build PASS. Real disposable cloud checks previously passed2 tests/1 administrative cleanup skip. Browser six-view EN/FR layouts at five sizes, axe/focus/auth/memory/answer/logout checks passed again. [Mobile verification](MOBILE_WEB_VERIFICATION.md) records actual browser/emulation tests separately from physical Android acceptance.
+Current scope regression:86 Python passed/3 opt-in skipped;25 JavaScript passed (includes sole-native-target guard);25 Quest core checks,11 C# source files with zero syntax errors; Vite production build PASS. Real disposable cloud checks previously passed2 tests/1 administrative cleanup skip. Browser six-view EN/FR layouts at five sizes, axe/focus/auth/memory/answer/logout checks passed again. [Mobile verification](../MOBILE_WEB_VERIFICATION.md) records actual browser/emulation tests separately from physical Android acceptance.
 
 Voice uses Gemini Live exclusively. Earlier engine-specific setup and results are superseded by the current removal audit.
 
@@ -32,8 +32,8 @@ The verifier uses no phone build target. Optional `-Unity` verifies/builds only 
 
 The demo stops publisher/viewer, queues deletion only of its own session observations, logs out and shuts down its browser/server. Queue deletion hides rows immediately; actual Storage purge is deferred to the existing cleanup worker, which remains disabled during diagnostics. Q&A retains its existing24-hour retention. No administrative project-wide sweep, production access/write, new migration, billing activation or paid infrastructure.
 
-[Hardware gates](REMAINING_HARDWARE_ACCEPTANCE.md): actual Quest capture/recognition/depth/native keyboard/audio/media, physical phone browser camera/audio, genuine hotspot and different-network streaming, provider access and human accuracy/feedback. Professor acceptance of browser-based phone capture remains outstanding without reintroducing a native app. No APK was installed, no headset settings/system/firmware changed, and no physical interaction was requested. Legacy three-record local recovery data and private configuration remain untouched.
+[Hardware gates](../REMAINING_HARDWARE_ACCEPTANCE.md): actual Quest capture/recognition/depth/native keyboard/audio/media, physical phone browser camera/audio, genuine hotspot and different-network streaming, provider access and human accuracy/feedback. Professor acceptance of browser-based phone capture remains outstanding without reintroducing a native app. No APK was installed, no headset settings/system/firmware changed, and no physical interaction was requested. Legacy three-record local recovery data and private configuration remain untouched.
 
-Draft review is stacked onto `fix/quest-build-verification`; existing PRs1/2/3, main and dev are not rewritten or merged. Source fixes and documentation are AI-assisted and require student review. [Current matrix](PROJECT_COMPLETION_STATUS.md) and [presentation](FINAL_PRESENTATION_DEMO.md) distinguish source, compiled, software, cloud and hardware evidence.
+Draft review is stacked onto `fix/quest-build-verification`; existing PRs1/2/3, main and dev are not rewritten or merged. Source fixes and documentation are AI-assisted and require student review. [Current matrix](../PROJECT_COMPLETION_STATUS.md) and [presentation](../FINAL_PRESENTATION_DEMO.md) distinguish source, compiled, software, cloud and hardware evidence.
 
 Scope correction verification: fresh Unity script compilation/import exit0 with unchanged tracked Quest hashes; all3 protected APK hashes preserved. No readable phone APK remains;5 readable APKs were identified as org.worldoutloud.quest (including existing cache/original copies). Some ignored pytest temporary directories are unreadable; that scan limit is recorded explicitly. Current source/build roots contain no phone application, and all known phone artifacts under the removed root are deleted. See `evidence/test-results/browser-only-scope.json`.

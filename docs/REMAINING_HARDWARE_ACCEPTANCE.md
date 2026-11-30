@@ -1,4 +1,4 @@
-> Software is ready for the first controlled physical test. Use the new preflight/startup commands and exact checklist in [FINAL_PRETEST_READINESS.md](FINAL_PRETEST_READINESS.md). Every hardware gate below remains NOT TESTED; no installation or launch was performed. Existing signed APK retained because native source is unchanged.
+> Software is ready for the first controlled physical test. Use the new preflight/startup commands and exact checklist in [FINAL_PRETEST_READINESS.md](archive/FINAL_PRETEST_READINESS.md). Every hardware gate below remains NOT TESTED; no installation or launch was performed. Existing signed APK retained because native source is unchanged.
 
 # Remaining acceptance gates
 

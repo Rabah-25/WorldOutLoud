@@ -40,9 +40,6 @@ def main():
         summary['checks'][name]={'exit_code':result.returncode,'wall_seconds':round(time.perf_counter()-start,3)}
         print(name,result.returncode)
     (root/'evidence/test-results/local-summary.json').write_text(json.dumps(summary,indent=2))
-    # Capture actual synthetic measurement file separately from historical reports.
-    source=root/'docs/evidence/synthetic-selection.json'
-    (root/'evidence/performance/synthetic-selection.json').write_bytes(source.read_bytes())
     if any(item['exit_code'] for item in summary['checks'].values()):raise SystemExit(1)
 
 
