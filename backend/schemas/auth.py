@@ -2,9 +2,9 @@ from pydantic import BaseModel, Field
 
 
 class Login(BaseModel):
-    email: str=Field(min_length=3,max_length=254)
-    password: str=Field(min_length=1,max_length=256)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=256)
 
 
 class Refresh(BaseModel):
-    refresh_token: str=Field(min_length=1,max_length=4096)
+    refresh_token: str = Field(min_length=1, max_length=4096)

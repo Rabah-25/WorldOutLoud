@@ -1,4 +1,5 @@
 """Own the pooled cloud client and clean up active work on shutdown."""
+
 import asyncio
 from contextlib import asynccontextmanager
 
@@ -18,21 +19,26 @@ async def lifespan(application):
     async with cloud_http_client() as client:
         application.state.http = client
         application.state.auth = None
-        application.state.cleanup_error = 'SUPABASE_CLEANUP_NOT_CONFIGURED'
+        application.state.cleanup_error = "SUPABASE_CLEANUP_NOT_CONFIGURED"
         try:
             application.state.auth = AuthService(Config.environment(), client)
         except CloudError:
             pass  # API exposes configuration failure; never starts a local database.
+
         async def retention():
             from backend.services.memory.cleanup import cleanup_batch
+
             while True:
                 try:
                     key = cleanup_secret_key()
                     result = await cleanup_batch(Config.environment(), client, key)
-                    application.state.cleanup_error = 'CLEANUP_PENDING_RETRY' if result['pending_retry'] else None
+                    application.state.cleanup_error = (
+                        "CLEANUP_PENDING_RETRY" if result["pending_retry"] else None
+                    )
                 except CloudError as error:
                     application.state.cleanup_error = error.code
                 await asyncio.sleep(60)
+
         job = asyncio.create_task(retention())
         try:
             yield

@@ -1,4 +1,5 @@
 """Process-local model ownership and transient per-user media state."""
+
 import asyncio
 import os
 import time
@@ -8,10 +9,9 @@ from aiortc.contrib.media import MediaRelay
 from dotenv import load_dotenv
 from fastapi import HTTPException
 
-from backend.services.quest.context import NativeContext
 from backend.services.assistant.alerts import Alerts
+from backend.services.quest.context import NativeContext
 from backend.services.vision.vision import Vision
-
 
 load_dotenv()
 model_template = Vision()
@@ -19,12 +19,13 @@ inference_lock = asyncio.Lock()
 states = {}
 embedder = None
 embedding_error = None
-if os.getenv('ENABLE_SEMANTIC_SEARCH') == 'true':
+if os.getenv("ENABLE_SEMANTIC_SEARCH") == "true":
     try:
         from backend.services.memory.embeddings import Embedder
-        embedder = Embedder(os.environ['EMBEDDING_MODEL_DIR'])
+
+        embedder = Embedder(os.environ["EMBEDDING_MODEL_DIR"])
     except Exception:
-        embedding_error = 'LOCAL_EMBEDDING_MODEL_UNAVAILABLE'
+        embedding_error = "LOCAL_EMBEDDING_MODEL_UNAVAILABLE"
 
 
 class UserState:
@@ -63,9 +64,16 @@ class UserState:
         self.voice_metrics = {}
         self.capture_telemetry = None
         self.metrics = {
-            'selection_checks': 0, 'processing_errors': 0, 'processed': 0,
-            'processing_skipped': 0, 'storage_errors': 0, 'received': 0,
-            'saved': 0, 'duplicates': 0, 'processing_ms': 0, 'memory_error': None,
+            "selection_checks": 0,
+            "processing_errors": 0,
+            "processed": 0,
+            "processing_skipped": 0,
+            "storage_errors": 0,
+            "received": 0,
+            "saved": 0,
+            "duplicates": 0,
+            "processing_ms": 0,
+            "memory_error": None,
         }
 
 
@@ -73,12 +81,14 @@ def state_for(user):
     if user.user_id not in states:
         for uid, state in list(states.items()):
             if (
-                not state.peers and not state.voice_active and not state.lock.locked()
+                not state.peers
+                and not state.voice_active
+                and not state.lock.locked()
                 and time.monotonic() - state.last_activity > 300
             ):
                 del states[uid]
         if len(states) >= 16:
-            raise HTTPException(429, 'Transient user capacity reached')
+            raise HTTPException(429, "Transient user capacity reached")
         states[user.user_id] = UserState()
     result = states[user.user_id]
     result.last_activity = time.monotonic()

@@ -1,18 +1,22 @@
 from fastapi import Depends, Header, HTTPException, Request
 
-from backend.repositories.supabase_repository import CloudError, Principal, SupabaseRepository
+from backend.repositories.supabase_repository import (
+    CloudError,
+    Principal,
+    SupabaseRepository,
+)
 
 
 def auth_service(application):
-    service = getattr(application.state, 'auth', None)
+    service = getattr(application.state, "auth", None)
     if service is None:
-        raise CloudError('SUPABASE_NOT_CONFIGURED')
+        raise CloudError("SUPABASE_NOT_CONFIGURED")
     return service
 
 
-async def authenticate(request: Request, authorization: str = Header(default='')):
-    if not authorization.startswith('Bearer '):
-        raise HTTPException(401, 'Supabase sign-in required')
+async def authenticate(request: Request, authorization: str = Header(default="")):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Supabase sign-in required")
     return await auth_service(request.app).verify(authorization[7:])
 
 
