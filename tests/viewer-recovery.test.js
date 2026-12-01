@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {ViewerRecovery,decoderCounters} from '../dashboard/src/viewer-recovery.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {ViewerRecovery,decoderCounters} from '../dashboard/src/services/viewer-recovery.js';
 test('decoder freshness remains observable when the receiver disappears or omits framesDecoded',()=>{
  assert.deepEqual(decoderCounters(undefined,{totalVideoFrames:1336,droppedVideoFrames:2}),{decoded:1336,dropped:2});
  assert.deepEqual(decoderCounters({kind:'video'},{totalVideoFrames:1336,droppedVideoFrames:2}),{decoded:1336,dropped:2});

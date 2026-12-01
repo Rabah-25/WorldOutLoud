@@ -29,7 +29,7 @@ test('dashboard is the sole frontend root and builds the production entry into r
   }
   assert.match(fs.readFileSync('dashboard/index.html', 'utf8'), /src="\/src\/main\.jsx"/);
   assert.ok(fs.statSync('dashboard/src/app/router.js').isFile());
-  assert.ok(fs.statSync('dashboard/src/components/common/WorkspaceGraphics.jsx').isFile());
+  assert.ok(fs.statSync('dashboard/src/components/Metric.jsx').isFile());
   assert.equal(fs.existsSync('dashboard/src/workspace.jsx'), false);
 
   let outputDirectory;

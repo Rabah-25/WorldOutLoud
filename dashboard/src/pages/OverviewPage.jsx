@@ -1,6 +1,7 @@
 import React from "react";
-import { Metric, Signal } from "../components/common/WorkspaceGraphics";
-import { cameraPhase, savedCount, viewerPhase } from "../pipeline-status.js";
+import { Metric } from "../components/Metric";
+import { Signal } from "../components/Signal";
+import { cameraPhase, savedCount, viewerPhase } from "../services/pipeline-status.js";
 
 export function OverviewPage({ preferences, account, connection, camera, data, go }) {
   const { l, lang, names } = preferences;

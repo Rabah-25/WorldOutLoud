@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { detectionSource } from "../../detection-source";
+import { detectionSource } from "../services/detection-source";
 
 export function Observation({ item, token, loadImage, remove, text, lang, readOnly }) {
   const detail = useRef(null);

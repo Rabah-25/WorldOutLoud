@@ -21,7 +21,7 @@ export async function geminiLive(auth,language,signal,onState=()=>{},onResult=()
   await context.resume();if(signal.aborted)return;
   media=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
   if(signal.aborted)return;
-  await context.audioWorklet.addModule(new URL('./pcm-worklet.js',import.meta.url));
+  await context.audioWorklet.addModule(new URL('../worklets/pcm-worklet.js',import.meta.url));
   source=context.createMediaStreamSource(media);node=new AudioWorkletNode(context,'wol-pcm-capture');gain=context.createGain();gain.gain.value=0;source.connect(node);node.connect(gain);gain.connect(context.destination);
   let failures=0;
   while(!signal.aborted){

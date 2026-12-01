@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AuthSession } from "../auth.js";
+import { AuthSession } from "../services/auth.js";
 import { createApi } from "../services/api.js";
 
 export function useAuth(onCleared) {

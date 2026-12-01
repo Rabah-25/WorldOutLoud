@@ -1,6 +1,6 @@
 import React from "react";
-import { Icon } from "../common/WorkspaceGraphics";
-export function WorkspaceSidebar({ l, names, page, go }) {
+import { Icon } from "./Icon";
+export function Sidebar({ l, names, page, go }) {
   return (
     <aside>
       <div className="brand">

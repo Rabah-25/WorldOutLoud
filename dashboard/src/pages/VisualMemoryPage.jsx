@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Observation } from "../components/memory/Observation";
+import { Observation } from "../components/Observation";
 export function VisualMemoryPage({ active, observation, preferences, connection, data, token, loadImage, run }) {
   const { l, lang, t } = preferences;
   const { backend, readOnly } = connection;

@@ -1,0 +1,35 @@
+export const strings = {
+  slogan: "Voyez grâce à l’IA. Comprenez grâce au son.",
+  email: "E-mail",
+  password: "Mot de passe",
+  signIn: "Connexion Supabase",
+  signOut: "Déconnexion",
+  join: "Connexion",
+  camera: "Démarrer la caméra",
+  view: "Voir le direct",
+  stop: "Arrêter",
+  ask: "Demander",
+  listen: "Dicter la question",
+  search: "Chercher en mémoire",
+  current: "Scène actuelle",
+  memory: "Observations passées",
+  timeline: "Mémoire visuelle",
+  questions: "Questions et réponses",
+  remove: "Supprimer",
+  consent: "Les personnes visibles ont consenti à cette session.",
+  warning:
+    "Cet assistant ne peut pas évaluer la sécurité et ne remplace pas une canne blanche ou un chien guide.",
+  offline: "Déconnecté",
+  query: "Question ou texte à chercher",
+  since: "Depuis",
+  until: "Jusqu’à",
+};
+
+export const pages = [
+  "Vue d’ensemble",
+  "Vision en direct",
+  "Mémoire visuelle",
+  "Assistant IA",
+  "Historique",
+  "Réglages",
+];

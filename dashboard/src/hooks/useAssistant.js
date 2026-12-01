@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { geminiLive } from "../gemini-live.js";
+import { geminiLive } from "../services/gemini-live.js";
 
 export function useAssistant({ auth, api, lang, token, backend, readOnly, sessionFilter, refreshHistory, run }) {
   const [query, setQuery] = useState("");

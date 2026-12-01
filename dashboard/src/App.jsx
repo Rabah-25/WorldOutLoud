@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useDashboardRoute } from "./router.js";
-import { useAssistant } from "../hooks/useAssistant.js";
-import { useAuth } from "../hooks/useAuth.js";
-import { useBackendConfig } from "../hooks/useBackendConfig.js";
-import { useCameraSession } from "../hooks/useCameraSession.js";
-import { useDashboardData } from "../hooks/useDashboardData.js";
-import { usePreferences } from "../hooks/usePreferences.js";
-import { WorkspaceLayout } from "../layouts/WorkspaceLayout";
-import { OverviewPage } from "../pages/OverviewPage";
-import { LiveVisionPage } from "../pages/LiveVisionPage";
-import { VisualMemoryPage } from "../pages/VisualMemoryPage";
-import { AssistantPage } from "../pages/AssistantPage";
-import { HistoryPage } from "../pages/HistoryPage";
-import { SettingsPage } from "../pages/SettingsPage";
-import { AccountPanel } from "../components/settings/AccountPanel";
+import { useDashboardRoute } from "./app/router.js";
+import { useAssistant } from "./hooks/useAssistant.js";
+import { useAuth } from "./hooks/useAuth.js";
+import { useBackendConfig } from "./hooks/useBackendConfig.js";
+import { useCameraSession } from "./hooks/useCameraSession.js";
+import { useDashboardData } from "./hooks/useDashboardData.js";
+import { usePreferences } from "./hooks/usePreferences.js";
+import { DashboardLayout } from "./components/DashboardLayout";
+import { OverviewPage } from "./pages/OverviewPage";
+import { LiveVisionPage } from "./pages/LiveVisionPage";
+import { VisualMemoryPage } from "./pages/VisualMemoryPage";
+import { AssistantPage } from "./pages/AssistantPage";
+import { HistoryPage } from "./pages/HistoryPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { AccountPanel } from "./components/AccountPanel";
 
 export function App() {
   const preferences = usePreferences();
@@ -57,7 +57,7 @@ export function App() {
   }
 
   return (
-    <WorkspaceLayout preferences={preferences} page={page} go={go} error={error} status={data.status}>
+    <DashboardLayout preferences={preferences} page={page} go={go} error={error} status={data.status}>
       {page === 0 && <OverviewPage {...{ preferences, account, connection, camera, data, go }} />}
       <AccountPanel hidden={page !== 0 && page !== 5} {...{ preferences, account, connection }}
         cameraConnection={camera.connection} status={data.status} signIn={submitSignIn}
@@ -78,6 +78,6 @@ export function App() {
       <VisualMemoryPage active={page === 2} {...{ observation, preferences, token, connection, data, run }}
         loadImage={api.image} />
       <HistoryPage active={page === 4} {...{ preferences, data }} />
-    </WorkspaceLayout>
+    </DashboardLayout>
   );
 }

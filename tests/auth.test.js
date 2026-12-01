@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AuthSession } from "../dashboard/src/auth.js";
+import { AuthSession } from "../dashboard/src/services/auth.js";
 
 test("Supabase login, serialized refresh and sign-out clear in-memory tokens", async () => {
   const calls = [];
@@ -76,7 +76,7 @@ test('a stale refresh network failure cannot clear a newer login', async()=>{
  await assert.rejects(pending,/network/);
  assert.equal(await auth.accessToken(),'new-jwt');
 });
-import { requestError } from "../dashboard/src/auth.js";
+import { requestError } from "../dashboard/src/services/auth.js";
 
 test("HTTP failures identify the endpoint without exposing query text", () => {
   assert.equal(requestError('/api/observations?q=private',502,undefined).message,'/api/observations: HTTP 502 — Request failed');

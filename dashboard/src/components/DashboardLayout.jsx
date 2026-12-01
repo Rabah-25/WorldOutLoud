@@ -1,6 +1,6 @@
 import React from "react";
-import { WorkspaceSidebar } from "../components/navigation/WorkspaceSidebar";
-export function WorkspaceLayout({ preferences, page, go, error, status, children }) {
+import { Sidebar } from "./Sidebar";
+export function DashboardLayout({ preferences, page, go, error, status, children }) {
   const { l, lang, setLang, names, intros, large, contrast } = preferences;
   function skipToWorkspace(event) {
     event.preventDefault();
@@ -16,7 +16,7 @@ export function WorkspaceLayout({ preferences, page, go, error, status, children
       <a className="skip" href="#workspace" onClick={skipToWorkspace}>
         {l("Skip to workspace", "Aller au contenu")}
       </a>
-      <WorkspaceSidebar {...{ l, names, page, go }} />
+      <Sidebar {...{ l, names, page, go }} />
       <main id="workspace" tabIndex="-1">
         <header>
           <span className="crumb">Studio / {names[page]}</span>

@@ -1,4 +1,4 @@
-import { requestError } from "../auth.js";
+import { requestError } from "./auth.js";
 
 export function createApi(auth, fetcher = globalThis.fetch.bind(globalThis)) {
   async function request(path, options = {}, decode = (response) => response.json()) {

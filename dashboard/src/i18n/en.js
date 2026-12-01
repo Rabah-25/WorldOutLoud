@@ -1,0 +1,35 @@
+export const strings = {
+  slogan: "See through AI. Understand through sound.",
+  email: "Email",
+  password: "Password",
+  signIn: "Sign in with Supabase",
+  signOut: "Sign out",
+  join: "Connect",
+  camera: "Start camera",
+  view: "Watch live",
+  stop: "Stop",
+  ask: "Ask",
+  listen: "Speak question",
+  search: "Search memory",
+  current: "Current scene",
+  memory: "Past observations",
+  timeline: "Visual memory",
+  questions: "Questions and answers",
+  remove: "Delete",
+  consent: "I have consent from people visible in this session.",
+  warning:
+    "This assistant cannot assess safety and does not replace a white cane or guide dog.",
+  offline: "Disconnected",
+  query: "Question or search text",
+  since: "From",
+  until: "Until",
+};
+
+export const pages = [
+  "Overview",
+  "Live vision",
+  "Visual memory",
+  "AI assistant",
+  "History",
+  "Settings",
+];

@@ -1,6 +1,6 @@
 import React from "react";
-import { Icon } from "../components/common/WorkspaceGraphics";
-import { detectionSource } from "../detection-source";
+import { Icon } from "../components/Icon";
+import { detectionSource } from "../services/detection-source";
 export function LiveVisionPage({ active, preferences, camera, connection: backendConnection, data, token, cloudImages, run }) {
   const { l, lang, t } = preferences;
   const { backend, readOnly } = backendConnection;

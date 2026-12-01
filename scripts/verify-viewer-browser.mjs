@@ -1,7 +1,7 @@
 // Real native browser timer regression. No accounts, media fixtures or provider requests.
 import {chromium} from 'playwright-core';
 import fs from 'node:fs/promises';
-const source=(await fs.readFile('dashboard/src/viewer-recovery.js','utf8')).replaceAll('export ','');
+const source=(await fs.readFile('dashboard/src/services/viewer-recovery.js','utf8')).replaceAll('export ','');
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
 let report;
 try {

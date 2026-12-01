@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { connect } from "../rtc.js";
-import { ViewerRecovery, decoderCounters } from "../viewer-recovery.js";
+import { connect } from "../services/rtc.js";
+import { ViewerRecovery, decoderCounters } from "../services/viewer-recovery.js";
 
 export function useCameraSession({ auth, api, lang, l, onError }) {
   const [consent, setConsent] = useState(false);
