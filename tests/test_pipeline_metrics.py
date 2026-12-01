@@ -1,26 +1,27 @@
+
+from backend.runtime import user_state as runtime
 import asyncio,hashlib,time
 from unittest.mock import AsyncMock
 import httpx,pytest
-from backend import app as application
 from backend.repositories.supabase_repository import Principal,SupabaseRepository,Config
 from conftest import USER_A
 
 
 def test_signout_preserves_counters_and_other_token_media(client,cloud):
-    state=application.state_for(Principal(USER_A,'user-a'));state.metrics.update(received=123,saved=3)
+    state=runtime.state_for(Principal(USER_A,'user-a'));state.metrics.update(received=123,saved=3)
     class Peer:
         def __init__(self,token):self.wol_token_hash=hashlib.sha256(token.encode()).hexdigest();self.closed=False
         async def close(self):self.closed=True
     mine,other=Peer('user-a'),Peer('another-session-same-owner');state.peers.update([mine,other])
     response=client.post('/api/auth/logout',headers={'Authorization':'Bearer user-a'});assert response.status_code==200
-    assert mine.closed and not other.closed and application.states[USER_A] is state
+    assert mine.closed and not other.closed and runtime.states[USER_A] is state
     assert state.metrics['received']==123 and state.metrics['saved']==3
     state.peers.clear()
 
 
 def test_pipeline_separates_historical_storage_from_current_transport(client,cloud,monkeypatch):
     monkeypatch.setattr(SupabaseRepository,'storage_summary',AsyncMock(return_value=27))
-    state=application.state_for(Principal(USER_A,'user-a'));state.metrics['received']=100
+    state=runtime.state_for(Principal(USER_A,'user-a'));state.metrics['received']=100
     state.received_times.extend([time.monotonic()-.2,time.monotonic()-.1,time.monotonic()])
     data=client.get('/api/status',headers={'Authorization':'Bearer user-a'}).json()
     assert data['pipeline']['storage']['total_ready']==27

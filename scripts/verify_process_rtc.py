@@ -1,4 +1,5 @@
 """Actual encoded RTP across processes. Auth/storage are labelled contract fixtures, not Supabase."""
+
 import argparse,asyncio,hashlib,json,os,socket,subprocess,sys,time
 from pathlib import Path
 
@@ -9,9 +10,11 @@ def server(port):
     import httpx,uvicorn
     from conftest import CloudMock
     import backend.app as application
+    from backend.core import lifespan as lifespan_module
+    from backend.runtime import user_state as runtime
     cloud=CloudMock()
-    application.cloud_http_client=lambda:httpx.AsyncClient(transport=httpx.MockTransport(cloud.handle))
-    application.Vision.process=lambda *_:None  # Transport experiment excludes OCR/storage timing.
+    lifespan_module.cloud_http_client=lambda:httpx.AsyncClient(transport=httpx.MockTransport(cloud.handle))
+    runtime.Vision.process=lambda *_:None  # Transport experiment excludes OCR/storage timing.
     uvicorn.run(application.app,host='127.0.0.1',port=port,access_log=False,log_level='error')
 
 

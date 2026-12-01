@@ -40,7 +40,8 @@ def test_alert_endpoint_requires_auth_live_video_and_fresh_native_data(client):
 
 
 def test_native_replay_cannot_refresh_old_detection_age():
-    from backend.services.quest.context import NativeBatch,NativeContext
+    from backend.services.quest.context import NativeContext
+    from backend.schemas.quest import NativeBatch
     from test_quest_live import batch as native_batch
     context=NativeContext();value=NativeBatch(**native_batch())
     assert context.update(value)

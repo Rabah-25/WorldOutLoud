@@ -1,3 +1,5 @@
+
+from backend.api.routes import assistant as assistant_routes
 import asyncio
 import pytest
 from fastapi import HTTPException
@@ -33,7 +35,6 @@ def test_completed_and_timed_out_turns_clean_the_monitor():
 
 def test_actual_http_abort_releases_question_turn(monkeypatch,cloud):
     import httpx
-    import backend.app as application
     from scripts.evaluate_pipeline import running_server
     async def scenario():
         entered=asyncio.Event();cancelled=asyncio.Event();workers=[];slot=asyncio.Lock()
@@ -43,7 +44,7 @@ def test_actual_http_abort_releases_question_turn(monkeypatch,cloud):
                 workers.append(asyncio.current_task());entered.set()
                 try:await asyncio.Event().wait()
                 finally:cancelled.set()
-        monkeypatch.setattr(application,'answer_question',controlled_turn)
+        monkeypatch.setattr(assistant_routes,'answer_question',controlled_turn)
         async with running_server() as origin:
             async with httpx.AsyncClient(base_url=origin,headers={'Authorization':'Bearer user-a'},trust_env=False) as client:
                 request=asyncio.create_task(client.post('/api/ask',json={'question':'pending','language':'en'}))

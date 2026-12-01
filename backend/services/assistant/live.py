@@ -261,7 +261,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                                 if sid:
                                     rows=await repo.session_evidence(sid,since,until,query='' if since else query,limit=3)
                                 else:
-                                    from backend.app import retrieve
+                                    from backend.services.memory.retrieval import retrieve
                                     rows=await retrieve(repo,query,since=since,until=until,limit=3)
                                 transcript['evidence']=[row['id'] for row in rows]
                                 result={'observations':[{'id':row['id'],'timestamp':row.get('timestamp'),'text':str(row.get('text') or '')[:700],'objects':row.get('objects',[])[:8],'info':str(row.get('info') or '')[:200]} for row in rows],'selected_only':True}

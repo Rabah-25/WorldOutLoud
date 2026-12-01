@@ -1,4 +1,7 @@
 """REAL disposable-project vector/RLS experiments. Never uses the production target."""
+
+from backend.runtime import user_state as runtime
+from backend.services.memory import retrieval
 import asyncio
 from datetime import datetime,timedelta,timezone
 import json,os,time,secrets
@@ -89,15 +92,14 @@ def test_real_vector_lifecycle_filters_and_two_user_isolation():
                 ids=[r['id'] for r in rows]
                 if ids.index(kw_id)>=ids.index(neutral_id):raise AssertionError('Hybrid keyword bonus failed')
                 passed('semantic_plus_keyword_ranking')
-                from backend import app as application
-                previous=application.embedder;application.embedder=model
+                previous=runtime.embedder;runtime.embedder=model
                 try:
-                    scoped=await application.scoped_search(owner,sa,None,None,'panneau de sortie')
+                    scoped=await retrieval.scoped_search(owner,sa,None,None,'panneau de sortie')
                     assert exit_id in {r['id'] for r in scoped} and all(r['session_id']==sa for r in scoped)
-                    assert not await application.scoped_search(other,sa,None,None,'panneau de sortie')
+                    assert not await retrieval.scoped_search(other,sa,None,None,'panneau de sortie')
                     assert all('embedding' not in row for row in scoped)
                     passed('session_scoped_cross_language_search_and_owner_isolation')
-                finally:application.embedder=previous
+                finally:runtime.embedder=previous
 
                 direct=await client.get(config.url+'/rest/v1/observations',headers=other.headers,params={'select':'id','id':'eq.'+chair_id})
                 direct.raise_for_status()

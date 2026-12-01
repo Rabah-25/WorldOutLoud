@@ -10,7 +10,7 @@ async def main():
         while not path.exists():await asyncio.sleep(.25)
         server.should_exit=True
     async def metrics():
-        from backend.app import states
+        from backend.runtime.user_state import states
         last_wall=time.monotonic();last_cpu=time.process_time()
         while True:
             await asyncio.sleep(2);now=time.monotonic();cpu=time.process_time()

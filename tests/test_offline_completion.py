@@ -1,3 +1,5 @@
+
+from backend.services.assistant import question as question_service
 import pytest
 from scripts.network_config import report
 
@@ -36,7 +38,8 @@ def test_privacy_failure_blocks_persistence_and_private_images(monkeypatch,clien
 def test_session_followups_and_last_seen_never_cross_session(client,cloud):
     import asyncio
     from datetime import datetime,timezone
-    from backend.app import app,state_for
+    from backend.app import app
+    from backend.runtime.user_state import state_for
     from backend.repositories.supabase_repository import Principal
     from conftest import USER_A,USER_B
     sid='44444444-4444-4444-8444-444444444444';other='55555555-5555-4555-8555-555555555555'
@@ -133,7 +136,7 @@ def test_gemini_privacy_preparation_failure_keeps_local_answer_and_sends_no_imag
     cloud.images[USER_A+'/'+key+'.jpg']=cv2.imencode('.jpg',np.zeros((100,100,3),np.uint8))[1].tobytes()
     for name,value in {'GEMINI_API_KEY':'fake-unit-key','GEMINI_VISION_MODEL':'fake-unit-model','ALLOW_CLOUD_IMAGES':'true','FREE_TIER_CONFIRMED':'true'}.items():monkeypatch.setenv(name,value)
     gemini_free()
-    monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
+    monkeypatch.setattr(question_service,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
     post=AsyncMock();monkeypatch.setattr(application.app.state.http,'post',post)
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json={'question':'Read the sign','session_id':sid,'allow_cloud_images':True})
     assert response.status_code==200 and response.json()['provider']=='evidence-only'

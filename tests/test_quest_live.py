@@ -5,7 +5,8 @@ import pytest
 from pydantic import ValidationError
 from fastapi.testclient import TestClient
 from backend.app import app
-from backend.services.quest.context import NativeBatch, NativeContext
+from backend.services.quest.context import NativeContext
+from backend.schemas.quest import NativeBatch
 from backend.services.assistant.live import audio_input, setup
 import asyncio
 import json
@@ -109,7 +110,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
 def test_surface_ahead_without_yolo_detections():
     from datetime import datetime, timedelta, timezone
     from pydantic import ValidationError
-    from backend.services.quest.context import NativeBatch
+    from backend.schemas.quest import NativeBatch
     import pytest
 
     now = datetime.now(timezone.utc)

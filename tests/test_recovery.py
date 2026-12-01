@@ -1,3 +1,6 @@
+
+from backend.runtime import user_state as runtime
+from backend.services.memory import retrieval
 from datetime import datetime, timezone, timedelta
 import cv2
 import numpy as np
@@ -45,7 +48,6 @@ def test_relative_memory_utc():
 
 def test_scoped_vectors_use_only_time_and_session_filtered_candidates(monkeypatch):
     import asyncio
-    from backend import app as application
     class Model:
         model_id='test'
         def encode(self,q):return [1.,0.]
@@ -54,6 +56,6 @@ def test_scoped_vectors_use_only_time_and_session_filtered_candidates(monkeypatc
             assert (sid,since,until)==('chosen','start','end')
             if not vectors:return [{'id':'lexical'}]
             return [{'id':key,'embedding_model':'test','embedding':v} for key,v in [('irrelevant','[0,1]'),('related','[1,0]')]]
-    monkeypatch.setattr(application,'embedder',Model())
-    rows=asyncio.run(application.scoped_search(Repo(),'chosen','start','end','sortie'))
+    monkeypatch.setattr(runtime,'embedder',Model())
+    rows=asyncio.run(retrieval.scoped_search(Repo(),'chosen','start','end','sortie'))
     assert rows==[{'id':'lexical'},{'id':'related'}]

@@ -11,7 +11,8 @@ from PIL import Image,ImageDraw,ImageFont
 import httpx
 from av import VideoFrame
 from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
-from backend.app import app,model_template,embedder,states
+from backend.app import app
+from backend.runtime.user_state import model_template, embedder, states
 from backend.repositories.supabase_repository import Config
 
 

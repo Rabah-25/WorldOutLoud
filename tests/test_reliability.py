@@ -1,3 +1,8 @@
+
+from backend.runtime import user_state as runtime
+from backend.services.memory import retrieval
+from backend.services.assistant import question as question_service
+from backend.schemas import assistant as assistant_schemas
 import asyncio
 import httpx
 import pytest
@@ -13,10 +18,10 @@ def test_semantic_provider_failure_preserves_keyword_search(monkeypatch):
         principal=type('User',(),{'user_id':'test-semantic-user'})()
         async def semantic_search(self,*args):raise CloudError('MISSING_RPC')
         async def search(self,*args):return [{'text':'SORTIE'}]
-    monkeypatch.setattr(application,'embedder',Embedding())
+    monkeypatch.setattr(runtime,'embedder',Embedding())
     try:
-        assert asyncio.run(application.retrieve(Repo(),'exit'))==[{'text':'SORTIE'}]
-    finally:application.states.pop('test-semantic-user',None)
+        assert asyncio.run(retrieval.retrieve(Repo(),'exit'))==[{'text':'SORTIE'}]
+    finally:runtime.states.pop('test-semantic-user',None)
 
 
 def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch,gemini_free):
@@ -40,7 +45,7 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch,gem
             monkeypatch.setattr(application.app.state,'http',http)
             from backend.repositories.supabase_repository import Config,Principal,SupabaseRepository
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
-            result=await application.answer_question(application.Question(question='read',language='fr',scope='memory',session_id=sid,allow_cloud_images=True),repo)
+            result=await question_service.answer_question(assistant_schemas.Question(question='read',language='fr',scope='memory',session_id=sid,allow_cloud_images=True),repo)
             assert result['answer']=='Texte reconnu : SORTIE'
             assert result['provider']=='evidence-only' and result['provider_error']=='GEMINI_RATE_OR_QUOTA'
             assert result['supporting_observations'][0]['id']==key
@@ -55,6 +60,6 @@ def test_semantic_search_keeps_unembedded_keyword_hits(monkeypatch):
     class Repo:
         async def semantic_search(self,*args):return [{'id':'vector'},{'id':'both'}]
         async def search(self,*args):return [{'id':'unembedded'},{'id':'both'}]
-    monkeypatch.setattr(application,'embedder',Embedding())
-    result=asyncio.run(application.retrieve(Repo(),'query',limit=3))
+    monkeypatch.setattr(runtime,'embedder',Embedding())
+    result=asyncio.run(retrieval.retrieve(Repo(),'query',limit=3))
     assert [row['id'] for row in result]==['unembedded','both','vector']

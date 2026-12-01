@@ -4,7 +4,8 @@ import httpx
 import numpy as np
 from av import VideoFrame
 from aiortc import RTCPeerConnection, RTCConfiguration, RTCSessionDescription, VideoStreamTrack
-from backend.app import app, state_for
+from backend.app import app
+from backend.runtime.user_state import state_for
 from backend.repositories.supabase_repository import Principal
 from conftest import HEADERS,USER_A
 

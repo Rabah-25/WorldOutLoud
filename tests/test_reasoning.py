@@ -1,3 +1,5 @@
+
+from backend.services.assistant import question as question_service
 import asyncio,base64
 import httpx,pytest
 from backend.services.assistant import reasoning
@@ -7,7 +9,7 @@ from backend.repositories.supabase_repository import CloudError
 def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
-    from backend.app import Question
+    from backend.schemas.assistant import Question
     for key,value in {'GEMINI_API_KEY':'contract-key','GEMINI_VISION_MODEL':'contract-model','FREE_TIER_CONFIRMED':'true','ALLOW_CLOUD_IMAGES':'true'}.items():monkeypatch.setenv(key,value)
     assert not Question(question='Read').allow_cloud_images
     post=AsyncMock()
@@ -56,7 +58,6 @@ def test_known_unconfirmed_object_claim_is_rejected():
 
 def test_gemini_privacy_failure_stops_generation_and_missing_evidence(client,cloud,monkeypatch,gemini_free):
     gemini_free()
-    from backend import app as application
     from unittest.mock import AsyncMock
     from conftest import USER_A
     generate=AsyncMock();monkeypatch.setattr(reasoning,'generate',generate)
@@ -68,7 +69,7 @@ def test_gemini_privacy_failure_stops_generation_and_missing_evidence(client,clo
     key='33333333-3333-4333-8333-333333333333'
     cloud.rows[key]={'id':key,'user_id':USER_A,'session_id':sid,'status':'ready','timestamp':'2026-11-21T12:00:00Z','text':'204','objects':[],'image_path':USER_A+'/'+key+'.jpg'}
     cloud.images[USER_A+'/'+key+'.jpg']=b'bad-image'
-    monkeypatch.setattr(application,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError()))
+    monkeypatch.setattr(question_service,'protected_jpeg',lambda _:(_ for _ in ()).throw(ValueError()))
     response=client.post('/api/ask',headers={'Authorization':'Bearer user-a'},json=body)
     assert response.json()['provider_error']=='PRIVACY_PROCESSING_FAILED';generate.assert_not_awaited()
 

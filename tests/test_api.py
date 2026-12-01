@@ -1,3 +1,5 @@
+
+from backend.runtime import user_state as runtime
 import cv2
 import numpy as np
 import pytest
@@ -115,7 +117,7 @@ def test_current_questions_use_fresh_ram_evidence_without_archiving_every_frame(
     from conftest import USER_A
     from datetime import datetime,timezone
     import time
-    state=application.state_for(Principal(USER_A,'user-a'))
+    state=runtime.state_for(Principal(USER_A,'user-a'))
     state.live=object();state.latest_frame=np.zeros((100,100,3),np.uint8)
     state.latest_received=time.monotonic();state.latest_timestamp=datetime.now(timezone.utc).isoformat()
     monkeypatch.setattr(state.vision,'describe',lambda image:(b'jpeg','CURRENT SIGN',[],100))

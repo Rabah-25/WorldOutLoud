@@ -1,4 +1,7 @@
 """In-memory provider CONTRACT MOCK. Does not execute Supabase/PostgreSQL or prove RLS."""
+
+from backend.runtime import user_state as runtime
+from backend.core import lifespan as lifespan_module
 import json
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -10,6 +13,15 @@ import backend.app as application
 USER_A='11111111-1111-4111-8111-111111111111'
 USER_B='22222222-2222-4222-8222-222222222222'
 HEADERS={'Authorization':'Bearer user-a'}
+
+
+def application_routes(router):
+    for route in router.routes:
+        included = getattr(route, 'original_router', None)
+        if included is None:
+            yield route
+        else:
+            yield from application_routes(included)
 
 
 class CloudMock:
@@ -127,7 +139,7 @@ def cloud(monkeypatch):
     monkeypatch.setenv('SUPABASE_URL','https://mock.supabase.co')
     monkeypatch.setenv('SUPABASE_PUBLISHABLE_KEY','public-test-key')
     monkeypatch.delenv('SUPABASE_SECRET_KEY',raising=False)
-    monkeypatch.setattr(application,'cloud_http_client',lambda:httpx.AsyncClient(transport=httpx.MockTransport(result.handle)))
+    monkeypatch.setattr(lifespan_module,'cloud_http_client',lambda:httpx.AsyncClient(transport=httpx.MockTransport(result.handle)))
     return result
 
 
@@ -142,9 +154,9 @@ def isolate_optional_local_assets(monkeypatch):
     monkeypatch.delenv('YOLO_MODEL',raising=False)
     monkeypatch.delenv('TESSDATA_DIR',raising=False)
     monkeypatch.setenv('WEBRTC_STUN_URL','')
-    monkeypatch.setattr(application.model_template,'model',None)
-    monkeypatch.setattr(application,'embedder',None)
-    monkeypatch.setattr(application,'embedding_error',None)
+    monkeypatch.setattr(runtime.model_template,'model',None)
+    monkeypatch.setattr(runtime,'embedder',None)
+    monkeypatch.setattr(runtime,'embedding_error',None)
 
 
 @pytest.fixture(autouse=True)

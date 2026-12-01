@@ -3,7 +3,8 @@ import asyncio,os
 from datetime import datetime,timezone,timedelta
 import cv2,httpx,numpy as np,pytest
 from backend.repositories.supabase_repository import AuthService,SupabaseRepository
-from backend.app import answer_question,Question
+from backend.services.assistant.question import answer_question
+from backend.schemas.assistant import Question
 
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_INTEGRATION')!='1',reason='Authorized disposable account required for stored chronological recall')
 def test_real_stored_english_french_chronology_and_deleted_evidence(monkeypatch):
@@ -26,7 +27,7 @@ def test_real_stored_english_french_chronology_and_deleted_evidence(monkeypatch)
                     @classmethod
                     def now(cls,tz=None):return start+timedelta(minutes=5)
                 with monkeypatch.context() as patch:
-                    patch.setattr('backend.app.datetime',QuestionClock)
+                    patch.setattr('backend.services.assistant.question.datetime',QuestionClock)
                     for lang,question in [('en','What did I see five minutes ago?'),('fr',"Qu'est-ce que j'ai vu il y a cinq minutes ?")]:
                         response=await answer_question(Question(question=question,language=lang,session_id=session),repo)
                         assert set(response['evidence'])==set(keys[:2])

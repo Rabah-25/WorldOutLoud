@@ -1,3 +1,8 @@
+
+from backend.runtime import user_state as runtime
+from backend.services.assistant import question as question_service
+from backend.api.routes import assistant as assistant_routes
+from backend.schemas import assistant as assistant_schemas
 import asyncio,json,os
 from contextlib import contextmanager
 from datetime import datetime,timezone
@@ -68,17 +73,16 @@ def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkey
     from unittest.mock import AsyncMock
     from types import SimpleNamespace
     import numpy as np
-    import backend.app as application
     from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     async def scenario():
-        lock=asyncio.Lock();monkeypatch.setattr(application,'inference_lock',lock)
-        state=application.state_for(Principal(USER_A,'user-a'));state.live=object();state.latest_frame=np.zeros((64,64,3),np.uint8)
+        lock=asyncio.Lock();monkeypatch.setattr(runtime,'inference_lock',lock)
+        state=runtime.state_for(Principal(USER_A,'user-a'));state.live=object();state.latest_frame=np.zeros((64,64,3),np.uint8)
         state.latest_received=time.monotonic();state.latest_timestamp=datetime.now(timezone.utc).isoformat()
         describe=Mock();monkeypatch.setattr(state.vision,'describe',describe)
         repo=SimpleNamespace(principal=Principal(USER_A,'user-a'),question=AsyncMock())
         await lock.acquire()
-        task=asyncio.create_task(application.answer_question(application.Question(question='Read the sign',scope='current'),repo))
+        task=asyncio.create_task(question_service.answer_question(assistant_schemas.Question(question='Read the sign',scope='current'),repo))
         await asyncio.sleep(.02);state.latest_received-=3;lock.release()
         response=await task
         assert response['evidence']==[] and response['current_frame_timestamp'] is None
@@ -87,24 +91,23 @@ def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkey
 
 
 def test_typed_question_suppresses_alerts_and_cancellation_clears_busy(client,monkeypatch):
-    import backend.app as application
     import backend.services.assistant.turns as turns
     from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
-    state=application.state_for(Principal(USER_A,'user-a'))
+    state=runtime.state_for(Principal(USER_A,'user-a'))
     state.live=object();state.last_rtp_received=__import__('time').monotonic()
     monkeypatch.setattr(state.native,'current',lambda:{'sequence':2,'objects':[]})
     observe=Mock(return_value=None);monkeypatch.setattr(state.alerts,'observe',observe)
     async def interrupted(request,work,timeout):
         try:
             assert state.active_questions==1
-            await application.proactive_alert(application.AlertRequest(enabled=True),repo)
+            await assistant_routes.proactive_alert(assistant_schemas.AlertRequest(enabled=True),repo)
             assert observe.call_args.args[-1] is True
             raise asyncio.CancelledError()
         finally:work.close()
     repo=SimpleNamespace(principal=Principal(USER_A,'user-a'))
     monkeypatch.setattr(turns,'connected_turn',interrupted)
-    with pytest.raises(asyncio.CancelledError):asyncio.run(application.ask(application.Question(question='Read the sign'),None,repo))
+    with pytest.raises(asyncio.CancelledError):asyncio.run(assistant_routes.ask(assistant_schemas.Question(question='Read the sign'),None,repo))
     assert state.active_questions==0

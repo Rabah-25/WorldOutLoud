@@ -6,9 +6,11 @@ from backend.services.assistant import live
 
 def test_retired_processing_route_is_absent_and_only_live_is_exposed(client):
     from backend.app import app
-    assert not any(getattr(route,'path','')=='/api/speech' for route in app.routes)
+    from conftest import application_routes
+    paths = {route.path for route in application_routes(app)}
+    assert '/api/speech' not in paths
     assert 'local_speech_enabled' not in client.get('/api/config').json()
-    assert any(getattr(route,'path','')=='/api/live' for route in app.routes)
+    assert '/api/live' in paths
 
 
 @pytest.mark.parametrize('language',['en','fr'])
@@ -38,7 +40,7 @@ def test_live_microphone_audio_and_generated_audio_followups(client,monkeypatch,
 
 
 def test_opt_in_announcement_is_generated_only_in_active_live_session(client,monkeypatch,gemini_free):
-    from backend.app import state_for
+    from backend.runtime.user_state import state_for
     from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     gemini_free();sent=[]
