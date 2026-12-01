@@ -1,22 +1,4 @@
-﻿import React from "react";
-export const pages = {
-  en: [
-    "Overview",
-    "Live vision",
-    "Visual memory",
-    "AI assistant",
-    "History",
-    "Settings",
-  ],
-  fr: [
-    "Vue d’ensemble",
-    "Vision en direct",
-    "Mémoire visuelle",
-    "Assistant IA",
-    "Historique",
-    "Réglages",
-  ],
-};
+import React from "react";
 const paths = [
   "M3 3h7v8H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 15h7v6H3z",
   "M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4 M7 12q5-7 10 0-5 7-10 0z",

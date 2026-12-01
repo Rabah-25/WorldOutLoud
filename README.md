@@ -43,6 +43,8 @@ Configure an authorized Supabase project and account using [Supabase setup](supa
 Run `npm.cmd run build` from the repository root. Vite builds
 `dashboard/index.html` into the repository-root `dist/` directory, which
 FastAPI and Cloudflare serve. Rebuild after changing dashboard sources.
+The [dashboard architecture](docs/DASHBOARD_ARCHITECTURE.md) describes its six
+bookmarkable routes and how camera and voice sessions persist across pages.
 
 ## Start and stop
 
