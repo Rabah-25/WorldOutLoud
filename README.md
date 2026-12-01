@@ -45,6 +45,8 @@ Run `npm.cmd run build` from the repository root. Vite builds
 FastAPI and Cloudflare serve. Rebuild after changing dashboard sources.
 The [dashboard architecture](docs/DASHBOARD_ARCHITECTURE.md) describes its six
 bookmarkable routes and how camera and voice sessions persist across pages.
+The [architecture refactor report](docs/ARCHITECTURE_REFACTOR.md) describes the
+FastAPI routers and services and records the baseline and compatibility checks.
 
 ## Start and stop
 

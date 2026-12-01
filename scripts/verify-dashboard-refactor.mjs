@@ -50,7 +50,17 @@ const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQ
 const errors = [];
 const totals = { login: 0, refresh: 0, logout: 0, view: 0, publish: 0, deletedPeers: 0, audioPackets: 0, voiceCloses: 0, voiceOpens: 0 };
 let refreshedWhileActive = false;
+let activeVoice;
 let browser, page;
+
+function sendVoiceReply(socket, text) {
+  socket.send(JSON.stringify({ serverContent: {
+    modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000",
+      data: Buffer.alloc(480, 1).toString("base64") } }] },
+    inputTranscription: { text: "Fixture voice question" },
+    outputTranscription: { text }, turnComplete: true,
+  } }));
+}
 
 try {
   browser = await chromium.launch({
@@ -172,6 +182,7 @@ try {
 
   await page.routeWebSocket(origin.replace("https:", "wss:") + "/api/live", (socket) => {
     const expectedToken = refreshedWhileActive ? "fixture-rotated" : "fixture-token";
+    activeVoice = socket;
     totals.voiceOpens++;
     socket.onClose(() => totals.voiceCloses++);
     socket.onMessage((raw) => {
@@ -181,12 +192,7 @@ try {
         socket.send(JSON.stringify({ ready: true, resume_id: "fixture-resume" }));
       } else if (message.audio) {
         totals.audioPackets++;
-        if (totals.audioPackets === 1) socket.send(JSON.stringify({ serverContent: {
-          modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000",
-            data: Buffer.alloc(480, 1).toString("base64") } }] },
-          inputTranscription: { text: "Fixture voice question" },
-          outputTranscription: { text: "Fixture voice reply" }, turnComplete: true,
-        } }));
+        if (totals.audioPackets === 1) sendVoiceReply(socket, "Fixture voice reply");
       }
     });
   });
@@ -276,6 +282,9 @@ try {
   }
   assert.equal(totals.publish, 1);
   assert.equal(totals.view, 2);
+  const priorPlayback = await page.evaluate(() => window.mediaFixture.audioStarts);
+  sendVoiceReply(activeVoice, "Fixture reply after navigation");
+  await page.waitForFunction((prior) => window.mediaFixture.audioStarts > prior, priorPlayback);
   await go("History");
   await page.getByText("What is ahead?", { exact: true }).waitFor();
   assert.equal(totals.voiceCloses, 0);

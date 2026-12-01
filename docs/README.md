@@ -3,7 +3,7 @@
 | Start here | Reference |
 | --- | --- |
 | Install, start, and stop | [Operator run guide](RUN_WORLDOUTLOUD.md), [Quest build](../quest/README.md), [Supabase setup](../supabase/README.md) |
-| Design and API | [Architecture](ARCHITECTURE.md), [requirements](REQUIREMENTS.md), [FastAPI route definitions](../backend/app.py) |
+| Design and API | [Architecture](ARCHITECTURE.md), [refactor report](ARCHITECTURE_REFACTOR.md), [requirements](REQUIREMENTS.md), [FastAPI router](../backend/api/router.py) |
 | Dashboard and phone | [Dashboard architecture](DASHBOARD_ARCHITECTURE.md), [dashboard design](UI_UX_DESIGN.md), [mobile browser usage](MOBILE.md) |
 | Production deployment | [Cloudflare deployment](PRODUCTION_DEPLOYMENT.md), [Quest production login](QUEST_PRODUCTION_AUTOSTART.md), [release and rollback](RELEASE_AND_ROLLBACK.md) |
 | AI and memory | [Gemini Free-tier verification](GEMINI_FREE_TIER_VERIFICATION.md), [Live audio](GEMINI_LIVE.md), [session memory](SESSION_MEMORY_AND_PRIVACY.md) |

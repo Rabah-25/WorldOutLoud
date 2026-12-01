@@ -4,6 +4,9 @@ Meta Quest 3S is the **only native application**. Android phones and desktop bro
 
 # Supabase-only architecture
 
+The [architecture refactor report](ARCHITECTURE_REFACTOR.md) maps the current
+React and FastAPI modules and records the compatibility checks.
+
 ```mermaid
 flowchart LR
   Q[Quest 3S native Unity / PCA] -->|continuous WebRTC| R[Windows laptop FastAPI / aiortc]
