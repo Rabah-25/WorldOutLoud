@@ -10,7 +10,7 @@ import tempfile
 from dotenv import dotenv_values
 import httpx
 
-from backend.gemini_policy import LIVE_MODEL, PROJECT_ID, VISION_MODEL, eligibility
+from backend.services.assistant.gemini_policy import LIVE_MODEL, PROJECT_ID, VISION_MODEL, eligibility
 
 
 def renew(config, path, models_client):

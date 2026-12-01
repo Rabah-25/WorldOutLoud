@@ -3,7 +3,7 @@ import argparse, hashlib, json, time
 from pathlib import Path
 import cv2
 import numpy as np
-from backend.privacy import protected_jpeg
+from backend.services.vision.privacy import protected_jpeg
 
 
 def main():

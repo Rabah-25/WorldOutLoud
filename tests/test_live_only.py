@@ -1,7 +1,7 @@
 """Gemini Live contracts only: no real provider or physical microphone claim."""
 import asyncio,base64,json,time
 import pytest
-from backend import live
+from backend.services.assistant import live
 
 
 def test_retired_processing_route_is_absent_and_only_live_is_exposed(client):
@@ -39,7 +39,7 @@ def test_live_microphone_audio_and_generated_audio_followups(client,monkeypatch,
 
 def test_opt_in_announcement_is_generated_only_in_active_live_session(client,monkeypatch,gemini_free):
     from backend.app import state_for
-    from backend.supabase_repository import Principal
+    from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     gemini_free();sent=[]
     state=state_for(Principal(USER_A,'user-a'));state.live=object();state.last_rtp_received=time.monotonic()

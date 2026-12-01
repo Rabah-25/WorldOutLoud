@@ -1,5 +1,5 @@
 import numpy as np
-from backend.detection import OnnxDetector
+from backend.services.vision.detection import OnnxDetector
 
 
 def test_yolo_letterbox_boxes_class_nms_and_confidence():

@@ -64,7 +64,7 @@ def main():
     marker=secrets.token_hex(12)
     env.update(WOL_DEMO_INSTANCE=marker,WORLDOUTLOUD_ENVIRONMENT='disposable',SUPABASE_EXPECTED_PROJECT_REF=ref,SUPABASE_URL=private['SUPABASE_URL'],SUPABASE_PUBLISHABLE_KEY=private['SUPABASE_PUBLISHABLE_KEY'],CLEANUP_ENABLED='false',SUPABASE_SECRET_KEY='',SUPABASE_SERVICE_ROLE_KEY='',ENABLE_SEMANTIC_SEARCH='true',WORLDOUTLOUD_READ_ONLY='false')
     env.update(demo_gemini(root))
-    from backend.selection_policy import DEMO_INTERVAL_SECONDS
+    from backend.services.vision.selection_policy import DEMO_INTERVAL_SECONDS
     env['FRAME_SELECTION_MIN_INTERVAL_SECONDS']=str(DEMO_INTERVAL_SECONDS)
     print('Demo storage: at most1selected observation/10s; continuous video is independent.',flush=True)
     local='http://127.0.0.1:8002'

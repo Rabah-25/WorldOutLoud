@@ -1,6 +1,6 @@
 import asyncio
 import httpx,pytest
-from backend.supabase_repository import AuthService,Config,CloudError,checked
+from backend.repositories.supabase_repository import AuthService,Config,CloudError,checked
 
 @pytest.mark.parametrize('http_status',[401,403])
 def test_rejected_identity_is_401_but_rls_denials_remain_403(http_status):

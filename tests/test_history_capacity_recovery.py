@@ -5,8 +5,8 @@ import json
 from unittest.mock import AsyncMock
 
 import pytest
-from backend import live
-from backend.supabase_repository import CloudError, SupabaseRepository
+from backend.services.assistant import live
+from backend.repositories.supabase_repository import CloudError, SupabaseRepository
 
 
 @pytest.mark.parametrize('code,status,expected',[

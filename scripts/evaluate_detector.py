@@ -3,7 +3,7 @@ Annotations are AI-assisted visual review, not independent human ground truth or
 """
 import cv2,json,time,hashlib
 from pathlib import Path
-from backend.detection import OnnxDetector
+from backend.services.vision.detection import OnnxDetector
 from scripts.fetch_local_assets import fetch
 
 

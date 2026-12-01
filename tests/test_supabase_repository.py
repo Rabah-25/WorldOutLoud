@@ -1,8 +1,8 @@
 import asyncio
 import httpx
 import pytest
-from backend.supabase_repository import Config,AuthService,Principal,SupabaseRepository,CloudError
-from backend.cleanup import cleanup_batch
+from backend.repositories.supabase_repository import Config,AuthService,Principal,SupabaseRepository,CloudError
+from backend.services.memory.cleanup import cleanup_batch
 from conftest import USER_A,USER_B
 
 
@@ -139,7 +139,7 @@ def test_ambiguous_upload_timeout_and_orphan_reconciliation(cloud):
 
 def test_identical_image_is_a_new_event_in_a_different_camera_session(cloud):
     async def scenario():
-        from backend.supabase_repository import Config,Principal,SupabaseRepository
+        from backend.repositories.supabase_repository import Config,Principal,SupabaseRepository
         from conftest import USER_A
         async with httpx.AsyncClient(transport=httpx.MockTransport(cloud.handle)) as client:
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),client,Principal(USER_A,'user-a'))

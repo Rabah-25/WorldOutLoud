@@ -1,8 +1,8 @@
 import pytest
-from backend.live import image_budget,image_budgets
-from backend.supabase_repository import CloudError
-from backend.live import image_permission
-from backend import gemini_policy
+from backend.services.assistant.live import image_budget,image_budgets
+from backend.repositories.supabase_repository import CloudError
+from backend.services.assistant.live import image_permission
+from backend.services.assistant import gemini_policy
 
 def test_reconnect_and_language_switch_do_not_renew_the_test_image_allowance():
     image_budgets.clear();first=image_budget('owner','Acceptance-01',1,now=1);first['count']=1

@@ -2,8 +2,8 @@ from types import SimpleNamespace
 import time
 import numpy as np
 import pytest
-from backend import live
-from backend.supabase_repository import CloudError
+from backend.services.assistant import live
+from backend.repositories.supabase_repository import CloudError
 
 
 def state(age=0):

@@ -7,10 +7,10 @@ from pathlib import Path
 from uuid import uuid4
 import httpx,websockets
 from dotenv import dotenv_values
-from backend import gemini_policy as policy
-from backend.live import setup
-from backend.privacy import protected_jpeg
-from backend.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
+from backend.services.assistant import gemini_policy as policy
+from backend.services.assistant.live import setup
+from backend.services.vision.privacy import protected_jpeg
+from backend.repositories.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
 from scripts.check_config import demo_gemini
 from scripts.preflight import validate_target,capacity
 
@@ -65,7 +65,7 @@ async def run(root):
     headroom=await asyncio.to_thread(capacity,private,production,'B')
     if headroom['capacity']['observations']['remaining']<headroom['minimum_free']['observations']+1:raise CloudError('DEMO_TEST_HEADROOM_INSUFFICIENT')
     from PIL import Image,ImageDraw,ImageFont
-    from backend.embeddings import Embedder
+    from backend.services.memory.embeddings import Embedder
     image=Image.new('RGB',(640,160),'white');ImageDraw.Draw(image).text((20,40),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',44),fill='black')
     buf=io.BytesIO();image.save(buf,format='JPEG');jpeg=protected_jpeg(buf.getvalue())
     result=progress

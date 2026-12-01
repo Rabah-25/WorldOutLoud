@@ -1,7 +1,7 @@
 import asyncio
 import httpx
 import pytest
-from backend.supabase_repository import Config, Principal, SupabaseRepository
+from backend.repositories.supabase_repository import Config, Principal, SupabaseRepository
 
 
 def test_semantic_contract_uses_user_jwt_and_metadata_filters():

@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from dotenv import dotenv_values
 
 def demo_ice(private,production):
-    from backend.rtc_config import ice_settings
+    from backend.services.streaming.rtc_config import ice_settings
     result={'WEBRTC_STUN_URL':private.get('WEBRTC_STUN_URL',production.get('WEBRTC_STUN_URL','stun:stun.cloudflare.com:3478')) or ''}
     for key in ('WEBRTC_TURN_URL','WEBRTC_TURN_USERNAME','WEBRTC_TURN_CREDENTIAL','WEBRTC_TURN_FREE_CONFIRMED'):
         result[key]=private.get(key,'') or ''
@@ -30,10 +30,10 @@ def check(root, demo=False):
         for lang in ('eng','fra'):add('OCR_'+lang,(root/config['TESSDATA_DIR']/(lang+'.traineddata')).is_file())
     for name in ('httpx','cv2','aiortc','numpy','fastapi'):add('module:'+name,importlib.util.find_spec(name) is not None)
     if importlib.util.find_spec('cv2'):
-        from backend.privacy import detector
+        from backend.services.vision.privacy import detector
         try:detector();add('FACE_MODEL:verified_yunet',True)
         except (ValueError,OSError):add('FACE_MODEL:verified_yunet',False)
-    from backend.gemini_policy import VISION_MODEL,LIVE_MODEL
+    from backend.services.assistant.gemini_policy import VISION_MODEL,LIVE_MODEL
     selected=demo_gemini(root) if demo else config
     add('GEMINI_VISION_MODEL_SELECTION',(selected.get('GEMINI_VISION_MODEL') or VISION_MODEL)==VISION_MODEL)
     add('GEMINI_LIVE_MODEL_SELECTION',(selected.get('GEMINI_LIVE_MODEL') or LIVE_MODEL)==LIVE_MODEL)

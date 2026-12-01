@@ -1,4 +1,4 @@
-from backend.answers import observations_before
+from backend.services.assistant.answers import observations_before
 from conftest import USER_A
 
 

@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from datetime import datetime,timezone
 import httpx
 from dotenv import dotenv_values
-from backend.gemini_policy import eligibility
+from backend.services.assistant.gemini_policy import eligibility
 from scripts.preflight import available_memory_gib,engines
 from scripts.https_readiness import registered_endpoint,wait_ready
 

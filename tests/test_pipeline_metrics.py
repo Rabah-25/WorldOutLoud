@@ -2,7 +2,7 @@ import asyncio,hashlib,time
 from unittest.mock import AsyncMock
 import httpx,pytest
 from backend import app as application
-from backend.supabase_repository import Principal,SupabaseRepository,Config
+from backend.repositories.supabase_repository import Principal,SupabaseRepository,Config
 from conftest import USER_A
 
 

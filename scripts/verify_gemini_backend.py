@@ -55,7 +55,7 @@ def main():
     if not args.run_provider_tests or not args.consent_generated_test_audio:print('NOT RUN: requires explicit provider/audio test flags');return 0
     root=Path(__file__).resolve().parents[1];private=dotenv_values(root/'.env.disposable');production=dotenv_values(root/'.env');validate_target(private,production)
     gemini=demo_gemini(root)
-    from backend.gemini_policy import eligibility
+    from backend.services.assistant.gemini_policy import eligibility
     for kind in ('vision','live'):
         if eligibility(kind,gemini).get('error'):raise SystemExit('Gemini eligibility blocked')
     env={**os.environ,**{key:'' for key in production},'PYTHON_DOTENV_DISABLED':'1',**gemini,'SUPABASE_URL':private['SUPABASE_URL'],'SUPABASE_PUBLISHABLE_KEY':private['SUPABASE_PUBLISHABLE_KEY'],'SUPABASE_EXPECTED_PROJECT_REF':private['SUPABASE_TEST_PROJECT_REF'],'SUPABASE_SECRET_KEY':'','SUPABASE_SERVICE_ROLE_KEY':'','CLEANUP_ENABLED':'false','WORLDOUTLOUD_ENVIRONMENT':'disposable','WORLDOUTLOUD_READ_ONLY':'false','YOLO_MODEL':'','ENABLE_SEMANTIC_SEARCH':'true','EMBEDDING_MODEL_DIR':str(root/production['EMBEDDING_MODEL_DIR'])}

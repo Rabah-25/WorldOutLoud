@@ -21,7 +21,7 @@ def test_configuration_missing_values_are_named_not_exposed(tmp_path):
 
 def test_privacy_failure_blocks_persistence_and_private_images(monkeypatch,client,cloud):
     import cv2,numpy as np
-    from backend import privacy
+    from backend.services.vision import privacy
     from conftest import USER_A
     monkeypatch.setattr(privacy,'detector',lambda: (_ for _ in ()).throw(ValueError('FACE_MODEL_UNAVAILABLE')))
     image=cv2.imencode('.jpg',np.random.default_rng(8).integers(0,255,(120,160,3),np.uint8))[1].tobytes()
@@ -37,7 +37,7 @@ def test_session_followups_and_last_seen_never_cross_session(client,cloud):
     import asyncio
     from datetime import datetime,timezone
     from backend.app import app,state_for
-    from backend.supabase_repository import Principal
+    from backend.repositories.supabase_repository import Principal
     from conftest import USER_A,USER_B
     sid='44444444-4444-4444-8444-444444444444';other='55555555-5555-4555-8555-555555555555'
     cloud.sessions[sid]=USER_A;cloud.sessions[other]=USER_A
@@ -55,7 +55,7 @@ def test_session_followups_and_last_seen_never_cross_session(client,cloud):
 
 
 def test_live_revalidates_token_during_session(monkeypatch,client,cloud,gemini_free):
-    import asyncio,json,backend.live as live
+    import asyncio,json,backend.services.assistant.live as live
     class Provider:
         def __init__(self):self.events=asyncio.Queue()
         async def __aenter__(self):return self
@@ -78,7 +78,7 @@ def test_live_revalidates_token_during_session(monkeypatch,client,cloud,gemini_f
 def test_native_dnn_worker_cancellation_cannot_overlap_shared_network(tmp_path,monkeypatch):
     import threading,time,numpy as np
     from concurrent.futures import ThreadPoolExecutor
-    from backend.detection import OnnxDetector
+    from backend.services.vision.detection import OnnxDetector
     class Net:
         active=0;peak=0
         def setInput(self,_):self.active+=1;self.peak=max(self.peak,self.active);time.sleep(.02)
@@ -91,7 +91,7 @@ def test_native_dnn_worker_cancellation_cannot_overlap_shared_network(tmp_path,m
 
 
 def test_admin_cleanup_key_cannot_be_normal_auth_configuration(monkeypatch):
-    from backend.supabase_repository import Config,CloudError
+    from backend.repositories.supabase_repository import Config,CloudError
     monkeypatch.setenv('SUPABASE_URL','https://fixture.supabase.co')
     monkeypatch.setenv('SUPABASE_PUBLISHABLE_KEY','sb_secret_never_use_here')
     with pytest.raises(CloudError):Config.environment()
@@ -103,7 +103,7 @@ def test_admin_cleanup_key_cannot_be_normal_auth_configuration(monkeypatch):
 
 def test_validated_faces_at_both_edges_are_present_in_encoded_output(monkeypatch):
     import cv2,numpy as np
-    from backend import privacy
+    from backend.services.vision import privacy
     class Faces:
         count=0
         def detect(self,scan):

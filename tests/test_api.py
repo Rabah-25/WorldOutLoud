@@ -55,7 +55,7 @@ def test_rtc_without_video_is_rejected(client):
 
 
 def test_auth_and_evidence_flow(client,cloud,monkeypatch):
-    monkeypatch.setattr('backend.vision.shutil.which',lambda _:None)
+    monkeypatch.setattr('backend.services.vision.vision.shutil.which',lambda _:None)
     assert client.get('/api/status').status_code==401
     assert client.get('/api/status',headers={'Authorization':'Bearer invented-secret'}).status_code==401
     assert client.get('/api/status',headers=HEADERS).json()['search_mode']=='postgres_full_text'
@@ -90,7 +90,7 @@ def test_login_refresh_logout(client):
 
 
 def test_cloud_errors_never_report_a_save(client,cloud,monkeypatch):
-    monkeypatch.setattr('backend.vision.shutil.which',lambda _:None)
+    monkeypatch.setattr('backend.services.vision.vision.shutil.which',lambda _:None)
     cloud.fail('storage-POST',429)
     picture=np.random.default_rng(29).integers(0,255,(128,128,3),np.uint8)
     jpg=cv2.imencode('.jpg',picture)[1].tobytes()
@@ -111,7 +111,7 @@ def test_missing_configuration_is_explicit(client,monkeypatch):
 
 def test_current_questions_use_fresh_ram_evidence_without_archiving_every_frame(client,cloud,monkeypatch):
     import backend.app as application
-    from backend.supabase_repository import Principal
+    from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     from datetime import datetime,timezone
     import time

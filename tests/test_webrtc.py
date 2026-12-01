@@ -5,7 +5,7 @@ import numpy as np
 from av import VideoFrame
 from aiortc import RTCPeerConnection, RTCConfiguration, RTCSessionDescription, VideoStreamTrack
 from backend.app import app, state_for
-from backend.supabase_repository import Principal
+from backend.repositories.supabase_repository import Principal
 from conftest import HEADERS,USER_A
 
 
@@ -28,7 +28,7 @@ class SyntheticPattern(VideoStreamTrack):
 
 
 def test_encoded_video_reaches_server_and_viewer(monkeypatch,cloud):
-    monkeypatch.setattr('backend.vision.shutil.which', lambda _: None)
+    monkeypatch.setattr('backend.services.vision.vision.shutil.which', lambda _: None)
     async def scenario():
         async with app.router.lifespan_context(app):
             metrics=state_for(Principal(USER_A,'user-a')).metrics

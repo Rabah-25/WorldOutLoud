@@ -1,7 +1,7 @@
 import asyncio
 import httpx
 import pytest
-from backend.supabase_repository import CloudError
+from backend.repositories.supabase_repository import CloudError
 
 
 def test_semantic_provider_failure_preserves_keyword_search(monkeypatch):
@@ -38,7 +38,7 @@ def test_gemini_quota_uses_honest_evidence_fallback(client,cloud,monkeypatch,gem
     async def scenario():
         async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
             monkeypatch.setattr(application.app.state,'http',http)
-            from backend.supabase_repository import Config,Principal,SupabaseRepository
+            from backend.repositories.supabase_repository import Config,Principal,SupabaseRepository
             repo=SupabaseRepository(Config('https://mock.supabase.co','public'),http,Principal(USER_A,'user-a'))
             result=await application.answer_question(application.Question(question='read',language='fr',scope='memory',session_id=sid,allow_cloud_images=True),repo)
             assert result['answer']=='Texte reconnu : SORTIE'

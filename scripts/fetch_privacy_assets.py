@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 import httpx
-from backend.privacy import MODEL_SHA256,model_path
+from backend.services.vision.privacy import MODEL_SHA256,model_path
 
 
 def main():

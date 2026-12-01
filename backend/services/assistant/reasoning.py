@@ -1,8 +1,8 @@
 """Bounded generative providers share the caller's authorized, redacted image evidence."""
 import asyncio,base64,json,os,hashlib,time
 import httpx
-from .supabase_repository import CloudError
-from .answers import LABELS_FR,normalized,intent
+from backend.repositories.supabase_repository import CloudError
+from backend.services.assistant.answers import LABELS_FR,normalized,intent
 from pathlib import Path
 import re
 
@@ -24,7 +24,7 @@ def grounded(text,evidence):
 
 
 def cloud_configured():
-    from .gemini_policy import eligibility
+    from backend.services.assistant.gemini_policy import eligibility
     return eligibility('vision').get('error') is None
 
 
@@ -44,7 +44,7 @@ async def generate(client,question,language,evidence,images,native=None,allow_cl
             'Question: '+question+'\nEvidence: '+json.dumps(context,ensure_ascii=False))
     if intent(question)[1]=='read':
         prompt+='\nFor this reading question, output only '+('Texte reconnu : "<exact writing>".' if language=='fr' else 'Recognized text: "<exact writing>".')+' Do not add introductory clauses or object descriptions.'
-    from .gemini_policy import require,reserve,success,quota,failure
+    from backend.services.assistant.gemini_policy import require,reserve,success,quota,failure
     if not allow_cloud:return None,'evidence-only',None
     try:require('vision')
     except CloudError as error:return None,'evidence-only',error.code

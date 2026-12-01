@@ -5,7 +5,7 @@ import secrets
 import time
 import pytest
 import httpx
-from backend.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
+from backend.repositories.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
 
 
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_INTEGRATION')!='1',reason='BLOCKED: authorized disposable Supabase project and two user JWTs not supplied')
@@ -63,7 +63,7 @@ def test_real_supabase_owner_isolation_and_private_storage():
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_CLEANUP_INTEGRATION')!='1',reason='BLOCKED: disposable project, service-role cleanup key and explicit cleanup opt-in required')
 def test_real_retention_removes_metadata_and_storage_bytes():
     async def scenario():
-        from backend.cleanup import cleanup_batch
+        from backend.services.memory.cleanup import cleanup_batch
         from tests_target_guard import disposable_config
         config=disposable_config()
         expected=os.environ['SUPABASE_TEST_PROJECT_REF']

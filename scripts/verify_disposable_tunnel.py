@@ -13,7 +13,7 @@ class ConsentedSynthetic(VideoStreamTrack):
         pts,base=await self.next_timestamp()
         image=np.zeros((240,320,3),np.uint8); image[:,(pts//3000)%250:(pts//3000)%250+40]=255
         f=VideoFrame.from_ndarray(image,format='bgr24');f.pts=pts;f.time_base=base;return f
-from backend.rtc_stats import transport_evidence
+from backend.services.streaming.rtc_stats import transport_evidence
 
 async def main():
     root=Path(sys.argv[2]).resolve() if len(sys.argv)>2 else Path.cwd()

@@ -1,6 +1,6 @@
 from pathlib import Path
 import os
-from backend.supabase_repository import Config
+from backend.repositories.supabase_repository import Config
 
 
 def disposable_config():

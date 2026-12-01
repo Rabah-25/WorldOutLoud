@@ -3,8 +3,8 @@ import asyncio,os,time
 from datetime import datetime,timezone,timedelta
 from uuid import uuid4
 import httpx,pytest
-from backend.supabase_repository import AuthService,SupabaseRepository
-from backend.cleanup import cleanup_jobs
+from backend.repositories.supabase_repository import AuthService,SupabaseRepository
+from backend.services.memory.cleanup import cleanup_jobs
 
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_SCOPED_CLEANUP_INTEGRATION')!='1',reason='Explicit disposable fixture-only cleanup and secret key required')
 def test_real_fixture_storage_purge_without_project_wide_claim():

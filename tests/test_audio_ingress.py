@@ -1,5 +1,5 @@
 """Real-time duration admission survives network batching without reopening speech."""
-from backend.live import AudioIngress,credential_lifetime
+from backend.services.assistant.live import AudioIngress,credential_lifetime
 import base64,json,time
 
 

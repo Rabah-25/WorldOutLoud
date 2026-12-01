@@ -2,13 +2,13 @@
 import asyncio,os,json
 from pathlib import Path
 import httpx,pytest
-from backend.supabase_repository import AuthService,SupabaseRepository,checked
+from backend.repositories.supabase_repository import AuthService,SupabaseRepository,checked
 
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_READONLY_INTEGRATION')!='1',reason='Explicit authorized disposable users required')
 def test_real_existing_private_reads_semantic_rpc_and_rls():
     async def scenario():
         from tests_target_guard import disposable_config
-        from backend.embeddings import Embedder
+        from backend.services.memory.embeddings import Embedder
         config=disposable_config();model=Embedder('models/multilingual-minilm');checks=[]
         async with httpx.AsyncClient(timeout=25) as client:
             auth=AuthService(config,client)

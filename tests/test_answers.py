@@ -1,5 +1,5 @@
 import pytest
-from backend.answers import intent,evidence_answer
+from backend.services.assistant.answers import intent,evidence_answer
 
 
 @pytest.mark.parametrize('text,scope,kind',[

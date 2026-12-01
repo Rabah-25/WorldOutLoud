@@ -5,8 +5,8 @@ import pytest
 from pydantic import ValidationError
 from fastapi.testclient import TestClient
 from backend.app import app
-from backend.quest import NativeBatch, NativeContext
-from backend.live import audio_input, setup
+from backend.services.quest.context import NativeBatch, NativeContext
+from backend.services.assistant.live import audio_input, setup
 import asyncio
 import json
 from datetime import datetime, timezone
@@ -92,7 +92,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
                        'FREE_TIER_CONFIRMED':'true','GEMINI_LIVE_MODEL':'test-model','GEMINI_API_KEY':'never-leak-provider-key'}.items():
         monkeypatch.setenv(name,value)
     gemini_free()
-    monkeypatch.setattr('backend.live.websockets.connect',lambda *a,**k:Provider())
+    monkeypatch.setattr('backend.services.assistant.live.websockets.connect',lambda *a,**k:Provider())
     with client.websocket_connect('/api/live') as socket:
         socket.send_json({'token':'user-a','language':'fr'})
         ready=socket.receive_json()
@@ -109,7 +109,7 @@ def test_mock_provider_handshake_interruption_memory_and_key_isolation(monkeypat
 def test_surface_ahead_without_yolo_detections():
     from datetime import datetime, timedelta, timezone
     from pydantic import ValidationError
-    from backend.quest import NativeBatch
+    from backend.services.quest.context import NativeBatch
     import pytest
 
     now = datetime.now(timezone.utc)

@@ -25,12 +25,12 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .supabase_repository import Config, AuthService, Principal, SupabaseRepository, CloudError, checked
-from .cleanup import cleanup_secret_key, cleanup_configured
-from .quest import NativeBatch, NativeContext, CaptureTelemetry
-from .vision import Vision, orient_image
-from .privacy import protected_jpeg, PrivateVideoTrack, POLICY
-from .answers import intent, evidence_answer, memory_window, requested_label, LABELS_FR, normalized, observations_before
+from backend.repositories.supabase_repository import Config, AuthService, Principal, SupabaseRepository, CloudError, checked
+from backend.services.memory.cleanup import cleanup_secret_key, cleanup_configured
+from backend.services.quest.context import NativeBatch, NativeContext, CaptureTelemetry
+from backend.services.vision.vision import Vision, orient_image
+from backend.services.vision.privacy import protected_jpeg, PrivateVideoTrack, POLICY
+from backend.services.assistant.answers import intent, evidence_answer, memory_window, requested_label, LABELS_FR, normalized, observations_before
 
 load_dotenv()
 model_template = Vision()
@@ -40,7 +40,7 @@ embedder = None
 embedding_error = None
 if os.getenv('ENABLE_SEMANTIC_SEARCH')=='true':
     try:
-        from .embeddings import Embedder
+        from backend.services.memory.embeddings import Embedder
         embedder=Embedder(os.environ['EMBEDDING_MODEL_DIR'])
     except Exception:
         embedding_error='LOCAL_EMBEDDING_MODEL_UNAVAILABLE'
@@ -74,7 +74,7 @@ class UserState:
         self.vision = Vision(model=model_template.model, load_model=False)
         self.vision.detector_error=model_template.detector_error
         self.native = NativeContext()
-        from .alerts import Alerts
+        from backend.services.assistant.alerts import Alerts
         self.alerts = Alerts()
         self.active_questions = 0
         self.voice_active = False
@@ -129,7 +129,7 @@ async def lifespan(application):
         except CloudError:
             pass  # API exposes configuration failure; never starts a local database.
         async def retention():
-            from .cleanup import cleanup_batch
+            from backend.services.memory.cleanup import cleanup_batch
             while True:
                 try:
                     key=cleanup_secret_key()
@@ -153,7 +153,7 @@ async def lifespan(application):
 app=FastAPI(title='WorldOutLoud',lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 
 
-from .http_policy import PrivateApiPolicy
+from backend.core.http_policy import PrivateApiPolicy
 app.add_middleware(PrivateApiPolicy)
 
 
@@ -190,7 +190,7 @@ def configuration():
             'supabase_project_ref':__import__('urllib.parse',fromlist=['urlsplit']).urlsplit(app.state.auth.config.url).hostname.split('.')[0] if getattr(app.state,'auth',None) else None, **({'demo_instance':os.environ['WOL_DEMO_INSTANCE']} if environment=='disposable' and os.getenv('WOL_DEMO_INSTANCE') else {}),
             'read_only':os.getenv('WORLDOUTLOUD_READ_ONLY')=='true',
             'persistent_platform':'Supabase','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text','semantic_search':embedder is not None,'embedding_error':embedding_error,
-            'cleanup_configured':cleanup_configured(),'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live')}
+            'cleanup_configured':cleanup_configured(),'gemini_vision':__import__('backend.services.assistant.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.services.assistant.gemini_policy',fromlist=['eligibility']).eligibility('live')}
 
 
 class Login(BaseModel):
@@ -245,14 +245,14 @@ async def status(repo=Depends(repository)):
         capture.pop('received_monotonic',None);capture['fresh']=capture['age_ms']<5000
     pipeline={'capture':capture,'transport':{'received':state.metrics['received'],'fps':round(transport_fps,1),'dropped_frames':None,'drop_metric':'packet loss is reported separately in rtc stats','latest_timestamp':state.latest_timestamp,'age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None},'processing':{'processed':state.metrics['processed'],'skipped':state.metrics['processing_skipped'],'selector_checks':state.metrics['selection_checks'],'errors':state.metrics['processing_errors'],'last_selected_total_ms':state.metrics.get('selected_processing_ms'),'timings':state.vision.timings,'latency_ms':state.metrics.get('processing_ms')},'storage':{'saved_this_process':state.metrics['saved'],'total_ready':state.storage_count,'latest':{'timestamp':state.latest_storage['timestamp'],'id':state.latest_storage['id']} if state.latest_storage else None,'errors':state.metrics['storage_errors']},'voice':state.voice_metrics,'viewer_privacy':state.private_track.metrics if state.private_track is not None else None}
     pipeline['voice']={**state.voice_metrics,'active':state.voice_active}
-    from .rtc_stats import transport_evidence
+    from backend.services.streaming.rtc_stats import transport_evidence
     rtc=[]
     for peer in list(state.peers):
         try:rtc.append({'publisher':peer is state.publisher,**await transport_evidence(peer)})
         except Exception:rtc.append({'publisher':peer is state.publisher,'error':'RTC_STATS_UNAVAILABLE'})
-    return {'backend_instance':os.getenv('WOL_BACKEND_INSTANCE'),'pipeline':pipeline,'rtc':rtc,'stream':state.live is not None and bool(state.last_rtp_received) and time.monotonic()-state.last_rtp_received<3,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.ocr',fromlist=['available']).available(),
-            'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision')['available'],
-            'gemini_vision':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.gemini_policy',fromlist=['eligibility']).eligibility('live'),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
+    return {'backend_instance':os.getenv('WOL_BACKEND_INSTANCE'),'pipeline':pipeline,'rtc':rtc,'stream':state.live is not None and bool(state.last_rtp_received) and time.monotonic()-state.last_rtp_received<3,'publisher_state':state.publisher.connectionState if state.publisher is not None else 'none','metrics':state.metrics,'session_id':state.publisher_session,'frame_age_ms':round((time.monotonic()-state.last_rtp_received)*1000,1) if state.last_rtp_received else None,'ocr':__import__('backend.services.vision.ocr',fromlist=['available']).available(),
+            'detector':state.vision.model is not None,'detector_error':state.vision.detector_error,'gemini':__import__('backend.services.assistant.gemini_policy',fromlist=['eligibility']).eligibility('vision')['available'],
+            'gemini_vision':__import__('backend.services.assistant.gemini_policy',fromlist=['eligibility']).eligibility('vision'),'gemini_live':__import__('backend.services.assistant.gemini_policy',fromlist=['eligibility']).eligibility('live'),'storage':'Supabase PostgreSQL + private Storage','search_mode':'semantic_with_keyword_fallback' if embedder is not None else 'postgres_full_text',
             'cleanup_error':app.state.cleanup_error,'quest_observation':state.native.current()}
 
 
@@ -414,7 +414,7 @@ class Offer(BaseModel):
     device_name: str=Field(default='Default camera',min_length=1,max_length=80)
 
 
-from .rtc_config import ice_settings
+from backend.services.streaming.rtc_config import ice_settings
 
 
 @app.get('/api/rtc/config')
@@ -604,12 +604,12 @@ async def answer_question(body,repo):
     answer=evidence_answer(resolved_question,body.language,scope,kind,evidence,current)
     provider='evidence-only'
     provider_error=None
-    from .reasoning import cloud_configured,generate
+    from backend.services.assistant.reasoning import cloud_configured,generate
     try:
         use_cloud=body.allow_cloud_images and cloud_configured()
         configured=use_cloud
         if body.allow_cloud_images and not configured:
-            from .gemini_policy import eligibility
+            from backend.services.assistant.gemini_policy import eligibility
             provider_error=eligibility('vision').get('error')
         if kind not in ('distance','safety','unsupported','chronology','position') and evidence and configured:
             images=[]
@@ -642,7 +642,7 @@ async def answer_question(body,repo):
 
 @app.post('/api/ask')
 async def ask(body: Question,request: Request,repo=Depends(repository)):
-    from .turns import connected_turn
+    from backend.services.assistant.turns import connected_turn
     state=state_for(repo.principal);state.active_questions+=1
     try:return await connected_turn(request,answer_question(body,repo),timeout=30)
     finally:state.active_questions-=1
@@ -674,7 +674,7 @@ async def live_conversation(socket: WebSocket):
     if os.getenv('WORLDOUTLOUD_READ_ONLY')=='true':
         await socket.close(code=4403)
         return
-    from .live import serve
+    from backend.services.assistant.live import serve
     await serve(socket,auth_service,lambda user:repository(user),state_for)
 
 

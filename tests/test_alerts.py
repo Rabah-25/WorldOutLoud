@@ -1,4 +1,4 @@
-from backend.alerts import Alerts
+from backend.services.assistant.alerts import Alerts
 
 
 def batch(sequence,label='chair',confidence=.9):
@@ -40,7 +40,7 @@ def test_alert_endpoint_requires_auth_live_video_and_fresh_native_data(client):
 
 
 def test_native_replay_cannot_refresh_old_detection_age():
-    from backend.quest import NativeBatch,NativeContext
+    from backend.services.quest.context import NativeBatch,NativeContext
     from test_quest_live import batch as native_batch
     context=NativeContext();value=NativeBatch(**native_batch())
     assert context.update(value)

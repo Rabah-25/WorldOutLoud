@@ -2,8 +2,8 @@
 import argparse,asyncio,os
 import httpx
 from dotenv import load_dotenv
-from backend.embeddings import Embedder
-from backend.supabase_repository import Config,AuthService,SupabaseRepository
+from backend.services.memory.embeddings import Embedder
+from backend.repositories.supabase_repository import Config,AuthService,SupabaseRepository
 
 async def main(limit):
     load_dotenv();token=os.environ['SUPABASE_BACKFILL_USER_TOKEN']

@@ -2,8 +2,8 @@ from datetime import datetime, timezone, timedelta
 import cv2
 import numpy as np
 import pytest
-from backend import privacy
-from backend.answers import memory_window
+from backend.services.vision import privacy
+from backend.services.assistant.answers import memory_window
 
 
 def test_encoded_face_masks_with_rotation_edges_and_two_sizes(monkeypatch):

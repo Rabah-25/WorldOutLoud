@@ -3,9 +3,9 @@ import asyncio,json,time,hashlib
 from pathlib import Path
 import cv2,numpy as np,httpx
 from dotenv import load_dotenv
-from backend.supabase_repository import Config
-from backend.cleanup import cleanup_secret_key
-from backend.detection import OnnxDetector
+from backend.repositories.supabase_repository import Config
+from backend.services.memory.cleanup import cleanup_secret_key
+from backend.services.vision.detection import OnnxDetector
 
 async def main():
     load_dotenv();config=Config.environment();headers={'apikey':cleanup_secret_key()}

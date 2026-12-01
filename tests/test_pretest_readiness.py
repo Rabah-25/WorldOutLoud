@@ -69,7 +69,7 @@ def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkey
     from types import SimpleNamespace
     import numpy as np
     import backend.app as application
-    from backend.supabase_repository import Principal
+    from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     async def scenario():
         lock=asyncio.Lock();monkeypatch.setattr(application,'inference_lock',lock)
@@ -88,8 +88,8 @@ def test_frame_that_stales_while_waiting_for_inference_is_not_used(client,monkey
 
 def test_typed_question_suppresses_alerts_and_cancellation_clears_busy(client,monkeypatch):
     import backend.app as application
-    import backend.turns as turns
-    from backend.supabase_repository import Principal
+    import backend.services.assistant.turns as turns
+    from backend.repositories.supabase_repository import Principal
     from conftest import USER_A
     from types import SimpleNamespace
     from unittest.mock import AsyncMock

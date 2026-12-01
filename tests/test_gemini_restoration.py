@@ -3,8 +3,8 @@ from datetime import datetime,timedelta,timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import httpx,pytest
-from backend import gemini_policy as policy,reasoning
-from backend.supabase_repository import CloudError
+from backend.services.assistant import gemini_policy as policy, reasoning
+from backend.repositories.supabase_repository import CloudError
 
 
 def test_unverified_account_cannot_send_any_provider_request(monkeypatch):
@@ -64,7 +64,7 @@ def test_429_single_attempt_and_clear_evidence_fallback(gemini_free):
 
 def test_live_ineligible_never_opens_provider_socket(client,monkeypatch):
     monkeypatch.setenv('ALLOW_GEMINI_LIVE','true');monkeypatch.setenv('GEMINI_API_KEY','unit-private')
-    connect=__import__('unittest.mock',fromlist=['Mock']).Mock();monkeypatch.setattr('backend.live.websockets.connect',connect)
+    connect=__import__('unittest.mock',fromlist=['Mock']).Mock();monkeypatch.setattr('backend.services.assistant.live.websockets.connect',connect)
     with client.websocket_connect('/api/live') as socket:
         socket.send_json({'token':'user-a','language':'en'})
         assert socket.receive_json()['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'
@@ -73,7 +73,7 @@ def test_live_ineligible_never_opens_provider_socket(client,monkeypatch):
 
 @pytest.mark.parametrize('consent',[False,True])
 def test_live_images_are_on_demand_consent_scoped_and_resources_close(client,gemini_free,monkeypatch,consent):
-    from backend import live
+    from backend.services.assistant import live
     gemini_free();sent=[];closed=[];image=__import__('unittest.mock',fromlist=['Mock']).Mock(return_value=(b'redacted-contract-image','2026-11-22T10:00:00Z'))
     monkeypatch.setattr(live,'current_image',image)
     class Provider:
@@ -110,8 +110,8 @@ def test_live_images_are_on_demand_consent_scoped_and_resources_close(client,gem
 
 
 def test_live_history_tool_applies_time_and_owner_scope(client,cloud,gemini_free,monkeypatch):
-    from backend import live
-    from backend.supabase_repository import SupabaseRepository
+    from backend.services.assistant import live
+    from backend.repositories.supabase_repository import SupabaseRepository
     from conftest import USER_A
     gemini_free();calls=[]
     async def evidence(repo,sid,since,until,query,limit):
@@ -165,7 +165,7 @@ def test_missing_dimension_is_not_silently_unlimited(gemini_free):
 
 
 def test_38_live_preserves_synchronous_privacy_tool_flow():
-    from backend.live import setup
+    from backend.services.assistant.live import setup
     config=setup(policy.LIVE_MODEL,'fr')['setup']
     assert config['model']=='models/gemini-3.8-live'
     assert all(tool['behavior']=='BLOCKING' for tool in config['tools'][0]['functionDeclarations'])

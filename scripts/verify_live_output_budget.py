@@ -9,8 +9,8 @@ from pathlib import Path
 
 import websockets
 from dotenv import dotenv_values
-from backend import gemini_policy as policy
-from backend.live import setup
+from backend.services.assistant import gemini_policy as policy
+from backend.services.assistant.live import setup
 
 
 async def compare():

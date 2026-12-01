@@ -7,8 +7,8 @@ import httpx
 import numpy as np
 import cv2
 import pytest
-from backend.embeddings import Embedder
-from backend.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
+from backend.services.memory.embeddings import Embedder
+from backend.repositories.supabase_repository import Config,AuthService,SupabaseRepository,CloudError
 
 
 def disposable_config():

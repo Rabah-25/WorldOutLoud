@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 import cv2
 import numpy as np
-from backend.vision import Vision
+from backend.services.vision.vision import Vision
 
 
 def main():
@@ -16,10 +16,10 @@ def main():
     frames += [255-scene for _ in range(20)]
     vision = Vision(load_model=False)
     latencies, saved = [], []
-    with patch('backend.ocr.recognize', return_value=''):
+    with patch('backend.services.vision.ocr.recognize', return_value=''):
         for index, frame in enumerate(frames):
             start = time.perf_counter()
-            with patch('backend.vision.time.monotonic', return_value=100+index):
+            with patch('backend.services.vision.vision.time.monotonic', return_value=100+index):
                 result = vision.process(frame)
             latencies.append((time.perf_counter()-start)*1000)
             if result:

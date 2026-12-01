@@ -12,7 +12,7 @@ import httpx
 from av import VideoFrame
 from aiortc import RTCPeerConnection,RTCConfiguration,RTCSessionDescription,VideoStreamTrack
 from backend.app import app,model_template,embedder,states
-from backend.supabase_repository import Config
+from backend.repositories.supabase_repository import Config
 
 
 class SignSource(VideoStreamTrack):

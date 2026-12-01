@@ -32,7 +32,7 @@ def network_check(root):
 
 def capacity(private,production,account='B',client=None):
     validate_target(private,production)
-    from backend.cleanup import validate_secret_key
+    from backend.services.memory.cleanup import validate_secret_key
     key=private.get('SUPABASE_SECRET_KEY','');validate_secret_key(key)
     owned=client is None;client=client or httpx.Client(timeout=15,trust_env=False)
     token=None
@@ -43,7 +43,7 @@ def capacity(private,production,account='B',client=None):
         for table,limit in (('observations',200),('questions',500)):
             response=client.get(private['SUPABASE_URL']+'/rest/v1/'+table,params={'select':'id','user_id':'eq.'+owner,'limit':1},headers={'apikey':key,'Prefer':'count=exact'})
             response.raise_for_status();count=int(response.headers['content-range'].split('/')[-1]);counts[table]={'used':count,'remaining':limit-count}
-        from backend.selection_policy import demo_storage_plan
+        from backend.services.vision.selection_policy import demo_storage_plan
         plan=demo_storage_plan()
         minimum={name:plan[name] for name in ('observations','questions')}
         return {'ok':all(counts[name]['remaining']>=limit for name,limit in minimum.items()),'account':account,'capacity':counts,'minimum_free':minimum,'demo_plan':plan,'writes':0}
@@ -75,8 +75,8 @@ def apk_check(root):
 def engines(config):
     import cv2,numpy as np
     from PIL import Image,ImageDraw,ImageFont
-    from backend.vision import Vision
-    from backend.embeddings import Embedder
+    from backend.services.vision.vision import Vision
+    from backend.services.memory.embeddings import Embedder
     card=Image.new('RGB',(640,160),'white');ImageDraw.Draw(card).text((20,45),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',44),fill='black')
     vision=Vision();result=vision.describe(np.array(card)[:,:,::-1].copy())
     if vision.model is None or result is None or '204' not in result[1]:raise RuntimeError('VISION_OCR_NOT_READY')
@@ -93,7 +93,7 @@ def main():
         try:
             result=action();row={'name':name,'status':'PASS' if result.get('ok') else 'BLOCKED',**result}
         except Exception as error:
-            from backend.supabase_repository import CloudError
+            from backend.repositories.supabase_repository import CloudError
             code='HTTP_'+str(error.response.status_code) if isinstance(error,httpx.HTTPStatusError) else str(error) if isinstance(error,RuntimeError) else type(error).__name__
             row={'name':name,'status':'BLOCKED','error':error.code if isinstance(error,CloudError) else code}
         rows.append(row);print(json.dumps(row,ensure_ascii=True),flush=True)
@@ -113,7 +113,7 @@ def main():
         config={k:str((root/production[k]).resolve()) for k in keys if production.get(k)};os.environ.update(config)
         check('vision_memory_engines',lambda:engines(config))
         from .check_config import demo_gemini
-        from backend.gemini_policy import eligibility
+        from backend.services.assistant.gemini_policy import eligibility
         gemini=demo_gemini(root)
         for kind in ('vision','live'):
             state=eligibility(kind,gemini)

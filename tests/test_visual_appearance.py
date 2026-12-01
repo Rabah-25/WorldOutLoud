@@ -1,5 +1,5 @@
-from backend.answers import intent
-from backend.reasoning import grounded
+from backend.services.assistant.answers import intent
+from backend.services.assistant.reasoning import grounded
 
 def test_appearance_question_is_not_forced_to_object_name_only():
     assert intent('What color is the chair?')[1]=='appearance'

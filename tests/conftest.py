@@ -149,7 +149,7 @@ def isolate_optional_local_assets(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def isolate_gemini_account(monkeypatch,tmp_path):
-    from backend import gemini_policy,reasoning
+    from backend.services.assistant import gemini_policy, reasoning
     gemini_policy.observed.clear();reasoning.duplicate_cache.clear()
     monkeypatch.setenv('GEMINI_FREE_TIER_RECEIPT',str(tmp_path/'missing-proof.json'))
     monkeypatch.setenv('GEMINI_USAGE_FILE',str(tmp_path/'usage.json'))
@@ -158,7 +158,7 @@ def isolate_gemini_account(monkeypatch,tmp_path):
 def gemini_free(monkeypatch,tmp_path):
     """Synthetic eligibility ONLY for transport contract tests; no real provider calls."""
     import hashlib
-    from backend.gemini_policy import VISION_MODEL,LIVE_MODEL
+    from backend.services.assistant.gemini_policy import VISION_MODEL,LIVE_MODEL
     def configure():
         monkeypatch.setenv('GEMINI_VISION_MODEL',VISION_MODEL);monkeypatch.setenv('GEMINI_LIVE_MODEL',LIVE_MODEL)
         key=__import__('os').getenv('GEMINI_API_KEY','contract-only-key');monkeypatch.setenv('GEMINI_API_KEY',key)

@@ -5,12 +5,12 @@ Live test input is an explicitly supplied mono16kHz PCM16 WAV per language.
 import argparse,asyncio,base64,json,os,time,wave
 from pathlib import Path
 import httpx,websockets
-from backend import gemini_policy as policy
-from backend.supabase_repository import CloudError
+from backend.services.assistant import gemini_policy as policy
+from backend.repositories.supabase_repository import CloudError
 from .check_config import demo_gemini
 
 async def live_probe(language,wav):
-    from backend.live import setup
+    from backend.services.assistant.live import setup
     with wave.open(str(wav),'rb') as source:
         if (source.getframerate(),source.getnchannels(),source.getsampwidth())!=(16000,1,2):raise RuntimeError('LIVE_TEST_WAV_MUST_BE_16KHZ_MONO_PCM16')
         audio=source.readframes(96000)
@@ -49,8 +49,8 @@ async def run(args):
     # All required account checks happen before any provider connection.
     policy.require('vision');policy.require('live')
     from PIL import Image,ImageDraw,ImageFont
-    from backend.privacy import protected_jpeg
-    from backend.reasoning import generate
+    from backend.services.vision.privacy import protected_jpeg
+    from backend.services.assistant.reasoning import generate
     import io
     image=Image.new('RGB',(640,160),'white');ImageDraw.Draw(image).text((20,40),'EXIT ROOM 204',font=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',44),fill='black')
     encoded=io.BytesIO();image.save(encoded,format='JPEG');jpeg=protected_jpeg(encoded.getvalue())

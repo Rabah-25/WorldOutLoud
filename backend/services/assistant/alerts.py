@@ -1,6 +1,6 @@
 """Experimental camera-view announcements, never collision or navigation advice."""
 import math
-from .answers import LABELS_FR
+from backend.services.assistant.answers import LABELS_FR
 
 CATEGORIES={'chair','bottle','backpack','laptop'}
 

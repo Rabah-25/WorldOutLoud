@@ -1,7 +1,7 @@
 import asyncio
 import pytest
 from fastapi import HTTPException
-from backend.turns import connected_turn
+from backend.services.assistant.turns import connected_turn
 
 
 def test_abandoned_turn_cancels_provider_and_releases_speech_slot():

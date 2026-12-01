@@ -6,8 +6,8 @@ import time
 from pathlib import Path
 import cv2
 import numpy as np
-from .privacy import redact
-from .detection import OnnxDetector
+from backend.services.vision.privacy import redact
+from backend.services.vision.detection import OnnxDetector
 
 # Bound the shared OpenCV pool while inference and privacy viewers run concurrently.
 cv2.setNumThreads(2)
@@ -24,7 +24,7 @@ def orient_image(image, rotation=0, mirrored=False):
 
 class Vision:
     def __init__(self, model=None, load_model=True):
-        from .selection_policy import selection_interval
+        from backend.services.vision.selection_policy import selection_interval
         self.selection_interval=selection_interval()
         self.previous = None
         self.last_saved = 0
@@ -80,7 +80,7 @@ class Vision:
             enhanced = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
         ocr_start=time.perf_counter()
         text = ''
-        from .ocr import recognize
+        from backend.services.vision.ocr import recognize
         text=recognize(enhanced)
         self.timings['ocr_ms']=round((time.perf_counter()-ocr_start)*1000,2)
         detection_start=time.perf_counter()

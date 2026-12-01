@@ -1,5 +1,5 @@
 import cv2,numpy as np
-from backend import privacy
+from backend.services.vision import privacy
 
 
 def test_face_free_monitor_and_chair_are_not_covered_by_large_masks():

@@ -4,8 +4,8 @@ import base64
 import json
 import threading
 
-from backend import live
-from backend.supabase_repository import SupabaseRepository
+from backend.services.assistant import live
+from backend.repositories.supabase_repository import SupabaseRepository
 
 
 def test_live_audio_budget_leaves_room_for_complete_speech():

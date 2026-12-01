@@ -1,5 +1,5 @@
 """Authenticated bounded Gemini Live proxy. Provider key never reaches Quest."""
-from .privacy import protected_jpeg
+from backend.services.vision.privacy import protected_jpeg
 import asyncio
 import base64
 import json
@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import websockets
 from fastapi import WebSocket, WebSocketDisconnect
-from .supabase_repository import CloudError
+from backend.repositories.supabase_repository import CloudError
 
 TOOLS = [{'functionDeclarations': [
     {'name':'search_memory','description':'Retrieve only this signed-in user visual history; query may contain time in EN or FR.','behavior':'BLOCKING','parameters':{'type':'OBJECT','properties':{'query':{'type':'STRING'}},'required':['query']}},
@@ -44,7 +44,7 @@ def image_permission(visual,digest,now=None):
     if digest==visual['hash']:return 'already_supplied'
     if visual['limit'] is not None and visual['count']>=visual['limit']:return 'bounded_image_allowance_used'
     if now-visual['last_sent']<1:return 'image_rate_limited'
-    from .gemini_policy import reserve
+    from backend.services.assistant.gemini_policy import reserve
     reserve('live',4096)  # Additional conservative token reservation, not a published per-image quota.
     return None
 
@@ -53,7 +53,7 @@ def local_ocr_context(image):
     """Redacted current pixels only; no replacement speech/vision model or extra cloud image."""
     import cv2
     import numpy as np
-    from .ocr import recognize
+    from backend.services.vision.ocr import recognize
     try:
         pixels=cv2.imdecode(np.frombuffer(image,np.uint8),cv2.IMREAD_COLOR)
         if pixels is None:return {'status':'unavailable','text':''}
@@ -159,7 +159,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         if first.get('language') not in ('en', 'fr'):
             await socket.close(code=4400)
             return
-        from .gemini_policy import require,reserve,success,quota
+        from backend.services.assistant.gemini_policy import require,reserve,success,quota
         if os.getenv('ALLOW_GEMINI_LIVE')!='true':
             await socket.send_json({'error':'LIVE_DISABLED','fallback':'OCR/object evidence and typed questions'})
             await socket.close(code=4403);return
@@ -253,7 +253,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                             attachment=None
                             tool_started=time.perf_counter()
                             if name=='search_memory':
-                                from .answers import memory_window
+                                from backend.services.assistant.answers import memory_window
                                 from datetime import datetime,timezone
                                 since,until=memory_window(query,datetime.now(timezone.utc))
                                 sid=first.get('session_id') or state.publisher_session or state.session or state.last_session
@@ -261,7 +261,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                                 if sid:
                                     rows=await repo.session_evidence(sid,since,until,query='' if since else query,limit=3)
                                 else:
-                                    from .app import retrieve
+                                    from backend.app import retrieve
                                     rows=await retrieve(repo,query,since=since,until=until,limit=3)
                                 transcript['evidence']=[row['id'] for row in rows]
                                 result={'observations':[{'id':row['id'],'timestamp':row.get('timestamp'),'text':str(row.get('text') or '')[:700],'objects':row.get('objects',[])[:8],'info':str(row.get('info') or '')[:200]} for row in rows],'selected_only':True}
@@ -380,7 +380,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
                 digest=hashlib.sha256(image).digest()
                 try:restriction=await asyncio.to_thread(image_permission,visual,digest)
                 except CloudError as error:
-                    from .gemini_policy import retry_after
+                    from backend.services.assistant.gemini_policy import retry_after
                     state.voice_metrics.update(image_error=error.code,image_retry_after_seconds=retry_after('live'))
                     return 'image_temporarily_unavailable:'+error.code,None
                 if restriction:return restriction,None
@@ -437,7 +437,7 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
         pass
     except CloudError as error:
         try:
-            from .gemini_policy import retry_after
+            from backend.services.assistant.gemini_policy import retry_after
             await socket.send_json({'error':error.code,'history_saved':False,'retry_after_seconds':retry_after('live')})
         except Exception:
             pass
@@ -449,12 +449,12 @@ async def serve(socket: WebSocket, get_auth, get_repository, get_state):
             if isinstance(error,ValueError) and str(error)=='Audio rate limit':state.voice_metrics['audio_rate_exceeded']=True
         from websockets.exceptions import ConnectionClosed,InvalidStatus
         if isinstance(error,InvalidStatus) and error.response.status_code==429 or isinstance(error,ConnectionClosed) and error.code==1013:
-            from .gemini_policy import quota
+            from backend.services.assistant.gemini_policy import quota
             quota('live',error.response.headers.get('retry-after') if isinstance(error,InvalidStatus) else None)
             code='GEMINI_RATE_OR_QUOTA'
         else:code='LIVE_UNAVAILABLE'
         try:
-            from .gemini_policy import retry_after
+            from backend.services.assistant.gemini_policy import retry_after
             await socket.send_json({'error': code, 'retry_after_seconds':retry_after('live'), 'fallback': 'OCR/object evidence and typed questions'})
         except Exception:
             pass

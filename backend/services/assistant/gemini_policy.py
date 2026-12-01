@@ -5,7 +5,7 @@ import hashlib,json,os,threading,time,math
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
-from .supabase_repository import CloudError
+from backend.repositories.supabase_repository import CloudError
 
 VISION_MODEL='gemini-3.5-flash-lite'
 LIVE_MODEL='gemini-3.8-live'

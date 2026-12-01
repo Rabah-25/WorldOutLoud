@@ -3,7 +3,7 @@ import json,os,time,re
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
-from backend.ocr import recognize
+from backend.services.vision.ocr import recognize
 
 
 def main():

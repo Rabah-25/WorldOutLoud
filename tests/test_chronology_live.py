@@ -2,7 +2,7 @@
 import asyncio,os
 from datetime import datetime,timezone,timedelta
 import cv2,httpx,numpy as np,pytest
-from backend.supabase_repository import AuthService,SupabaseRepository
+from backend.repositories.supabase_repository import AuthService,SupabaseRepository
 from backend.app import answer_question,Question
 
 @pytest.mark.skipif(os.getenv('RUN_SUPABASE_INTEGRATION')!='1',reason='Authorized disposable account required for stored chronological recall')

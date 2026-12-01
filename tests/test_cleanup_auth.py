@@ -1,8 +1,8 @@
 import asyncio
 import httpx
 import pytest
-from backend.cleanup import cleanup_batch, cleanup_secret_key, cleanup_configured
-from backend.supabase_repository import Config, CloudError
+from backend.services.memory.cleanup import cleanup_batch, cleanup_secret_key, cleanup_configured
+from backend.repositories.supabase_repository import Config, CloudError
 
 
 def test_read_only_preview_disables_cleanup_even_if_enabled(monkeypatch):

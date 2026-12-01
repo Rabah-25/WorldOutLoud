@@ -1,7 +1,7 @@
 import asyncio,base64
 import httpx,pytest
-from backend import reasoning
-from backend.supabase_repository import CloudError
+from backend.services.assistant import reasoning
+from backend.repositories.supabase_repository import CloudError
 
 
 def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
@@ -16,7 +16,7 @@ def test_configured_cloud_still_requires_explicit_turn_consent(monkeypatch):
 
 
 def test_key_and_enable_flags_do_not_prove_account_eligibility(monkeypatch):
-    from backend.gemini_policy import eligibility
+    from backend.services.assistant.gemini_policy import eligibility
     monkeypatch.setenv('GEMINI_API_KEY','fixture-only');monkeypatch.setenv('FREE_TIER_CONFIRMED','true');monkeypatch.setenv('ALLOW_CLOUD_IMAGES','true')
     assert not reasoning.cloud_configured()
     assert eligibility('vision')['error']=='GEMINI_FREE_ELIGIBILITY_NOT_VERIFIED'

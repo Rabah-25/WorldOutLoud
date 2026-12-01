@@ -2,7 +2,7 @@
 import json,time,re
 from pathlib import Path
 import numpy as np
-from backend.embeddings import Embedder
+from backend.services.memory.embeddings import Embedder
 
 
 def main():

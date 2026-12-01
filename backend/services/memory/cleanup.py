@@ -3,7 +3,7 @@ import asyncio
 import os
 import httpx
 from dotenv import load_dotenv
-from .supabase_repository import Config, CloudError, checked
+from backend.repositories.supabase_repository import Config, CloudError, checked
 
 
 def cleanup_secret_key():
