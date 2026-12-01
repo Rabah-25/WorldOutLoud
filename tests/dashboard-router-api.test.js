@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observationHref, readRoute } from "../dashboard/src/app/router.js";
+import { observationPath, readRoute } from "../dashboard/src/app/router.js";
 import { createApi } from "../dashboard/src/services/api.js";
 
 test("all dashboard hashes resolve, including legacy observation anchors", () => {
   const routes = ["overview", "live-vision", "visual-memory", "assistant", "history", "settings"];
   for (const [page, name] of routes.entries())
-    assert.deepEqual(readRoute("#/" + name), { page, observation: null });
-  for (const anchor of [observationHref("sample"), "#observation-sample"])
+    assert.deepEqual(readRoute("/" + name), { page, observation: null });
+  for (const anchor of [observationPath("sample"), "/observation-sample"])
     assert.deepEqual(readRoute(anchor), { page: 2, observation: "observation-sample" });
-  assert.deepEqual(readRoute("#/unknown"), { page: 0, observation: null });
+  assert.deepEqual(readRoute("/unknown"), { page: 0, observation: null });
+  assert.equal(observationPath("a/b #"), "/visual-memory/observation-a%2Fb%20%23");
+  assert.deepEqual(readRoute(observationPath("a/b #")), { page: 2, observation: "observation-a/b #" });
 });
 
 test("protected JSON and images use the current token and forward cancellation", async () => {

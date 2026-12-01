@@ -1,5 +1,6 @@
 import React from "react";
-import { observationHref } from "../app/router.js";
+import { Link } from "react-router";
+import { observationPath } from "../app/router.js";
 export function AssistantPage({ active, preferences, connection, assistant, token, status, run }) {
   const { l, lang, t } = preferences;
   const { backend, readOnly, config } = connection;
@@ -104,9 +105,9 @@ export function AssistantPage({ active, preferences, connection, assistant, toke
         >
           {supporting.map((item) => (
             <li key={item.id}>
-              <a href={observationHref(item.id)}>
+              <Link to={observationPath(item.id)}>
                 {new Date(item.timestamp).toLocaleString(lang)}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

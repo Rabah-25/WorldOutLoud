@@ -246,6 +246,10 @@ try {
   await page.getByRole("button", { name: "Start camera" }).click();
   await page.waitForFunction(() => window.mediaFixture.incoming > 0);
   assert.equal(totals.publish, 1);
+  await monitor.evaluate((video) => {
+    window.expectedVideo = video;
+    window.expectedStream = video.srcObject;
+  });
   await go("AI assistant");
   await page.getByRole("checkbox", { name: /Allow microphone audio/ }).check();
   await page.getByRole("button", { name: "Speak question" }).click();
@@ -259,6 +263,19 @@ try {
   await page.getByRole("button", { name: "View details" }).waitFor();
   await page.getByRole("img", { name: "Printed sign" }).waitFor();
   const before = totals.audioPackets;
+  for (const [, name] of routes) await go(name);
+  await page.goBack();
+  await heading("History").waitFor();
+  await page.goForward();
+  await heading("Settings").waitFor();
+  for (const hash of ["#/visual-memory/observation-fixture", "#observation-fixture"]) {
+    await page.evaluate((hash) => { window.location.hash = hash; }, hash);
+    await heading("Visual memory").waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "observation-fixture");
+    assert.equal(await monitor.evaluate((video) => video === window.expectedVideo && video.srcObject === window.expectedStream), true);
+  }
+  assert.equal(totals.publish, 1);
+  assert.equal(totals.view, 2);
   await go("History");
   await page.getByText("What is ahead?", { exact: true }).waitFor();
   assert.equal(totals.voiceCloses, 0);
